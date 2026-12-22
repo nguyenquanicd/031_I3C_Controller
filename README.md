@@ -4,7 +4,7 @@
 
 MIPI I3C (Improved Inter-Integrated Circuit) controller IP: SDR transfers, dynamic address assignment, Common Command Codes (CCC), In-Band Interrupts (IBI), hot-join and backward compatibility with legacy I²C targets on the same bus. Detailed scope will be fixed by the feature study.
 
-**Status:** Research stage. Feature study (`full` profile) v1 in `research/vlsit_research_report.md`, status `INCOMPLETE` (product families 10/10, open RTL repositories 6/5, peer-reviewed papers 1/10). No specification or RTL yet.
+**Status:** Research stage. Feature study (`full` profile) v2 in `research/vlsit_research_report_v2.md`, status `INCOMPLETE` (product families 10/10, open RTL repositories 6/5, peer-reviewed papers 1/10). No specification or RTL yet.
 
 ## Directory layout
 
@@ -23,7 +23,7 @@ MIPI I3C (Improved Inter-Integrated Circuit) controller IP: SDR transfers, dynam
 
 IP controller MIPI I3C: truyền SDR, gán địa chỉ động, Common Command Codes (CCC), ngắt trong băng (IBI), hot-join và tương thích ngược với target I²C cũ trên cùng bus. Phạm vi chi tiết sẽ được chốt sau nghiên cứu tính năng.
 
-**Trạng thái:** Giai đoạn nghiên cứu. Báo cáo tính năng (profile `full`) v1 ở `research/vlsit_research_report.md`, trạng thái `INCOMPLETE` (10/10 họ sản phẩm, 6/5 repo RTL mở, 1/10 paper peer-review). Chưa có đặc tả hay RTL.
+**Trạng thái:** Giai đoạn nghiên cứu. Báo cáo tính năng (profile `full`) v2 ở `research/vlsit_research_report_v2.md`, trạng thái `INCOMPLETE` (10/10 họ sản phẩm, 6/5 repo RTL mở, 1/10 paper peer-review). Chưa có đặc tả hay RTL.
 
 ## Cấu trúc thư mục
 

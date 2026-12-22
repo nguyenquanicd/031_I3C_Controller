@@ -1,0 +1,97 @@
+feature_id,source_id,status,locator,source_term,note
+F01,S01,required,§5.1 SDR Mode PDF p35; §5.1.2 Bus Communication PDF p42; §5.1.2.2 Address Header PDF p45; Table 3 PDF p37,"I3C Main Master; SDR; 7'h7E Address Header",Main Master must run SDR private and CCC transfers; T-bit replaces ACK on reads; Repeated START/STOP framing; v1.0 uses Master/Slave terms
+F02,S01,required,§5.1.2.1 Role of I3C Slave PDF p43; §5.1.2.3 SDR Data Words PDF p50,"I3C Slave; SDR Data Words",Every I3C Slave responds to SDR private transfers at its Dynamic Address
+F03,S01,required,§5.1.2.4 PDF p53; Table 56 PDF p122; Table 57 PDF p124,"Legacy I2C Device; Mixed Bus; Fm/Fm+",Master must handle legacy I2C (Fm 400 kHz / Fm+ 1 MHz) targets on a Mixed Bus using the legacy timing in Table 57; I2C devices must have 50 ns spike filter or tolerate full SCL rate
+F04,S01,optional,Table 3 PDF p37; Table 4 PDF p38; §5.1.4 PDF p63,"Static I2C Address",Static I2C Address is Optional for Slaves (Table 3); used by SETDASA/SETAASA; Slave behaves as I2C target until it gets a Dynamic Address
+F05,S01,required,§5.1.2.2.4 PDF p48; §5.1.3.1 Open Drain Pull-Up and High-Keeper PDF p61,"Open Drain / Push-Pull; High-Keeper",Arbitration header and ACK are open-drain; data push-pull; bus shall have High-Keepers on SDA and SCL (Master may provide them)
+F06,S01,required,Table 58 PDF p125; Table 59 PDF p126; Table 57 PDF p124,"I3C Open Drain / Push-Pull Timing Parameters",Spec mandates distinct OD; PP and legacy timing sets the Master must produce (tLOW_OD>=200 ns; OD tHIGH<=41 ns; PP tLOW/tHIGH>=24 ns; tCAS>=38.4 ns; tIDLE 200 us); register-level programmability is not defined
+F07,S01,required,Table 15 (ENTDAA Y) PDF p83; §5.1.4.2 PDF p64; §5.1.9.3.4 PDF p89,"ENTDAA; Provisional ID; BCR; DCR",ENTDAA marked Required for Masters and Slaves; 48-bit Provisional ID + BCR + DCR with address arbitration
+F08,S01,optional,Table 15 PDF p84-85; §5.1.9.3.10 PDF p93; §5.1.9.3.22 PDF p101,"SETDASA; SETAASA",SETDASA Required=N (optional); SETAASA Required='-' (not marked; treated optional); SETAASA listed in Preface 4.2 as an I3C v1.1 function pulled into Basic v1.0
+F09,S01,required,§5.1.9 PDF p79; Table 15 PDF p83-86,"CCC Required=Y",Required: ENEC/DISEC; ENTAS0; RSTDAA (bcast+direct); ENTDAA; SETMWL/SETMRL; GETMWL/GETMRL (if >=16-byte transfers); SETNEWDA; GETPID; GETBCR; GETDCR; GETSTATUS. GETMXDS conditional on BCR[0]
+F10,S01,required,§5.1.6 In-Band Interrupt PDF p70; Table 3 PDF p37,"In-Band Interrupt; Mandatory Data Byte",Master manages SDA arbitration for IBI (Table 3 Y); IBI generation optional for Slaves (BCR bit)
+F11,S01,required,§5.1.5 Hot-Join Mechanism PDF p68; Table 3 PDF p37,"Hot-Join",Main Master must be capable of DAA after Hot-Join (Table 3 Y); Hot-Join request is optional for Slaves; ENEC/DISEC ENHJ/DISHJ
+F12,S01,optional,§5.1.6.3 PDF p71; §5.1.7 Secondary Master Functions PDF p74; Table 15 GETACCMST/DEFSLVS PDF p83-85,"Secondary Master; Mastership Request; GETACCMST; DEFSLVS",Secondary Master is an optional role; GETACCMST and DEFSLVS Required=N; ENEC ENMR bit
+F13,S01,not-defined,Table 15 PDF p83-86 (no RSTACT),"(absent)",No Target Reset / RSTACT / reset pattern in Basic v1.0; first appears in Basic v1.1.1 §5.1.11
+F14,S01,not-defined,Table 15 PDF p83-86 (no SETGRPA),"(absent)",No Group Addressing in Basic v1.0; introduced in Basic v1.1.1 §5.1.4.4
+F15,S01,optional,Preface 4.1 PDF p16; §5.1.8 PDF p76; Table 15 GETMXDS PDF p86,"GETMXDS; Timing Control (not included)",GETMXDS conditional (required if BCR[0]=1); whole Timing Control (sync + async modes 0-3) and SETXTIME/GETXTIME are NOT in Basic v1.0
+F16,S01,not-in-basic,Preface 4.1 PDF p16; §5.2.2 PDF p115; Table 15 ENTHDR0 PDF p83,"HDR-DDR (not included)",HDR-DDR explicitly removed from Basic v1.0; section headings retained with 'not included' note
+F17,S01,not-in-basic,Preface 4.1 PDF p16; §5.2.3 PDF p116; Table 15 ENTHDR1/2 PDF p84,"HDR-TSP / HDR-TSL (not included)",Ternary modes explicitly removed from Basic v1.0
+F18,S01,not-defined,Table 15 ENTHDR3 PDF p84,"Enter HDR Mode 3 (undefined)",HDR-BT did not yet exist; ENTHDR3 is only a generic placeholder
+F19,S01,required,Table 15 note 3 PDF p86; §5.2.1 PDF p109; §5.2.1.3 PDF p112; Table 3 PDF p37,"HDR Exit Pattern; HDR Restart Pattern; HDR Tolerant",No HDR modes in Basic v1.0 but all devices must detect HDR Enter/Restart/Exit patterns; all Slaves need an HDR Exit Pattern Detector; Masters must generate the Exit Pattern for error recovery
+F20,S01,not-defined,§1.1 Scope PDF p18,"(implementation detail out of scope)",Command/response queues are implementation; scope excludes implementation details within a device
+F21,S01,not-defined,§1.1 Scope PDF p18,"(no HCI)",MIPI HCI is a separate specification; not referenced as a requirement
+F22,S01,not-defined,§1.1 Scope PDF p18,"(no TTI)",Target queue interface not defined
+F23,S01,required,Table 3 'Memory for Slaves' Addresses and Characteristics' PDF p37,"Retaining registers",Masters (incl. Secondary) must retain each Slave's address and characteristics; table format/hardware structure not defined
+F24,S01,not-defined,§1.1 Scope PDF p18,"(implementation)",FIFOs not defined (only SETMWL/SETMRL message-length limits)
+F25,S01,not-defined,§1.1 Scope PDF p18,"(implementation)",DMA not defined
+F26,S01,required,§5.1.10 PDF p102; Table 52 SDR Slave Error Types PDF p102; Table 53 SDR Master Error Types PDF p105; Annex B PDF p149,"Error Types S0-S6; M0-M2",v1.0 names errors S0-S6 (S6 optional) and M0-M2 (M1 optional) - later renamed TE/CE; interrupt/enable registers not defined
+F27,S01,required,§5.1.10.1.8 PDF p104; §5.1.10.2.4 PDF p107; §5.2.1.1 PDF p110,"Recovery Method; Error Detection and Escalation",Slave recovery via HDR Exit Pattern / STOP; Master escalation handling; optional recovery for S0/S1
+F28,S01,optional,Table 4 PDF p38; Table 57 tSPIKE PDF p124; Figure 45 PDF p140,"50 ns Spike Filter",50 ns spike filter is 'Not used / shall not be enabled' on an I3C bus at full speed; required only of legacy I2C devices (tSPIKE 0-50 ns)
+F29,S01,optional,§5.1.3.5 Activity States PDF p62; Table 15 ENTAS0-3 PDF p83-85,"Activity States; ENTASx",ENTAS0 required (Y1) others optional; Slaves may self-power-manage; no defined wake-up mechanism beyond IBI/Hot-Join
+F30,S01,not-defined,Table 15 PDF p83-86,"(absent)",Virtual targets not described in Basic v1.0
+F31,S01,not-defined,§1.1 Scope PDF p18,"(implementation)",Host/on-chip bus interface out of scope
+F32,S01,not-defined,(no match in text),"(absent)",No MCTP/OCP/firmware-recovery content in v1.0
+F01,S02,required,§5.1 PDF p47; §5.1.2 PDF p55; §5.1.2.2 PDF p62; Table 2 PDF p50,"Controller; SDR; 7'h7E",SDR controller transfers mandatory; terminology now Controller/Target
+F02,S02,required,§5.1.2.1 Role of I3C Target PDF p57; §5.1.2.3 PDF p69,"I3C Target; SDR Data Words",All Targets respond to SDR private transfers at Dynamic Address
+F03,S02,required,§5.1.2.4 PDF p75; Table 84 PDF p381; Table 85 PDF p383,"Legacy I2C; Mixed Bus",Legacy Fm/Fm+ I2C targets supported on Mixed Bus with Table 85 timing; §5.1.5.2 Legacy I2C buses and Hot-Join PDF p98
+F04,S02,optional,Table 2 PDF p50; Table 3 PDF p51; §5.1.2.1.1 PDF p58-59,"Static I2C Address",Static address optional/desirable; target acts as I2C target until DA assigned; must disable I2C spike filter after first 7'h7E header
+F05,S02,required,§5.1.2.2.4 PDF p67; §5.1.3.1 PDF p82; Table 82 note 7 PDF p379,"Open Drain / Push-Pull; High-Keeper",Bus shall have High-Keepers on SDA/SCL; controller may provide; weak keeper also needed during controller handoff
+F06,S02,required,Table 86 PDF p384; Table 87 PDF p386; Table 85 PDF p383,"Open Drain / Push-Pull Timing",Same key numbers as v1.0 plus tHIGH_INIT>=200 ns and tNEWCRLock; programmability not defined
+F07,S02,required,Table 16 ENTDAA R9 PDF p136; §5.1.4.2 PDF p87; §5.1.9.3.4 PDF p147,"ENTDAA; Provisioned ID",Primary Controller must do DAA; ENTDAA marked R9 for targets with exception (note 9) for static-address-only special buses
+F08,S02,optional,Table 16 SETDASA O/SETAASA O PDF p138-140; §5.1.9.3.10 PDF p156; §5.1.9.3.23 PDF p203,"SETDASA; SETAASA",Both Optional; only Primary Controller may use them (during Bus Initialization)
+F09,S02,required,§5.1.9 PDF p127; Table 16 PDF p136-142,"CCC R/C/O/N",R: ENEC/DISEC; RSTDAA bcast; SETMWL/SETMRL; GETMWL/GETMRL (R2 variable-limit targets); GETSTATUS; RSTACT; ENTDAA (R9). C: GETPID/BCR/DCR & SETNEWDA (if ENTDAA); GETMXDS (BCR[0]); GETCAPS (all v1.1+ targets); DEFTGTS/GETACCCR (secondary ctrl); group/ML/HDR/timing CCCs. O: SETDASA; SETAASA; SETBUSCON; ENTTM; SETBRGTGT; SETROUTE. N: ENTHDR1/2; D2DXFER. RSTDAA direct deprecated
+F10,S02,required,§5.1.6 PDF p100; §5.1.6.2.1 MDB PDF p102; §5.1.6.2.2 Pending Read Notification PDF p104; Table 2 PDF p50,"In-Band Interrupt; Mandatory Data Byte; Pending Read Notification",Controllers manage IBI arbitration; IBI optional for targets; adds Pending Read Notification
+F11,S02,required,§5.1.5 PDF p94; §5.1.5.3 Passive Hot-Join PDF p99; Table 2 PDF p50,"Hot-Join; Passive Hot-Join",Primary Controller must support Hot-Join DAA; Hot-Join optional for targets
+F12,S02,optional,§5.1.6.3 PDF p106; §5.1.7 PDF p107; §5.1.7.2 PDF p111; Table 16 GETACCCR/DEFTGTS PDF p136/140,"Secondary Controller; Controller Role Request; GETACCCR; DEFTGTS",Secondary Controller optional; CCCs conditional when secondary controllers exist; ENEC ENCR bit
+F13,S02,required,§5.1.11 Target Reset PDF p238; §5.1.11.3 PDF p240; §5.1.9.3.26 RSTACT PDF p207; Table 16 RSTACT R PDF p138/141,"Target Reset; RSTACT; Target Reset Pattern",RSTACT is Required (R) for all devices; controller emits Target Reset Pattern; targets react per configured action (peripheral or whole chip)
+F14,S02,optional,§5.1.4.4 PDF p92; §5.1.2.1.3 PDF p61; §5.1.9.3.27-29 PDF p211-214,"Group Address; SETGRPA; RSTGRPA; DEFGRPA",Optional; group CCCs conditional on supporting Group Addressing
+F15,S02,optional,Preface 4.1 PDF p20; §5.1.8 PDF p119; Table 14 PDF p121; §5.1.8.3.1 PDF p124; GETMXDS §5.1.9.3.18 PDF p172,"Async Mode 0; SETXTIME/GETXTIME; GETMXDS",Only Async Mode 0 in Basic; Synchronous and Async Modes 1-3 excluded; SETXTIME/GETXTIME conditional; GETMXDS conditional on BCR[0]
+F16,S02,optional,§5.2.2 PDF p273; Table 16 ENTHDR0 C3 PDF p137,"HDR-DDR; ENTHDR0",HDR-DDR included as optional; ENTHDR0 required only if target supports it
+F17,S02,not-in-basic,Preface 4.1 PDF p20; §5.2.3 PDF p318; Table 16 ENTHDR1/2 N3 PDF p137,"HDR-TSP/HDR-TSL",Explicitly not included
+F18,S02,optional,§5.2.4 PDF p319; Table 16 ENTHDR3 C3 PDF p137,"HDR-BT; ENTHDR3",HDR-BT (single/dual/quad lane) included as optional
+F19,S02,required,Table 16 note 3 PDF p142; §5.2.1.1 PDF p247; §5.2.1.1.3 PDF p249; Table 2 PDF p50,"HDR Exit Pattern; HDR Tolerant",All targets must recognise HDR entry and detect the Exit Pattern even if not HDR-capable; controllers generate Exit Pattern
+F20,S02,not-defined,§1.1 Scope PDF p22,"(implementation)",Not defined in the bus spec
+F21,S02,not-defined,§1.1 Scope PDF p22,"(no HCI)",HCI is a separate MIPI spec
+F22,S02,not-defined,§1.1 Scope PDF p22,"(no TTI)",Not defined
+F23,S02,required,Table 2 PDF p50,"Memory for Targets' Addresses and Characteristics",Controllers must retain target addresses/characteristics; format not defined
+F24,S02,not-defined,§1.1 Scope PDF p22,"(implementation)",Not defined
+F25,S02,not-defined,§1.1 Scope PDF p22,"(implementation)",Not defined
+F26,S02,required,§5.1.10 PDF p227; Table 59 SDR Target Error Types PDF p227; Table 60 SDR Controller Error Types PDF p233; Annex B PDF p411,"TE0-TE6; DBR; CE0-CE3",TE6/DBR and CE1 optional; others required; reporting registers not defined
+F27,S02,required,§5.1.10.1.9 PDF p232; §5.1.10.2.5-7 PDF p235-237; §5.1.11 PDF p238,"Recovery; Stuck SDA; Crash Recovery; Target Reset escalation",Adds stuck-SDA handling; controller recovery after crash; Target Reset escalation
+F28,S02,optional,Table 3 PDF p51; §5.1.2.1.1 PDF p59; Table 85 tSPIKE PDF p383; Figure 156 PDF p400,"50 ns Spike Filter",Target may have an I2C spike filter but shall disable it after first 7'h7E header (sent with open-drain timing); filter needed on legacy I2C devices only
+F29,S02,optional,§5.1.3.3 PDF p84; §5.1.11.5 Wake from Target Reset PDF p242,"Activity States; Wake from Target Reset",ENTASx (ENTAS0 conditional); Target Reset pattern usable to wake deepest sleep
+F30,S02,optional,§5.1.2.1.2 PDF p60; GETCAPS VTCAPS PDF p194-195,"Composite Devices and Virtual Targets; VTCAPS",Virtual targets allowed; one device presents several targets with separate configuration
+F31,S02,not-defined,§1.1 Scope PDF p22,"(implementation)",Not defined
+F32,S02,not-defined,IBI MDB table PDF p103; [MCTP01] PDF p33,"MCTP Packet (MDB value)",Only a reserved MDB value pointing to DMTF MCTP binding; no recovery protocol defined
+F01,S03,required,§4 Required Elements PDF p45; §4.3.2 PDF p55; Table 4 PDF p49,"Controller; SDR",SDR is Required Element block; restructured into Required Elements + Optional Features
+F02,S03,required,§4.3.2.1 PDF p56; Table 4 PDF p49,"Target; SDR",Required
+F03,S03,required,§4.3.2.4 PDF p71; Table 47 PDF p188; Table 48 PDF p189,"Legacy I2C Fm/Fm+",Basic supports legacy I2C Fm/Fm+ (PDF p188); Table 6 PDF p51 legacy device categories
+F04,S03,optional,Table 4 PDF p49; Table 5 PDF p50; §4.3.2.1.1 PDF p58,"Static I2C Address",Optional/desirable; controller shall emit first 7'h7E header with Fm/Fm+ timing so filtered I2C-mode targets see it
+F05,S03,required,§4.3.3.1 PDF p73; Table 46 note 7 PDF p186,"Open Drain / Push-Pull; High-Keeper",Unchanged requirement: bus shall have High-Keepers
+F06,S03,required,Table 49 PDF p190; Table 50 PDF p192; Table 48 PDF p189,"Open Drain / Push-Pull Timing",Same core numbers; tSCO max raised 12 -> 20 ns; programmability not defined
+F07,S03,required,Table 16 ENTDAA C9 PDF p104; §4.3.4 PDF p76; Table 4 PDF p49; Annex A PDF p441,"ENTDAA (Conditional)",Primary Controller must assign Dynamic Addresses; ENTDAA changed from Required to Conditional for targets (required if no static address or Hot-Join capable)
+F08,S03,optional,Table 16 PDF p105-107; §4.3.7.3.10 PDF p122,"SETDASA; SETAASA",Optional
+F09,S03,required,§4.3.7 PDF p96; Table 16 PDF p104-110,"CCC R/C/O/N",Same classification as v1.1.1 except ENTDAA now C9 and ENDXFER conditional on HDR-DDR support
+F10,S03,required,§4.3.6 PDF p89; §5.5 MDB PDF p229; Table 4 PDF p49,"In-Band Interrupt",Target now must respect MRL for IBI payload and end it with T=0 (Annex A)
+F11,S03,required,§4.3.5 PDF p84; §4.3.5.2 PDF p88; Table 4 PDF p49,"Hot-Join; Passive Hot-Join",Primary Controller required; target optional; passive Hot-Join clarified
+F12,S03,optional,§6.5 F004 Secondary Controller PDF p359; §4.3.6.3 PDF p94; §6.5.3.2 PDF p364,"Optional Feature F004 Secondary Controller",Moved to Optional Features (included in Basic: Yes)
+F13,S03,required,§4.3.9 Target Reset PDF p174; §4.3.9.3 PDF p176; Table 45 PDF p178; §4.3.7.3.23 RSTACT PDF p150,"Target Reset; RSTACT",RSTACT R; RSTACT direct-read default 0x80 = no action configured (new in v1.2)
+F14,S03,optional,§4.3.4.4 PDF p82; §4.3.7.3.24-26 PDF p155-158,"Group Address",Optional; reset of DA now also clears group addresses
+F15,S03,optional,Preface 4.1 PDF p16; §6.6 F005 Timing Control PDF p371; Table 97 PDF p378; §6.6.3.2.1 PDF p379; §4.3.7.3.18 GETMXDS PDF p136,"Timing Control: Yes (partial); Async Mode 0",Only Async Mode 0; sync and async 1-3 excluded
+F16,S03,optional,§6.2 F001 HDR-DDR PDF p257; Table 16 ENTHDR0 C3 PDF p105,"Optional Feature F001 HDR-DDR",Included in Basic: Yes
+F17,S03,not-in-basic,Preface 4.1 PDF p16; §6.3 F002 PDF p311; Table 16 PDF p105,"Optional Feature F002 HDR Ternary Modes",Included in Basic: No
+F18,S03,optional,§6.4 F003 HDR-BT PDF p313; Table 16 ENTHDR3 C3 PDF p105,"Optional Feature F003 HDR-BT",Included in Basic: Yes
+F19,S03,required,§4.3.10 HDR Pattern Tolerance PDF p181; §4.3.10.2.1 PDF p183; Table 16 note 3 PDF p110; Table 4 note 2 PDF p49,"HDR Pattern Tolerance; HDR Exit Pattern Detector",All targets need Exit Pattern detector; controllers generate it
+F20,S03,not-defined,§2.1 Scope and Purpose PDF p20,"(implementation)",Not defined
+F21,S03,not-defined,§2.1 Scope and Purpose PDF p20,"(no HCI)",Not defined
+F22,S03,not-defined,§2.1 Scope and Purpose PDF p20,"(no TTI)",Not defined
+F23,S03,required,Table 4 PDF p49,"Memory for Targets' Addresses and Characteristics",Required for controller roles; format not defined
+F24,S03,not-defined,§2.1 Scope and Purpose PDF p20,"(implementation)",Not defined
+F25,S03,not-defined,§2.1 Scope and Purpose PDF p20,"(implementation)",Not defined
+F26,S03,required,§4.3.8 PDF p164; Table 43 PDF p164; Table 44 PDF p169; Annex D PDF p453,"TE0-TE6; DBR; CE0-CE3",TE6/DBR/CE1 optional
+F27,S03,required,§4.3.8.2.6-7 PDF p172-173; §4.3.9 PDF p174,"Recovery; Stuck SDA; Crash recovery",Same as v1.1.1
+F28,S03,optional,Table 5 PDF p50; Table 6 PDF p51; §4.3.2.1.1 PDF p58; Figure 90 PDF p207,"50 ns Spike Filter",Target may have filter for I2C use but shall disable it after first I3C header; new rule for I2C-mode targets (Annex A)
+F29,S03,optional,§4.3.3.3 PDF p75; §4.3.9 PDF p174,"Activity States; Target Reset wake",Same as v1.1.1
+F30,S03,optional,§4.3.2.1.2 PDF p59; §5.4.5 VTCAPS PDF p226,"Virtual Targets; VTCAPS",Optional
+F31,S03,not-defined,§2.1 Scope and Purpose PDF p20,"(implementation)",Not defined
+F32,S03,not-defined,§5.5 MDB PDF p230; Table 57 SETBUSCON context PDF p213; [MCTP01] PDF p31,"MCTP Packet MDB; SETBUSCON MCTP context",Only hooks for DMTF MCTP; no recovery protocol
