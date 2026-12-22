@@ -1,0 +1,161 @@
+feature_id,source_id,status,locator,source_term,note
+F01,D01,present,p.2374 s54.2; p.2445-2446 s54.15.1 I3C_CR MTYPE=0010,I3C SDR read/write private messages,Controller frames with optional arbitrable 7E header (NOARBH) and Sr/P per MEND; RM0481 printed page = PDF index - 1
+F02,D01,present,p.2374 s54.2; p.2384 s54.7.1,I3C SDR-only target,Private read/write completion reported by FCF as target
+F03,D01,present,p.2377 Table 595 row Legacy I2C message; p.2375,Legacy I2C read/write messages in Sm/Fm/Fm+,Controller I2C timing via I3C_TIMINGR0 tDIG_H_MIXED/tDIG_L
+F04,D01,present,p.2374 s54.2; p.2384 s54.7.1; p.2479 s54.15.21 I3C_I2CCFGR,7-bit I2C static address,Target answers legacy I2C on Sm/Fm/Fm+ subset (no clock stretching / 10-bit / general call); auto-detects I3C header
+F05,D01,present,p.2378 s54.2.2; p.2389 Controller initialization; p.2452 I3C_CFGR.HKSDAEN,High-keeper enable on SDA line,SDA mixes push-pull and open-drain phases; controller high-keeper uses weak pull-up on T bit; pins configured AF no pull (p.2380)
+F06,D01,present,p.2389 Controller initialization; p.2480+ s54.15.22-24 I3C_TIMINGR0/1/2,SCL high/low period; bus free; bus available/idle; clock stall,Separate I3C OD/PP and legacy I2C SCL high/low; tCAS/tBUF; tAVAL/tIDLE; per-phase stall enable up to 100 us+
+F07,D01,present,p.2377 Table 595 Dynamic address assignment; p.2405 Table 604 ENTDAA,broadcast ENTDAA,Controller and target; controller single-retry on DAA NACK (p.2442)
+F08,D01,present,p.2377 Table 595; p.2406 Table 604 SETDASA,SETAASA and direct SETDASA,Both roles
+F09,D01,present,p.2405-2408 s54.9.1 Table 604,List of supported I3C CCCs as controller/target,Broadcast and direct CCC incl. ENEC/DISEC/RSTDAA/SETMWL/SETMRL/GETMWL/GETMRL/GETPID/GETBCR/GETDCR/GETSTATUS/GETCAPS; target auto-answers GET CCCs from registers
+F10,D01,present,p.2375 s54.2; p.2378-2379 s54.2.2; p.2387 Fig 723 (IBIACK/IBIDEN),In-band interrupts with programmable IBI payload (up to 4 bytes) and pending read notification,Both roles; payload via I3C_IBIDR
+F11,D01,present,p.2375 s54.2; p.2387 Fig 723 HJACK,Hot-join mechanism,Controller acknowledges per HJACK; target can issue hot-join request
+F12,D01,present,p.2375 s54.2; p.2389 tNEWCRLock; p.2407 Table 604 GETACCCR/DEFTGTS,Bus control request with recovery flow support and hand-off delay,Primary/secondary controller; CE3 failed hand-off reported (p.2441)
+F13,D01,present,p.2382 s54.6.1; p.2408 Table 604 RSTACT; p.2446 I3C_CR MTYPE header + RSTPTRN,Target reset (RSTACT CCC and reset pattern),Controller emits reset pattern; target flags RSTF and RSTACT[1:0]
+F14,D01,present,p.2377 Table 595 Grouped addressing; p.2408 Table 604 SETGRPA/RSTGRPA,Grouped addressing,Controller side only (can issue SETGRPA/RSTGRPA); target column marked not supported
+F15,D01,present,p.2377 Table 595 Synchronous / Asynchronous timing control 0; p.2379 GETMXDS; p.2407 Table 604,Synchronous timing control; GETMXDS,Controller issues SETXTIME/GETXTIME; target returns GETMXDS from I3C_GETMXDSR; async modes 1-3 not supported
+F16,D01,absent,p.2377 Table 595 HDR DDR message,HDR DDR message,Marked not supported in both roles; SDR-only peripheral
+F17,D01,absent,p.2377 Table 595 HDR-TSL/TSP,HDR-TSL/TSP,Not supported
+F18,D01,absent,p.2377 Table 595 HDR-BT,HDR-BT,Not supported
+F19,D01,present,p.2375 s54.2 Frame-level management / HDR exit pattern detection; p.2453 I3C_CFGR.EXITPTRN,HDR exit pattern generation (controller) / detection (target),Used for error escalation without HDR support
+F20,D01,present,p.2375 s54.2 Queued control/status transfers; p.2380 Table 597; p.2390,Control FIFO (C-FIFO) / status FIFO (S-FIFO),32-bit control words (MEND/MTYPE/ADD/RNW/DCNT) queued per frame; status words in S-FIFO; 2-word depth
+F21,D01,not-reported,p.2445 s54.15 I3C registers,I3C_CR / I3C_CFGR (vendor map),No HCI claim; proprietary register map
+F22,D01,not-reported,p.2445 s54.15.1 (target uses register mode),register mode,As target C-FIFO disabled; no descriptor queue interface
+F23,D01,present,p.2389; p.2475 s54.15.18 I3C_DEVRx (x=1..4),I3C device x characteristics register,"Per-target DA, IBIACK, IBIDEN, CRACK, SUSP; only 4 entries; no PID/DCR table"
+F24,D01,present,p.2375; p.2380 Table 597; p.2389 TXTHRES/RXTHRES,TX-FIFO / RX-FIFO byte/word threshold,8-byte data FIFOs; threshold selects byte or word granularity only
+F25,D01,present,p.2381 Fig 722; p.2382 Table 600,i3c_rx_dma / i3c_tx_dma / i3c_tc_dma / i3c_rs_dma,One DMA request per FIFO (RX/TX/C/S)
+F26,D01,present,p.2445 s54.14; p.2461 s54.15.11 I3C_SER; p.2464 I3C_EVR,Error type identification (PERR/CODERR/DERR/ANACK/DNACK/COVR/DOVR/STALL),Separate error and event interrupt lines (i3c_err_it/i3c_evt_it)
+F27,D01,present,p.2440-2443 s54.12 Table 605/606,CEx (x=0..3) / TEx (x=0..6) error management,"Documented hardware actions incl. HDR exit, single retry, SCL stop recovery (MTYPE=0000)"
+F28,D01,present,p.2374 s54.2; p.2479 I3C_I2CCFGR.ANFON,optional 50 ns analog spike filter,Target-on-I2C only; auto-disabled on first I3C header
+F29,D01,present,p.2380 s54.3.2; p.2443-2444 Table 607,Clock request / automatic clock gating,Kernel/APB clock-request outputs and self clock gating; explicitly cannot wake up from Stop mode (Ch.54 instance)
+F30,D01,not-reported,p.2479 I3C_I2CCFGR,single SA[6:0],One static and one dynamic address only
+F31,D01,present,p.2375 s54.2; p.2381 Fig 722,APB slave port,32-bit APB
+F32,D01,not-reported,s54 (whole chapter),-,No recovery protocol mentioned
+F01,D03,n/a-role,p.22 s5.2.1,MIPI I3C SDR only slave interface,Target-only sensor
+F02,D03,present,p.22 s5.2.1,Private read and write; Multiple read and write,I3C v1.0 SDR slave
+F03,D03,n/a-role,p.22 s5.2.1,slave interface,Controller-only feature
+F04,D03,present,p.24 s5.3 Fig 13; p.23 Table 15 SETDASA,I2C/MIPI I3C coexistence; static address 0x6B/0x6A,I2C slave active until dynamic address assigned (INT1 strap selects I2C+I3C or I3C-only)
+F05,D03,not-reported,p.11 Table 3 VIH/VIL/VOH,Digital I/O levels,No open-drain/push-pull or high-keeper description
+F06,D03,n/a-role,-,-,Controller-only feature
+F07,D03,present,p.23 Table 15 ENTDAA,DAA procedure,Address assignment must use Fm+ timing when I2C also active (p.24 note)
+F08,D03,present,p.23 Table 15 SETDASA,Assign dynamic address using static address,SETAASA not listed
+F09,D03,present,p.23 s5.2.2 Table 15,MIPI I3C CCC commands,ENEC/DISEC/ENTASx/RSTDAA/SETMWL/SETMRL/SETNEWDA/GETMWL/GETMRL/GETPID/GETBCR/GETDCR/GETSTATUS
+F10,D03,present,p.22 s5.2.1; p.47 INT1_CTRL; p.81 s9.51 I3C_BUS_AVB,In-band interrupt request,Sensor events routed to IBI; bus-available time selectable 2 us..25 ms
+F11,D03,not-reported,p.22-24 s5.2-5.3,-,Hot-Join not listed
+F12,D03,not-reported,p.22-24,-,No controller capability
+F13,D03,not-reported,p.23 Table 15,-,RSTACT not in CCC list (v1.0 device)
+F14,D03,not-reported,p.23 Table 15,-,No group CCCs
+F15,D03,present,p.23 Table 15 SETXTIME/GETXTIME/GETMXDS,Timing information exchange; Return max data speed,-
+F16,D03,absent,p.22 s5.2.1,SDR only slave interface,SDR only stated explicitly
+F17,D03,absent,p.22 s5.2.1,SDR only,-
+F18,D03,absent,p.22 s5.2.1,SDR only,-
+F19,D03,not-reported,p.22-24,-,HDR exit detection not described
+F20,D03,n/a-role,-,-,Controller-only feature
+F21,D03,n/a-role,-,-,Controller-only feature
+F22,D03,not-reported,-,-,Device not an IP block; no queue interface
+F23,D03,n/a-role,-,-,Controller-only feature
+F24,D03,ambiguous,p.47 INT1_CTRL INT1_FIFO_TH,FIFO threshold,Sensor-data FIFO with threshold; not an I3C bus data FIFO
+F25,D03,not-reported,-,-,-
+F26,D03,ambiguous,p.22 s5.2.1,Error detection and recovery methods (S0-S6),Errors detected on bus but no host-visible error reporting described
+F27,D03,present,p.22 s5.2.1; p.24 Fig 13/14,Error detection and recovery methods (S0-S6),v1.0 naming S0-S6 (= TE0-TE6)
+F28,D03,present,p.24 s5.3,antispike filters on SDA and SCL,I2C filters disabled once the I3C dynamic address is assigned
+F29,D03,not-reported,-,Wake-up (motion event),"Wake-up refers to accelerometer motion detection, not bus wake"
+F30,D03,not-reported,-,-,-
+F31,D03,not-reported,-,SPI / I2C / MIPI I3C primary interface,Discrete device; no on-chip bus
+F32,D03,not-reported,-,-,-
+F01,D04,present,p.3070 s50.3; p.3083 Fig 50.5-10,I3C private write/read; Support for I3C Main Master Mode,Broadcast 7E header optional (I3C_MST_BA_INCLUDE)
+F02,D04,ambiguous,p.916 Table 9.3-2 I3C Slave Controller; p.996 GPIO matrix i3c_slv_*,I3C Slave Controller,Slave block in memory map and pin matrix but no functional chapter in TRM v1.0
+F03,D04,present,p.3070 s50.3; p.3095 s50.7.6,Legacy I2C messaging with some limitations,FM/FM+ only; no clock stretching / 10-bit / HS
+F04,D04,not-reported,p.916,-,Slave block undocumented
+F05,D04,present,p.3070 s50.3; p.3071 Fig 50.4-1 scl/sda_pullup_en,Two-wire serial interface using open-drain and push-pull,Pull-up enable outputs per line; high-keeper not reported
+F06,D04,present,p.3084-3086 s50.5.8; p.3088 s50.7.1,I3C Open Drain / Push-Pull Timing Register; BUS_FREE_TIME,"Separate OD/PP high/low, FM/FM+ periods, SDR1-4 extended low periods, START/STOP/bus-free"
+F07,D04,present,p.3081 s50.5.7.1; p.3077 s50.5.2.5 DCT,ENTDAA Procedure,Up to 12 targets per DAT/DCT
+F08,D04,present,p.3081 s50.5.7.1 SETDASA Procedure,SETDASA,SETAASA not mentioned
+F09,D04,present,p.3081 s50.5.7.2; p.3091-3093 s50.7.3-50.7.4,CCC Transfer (Broadcast/Direct),Generic CCC via command descriptor CMD/CP fields; no per-CCC list
+F10,D04,present,p.3084 s50.5.7.5; p.3075-3076 IBI Status Descriptor,In-band Interrupt (IBI) Handling; Slave Interrupt Request (SIR),Per-target ACK/NACK and payload vectors (mod-32 mapping); auto DISEC option
+F11,D04,not-reported,s50 (whole chapter),-,Hot-join not mentioned
+F12,D04,not-reported,p.3070 s50.3,Main Master Mode,Only main master documented
+F13,D04,not-reported,-,-,-
+F14,D04,not-reported,-,-,-
+F15,D04,not-reported,-,-,-
+F16,D04,absent,p.3070 s50.2; p.3080 s50.5.7,supports SDR mode only,-
+F17,D04,absent,p.3070 s50.2,SDR mode only,-
+F18,D04,absent,p.3070 s50.2,SDR mode only,-
+F19,D04,not-reported,-,-,No HDR exit pattern mentioned
+F20,D04,present,p.3073-3075 s50.5.2.1-50.5.2.2,Command Descriptor / Response Descriptor,64-bit command descriptors (TID/ROC/TOC/DEV_INDX) to Command Buffer; responses with ERR_STS; 16-entry command buffer (CMD_BUF_EMPTY_CNT reset 0x10 p.3115)
+F21,D04,not-reported,s50.9 Register Summary p.3097,I3C_MST_* registers,Descriptor model resembles HCI but no HCI claim; vendor register map
+F22,D04,not-reported,-,-,Slave block undocumented
+F23,D04,present,p.3076-3079 s50.5.2.4-50.5.4,Device Address Table (DAT) / Device Characteristics Table (DCT),Shared 60x32-bit RAM: 12 DAT entries + 48-word DCT
+F24,D04,present,p.3079 s50.5.5; p.3087 Table 50.6-1; p.3107 BUFFER_THLD_CTRL,TX/RX Data Buffer thresholds,32x32-bit TX and RX FIFOs; thresholds for cmd/resp/IBI/TX/RX buffers
+F25,D04,present,p.3080 s50.5.6,DMA Mode (AHB GDMA),Data only; commands/status not DMA'd
+F26,D04,present,p.3086-3087 Table 50.6-1; p.3075 ERR_STS,Internal Interrupt Sources; Error Type,"Overflow, NACK, broadcast NACK, length mismatch, I2C write NACK"
+F27,D04,ambiguous,p.3076 DNRC; p.3084 IBI_RSTART_TRANS_EN; p.3105 RESET_CTRL_REG,Device NACK Retry Count; buffer resets,Retry and soft resets only; no CE0-CE3 or HDR-exit recovery documented
+F28,D04,not-reported,p.3070 s50.2,spike filters (on legacy I2C devices),"Spike filter refers to external I2C devices, not the controller"
+F29,D04,ambiguous,p.3103 I3C_MST_REG_CLK_EN,force on register clock,Implies register clock gating; no wake-up described
+F30,D04,not-reported,-,-,-
+F31,D04,present,p.3071 Fig 50.4-1,APB Slave Bus Interface,APB with async bridge to core clock
+F32,D04,not-reported,-,-,-
+F01,D05,present,p.927 Table 27.2; p.1065 Fig 27.51,SDR private message (Master),Broadcast address inclusion selectable (BCTL.INCBA p.930)
+F02,D05,present,p.927 Table 27.2,Slave mode; Normal FIFO buffer transfer,Same block operates as slave
+F03,D05,present,p.927 Table 27.2 Legacy I2C message,Legacy I2C message Fm/Fm+,Also full I2C master/slave protocol mode (PRTS.PRTMD p.929)
+F04,D05,present,p.926 Table 27.1; p.999 s27.2.64 SDATBASn,Slave address (static address),I2C slave with up to 3 static addresses; SETDASA/SETAASA from static
+F05,D05,present,p.944 s27.2.15 STDBR; p.949 SCOC; p.940 Fm+ slope control,Standard Bit Rate Open-Drain / Push-Pull,Separate OD/PP periods; external pull-up stated; high-keeper not reported
+F06,D05,present,p.944 STDBR; EXTBR p.946; p.1124 init flow BFRECDT/BAVLCDT,Standard/Extended Bit Rate; bus free/available condition,OD and PP high/low separately programmable; DSBRPO doubles OD period
+F07,D05,present,p.1021 Address Assignment Command; p.1078-1079 ENTDAA slave flow,ADDR_ASSGN_CMD; ENTDAA,Both roles
+F08,D05,present,p.1000 SETAASA note; p.1020; p.1079-1080 Table 27.11,SETDASA / SETAASA,SETAASA via Immediate Transfer command
+F09,D05,present,p.1079-1080 Table 27.11; p.1099 s27.3.2.3.12,Common command code operation,"v1.0 CCC set (DEFSLVS, GETACCMST); vendor GET CCCs not supported"
+F10,D05,present,p.927 Table 27.2 Slave interrupt request; p.997 DATBASm DVSIRRJ; p.964 IBIDSSZ,Slave interrupt request; IBI Status Queue,Both roles; IBI payload segments up to 252 bytes
+F11,D05,ambiguous,p.1124 init flowchart BCTL.HJACKCTL; p.930 BCTL,HJACKCTL,Only a flowchart step; HJACKCTL not defined in BCTL register description
+F12,D05,present,p.927 Table 27.2 Master ship request; p.935 GETACCMST,Mastership request (secondary master only),Main and secondary master roles
+F13,D05,not-reported,p.1079-1080 Table 27.11,-,No RSTACT (v1.0 CCC set)
+F14,D05,not-reported,-,-,-
+F15,D05,present,p.927 Table 27.2 Timing control; p.1013 SETXTIME; p.1002 GETMXDS,Synchronous basic mode; Async mode 0/1,Async modes 2/3 unsupported (p.1013); capability bits p.1011
+F16,D05,not-reported,p.927 Table 27.2,SDR (I3C single data rate) mode,Only SDR listed; no explicit HDR-DDR statement
+F17,D05,ambiguous,p.929 Fig 27.1 Ternary gen,Ternary gen,Ternary block in diagram; no HDR-TSP/TSL mode documented
+F18,D05,not-reported,-,-,-
+F19,D05,present,p.969 BST.HDREXDF; p.1100 Table 27.14 M2; p.1105,HDR Exit Pattern Detection / issuance,Slave detects; master issues HDR exit on broadcast NACK
+F20,D05,present,p.927 Table 27.2; p.1020-1029 command descriptors; p.965 queue sizes,Command Queue / Response Queue (Normal and High priority),Normal command/response queues size 4; high-priority queues size 2
+F21,D05,ambiguous,p.930 PRTS.PRTMD; p.962 HCI auto-read,I3C FIFO buffer transfer (Equivalent to HCI),Claims HCI-equivalent transfer model; register names vendor-specific
+F22,D05,present,p.927 Table 27.2 Slave Normal FIFO buffer transfer; p.1079 Receive Status Descriptor,Receive Status Queue,Slave-side descriptor queues (size 2)
+F23,D05,present,p.997 s27.2.62 DATBASm (m=0..7); p.938 s27.2.10 DVCT,Device Address Table / Device Characteristic Table,8 DAT entries plus extended entry
+F24,D05,present,p.965 NQTHCTL/NTBTHCTL0,Queue/Buffer Threshold,Programmable thresholds up to 16 DWORDs
+F25,D05,present,p.979 (DMAC/DTC access completion),DMAC/DTC,"TX/RX data, command, IBI status and receive status"
+F26,D05,present,p.927 Table 27.2 Interrupt source / Error detection; p.969-974 BST/BSTE/BIE,CRC/Parity/Frame/Address header error; timeout,"Per-source status, enable and force bits"
+F27,D05,present,p.1100 Tables 27.13/27.14; p.930 BCTL.ABT/RSM; p.1101 timeout,"SDR Error Detection and Recovery (S0-S6, M0-M2); Abort; Resume",Halt state on error with software resume
+F28,D05,present,p.950 INCTL.DNFS; p.1795 Table 44.28 tSP,Digital Noise Filter; spike pulse removal,1-16 stage digital filter; analog filter in I2C mode (p.926)
+F29,D05,present,p.952 s27.2.23 WUCTL; p.927-928 Table 27.2 Wake-up source,Wake-Up function,Some WUCTL bits noted as I2C-mode only
+F30,D05,ambiguous,p.999 SDATBASn (n=0..2),Slave Device Address Table,3 slave address slots but dynamic address only in SDATBAS0
+F31,D05,present,p.929 Fig 27.1,APB Bus,-
+F32,D05,not-reported,-,-,-
+F01,D07,present,p.11 s1.4; p.18 s2.6.1,I2C-like SDR messaging; I3C Private Write/Read,Optional 7E header skip (i3c_priv_rw_no_7e p.50)
+F02,D07,present,p.14 Fig 2.2; p.48 s5,Secondary Controller Capable (includes I3C target functionality),Target registers defined in separate Target IP guide (FPGA-IPUG-02227)
+F03,D07,present,p.24-26 s2.7; p.40 s2.11,Legacy I2C device coexist; Mixed Bus Mode,i2c_mode_allowed and dynamic I3C-I2C clock switching
+F04,D07,ambiguous,p.43 Table 3.2 Static Address Enable,Static Address,Static address configurable for target side; I2C-mode response not described
+F05,D07,present,p.42 Open Drain Pulse Width; p.51-52 s5.5; p.46 ext_io_*_spu_n/wpu_n,Pull Up Resistor Disable (strong/weak),Push-pull SDR up to 12.5 MHz; strong/weak pull-up control per line
+F06,D07,present,p.49-51 s5.1/5.3/5.4,sys_clk_div; od_timer; i2c_clkdiv,"SCL pulse width, OD extension and I2C divider; no separate bus-free/available registers"
+F07,D07,present,p.21 s2.6.5; p.50 en_daa_uid_in_rxfifo,Enter Dynamic Address Assignment (DAA) CCC,PID/BCR/DCR optionally stored in Rx FIFO
+F08,D07,present,p.24 Table 2.12,SETAASA; SETDASA,Generic CCC framing by user packets
+F09,D07,present,p.23-24 s2.6.9 Table 2.12,I3C Controller IP Core Supported CCCs,"Required/optional/conditional CCCs incl. GETSTATUS, GETCAPS, RSTACT"
+F10,D07,present,p.38 s2.9; p.50 ibi_auto_resp,In-Band Interrupt (IBI) Handling,IBI read count/response registers; SCL held during ACK awaiting SW
+F11,D07,present,p.11 s1.4; p.38 s2.9,Hot-Join support,Same flow as IBI
+F12,D07,present,p.40 s2.10; p.54 s5.11,Controller to Controller Handoff; Secondary Controller Timeout,GETACCCR handoff with CE3 timeout
+F13,D07,present,p.24 Table 2.12 RSTACT; p.46 sc_rst_o,RSTACT; Full Chip Reset by Target Reset escalation,sc_rst_o only when secondary-controller capable
+F14,D07,not-reported,p.23-24 Table 2.12,-,No SETGRPA/RSTGRPA
+F15,D07,present,p.43 Table 3.2 Maximum Data Speed Limitation; p.24 Table 2.12,GETMXDS; SETXTIME/GETXTIME,Timing control other than async mode 0 explicitly unsupported (p.11)
+F16,D07,present,p.11 s1.4; p.27-28 s2.8; p.52 s5.6,HDR-DDR mode support,Optional (Data Rate Mode attribute)
+F17,D07,absent,p.11 s1.4,HDR-TSL / HDR-TSP,Listed as not supported
+F18,D07,absent,p.11 s1.4,HDR-BT,Listed as not supported
+F19,D07,present,p.27 s2.8,HDR Restart Pattern; HDR Exit Pattern,Generated in HDR-DDR framing
+F20,D07,ambiguous,p.16-17 s2.5 Table 2.2,User Packet Frame Structure,Command+data packets pushed to Tx FIFO; read data to Rx FIFO; no response queue
+F21,D07,not-reported,p.48-49 Table 5.2,-,Vendor 8-bit register map
+F22,D07,not-reported,p.48,-,Target interface in separate document
+F23,D07,not-reported,p.48-49 Table 5.2,-,No device table; PID/BCR/DCR optionally to Rx FIFO
+F24,D07,ambiguous,p.41 Table 3.1 FIFO Depth; p.56 tx_fifo_full/rx_fifo_not_empty,Configurable receive and transmit FIFO,"Depth 64-1024; only full/not-empty status, no programmable thresholds"
+F25,D07,not-reported,p.47 Direct FIFO Interface,Direct FIFO Interface,"Valid/ready streaming port, not a DMA request interface"
+F26,D07,present,p.56-61 s5.16-5.27,Interrupt Status 0/1/2 with Set/Enable,"NAK, early termination, HDR parity/CRC/framing errors, handoff timeout"
+F27,D07,present,p.40 s2.10 CE3; p.53 s5.7 Soft Reset; p.17 Table 2.2,Error Type CE3; soft reset,"Limited: handoff failure, NAK handling, reset/FIFO cleanup on HDR errors"
+F28,D07,not-reported,-,-,-
+F29,D07,not-reported,-,-,-
+F30,D07,not-reported,-,-,-
+F31,D07,present,p.10 Table 1.1; p.16 s2.4,"LMMI, APB, AHB-Lite",8-bit data on 32-bit APB/AHB-L; AHB burst type 0 only
+F32,D07,not-reported,-,-,-

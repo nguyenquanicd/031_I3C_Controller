@@ -1,3 +1,6 @@
 # Third-party documents kept locally for research only (not redistributed, rule R-018).
 # The manifest records each file's URL and SHA-256 so the set can be re-acquired.
 /research/vlsit_sources/
+
+# Papers supplied by the user under their own access; copies are registered in vlsit_sources/ (not redistributed).
+/research/user_papers/

@@ -1,0 +1,193 @@
+feature_id,source_id,status,locator,source_term,note
+F01,R01,present,R01@9268761:src/ctrl/flow_active.sv:1068,"I3CBcastHeader / fmt_byte_o = {7'h7E,0}","Active-controller flow FSM (flow_active.sv:168-188) issues I3C write/read with 7E header, Sr and P via i3c_controller_fsm.sv:65-74"
+F02,R01,present,R01@9268761:src/ctrl/i3c_target_fsm.sv:180,RxPWriteData / TxPReadData / TxPReadTbitEnd,Target FSM handles SDR private write/read at dynamic address
+F03,R01,present,R01@9268761:src/ctrl/flow_active.sv:172,I2CWriteImmediate / I2CRead,"Separate i2c_controller_fsm.sv; t_hd_sta_i2c / t_bus_free_i2c timing inputs (controller_active.sv:133,152)"
+F04,R01,present,R01@9268761:src/ctrl/controller_standby_i2c.sv:3,controller_standby_i2c / i2c_target_fsm,I2C target mode at STBY_CR_DEVICE_ADDR.STATIC_ADDR (configuration.sv:234)
+F05,R01,present,R01@9268761:src/ctrl/controller.sv:420,sel_od_pp_o,SDA OD/PP select and sda_oe muxed per role to PHY (phy/i3c_phy.sv:28; phy/buf_pp.sv:20 sim-only pull-up/pull-down model); no high-keeper control found
+F06,R01,present,R01@9268761:src/ctrl/controller_active.sv:126,t_hd_dat_i / t_r_i / t_hd_sta_i / t_bus_free_i,Timing CSRs feed bus_scl_flow.sv:42 (tlow+t_r); doc/source/timing_csr.md
+F07,R01,present,R01@9268761:src/ctrl/flow_active.sv:1298,DynamicAddrAssignment,Controller ENTDAA with DAT/DCT; target side ccc_entdaa.sv:25 with 48-bit PID arbitration
+F08,R01,present,R01@9268761:src/ctrl/ccc.sv:218,set_dasa_o / set_aasa_o,Target decodes SETDASA/SETAASA; known limitation: accepts them even when DA already set (doc/source/known_limitations.md)
+F09,R01,present,R01@9268761:src/ctrl/ccc.sv:14,CCC FSM (ENEC/DISEC/RSTDAA/SETMWL/SETMRL/GETPID/GETBCR/GETDCR/GETSTATUS/GETCAPS/RSTACT),"Controller issues DirectCCC/BroadcastCCC (flow_active.sv:1054,1213); doc/source/ccc.md"
+F10,R01,present,R01@9268761:src/ctrl/i3c_target_fsm.sv:232,IbiDriveAddr / IbiReadAck / IbiSendData,Target IBI with MDB via TTI IBI queue; controller IBI with reverse DAT lookup and IBI queue (flow_active.sv:67; descriptor_ibi.sv)
+F11,R01,absent,R01@9268761:src/ctrl/i3c_target_fsm.sv:221,DoHotJoin,Comment states state is not implemented and not reachable; no controller-side 7'h02 handling found in flow_active.sv
+F12,R01,ambiguous,R01@9268761:src/ctrl/controller_standby_i3c.sv:286,get_acccr = 1'b0,README claims Active and Secondary Controller modes and ENEC/DISEC CRR bits exist (ccc.sv:165) but GETACCCR is tied off and no role-handoff logic found; mode is static per configuration.sv:191
+F13,R01,present,R01@9268761:src/ctrl/target_reset_detector.sv:9,target_reset_detector / RSTACT,"14-transition reset pattern detection (line 42) plus RSTACT CCC peripheral/escalated reset (ccc.sv:227,288-291)"
+F14,R01,absent,R01@9268761:doc/source/ccc.md:27,"DEFGRPA / RSTGRPA not supported, NACKed","Code lists SETGRPA/RSTGRPA byte counts (ccc.sv:21,43) but documentation states group address not supported"
+F15,R01,absent,R01@9268761:src/ctrl/controller_standby_i3c.sv:287,get_mxds = 1'b0,GETMXDS input tied off (NACK); SETXTIME only parsed for byte count (ccc.sv:31)
+F16,R01,absent,R01@9268761:src/ctrl/ccc.sv:69,D2DXFER; HDR is not yet supported,doc/source/ccc.md: ENTHDRx enters HDR wait state but HDR data transfer is not supported
+F17,R01,absent,R01@9268761:src/ctrl/ccc.sv:69,HDR is not yet supported,No ternary logic in src/
+F18,R01,absent,R01@9268761:src/ctrl/ccc.sv:69,HDR is not yet supported,No HDR-BT logic in src/
+F19,R01,present,R01@9268761:src/ctrl/flow_active.sv:1072,fmt_flag_hdr_exit_o (CE2 recovery),Controller emits HDR exit pattern; target detects it (bus_monitor.sv:28 hdr_exit_state_o; controller_standby_i3c.sv:241)
+F20,R01,present,R01@9268761:src/hci/hci.sv:3,hci (command / response / TX / RX / IBI queues),Queue depths 64 each (src/i3c_defines.svh:8-12); PIO mode only
+F21,R01,present,R01@9268761:src/rdl/registers.rdl:11,"addrmap I3CCSR (PIO, DAT, DCT offsets)",MIPI HCI 1.2 register map generated from SystemRDL
+F22,R01,present,R01@9268761:src/hci/tti.sv:4,"tti (TX/RX descriptor + data queues, IBI queue)",TTI extended capability; doc/source/ext_cap.md
+F23,R01,present,R01@9268761:src/hci/dxt.sv:3,dxt (DAT/DCT),DAT_DEPTH 32 / DCT_DEPTH 32 (i3c_defines.svh:14-15)
+F24,R01,present,R01@9268761:src/hci/queues.sv:31,*_thld_trig_o / QUEUE_THLD_CTRL,Programmable queue thresholds and trigger status (hci.sv:195; tti.sv:155)
+F25,R01,absent,R01@9268761:src/ctrl/configuration.sv:156,we only support PIO Mode,No DMA handshake ports in i3c_wrapper.sv
+F26,R01,present,R01@9268761:src/ctrl/ccc.sv:105,te0_err..te5_err,interrupt.sv:4 per-source interrupt; TCRI error status codes in response descriptors (doc/source/controller_overview.md); doc/source/error_handling.md
+F27,R01,present,R01@9268761:src/ctrl/flow_active.sv:1072,CE2 recovery / in_hdr_err_mode,TE0/TE1 enter HDR-error mode until exit pattern (ccc.sv:215); doc/source/error_handling.md section Error Recovery Mechanisms
+F28,R01,not-reported,R01@9268761:src/phy/i3c_phy.sv:29,caliptra_prim_flop_2sync,Only 2-FF input synchronizers and stable-level detectors (ctrl/stable_high_detector.sv); no 50 ns spike filter
+F29,R01,not-reported,,,No wake-up or clock-gating logic found in src/
+F30,R01,present,R01@9268761:src/ctrl/i3c_target_fsm.sv:75,virtual_target_sta_addr_i / virtual_target_dyn_addr_i,One virtual target with own PID/BCR/DCR (ccc.sv virtual_get_pid_i)
+F31,R01,present,R01@9268761:src/i3c_wrapper.sv:15,I3C_USE_AHB / I3C_USE_AXI,AHB-Lite (hci/ahb_if.sv) or AXI (hci/axi_adapter.sv) with optional AXI ID filtering
+F32,R01,present,R01@9268761:src/recovery/recovery_handler.sv:4,recovery_handler / recovery_pec,OCP Secure Firmware Recovery over I3C target (rdl/secure_firmware_recovery_interface.rdl); also AXI recovery flow
+F01,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_controller_fsm.sv:1538,StartSDR / CmdArb / CmdAddr / RepStPriv / StopSDR; I3C Broadcast Address (7'h7e),Controller FSM state list in i3c_controller_pkg.sv:60-99
+F02,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_target_trx.sv:399,State_RxSDR / State_TxSDR,Target transceiver clocked directly by SCL; target_fsm PrivXfer state (i3c_target_fsm.sv:558)
+F03,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_timing_pkg.sv:43,TPERIOD_FMP (I2C Fast Mode Plus),XferMode_I2C* modes (i3c_controller_pkg.sv:281); README: I2C Fm/Fm+ for legacy devices
+F04,R02,not-reported,,,No target I2C static-address mode found in target RTL or doc/tti.md
+F05,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_phy.sv:38,sda_pp_en / sda_od_en / sda_pu_en,Separate PP/OD/pull-up enables; SCL_HK_EN high-keeper register (data/i3c.hjson:1341); two output styles io_sep/io_vod
+F06,R02,present,R02@9f9fa30:hw/ip/i3c/data/i3c.hjson:863,SCLHI_DIV2 / SCLLO_DIV2 timing registers,Defaults derived from ClkFreq (rtl/i3c_timing_pkg.sv:29-43); software overridable per doc/theory_of_operation.md:66
+F07,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_controller_fsm.sv:977,DCT writes during ENTDAA,Partial: doc/implementation_status.md says controller ENTDAA sequence incomplete; target ENTDAA TODO (i3c_target_ccc.sv:516)
+F08,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_target_ccc.sv:515,"RSTDAA, SETAASA, SETDASA, SETNEWDA",Target SETDASA partial per implementation_status.md; controller Address Assignment command (SETDASA)
+F09,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_target_ccc.sv:192,GETMXDS / RSTACT / GETSTATUS ... CCC decode,Controller CCC module i3c_controller_ccc.sv; CCCs with defining byte; several partial CCCs listed in implementation_status.md
+F10,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_controller_ibi.sv:9,i3c_controller_ibi; target state IBI,"Controller IBI status/data into queues; target IBI with payload and retry (i3c_target_fsm.sv:150,558)"
+F11,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_controller_fsm.sv:358,hotjoin_req = addr == 7'h02,Target Hot-Join request (i3c_target_fsm.sv:1104); passive HJ periodic traffic not implemented
+F12,R02,absent,R02@9f9fa30:hw/ip/i3c/doc/theory_of_operation.md:252,supports neither the Secondary Controller role nor Controller Role Handoff,Controller rejects CRR (CRR state); target ACKs GETACCCR as deviation (implementation_status.md)
+F13,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_reset_detector.sv:18,i3c_reset_detector (14 SDA transitions),Controller TargRst pattern (i3c_controller_fsm.sv:501); target RSTACT partial (i3c_target_ccc.sv:243)
+F14,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_target_ccc.sv:561,grp_set_o (SETGRPA),8 group addresses across virtual targets (README); group membership of VTs partial
+F15,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_target_ccc.sv:192,GETMXDS,Timing Control (SETXTIME/GETXTIME) not supported (doc/theory_of_operation.md:194)
+F16,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_controller_fsm.sv:604,EnterDDR / CmdWord / TxCRC / RxCRC,Target DDR states (i3c_target_trx.sv:416-423); some target DDR states TODO (#31065)
+F17,R02,absent,R02@9f9fa30:hw/ip/i3c/doc/theory_of_operation.md:194,"Timing Control, HDR-BT and HDR-Ternary not supported",
+F18,R02,absent,R02@9f9fa30:hw/ip/i3c/doc/theory_of_operation.md:194,HDR-BT not supported,README also states no HDR-BT or Multi-Lane
+F19,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_patt_detector.sv:5,HDR Restart and HDR Exit Pattern detector,Controller ExitHDR state (i3c_controller_fsm.sv:576); target does not act on HDR Restart yet
+F20,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_queues.sv:13,i3c_queues (command/response/data/IBI),Queues share one 2-4 KiB single-port SRAM (i3c_buffer.sv); PIO mode
+F21,R02,present,R02@9f9fa30:hw/ip/i3c/README.md:1,MIPI I3C HCI v1.2 register map,data/i3c.hjson; extended capabilities 0x01/0x02/0x0C/0x12/0xC8
+F22,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_tti_pkg.sv:10,TTI,doc/tti.md; per-virtual-target queues
+F23,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_dat.sv:10,i3c_dat / i3c_dct,32 DAT / 32 DCT entries by default (README); DAT cache i3c_dat_cache.sv
+F24,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_reg_pkg.sv:691,ibi_status_thld / resp_buf_thld,HCI queue threshold registers
+F25,R02,absent,R02@9f9fa30:hw/ip/i3c/README.md:29,PIO mode only; no support for DMA,
+F26,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_intr.sv:7,i3c_intr; CTRL_ERROR; TE6:0,CE0-CE2 counted (i3c_controller.sv:494); target errors (i3c_core.sv:992); controller error reporting partial per implementation_status.md
+F27,R02,present,R02@9f9fa30:hw/ip/i3c/doc/theory_of_operation.md:101,halt on error / PIO_CONTROL.ABORT / TE0 recovery,Partial: HC_CONTROL.ABORT ineffective and TE0 recovery TODO (i3c_core.sv:781)
+F28,R02,not-reported,R02@9f9fa30:hw/ip/i3c/rtl/i3c_core.sv:184,could introduce some filtering,No spike filter implemented; comment only
+F29,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_part_secondary.sv:28,rstdet_wkup_req_o,Deepest Sleep: SCL/SDA-clocked reset detector in separate power partition wakes SoC (doc/theory_of_operation.md:280)
+F30,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_target.sv:18,NumTargets = 2 (max 4),Virtual targets with per-target TTI
+F31,R02,present,R02@9f9fa30:hw/ip/i3c/rtl/i3c_part_primary.sv:61,tlul_pkg::tl_h2d_t tl_i,TileLink-UL
+F32,R02,not-reported,,,No recovery protocol; Dead Bus Recovery capability unsupported (not F32)
+F01,R03,present,R03@2dd9c5a:library/i3c_controller/i3c_controller_core/i3c_controller_word.vh:43,CMDW_BCAST_7E_W0 / CMDW_MSG_SR / CMDW_STOP_PP,"Command 0 bit 21 broadcast header, bit 20 Sr (docs/library/i3c_controller/interface.rst)"
+F02,R03,n/a-role,,,Controller only
+F03,R03,present,R03@2dd9c5a:library/i3c_controller/i3c_controller_core/i3c_controller_word.vh:58,CMDW_I2C_TX / i2c_mode / DEV_CHAR_IS_I2C,I2C speed from I2C_MOD parameter (bit_mod.v:38-41)
+F04,R03,n/a-role,,,Controller only
+F05,R03,present,R03@2dd9c5a:library/i3c_controller/i3c_controller_core/i3c_controller_bit_mod.vh:66,MOD_BIT_CMD_WRITE_PP_* / _OD_*,Single tri-state output t + sdo/sdi to IOBUF; passive pull-up (P01 p.8)
+F06,R03,ambiguous,R03@2dd9c5a:docs/regmap/adi_regmap_i3c_controller.txt:544,OPS_SPEED_GRADE,Four push-pull speed grades (1.56-12.5 MHz at 100 MHz clk); SCL high fixed 40 ns; OD fixed 1.56 MHz; no separate programmable OD/PP periods or bus-free timers
+F07,R03,present,R03@2dd9c5a:library/i3c_controller/i3c_controller_core/i3c_controller_framing.v:134,CCC_ENTDAA / CMDW_DAA_DEV_CHAR / DAA_PENDING,Software supplies each DA after DAA_PENDING interrupt (interface.rst DAA section)
+F08,R03,ambiguous,R03@2dd9c5a:docs/library/i3c_controller/interface.rst,generic CCC instruction (Command 1 ID),Any CCC ID can be sent; no SETDASA/SETAASA-specific handling or documentation
+F09,R03,present,R03@2dd9c5a:library/i3c_controller/i3c_controller_core/i3c_controller_framing.v:271,CMDW_CCC_OD / CMDW_CCC_PP; Command 1 Type direct/broadcast,Generic broadcast/direct CCC framing; CE0 on wrong CCC length
+F10,R03,present,R03@2dd9c5a:library/i3c_controller/i3c_controller_core/i3c_controller_word.vh:56,CMDW_IBI_MDB / MOD_BIT_CMD_ACK_IBI,"MDB only, extra payload bytes not supported (interface.rst); IBI FIFO + IBI_CONFIG (regmap.txt:587)"
+F11,R03,not-reported,,,No Hot-Join logic in library/i3c_controller; P01 p.7 states Hot-Join not implemented
+F12,R03,not-reported,,,P01 p.7 states secondary mastership not implemented
+F13,R03,present,R03@2dd9c5a:library/i3c_controller/i3c_controller_core/i3c_controller_patterns.v:38,Pattern 0 Target Reset Pattern,RSTACT sent as generic CCC before TRP (interface.rst)
+F14,R03,not-reported,,,
+F15,R03,ambiguous,R03@2dd9c5a:docs/library/i3c_controller/interface.rst,"Direct (1) or broadcast (0), except SETXTIME and VENDOR",Only mentioned in CCC type encoding note
+F16,R03,not-reported,,,No HDR logic; P01 p.7 states HDR modes not implemented
+F17,R03,not-reported,,,
+F18,R03,not-reported,,,
+F19,R03,present,R03@2dd9c5a:library/i3c_controller/i3c_controller_core/i3c_controller_patterns.v:42,Pattern 1 HDR Exit Pattern,Bus-pattern instruction (Command 0 bit 23)
+F20,R03,present,R03@2dd9c5a:library/i3c_controller/i3c_controller_host_interface/i3c_controller_regmap.v:600,i_cmd_fifo / i_cmdr_fifo,"Command descriptors in, command receipts out (CMD_FIFO 0x35 / CMDR_FIFO 0x36); offload mode replays stored commands"
+F21,R03,not-reported,,,"ADI-specific register map, not MIPI HCI"
+F22,R03,n/a-role,,,Controller only
+F23,R03,present,R03@2dd9c5a:docs/regmap/adi_regmap_i3c_controller.txt:620,"DEV_CHAR (IS_I2C, IS_ATTACHED, IS_IBI_CAPABLE, HAS_IBI_PAYLOAD)",Equivalent per-address characteristics table; no PID/BCR/DCR storage (software holds them)
+F24,R03,ambiguous,R03@2dd9c5a:docs/regmap/adi_regmap_i3c_controller.txt:267,CMD_FIFO_ROOM / SDI_FIFO_LEVEL / FIFO_STATUS,FIFOs with level/room status but no programmable thresholds
+F25,R03,present,R03@2dd9c5a:library/i3c_controller/i3c_controller_host_interface/i3c_controller_host_interface.v:108,offload_sdi_valid / offload_sdi_ready,AXI-Stream SDI output consumed by AXI DMAC in offload mode (not a req/ack DMA handshake)
+F26,R03,present,R03@2dd9c5a:library/i3c_controller/i3c_controller_host_interface/i3c_controller_cmd_parser.v:77,NO_ERROR / CE0_ERROR / CE2_ERROR / NACK_RESP / UDA_ERROR,IRQ_MASK/PENDING/SOURCE (regmap.v:149-304); CE1/CE3 not implemented (cmd_parser.v:76)
+F27,R03,not-reported,,,No recovery beyond reporting; P01 p.13 lists resilience as future work
+F28,R03,not-reported,,,
+F29,R03,not-reported,,,
+F30,R03,n/a-role,,,Controller only
+F31,R03,present,R03@2dd9c5a:library/i3c_controller/i3c_controller_host_interface/i3c_controller_regmap.v:262,up_axi (AXI4-Lite),s_axi on s_axi_aclk; optional ASYNC_CLK core clock
+F32,R03,not-reported,,,
+F01,R04,n/a-role,,,Target only (free version has no master)
+F02,R04,present,R04@e82a728:unzipped/src/i3c_sdr_slave_engine.v:454,ST_WAIT_SrP / ST_A7_A0_RnW / ST_WRITE / ST_READ / ST_W9TH / ST_R9TH,SDR target engine clocked by SCL
+F03,R04,n/a-role,,,Target only
+F04,R04,present,R04@e82a728:unzipped/src/i3c_sdr_slave_engine.v:264,opt_static_addr / int_sa_matched,ENA_SADDR / SADDR_P static address; engine handles legacy I2C (engine header line 61)
+F05,R04,present,R04@e82a728:unzipped/src/i3c_apb_wrapper.v:182,pin_SDA_out / pin_SDA_oena / pin_SDA_oena_rise,"OD for ACK/arbitration, PP for read data (integration guide p. section pins); PIN_MODEL combo or external-register pads; no keeper"
+F06,R04,n/a-role,,,Target only
+F07,R04,present,R04@e82a728:unzipped/src/i3c_daa_slave.v:103,"i3c_daa_slave (ID_48B, BCR, DCR)",ENTDAA arbitration state ST_DAA (engine:466)
+F08,R04,present,R04@e82a728:unzipped/src/i3c_sdr_slave_engine.v:987,CCC_SETDASA_D,SETAASA in i3c_ccc_slave.v:245 (CHAN_SAASA)
+F09,R04,present,R04@e82a728:unzipped/src/i3c_ccc_slave.v:364,ccc_init case (ENEC/DISEC/ENTASx/SETMWL/SETMRL/GETMWL/GETMRL/GETMXDS/GETPID/GETBCR/GETDCR/GETSTATUS/RSTACT/SETAASA/GETCAPS),Unhandled CCCs passed to application via mask
+F10,R04,present,R04@e82a728:unzipped/src/i3c_sdr_slave_engine.v:458,ST_IBI_BYTE / ST_IBI9TH / ST_MACK,"IBI with optional MDB and extended data (EV_IBI_DAT_b, EV_EXTFIFO_b in i3c_params.v:131-135)"
+F11,R04,present,R04@e82a728:unzipped/src/i3c_params.v:133,EV_HJ_b,Target HJ request (i3c_auton_wrap_full.v:195 i_hj_req; engine event_pending HJ=1 line 281); CLK_SLOW_HJMUL bus-idle timing
+F12,R04,ambiguous,R04@e82a728:unzipped/src/i3c_params.v:132,EV_MR_b (Master Request),Target can raise MR event (engine:281 MR=3) but free version has no master role takeover (README)
+F13,R04,present,R04@e82a728:unzipped/src/i3c_ccc_slave.v:390,CHAN_RSTACT,i3c_reset_detector.v:113 target reset pattern; raw_slvr_reset outputs (apb_wrapper.v:196)
+F14,R04,not-reported,,,
+F15,R04,present,R04@e82a728:unzipped/src/i3c_ccc_slave.v:378,CHAN_GMXDS (GETMXDS),Time-control SETXTIME/GETXTIME cut from free version (i3c_ccc_slave.v:560 FREE_VERSION_CUT)
+F16,R04,absent,R04@e82a728:README.md:24,Free version does not include HDR-DDR,Free-version assertion rejects ENA_HDR (i3c_full_wrapper.v:1294)
+F17,R04,absent,R04@e82a728:README.md:24,Free version does not include ... HDR-Ternary,
+F18,R04,not-reported,,,
+F19,R04,present,R04@e82a728:unzipped/src/i3c_exit_detector.v:81,i3c_exit_detector,Detects HDR exit so the SDR engine ignores HDR traffic (SDR_hold)
+F20,R04,n/a-role,,,Target only
+F21,R04,n/a-role,,,Target only
+F22,R04,not-reported,,,"Byte FIFO/MMR model (WDATAB/RDATAB), no descriptor queues"
+F23,R04,n/a-role,,,Target only
+F24,R04,present,R04@e82a728:unzipped/src/i3c_regs.v:215,reg_TxTrig / reg_RxTrig,ENA_TOBUS_FIFO / ENA_FROMBUS_FIFO depth 2^n (i3c_full_wrapper.v:125-126); i3c_internal_fifo.v
+F25,R04,present,R04@e82a728:unzipped/src/i3c_dma_control.v:119,"dma_req_tb / dma_req_fb (req/ack, trig)",Comment in free-version check: TODO DMA test (i3c_full_wrapper.v:1295)
+F26,R04,present,R04@e82a728:unzipped/src/i3c_regs.v:248,ERRWARN / ERRWARNMASK / INTSET,Programmers model ERRWARN @0x01C (docs/i3c_peripheral_programmers_model.pdf)
+F27,R04,present,R04@e82a728:unzipped/src/i3c_params.v:137,ERR_RDABT_b (Read Abort),Read abort default when IBI enabled; GETSTATUS clears error; RSTACT recovery
+F28,R04,ambiguous,R04@e82a728:unzipped/src/i3c_sdr_slave_engine.v:877,i2c_spike_ok,Control output enabling an external pad spike filter until I3C mode; filter itself not in RTL
+F29,R04,present,R04@e82a728:unzipped/src/i3c_apb_wrapper.v:173,raw_wakeup_irq (wake on SA/DA match),wakeup / raw_wakeup_dma; scan_no_gates clock gating; ENTASx activity states (auton_wrap_full.v:216)
+F30,R04,present,R04@e82a728:unzipped/src/i3c_sdr_slave_engine.v:782,match_mapped (ENA_MAPPED MAP_ENA_b),Multiple DA/SA via MAPCTRL registers (i3c_regs.v:351-359); VGPIO and 10-bit SA cut in free version
+F31,R04,present,R04@e82a728:unzipped/src/i3c_apb_wrapper.v:146,PSEL / PENABLE (APB),Alternative autonomous wrapper with generated registers (i3c_auton_wrapper.v)
+F32,R04,not-reported,,,
+F01,R05,n/a-role,,,Target only
+F02,R05,present,R05@12f2802:hdl/i3ctarget/i3c_sdr_slave_engine.v:454,ST_WAIT_SrP / ST_WRITE / ST_READ,File identical to R04 engine after CRLF normalisation (verified by diff)
+F03,R05,n/a-role,,,Target only
+F04,R05,present,R05@12f2802:hdl/i3ctarget/i3c_sdr_slave_engine.v:264,opt_static_addr,Code present; ENA_SADDR = SADDR_NONE by default (i3c_slave_wrapper.v:105) and not overridden by i3c_target_vhdl.vhd
+F05,R05,present,R05@12f2802:hdl/i3ctarget/i3c_target_vhdl.vhd:87,pin_SDA_oena_rise / pin_SDA_oena,Same NXP pin model; Arty A7 needs external pull-ups (readme.md)
+F06,R05,n/a-role,,,Target only
+F07,R05,present,R05@12f2802:hdl/i3ctarget/i3c_daa_slave.v:103,i3c_daa_slave,Identical to R04; default PID 48'h955555555509 (i3c_slave_wrapper.v:101)
+F08,R05,present,R05@12f2802:hdl/i3ctarget/i3c_sdr_slave_engine.v:987,CCC_SETDASA_D,Identical to R04
+F09,R05,present,R05@12f2802:hdl/i3ctarget/i3c_ccc_slave.v:364,ccc_init case,Identical to R04
+F10,R05,present,R05@12f2802:hdl/i3ctarget/i3c_sdr_slave_engine.v:458,ST_IBI_BYTE,Code present but ENA_IBI_MR_HJ = 0 in the R05 configuration (i3c_slave_wrapper.v:110)
+F11,R05,present,R05@12f2802:hdl/i3ctarget/i3c_params.v:133,EV_HJ_b,"Code present, disabled by default configuration"
+F12,R05,ambiguous,R05@12f2802:hdl/i3ctarget/i3c_params.v:132,EV_MR_b,As R04
+F13,R05,present,R05@12f2802:hdl/i3ctarget/i3c_ccc_slave.v:390,CHAN_RSTACT,RSTACT decode only; i3c_reset_detector.v not included in R05
+F14,R05,not-reported,,,
+F15,R05,present,R05@12f2802:hdl/i3ctarget/i3c_ccc_slave.v:378,CHAN_GMXDS,As R04
+F16,R05,not-reported,R05@12f2802:hdl/i3ctarget/i3c_slave_wrapper.v:125,priv_sz = 0 (forced),Inherits NXP free core (HDR-DDR excluded per R04 README); R05 hard-codes priv_sz to 0
+F17,R05,not-reported,,,
+F18,R05,not-reported,,,
+F19,R05,present,R05@12f2802:hdl/i3ctarget/i3c_exit_detector.v:81,i3c_exit_detector,Identical to R04
+F20,R05,n/a-role,,,Target only
+F21,R05,n/a-role,,,Target only
+F22,R05,not-reported,,,SAM network adapter uses its own byte FIFOs (hdl/na_link/na_link_sam_fifo.vhd)
+F23,R05,n/a-role,,,Target only
+F24,R05,not-reported,R05@12f2802:hdl/na_link/na_link_sam_fifo.vhd:191,gen_sync_fifo,FIFOs without programmable thresholds; NXP i3c_regs/internal FIFO not included
+F25,R05,not-reported,,,i3c_dma_control.v not included
+F26,R05,ambiguous,R05@12f2802:hdl/i3ctarget/i3c_slave_wrapper.v,raw state / error nets,No ERRWARN register block (i3c_regs.v not included); only raw engine status nets
+F27,R05,ambiguous,R05@12f2802:hdl/i3ctarget/i3c_params.v:137,ERR_RDABT_b,Read-abort option exists in shared params; no recovery handling in R05 wrapper
+F28,R05,ambiguous,R05@12f2802:hdl/i3ctarget/i3c_sdr_slave_engine.v:877,i2c_spike_ok,As R04
+F29,R05,not-reported,,,"Wake-up outputs live in the APB wrapper, which R05 does not include"
+F30,R05,present,R05@12f2802:hdl/i3ctarget/i3c_sdr_slave_engine.v:782,match_mapped,"Code present, ENA_MAPPED = 0 in R05 configuration"
+F31,R05,ambiguous,R05@12f2802:hdl/na_link/sam_axi.vhd,SAM to AXI4 master,"AXI is a master port for Debug-over-I3C memory access, not a register host interface to the target"
+F32,R05,not-reported,R05@12f2802:readme.md,MIPI Debug over I3C SAM network adapter,"Debug transport, not a device/firmware recovery protocol"
+F01,R06,present,R06@dbaf49b:rtl/i3c_sdr_fsm.v:65,IDLE / SEND_ADDR / WAIT_ADDR / SEND_WR / RESTART / SEND_RD / STOP,7'h7E header for CCC (i3c_cmd_ctrl.v:125); read T-bit not checked (project doc)
+F02,R06,n/a-role,,,Controller only
+F03,R06,ambiguous,R06@dbaf49b:rtl/i3c_sdr_fsm.v:30,"dev_type (1 = I3C, 0 = I2C)",I2C device flag changes ACK handling only; no separate I2C timing (SCL fixed)
+F04,R06,n/a-role,,,Controller only
+F05,R06,present,R06@dbaf49b:rtl/i3c_bit_engine.v:30,"push_pull (1 push-pull, 0 open-drain) / sda_oe",SDA/SCL tri-state at top (i3c_top.v:282-286); project doc marks push-pull verification Failed
+F06,R06,ambiguous,R06@dbaf49b:rtl/i3c_top.v:549,scl_hz_cfg (12500000),i3c_scl_gen.v has a frequency input but the top ties it to a constant; no separate OD/PP periods
+F07,R06,present,R06@dbaf49b:rtl/i3c_daa_fsm.v:51,IDLE / SEND_7E_W / SEND_ENTDAA / REP_START / SEND_7E_R / ARB_BITS / ASSIGN / LOOP / STOP,Sequential DA allocation into device table
+F08,R06,not-reported,,,
+F09,R06,present,R06@dbaf49b:rtl/i3c_cmd_ctrl.v:63,ccc_is_getpid / ccc_is_entdaa / ccc_is_rstdAA,Partial: RSTDAA/ENTDAA/GETPID/GETBCR/GETDCR defined (defines.vh:23-25); README CCC status Partial/Limited
+F10,R06,present,R06@dbaf49b:rtl/i3c_ibi_fsm.v:41,IDLE / ACK_IBI / READ_ADDR / CHECK / READ_DATA / DONE / HOTJOIN,Basic IBI ACK/NACK with device-table check
+F11,R06,present,R06@dbaf49b:rtl/i3c_ibi_fsm.v:85,HOTJOIN,7'h02 recognised in bit engine (i3c_bit_engine.v:126)
+F12,R06,absent,R06@dbaf49b:README.md,Multi-Master Arbitration: No,
+F13,R06,not-reported,,,
+F14,R06,not-reported,,,
+F15,R06,not-reported,,,
+F16,R06,absent,R06@dbaf49b:README.md,HDR-DDR: No / Not supported,"i3c_hdr_fsm.v and i3c_hdr_ddr_engine.v are instantiated (i3c_top.v:603,633) but excluded and unverified"
+F17,R06,not-reported,,,
+F18,R06,not-reported,,,
+F19,R06,not-reported,,,
+F20,R06,not-reported,,,Register-by-register command model (REG_CTRL); no command/response queues
+F21,R06,not-reported,,,Custom register map (defines.vh)
+F22,R06,n/a-role,,,Controller only
+F23,R06,present,R06@dbaf49b:rtl/i3c_device_table.v:26,"D_WIDTH = 71 {PID, BCR, DCR, DYN_ADDR}",128-entry memory indexed by address
+F24,R06,ambiguous,R06@dbaf49b:rtl/i3c_Tx_FIFO.v:45,DEPTH = 16,"Fixed-depth TX/RX FIFOs with full/empty only, no thresholds"
+F25,R06,not-reported,,,
+F26,R06,ambiguous,R06@dbaf49b:rtl/defines.vh:3,"REG_STATUS (BUSY, ERROR ...)",Project doc: no interrupts beyond IBI_FLAG; only address NACK error handled
+F27,R06,absent,R06@dbaf49b:doc/I3C Controller Project Documentation.pdf,No automatic retries or bus recovery on errors (except STOP on NACK),
+F28,R06,not-reported,,,
+F29,R06,not-reported,,,
+F30,R06,n/a-role,,,Controller only
+F31,R06,not-reported,R06@dbaf49b:rtl/i3c_top.v:33,wr_en / rd_en / addrs,"Custom parallel register port, not a standard bus"
+F32,R06,not-reported,,,

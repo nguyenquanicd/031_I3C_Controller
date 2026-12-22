@@ -1,0 +1,74 @@
+<mxfile host="drawio" version="24.0.0">
+  <diagram id="i3c-arch" name="I3C IP architecture (evidence-based)">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="&lt;b&gt;Common I3C controller + target IP structure found in the corpus&lt;/b&gt;&lt;br&gt;Sources: D01 Fig 722 p.2381, D04 Fig 50.4-1 p.3071, D05 Fig 27.1 p.929, D09 Fig 1 p.8, D10 Fig 185 p.529, R01, R02, R04 (report section 6)" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="1100" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="ip" value="I3C IP (031_I3C_Controller)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#333333;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="80" width="900" height="640" as="geometry"/>
+        </mxCell>
+        <mxCell id="bus" value="&lt;b&gt;Host register interface&lt;/b&gt;&lt;br&gt;APB / AHB-Lite / AXI4-Lite / TL-UL&lt;br&gt;CSR block, interrupts&lt;br&gt;&lt;i&gt;D01, D04, D07, D09, D10; R01-R03&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="230" y="120" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="q" value="&lt;b&gt;Queues and buffers&lt;/b&gt;&lt;br&gt;Command, response, IBI status/data, TX data, RX data; thresholds&lt;br&gt;&lt;i&gt;D04 p.3073, D10 p.540, R01 i3c_defines.svh&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="470" y="120" width="220" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="dat" value="&lt;b&gt;Device tables (DAT / DCT)&lt;/b&gt;&lt;br&gt;address, IBI accept, PID / BCR / DCR&lt;br&gt;&lt;i&gt;D04 p.3078, D05 p.997, R01, R02&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="730" y="120" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="dma" value="&lt;b&gt;DMA request interface&lt;/b&gt;&lt;br&gt;&lt;i&gt;D01 p.2382, D04 p.3080, R03, R04&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="960" y="120" width="120" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="ctrl" value="&lt;b&gt;Controller engine&lt;/b&gt;&lt;br&gt;transaction FSM: SDR, CCC, ENTDAA,&lt;br&gt;IBI / Hot-Join accept, I²C legacy FSM&lt;br&gt;&lt;i&gt;D05 Fig 27.1, R01 flow_active.sv, R03 framing&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="230" y="290" width="300" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="tgt" value="&lt;b&gt;Target engine&lt;/b&gt;&lt;br&gt;SDR target, CCC responder, DAA,&lt;br&gt;IBI / Hot-Join request, I²C static address&lt;br&gt;&lt;i&gt;D08, R01 i3c_target_fsm.sv, R04 engine&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="570" y="290" width="300" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="opt" value="&lt;b&gt;Build options&lt;/b&gt;&lt;br&gt;HDR-DDR engine (D07, D08, D11, R02)&lt;br&gt;Secondary-controller handoff (7/9 products, 0/5 open RTL)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="900" y="290" width="180" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="bit" value="&lt;b&gt;Bit layer and SCL generation&lt;/b&gt;&lt;br&gt;OD / PP phase select, T-bit, programmable SCL timing&lt;br&gt;&lt;i&gt;D01 p.2378, D10 p.553, R02 i3c_controller_trx.sv&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="230" y="460" width="420" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="pat" value="&lt;b&gt;Pattern detectors&lt;/b&gt;&lt;br&gt;HDR exit, target reset&lt;br&gt;(always-on in R02)&lt;br&gt;&lt;i&gt;R02, R04, D01 p.2375&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="690" y="460" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="phy" value="&lt;b&gt;PHY control outputs&lt;/b&gt;&lt;br&gt;sda_o / sda_oe, scl_o, PP / OD enable, pull-up enable, keeper enable, spike-filter enable&lt;br&gt;&lt;i&gt;R02 i3c_phy.sv:14-40, D11 p.5138, D10 p.530&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="230" y="600" width="640" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="cpu" value="CPU / SoC bus" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="140" width="130" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="dmac" value="SoC DMA controller" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="140" width="130" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="pad" value="&lt;b&gt;Pads + board (unknown in VLSIT library)&lt;/b&gt;&lt;br&gt;SCL / SDA push-pull + open-drain pad, external pull-up, optional high-keeper, 50 ns filter" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;fillColor=#f5f5f5;" vertex="1" parent="1">
+          <mxGeometry x="300" y="760" width="500" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext" value="I3C targets, I²C devices, secondary controllers" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="900" y="760" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;" edge="1" parent="1" source="cpu" target="bus"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="bus" target="q"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="q" target="dat"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;" edge="1" parent="1" source="dma" target="dmac"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="q" target="ctrl"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="q" target="tgt"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="ctrl" target="bit"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="tgt" target="bit"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;" edge="1" parent="1" source="bit" target="phy"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;" edge="1" parent="1" source="pat" target="tgt"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;startArrow=classic;dashed=1;" edge="1" parent="1" source="phy" target="pad"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="pad" target="ext"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;dashed=1;" edge="1" parent="1" source="opt" target="tgt"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;Solid box / arrow: documented in the cited sources&lt;br&gt;Dashed: optional block or connection not documented for the VLSIT target (pads, build options)&lt;br&gt;Blue: register and buffer layer; green: protocol engines; red: PHY control; yellow: options" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="420" width="260" height="140" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
