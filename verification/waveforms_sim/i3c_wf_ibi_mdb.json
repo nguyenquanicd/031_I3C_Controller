@@ -1,0 +1,98 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "=..=..=.....=.|=.=...=......=.....=.|=.=....=.",
+    "data": [
+     "free",
+     "START",
+     "A6",
+     "A5",
+     "A0",
+     "RnW",
+     "ACK",
+     "D7",
+     "D6",
+     "T",
+     "setup",
+     "STOP"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "1.....0...1.0.|1.0.1.0...1..0...1.0.|1.0...1.."
+   },
+   {
+    "name": "SDA",
+    "wave": "1..0..........|1.......0...........1|0......1."
+   },
+   {
+    "name": "SDA driver",
+    "wave": "=.=.=...=....=|.......=...=..=......|=.......=",
+    "data": [
+     "pull-up",
+     "target",
+     "IP+target",
+     "target",
+     "pull-up",
+     "IP",
+     "IP+target",
+     "target",
+     "IP",
+     "pull-up"
+    ]
+   }
+  ],
+  [
+   "Controller",
+   {
+    "name": "SCL driven low",
+    "wave": "0....1...0.1..|01.0.1...0..1...0.1..|01...0..."
+   },
+   {
+    "name": "o_pad_sda_oe",
+    "wave": "0...1...0.....|.......1......0......|1.......0"
+   },
+   {
+    "name": "o_pad_sda_pu_en",
+    "wave": "1.............|...............0.....|....1...."
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "o_pad_sda_oe (tgt)",
+    "wave": "0.1..........0|...........1.........|0........"
+   },
+   {
+    "name": "request state",
+    "wave": "===....=......|.....................|=........",
+    "data": [
+     "IDLE",
+     "COND",
+     "PULL",
+     "SENT",
+     "IDLE"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "IBI queue push",
+    "wave": "0.............|.....................|.1.0....."
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-009 simulated: test T03, 37.584 to 38.518 us, 39.939 to 40.675 us, 42.746 to 43.172 us"
+ },
+ "foot": {
+  "text": "One cell for each event, not to scale. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

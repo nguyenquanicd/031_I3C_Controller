@@ -1,0 +1,102 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "frame",
+    "wave": "===========..==.=",
+    "data": [
+     "free",
+     "S",
+     "7E W",
+     "ACK",
+     "0x07",
+     "T",
+     "7E R",
+     "ACK",
+     "PID, BCR, DCR",
+     "0x31, PAR",
+     "ACK",
+     "7E R",
+     "NACK",
+     "P"
+    ]
+   },
+   {
+    "name": "SDA driver",
+    "wave": "====...=.====.===",
+    "data": [
+     "pull-up",
+     "IP",
+     "pull-up",
+     "IP",
+     "target",
+     "IP",
+     "target",
+     "IP+target",
+     "IP",
+     "pull-up",
+     "IP",
+     "pull-up"
+    ]
+   },
+   {
+    "name": "SDA mode",
+    "wave": "=...=..=...=..=..",
+    "data": [
+     "OD",
+     "PP",
+     "OD",
+     "PP",
+     "OD"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "sequencer state",
+    "wave": "=.=======..=.====",
+    "data": [
+     "START",
+     "ADDR",
+     "ACK",
+     "DATA",
+     "START",
+     "ADDR",
+     "ACK",
+     "DAA",
+     "START",
+     "ADDR",
+     "ACK",
+     "STOP",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "result table write",
+    "wave": "0..........10...."
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "i3c_t_addr.da_vld",
+    "wave": "0.........1......"
+   },
+   {
+    "name": "i3c_t_irq_raw.addr",
+    "wave": "0.........1......"
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-008 simulated: test T01, 5.922 to 37.300 us"
+ },
+ "foot": {
+  "text": "One cell for each bus event of 90 ns or more. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 3
+ }
+}

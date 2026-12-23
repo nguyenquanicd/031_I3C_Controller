@@ -1,0 +1,23 @@
+| Test | File | Fault | Check expected to detect it | Baseline | Fault run | First message of the fault run |
+|---|---|---|---|---|---|---|
+| T01 | `m_i3c_ctrl_cmd.sv` | even parity in place of odd parity of write data | write frame, target message | PASS | DETECTED | `FAIL T01 DAA frame start @18652600 bus: S fc.0 07.1 S fd.1 P` |
+| T02 | `m_i3c_tgt_ccc.sv` | SETMWL accepted but not stored | register t_max | PASS | DETECTED | `FAIL T02 target write limit @43692600 got 00000100 expected 00000080` |
+| T03 | `m_i3c_tgt_sdr.sv` | interrupt without its mandatory byte | IBI frame or IBI queue | PASS | DETECTED | `FAIL T03 IBI status: accepted, address, 3 bytes @41482600 got 00006301 expected 00006303` |
+| T04 | `m_i3c_tgt_ccc.sv` | device does not take part in ENTDAA | assignment after the Hot-Join | PASS | DETECTED | `FAIL T04 dynamic address @230652600 got 00000000 expected 000000b1` |
+| T05 | `m_i3c_ctrl_bit.sv` | SCL high time counted while SCL is stretched | I2C high time or stretched transfer | PASS | DETECTED | `ASSERT tb_i3c_top.ci I2C20 SCL is released while a target stretches @298544478` |
+| T06 | `m_i3c_ctrl_hdr.sv` | wrong start value of CRC-5 | HDR-DDR transfer result | PASS | DETECTED | `FAIL T06 DDR write message @45912600 got a4000008 expected 84000008` |
+| T07 | `m_i3c_ctrl_hdr.sv` | last HDR-BT block one byte short | HDR-BT read data | PASS | DETECTED | `FAIL T07 BT read done event @269222600` |
+| T08 | `m_i3c_tgt_sdr.sv` | group address never matches | group write | PASS | DETECTED | `FAIL T08 group write @74182600 resp 54000000 exp err 0 tid 4 len 1` |
+| T09 | `m_i3c_ctrl_bit.sv` | new controller drops the role without bus_en | B is the active controller | PASS | DETECTED | `FAIL T09 B is the active controller @162982600` |
+| T10 | `m_i3c_ctrl_cmd.sv` | software abort has no effect on the frame | abort 0x8 | PASS | DETECTED | `FAIL T10 abort response @691187600 resp 060000c8 exp err 8 tid 6 len -1` |
+| T11 | `m_i3c_tgt_ccc.sv` | every RSTACT arms the peripheral reset | whole target reset only, no reset event | PASS | DETECTED | `FAIL T11 whole target reset event only @59712600 got 00000001 expected 00000002` |
+| T12 | `m_i3c_host.sv` | threshold twice too high | DMA request | PASS | DETECTED | `FAIL T12 watchdog: an expected event did not come` |
+| T13 | `m_i3c_pad.sv` | spike filter never switched off | filter off after the first header | PASS | DETECTED | `FAIL T13 SETUP target 0 address @18737600 got 00000000 expected 000000b1` |
+| T14 | `m_i3c_ctrl_cmd.sv` | last, partly filled word of a read is not stored | read data of random length | PASS | DETECTED | `FAIL T14 read data @518614600 3 of 3 bytes wrong` |
+| T15 | `m_i3c_tgt_core.sv` | full crossing FIFO looks empty | no lost byte with a stopped core clock | PASS | DETECTED | `FAIL T15 entry after the clock is back @94262600 got 00000000 expected 80000003` |
+| T16 | `m_i3c_ctrl_bit.sv` | silent new controller is not reported | ho_ce3 | PASS | DETECTED | `FAIL T16 role returned event @1043107600` |
+| T17 | `m_i3c_tgt_sdr.sv` | static address never answered in I2C use | static address acknowledged | PASS | DETECTED | `FAIL T17 static address acknowledged @272218500` |
+| T18 | `m_i3c_ctrl_cmd.sv` | version 1.0 setting does not refuse new commands | HDR-DDR refused in version 1.0 | PASS | DETECTED | `FAIL T18 HDR-DDR refused in version 1.0 @767787600 resp 00000000 exp err a tid 7 len 0` |
+| T19 | `m_i3c_ctrl_hdr.sv` | checksum error of a read is ignored | DDR read, wrong checksum bit | PASS | DETECTED | `FAIL T19 error raises o_int_hci @165392600` |
+| T20 | `m_i3c_ctrl_bit.sv` | Standard-mode uses the SCL low time of Fast-mode | Sm low time and period | PASS | DETECTED | `FAIL T20 Sm low time at least 4.7 us @34271226 1551 ns` |
+| T21 | `m_i3c_ctrl_cmd.sv` | length counter with 12 bits | 4096 byte write | PASS | DETECTED | `FAIL T21 4096 byte write @3290227600 resp 62001000 exp err 0 tid 2 len 4096` |

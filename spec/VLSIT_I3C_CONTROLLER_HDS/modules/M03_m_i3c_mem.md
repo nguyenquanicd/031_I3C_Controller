@@ -6,7 +6,7 @@ revision: "0.1"
 
 # M03. m_i3c_mem module specification
 
-This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. No RTL exists yet.
+This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. The RTL is `rtl/m_i3c_mem.sv`; verification results are in `verification/dv_spec.md`.
 
 ## 1. Overview
 
@@ -325,4 +325,4 @@ The test IDs are in TOP section 15.2. No test has been run.
 | ID | Item | Owner | Status |
 |---|---|---|---|
 | MOI-01 | Logic depth and area are estimates; confirm them by synthesis when a library is chosen | IP owner | Open |
-| MOI-02 | A macro wrapper is needed for `PARA_MEM_TYPE` = 1 | Integrator | Open |
+| MOI-02 | A macro wrapper is needed for `PARA_MEM_TYPE` = 1 | Author | Closed 2026-12-23: m_vlsit_sfifo_ram_macro (DEC-013) |

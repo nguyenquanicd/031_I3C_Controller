@@ -1,0 +1,71 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "==..=.|...........=.....",
+    "data": [
+     "D1",
+     "D0",
+     "T",
+     "D7"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "101.0.|......1....0...1."
+   },
+   {
+    "name": "SDA",
+    "wave": "0....1|.............0..."
+   },
+   {
+    "name": "SDA driver",
+    "wave": "=.....|.......=....=....",
+    "data": [
+     "target",
+     "keeper",
+     "target"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "receive queue full",
+    "wave": "1.....|..01.0..........."
+   },
+   {
+    "name": "sequencer state",
+    "wave": "=..=..|..........=......",
+    "data": [
+     "DATA",
+     "NINTH",
+     "DATA"
+    ]
+   },
+   {
+    "name": "stall timer runs",
+    "wave": "0..1..|...0............."
+   },
+   {
+    "name": "receive queue pop",
+    "wave": "0.....|.10.10..10....1.0"
+   },
+   {
+    "name": "receive queue push",
+    "wave": "1.....|...0............."
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-019 simulated: test T10, 385.306 to 385.446 us, 472.677 to 472.860 us"
+ },
+ "foot": {
+  "text": "One cell for each event, not to scale. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

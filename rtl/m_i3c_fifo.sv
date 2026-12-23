@@ -1,0 +1,189 @@
+/*
+ * Project      : VLSIT_OPEN_IP_CORE
+ * Author       : VLSI Technology (user)
+ * AI Flow      : VLSIT RTL Generator AI Automation Flow
+ * AI Flow Page : https://github.com/nguyenquanicd/VLSIT_RTL_Generator_AI_Model
+ * Date         : 2026-12-23
+ * Description  : Synchronous queue (M02) with a registered fill level and a prefetched output
+ *                word. A word pushed into an empty queue is visible after 3 cycles. The level
+ *                counts every stored word, so the two output words never exceed the depth.
+ */
+`timescale 1ns/1ps
+
+module m_i3c_fifo #(
+  // Parameter Description: number of words of the queue.
+  // Parameter values: 4 to 256, power of two; default is 16.
+  // Parameter unit: word
+  parameter logic [31:0] PARA_DEPTH = 32'd16,
+  // Parameter Description: width of one word.
+  // Parameter values: 8 to 64; default is 32.
+  // Parameter unit: bit
+  parameter logic [31:0] PARA_WIDTH = 32'd32,
+  // Parameter Description: storage type passed to the memory, 0 = flops, 1 = SRAM macro.
+  // Parameter values: 0 or 1; default is 0.
+  // Parameter unit: none
+  parameter logic [31:0] PARA_MEM_TYPE = 32'd0,
+  localparam logic [31:0] LPARA_AW   = $clog2(PARA_DEPTH),
+  localparam logic [31:0] LPARA_LAST = PARA_DEPTH - 32'd1
+) (
+  // Clock and reset
+  input  wire                   i_clk_core,
+  input  wire                   i_rst_n_core,
+
+  // Push port
+  input  wire                   i_push,
+  input  wire  [PARA_WIDTH-1:0] i_push_data,
+  output logic                  o_full,
+
+  // Pop port
+  input  wire                   i_pop,
+  output logic                  o_valid,
+  output logic [PARA_WIDTH-1:0] o_pop_data,
+
+  // Fill level and clear
+  output logic [LPARA_AW:0]     o_level,
+  input  wire                   i_clr
+);
+
+  logic [LPARA_AW:0]     reg_wr_ptr;
+  logic [LPARA_AW:0]     reg_rd_ptr;
+  logic [LPARA_AW:0]     reg_level;
+  logic                  reg_full;
+  logic                  reg_rd_busy;
+  logic [1:0]            reg_vld;
+  logic [PARA_WIDTH-1:0] reg_word0;
+  logic [PARA_WIDTH-1:0] reg_word1;
+  logic                  w_push_ok;
+  logic                  w_pop_ok;
+  logic                  w_rd_en;
+  logic                  w_mem_has;
+  logic                  w_room;
+  logic [LPARA_AW:0]     w_level_pop;
+  logic [LPARA_AW:0]     w_level_keep;
+  logic                  w_full_keep;
+  logic [LPARA_AW:0]     w_rd_ptr_pop;
+  logic [LPARA_AW:0]     w_rd_ptr_keep;
+  logic [1:0]            w_vld_nxt;
+  logic                  w_ld1;
+  logic [PARA_WIDTH-1:0] w_rd_data;
+  logic [PARA_WIDTH-1:0] w_word_pop;
+  logic [PARA_WIDTH-1:0] w_word_keep;
+
+  // Write control: a push at full is dropped, also when a pop comes in the same cycle
+  assign w_push_ok = i_push & ~reg_full & ~i_clr;
+  assign w_pop_ok  = i_pop & reg_vld[0] & ~i_clr;
+
+  // Prefetch: read ahead while the memory holds a word and an output word will be free
+  assign w_mem_has = (reg_wr_ptr != reg_rd_ptr);
+  assign w_room    = ~(reg_vld[1] | (reg_vld[0] & reg_rd_busy));
+  assign w_rd_en   = w_mem_has & (w_room | w_pop_ok);
+
+  // Pointers: the carry bit tells a full memory from an empty one
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_ptr
+    if (!i_rst_n_core) begin
+      reg_wr_ptr <= '0;
+      reg_rd_ptr <= '0;
+    end else if (i_clr) begin
+      reg_wr_ptr <= '0;
+      reg_rd_ptr <= '0;
+    end else begin
+      reg_wr_ptr <= w_push_ok ? (reg_wr_ptr + 1'b1) : reg_wr_ptr;
+      reg_rd_ptr <= w_pop_ok ? w_rd_ptr_pop : w_rd_ptr_keep;
+    end
+  end
+
+  // Level counter: up at a push, down at a pop, unchanged when both happen (DP-007). Both results
+  // are ready before the late pop selects one of them (depth). A push never meets a full queue.
+  assign w_level_pop  = w_push_ok ? reg_level : (reg_level - 1'b1);
+  assign w_level_keep = w_push_ok ? (reg_level + 1'b1) : reg_level;
+  assign w_full_keep  = w_push_ok ? (reg_level == LPARA_LAST[LPARA_AW:0]) : reg_full;
+
+  // Read pointer and running read with and without a pop, for the same reason
+  assign w_rd_ptr_pop  = w_mem_has ? (reg_rd_ptr + 1'b1) : reg_rd_ptr;
+  assign w_rd_ptr_keep = (w_mem_has & w_room) ? (reg_rd_ptr + 1'b1) : reg_rd_ptr;
+
+  // Level and full flag are registered
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_level
+    if (!i_rst_n_core) begin
+      reg_level <= '0;
+      reg_full  <= 1'b0;
+    end else if (i_clr) begin
+      reg_level <= '0;
+      reg_full  <= 1'b0;
+    end else begin
+      reg_level <= w_pop_ok ? w_level_pop : w_level_keep;
+      reg_full  <= ~w_pop_ok & w_full_keep;
+    end
+  end
+
+  // Output words: word 0 is the first word, word 1 is the reserve of a running read
+  always_comb begin : p_com_out
+    w_vld_nxt = reg_vld;
+    w_ld1     = 1'b0;
+    case ({reg_rd_busy, w_pop_ok})
+      2'b10: begin
+        w_vld_nxt = {reg_vld[0], 1'b1};
+        w_ld1     = reg_vld[0];
+      end
+      2'b01: begin
+        w_vld_nxt = {1'b0, reg_vld[1]};
+      end
+      2'b11: begin
+        w_vld_nxt = {reg_vld[1], 1'b1};
+        w_ld1     = reg_vld[1];
+      end
+      default: w_vld_nxt = reg_vld;
+    endcase
+  end
+
+  // Valid flags and the flag of a running read
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_vld
+    if (!i_rst_n_core) begin
+      reg_vld     <= 2'b00;
+      reg_rd_busy <= 1'b0;
+    end else if (i_clr) begin
+      reg_vld     <= 2'b00;
+      reg_rd_busy <= 1'b0;
+    end else begin
+      reg_vld     <= w_vld_nxt;
+      reg_rd_busy <= w_rd_en;
+    end
+  end
+
+  // Next first word with and without a pop; the pop arrives late and only selects (depth)
+  assign w_word_pop  = (reg_rd_busy & ~reg_vld[1]) ? w_rd_data : reg_word1;
+  assign w_word_keep = (reg_rd_busy & ~reg_vld[0]) ? w_rd_data : reg_word0;
+
+  // Output data: loaded from the memory, or moved up from the reserve at a pop
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_word
+    if (!i_rst_n_core) begin
+      reg_word0 <= '0;
+      reg_word1 <= '0;
+    end else begin
+      reg_word0 <= w_pop_ok ? w_word_pop : w_word_keep;
+      reg_word1 <= w_ld1 ? w_rd_data : reg_word1;
+    end
+  end
+
+  // Storage of the words
+  m_i3c_mem #(
+    .PARA_DEPTH    (PARA_DEPTH),
+    .PARA_WIDTH    (PARA_WIDTH),
+    .PARA_MEM_TYPE (PARA_MEM_TYPE)
+  ) u_i3c_mem (
+    .i_clk_core (i_clk_core),
+    .i_wr_en    (w_push_ok),
+    .i_wr_addr  (reg_wr_ptr[LPARA_AW-1:0]),
+    .i_wr_data  (i_push_data),
+    .i_rd_en    (w_rd_en),
+    .i_rd_addr  (reg_rd_ptr[LPARA_AW-1:0]),
+    .o_rd_data  (w_rd_data)
+  );
+
+  // Port outputs
+  assign o_full     = reg_full;
+  assign o_valid    = reg_vld[0];
+  assign o_pop_data = reg_word0;
+  assign o_level    = reg_level;
+
+endmodule

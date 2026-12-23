@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="830" viewBox="370 380 1520 830" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="370" y="380" width="1520" height="830" fill="#FFFFFF"/>
+<rect x="580" y="410" width="1080" height="770" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="950" y="890" width="320" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1110" y="916" text-anchor="middle">cb, ci</text>
+<text x="1110" y="938" text-anchor="middle">(i3c_bus_chk, i3c_i2c_chk)</text>
+<rect x="1450" y="1080" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1530" y="1106" text-anchor="middle">dev</text>
+<text x="1530" y="1128" text-anchor="middle">(i3c_i2c_dev)</text>
+<rect x="630" y="510" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">Tests</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="1030" y="510" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1110" y="536" text-anchor="middle">apb</text>
+<text x="1110" y="558" text-anchor="middle">(i3c_apb_bfm)</text>
+<rect x="1460" y="510" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1530" y="536" text-anchor="middle">dut</text>
+<text x="1530" y="558" text-anchor="middle">(m_i3c_top)</text>
+<rect x="960" y="700" width="300" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1110" y="726" text-anchor="middle">ca, cx</text>
+<text x="1110" y="748" text-anchor="middle">(i3c_apb_chk, i3c_x_chk)</text>
+<rect x="630" y="700" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="726" text-anchor="middle">fc</text>
+<text x="700" y="748" text-anchor="middle">(i3c_fcov)</text>
+<rect x="1440" y="700" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1530" y="726" text-anchor="middle">pscl, psda</text>
+<text x="1530" y="748" text-anchor="middle">(i3c_pad_model)</text>
+<rect x="620" y="890" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="916" text-anchor="middle">mon</text>
+<text x="700" y="938" text-anchor="middle">(i3c_bus_mon)</text>
+<rect x="1460" y="890" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1530" y="916" text-anchor="middle">Line model</text>
+<text x="1530" y="938" text-anchor="middle">(function)</text>
+<text x="1785" y="536" text-anchor="middle">CLK</text>
+<text x="1785" y="558" text-anchor="middle">Clocks, reset</text>
+<text x="465" y="916" text-anchor="middle">TOK</text>
+<text x="465" y="938" text-anchor="middle">Token queue</text>
+<text x="1638" y="451" text-anchor="end">tb</text>
+<text x="1638" y="473" text-anchor="end">(tb_i3c_top)</text>
+<text x="810" y="526" text-anchor="middle">CALL</text>
+<text x="1215" y="526" text-anchor="middle">APB</text>
+<text x="1148" y="602" text-anchor="middle">APBM</text>
+<text x="795" y="716" text-anchor="middle">ACC</text>
+<text x="1568" y="602" text-anchor="middle">PADS</text>
+<text x="1568" y="792" text-anchor="middle">LINE</text>
+<text x="1295" y="906" text-anchor="middle">OBS</text>
+<text x="820" y="906" text-anchor="middle">LMON</text>
+<text x="1568" y="982" text-anchor="middle">I2CD</text>
+<path d="M 1710 540 L 1600 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1600,540 1612,534 1612,546" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 620 920 L 530 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="530,920 542,914 542,926" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 770 540 L 1030 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1030,540 1018,546 1018,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1190 540 L 1460 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1460,540 1448,546 1448,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1110 570 L 1110 700" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1110,700 1104,688 1116,688" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 960 730 L 770 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="770,730 782,724 782,736" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1530 570 L 1530 700" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1530,700 1524,688 1536,688" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1530 760 L 1530 890" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1530,890 1524,878 1536,878" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1460 920 L 1270 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1270,920 1282,914 1282,926" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 950 920 L 780 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="780,920 792,914 792,926" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1530 1080 L 1530 950" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1530,950 1536,962 1524,962" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

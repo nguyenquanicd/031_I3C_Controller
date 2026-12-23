@@ -6,7 +6,7 @@ revision: "0.1"
 
 # M09. m_i3c_tgt_hdr module specification
 
-This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. No RTL exists yet.
+This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. The RTL is `rtl/m_i3c_tgt_hdr.sv`; verification results are in `verification/dv_spec.md`.
 
 ## 1. Overview
 
@@ -356,6 +356,24 @@ The port groups are listed in section 5.2.
 | HBYTE, Bytes | `o_hdr_rx_push`, `o_hdr_rx_byte`, `i_hdr_tx_byte`, `o_hdr_tx_pop` | This module | One pulse for each byte, no back-pressure |
 | HERR, Error | `o_hdr_crc_err` | This module | Level until the next header |
 | CFGH, Settings | `i_cfg_hdr` | Peer | Quasi-static, CDC-006 |
+
+### 5.3 As-built ports
+
+In 5.1 the rows `i_cfg_hdr` stand for groups of ports. The RTL has the single ports below in their place.
+
+The table is read from the port list of the RTL. Direction and range are those of the code; the function is the comment of the port group. All ports of this table are levels or one-cycle strobes of the clock domain of their group; the names `_we`, `_req`, `_start` and `_done` mark strobes and `_toggle` marks a change of level for each event.
+
+| Port | Direction | Range | Port group | Connected to |
+|---|---|---|---|---|
+| `o_hdr_addr` | output | [6:0] | Address compare in the SDR engine. The address is given one SCL period before the last header pair; the SDR engine answers from flops in the period of that pair | u_tgt_sdr `i_hdr_addr` |
+| `o_hdr_rnw` | output | 1 bit | Address compare in the SDR engine. The address is given one SCL period before the last header pair; the SDR engine answers from flops in the period of that pair | u_tgt_sdr `i_hdr_rnw` |
+| `i_hdr_match` | input | 1 bit | Address compare in the SDR engine. The address is given one SCL period before the last header pair; the SDR engine answers from flops in the period of that pair | u_tgt_sdr `o_hdr_match` |
+| `i_hdr_rd_ok` | input | 1 bit | Address compare in the SDR engine. The address is given one SCL period before the last header pair; the SDR engine answers from flops in the period of that pair | u_tgt_sdr `o_hdr_rd_ok` |
+| `i_hdr_tx_empty` | input | 1 bit | Bytes to send | u_tgt_sdr `o_hdr_tx_empty` |
+| `i_hdr_tx_len` | input | [15:0] | Bytes to send | u_tgt_core `o_tx_len` |
+| `i_cfg_ddr_en` | input | 1 bit | Settings, quasi-static | u_tgt_sdr `i_cfg_ddr_en`, u_tgt_ccc `i_cfg_ddr_en` |
+| `i_cfg_bt_en` | input | 1 bit | Settings, quasi-static | u_tgt_sdr `i_cfg_bt_en`, u_tgt_ccc `i_cfg_bt_en` |
+| `i_cfg_end_crc` | input | 1 bit | Settings, quasi-static | u_tgt_ccc `o_ccc_end_crc` |
 
 ## 6. Parameters
 

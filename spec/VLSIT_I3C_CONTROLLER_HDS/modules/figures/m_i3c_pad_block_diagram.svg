@@ -3,22 +3,22 @@
 <rect x="540" y="410" width="1000" height="580" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
 <rect x="600" y="510" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
 <text x="700" y="536" text-anchor="middle">u_cell_clk</text>
-<text x="700" y="558" text-anchor="middle">(m_vlsit_cell)</text>
+<text x="700" y="558" text-anchor="middle">(library cells)</text>
 <rect x="990" y="510" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
 <text x="1090" y="536" text-anchor="middle">u_cell_tgt</text>
-<text x="1090" y="558" text-anchor="middle">(m_vlsit_cell)</text>
+<text x="1090" y="558" text-anchor="middle">(library cells)</text>
 <rect x="580" y="700" width="240" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
 <text x="700" y="726" text-anchor="middle">Controller stage</text>
 <text x="700" y="748" text-anchor="middle">(function)</text>
 <rect x="990" y="700" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
 <text x="1090" y="726" text-anchor="middle">u_cell_role</text>
-<text x="1090" y="748" text-anchor="middle">(m_vlsit_cell)</text>
+<text x="1090" y="748" text-anchor="middle">(library cells)</text>
 <rect x="1360" y="700" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
 <text x="1430" y="726" text-anchor="middle">Scan gate</text>
 <text x="1430" y="748" text-anchor="middle">(function)</text>
 <rect x="600" y="890" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
 <text x="700" y="916" text-anchor="middle">u_sync_pin</text>
-<text x="700" y="938" text-anchor="middle">(m_vlsit_sync)</text>
+<text x="700" y="938" text-anchor="middle">(library cells)</text>
 <rect x="990" y="890" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
 <text x="1090" y="916" text-anchor="middle">Static control</text>
 <text x="1090" y="938" text-anchor="middle">(function)</text>

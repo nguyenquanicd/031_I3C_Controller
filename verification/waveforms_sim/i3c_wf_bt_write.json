@@ -1,0 +1,89 @@
+{
+ "signal": [
+  [
+   "Command",
+   {
+    "name": "i3c_bt_ctrl.start",
+    "wave": "010..............."
+   },
+   {
+    "name": "i3c_bt_sts.busy",
+    "wave": "0.1..............0"
+   },
+   {
+    "name": "i3c_irq_raw.bt_done",
+    "wave": "0................1"
+   },
+   {
+    "name": "i3c_bt_sts.err",
+    "wave": "=.................",
+    "data": [
+     "0x0"
+    ]
+   }
+  ],
+  [
+   "Bus",
+   {
+    "name": "frame",
+    "wave": "=.================",
+    "data": [
+     "free",
+     "S",
+     "7E W",
+     "ACK",
+     "0x23",
+     "T",
+     "header",
+     "turn",
+     "control",
+     "data",
+     "control",
+     "data",
+     "CRC ctl",
+     "CRC",
+     "verify",
+     "pattern",
+     "P"
+    ]
+   },
+   {
+    "name": "SDA driver",
+    "wave": "=.====...........=",
+    "data": [
+     "pull-up",
+     "IP",
+     "pull-up",
+     "target",
+     "IP",
+     "pull-up"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "HDR engine state",
+    "wave": "=......===...=..==",
+    "data": [
+     "IDLE",
+     "HEAD",
+     "TURN",
+     "DATA",
+     "CRC",
+     "EXIT",
+     "IDLE"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-014 simulated: test T07, 37.991 to 66.944 us"
+ },
+ "foot": {
+  "text": "One cell for each bus event of 60 ns or more. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

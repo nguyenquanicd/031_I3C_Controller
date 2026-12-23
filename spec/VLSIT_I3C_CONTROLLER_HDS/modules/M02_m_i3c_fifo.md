@@ -6,7 +6,7 @@ revision: "0.1"
 
 # M02. m_i3c_fifo module specification
 
-This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. No RTL exists yet.
+This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. The RTL is `rtl/m_i3c_fifo.sv`; verification results are in `verification/dv_spec.md`.
 
 ## 1. Overview
 

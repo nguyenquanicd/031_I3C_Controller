@@ -6,7 +6,7 @@ revision: "0.1"
 
 # M08. m_i3c_tgt_ccc module specification
 
-This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. No RTL exists yet.
+This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. The RTL is `rtl/m_i3c_tgt_ccc.sv`; verification results are in `verification/dv_spec.md`.
 
 ## 1. Overview
 
@@ -355,6 +355,80 @@ The port groups are listed in section 5.2.
 | ADDR, Addresses and state | `o_dyn_addr`, `o_grp_addr`, `o_ccc_state` | This module | Levels |
 | CFGC, Identity | `i_cfg_ccc` | Peer | Quasi-static, CDC-006 |
 | CLKS, Clock and reset | `i_clk_scl`, `i_rst_n_scl` | Peer | SCL domain |
+
+### 5.3 As-built ports
+
+In 5.1 the rows `o_ccc_state`, `i_cfg_ccc` stand for groups of ports. The RTL has the single ports below in their place.
+
+The table is read from the port list of the RTL. Direction and range are those of the code; the function is the comment of the port group. All ports of this table are levels or one-cycle strobes of the clock domain of their group; the names `_we`, `_req`, `_start` and `_done` mark strobes and `_toggle` marks a change of level for each event.
+
+| Port | Direction | Range | Port group | Connected to |
+|---|---|---|---|---|
+| `i_tgt_clr` | input | 1 bit | Clock, reset and switch-off | u_tgt_core `o_tgt_clr` |
+| `i_ccc_dyn_hit` | input | [3:0] | Received bytes and headers of u_tgt_sdr, valid before the SCL falling edge that uses them | u_tgt_sdr `o_ccc_dyn_hit` |
+| `i_ccc_sa_hit` | input | [3:0] | Received bytes and headers of u_tgt_sdr, valid before the SCL falling edge that uses them | u_tgt_sdr `o_ccc_sa_hit` |
+| `i_ccc_grp_hit` | input | [15:0] | Received bytes and headers of u_tgt_sdr, valid before the SCL falling edge that uses them | u_tgt_sdr `o_ccc_grp_hit` |
+| `i_ccc_rstart` | input | 1 bit | Received bytes and headers of u_tgt_sdr, valid before the SCL falling edge that uses them | u_tgt_sdr `o_ccc_rstart` |
+| `i_ccc_fresh` | input | 1 bit | Received bytes and headers of u_tgt_sdr, valid before the SCL falling edge that uses them | u_tgt_sdr `o_ccc_fresh` |
+| `i_ccc_stop` | input | 1 bit | Received bytes and headers of u_tgt_sdr, valid before the SCL falling edge that uses them | u_tgt_sdr `o_ccc_stop` |
+| `i_ccc_hdr_on` | input | 1 bit | Received bytes and headers of u_tgt_sdr, valid before the SCL falling edge that uses them | u_tgt_sdr `o_ccc_hdr_on` |
+| `i_ccc_tx_pop` | input | 1 bit | Received bytes and headers of u_tgt_sdr, valid before the SCL falling edge that uses them | u_tgt_sdr `o_ccc_tx_pop` |
+| `i_ccc_tx_end` | input | 1 bit | Received bytes and headers of u_tgt_sdr, valid before the SCL falling edge that uses them | u_tgt_sdr `o_ccc_tx_end` |
+| `i_ccc_err` | input | 1 bit | Received bytes and headers of u_tgt_sdr, valid before the SCL falling edge that uses them | u_tgt_sdr `o_ccc_err` |
+| `i_ccc_rst_patt` | input | 1 bit | Received bytes and headers of u_tgt_sdr, valid before the SCL falling edge that uses them | u_tgt_sdr `o_ccc_rst_patt` |
+| `i_daa_step` | input | 1 bit | Address assignment: one step for each SCL falling edge of the procedure | u_tgt_sdr `o_daa_step` |
+| `i_sda_pin` | input | 1 bit | Address assignment: one step for each SCL falling edge of the procedure | u_tgt_sdr `i_sda_pin`, u_pad `o_sda_pin` |
+| `o_ccc_code_st` | output | 1 bit | Reply, acknowledge and state for u_tgt_sdr | u_tgt_sdr `i_ccc_code_st` |
+| `o_ccc_dir_st` | output | 1 bit | Reply, acknowledge and state for u_tgt_sdr | u_tgt_sdr `i_ccc_dir_st` |
+| `o_ccc_sw` | output | 1 bit | Reply, acknowledge and state for u_tgt_sdr | u_tgt_sdr `i_ccc_sw` |
+| `o_ccc_code` | output | [7:0] | Reply, acknowledge and state for u_tgt_sdr | u_tgt_sdr `i_ccc_code` |
+| `o_daa_on` | output | 1 bit | Reply, acknowledge and state for u_tgt_sdr | u_tgt_sdr `i_daa_on` |
+| `o_daa_low` | output | 1 bit | Reply, acknowledge and state for u_tgt_sdr | u_tgt_sdr `i_daa_low` |
+| `o_ccc_event` | output | [5:0] | Reply, acknowledge and state for u_tgt_sdr | u_tgt_sdr `i_ccc_event` |
+| `o_ccc_ibi_on` | output | 1 bit | Settings made by the controller | u_tgt_core `i_ccc_ibi_on` |
+| `o_ccc_crr_on` | output | 1 bit | Settings made by the controller | u_tgt_core `i_ccc_crr_on` |
+| `o_ccc_hj_on` | output | 1 bit | Settings made by the controller | u_tgt_core `i_ccc_hj_on` |
+| `o_ccc_act_sts` | output | [1:0] | Settings made by the controller | u_tgt_core `i_ccc_act_sts` |
+| `o_ccc_rst_act` | output | [3:0] | Settings made by the controller | u_tgt_core `i_ccc_rst_act` |
+| `o_ccc_escal` | output | 1 bit | Settings made by the controller | u_tgt_core `i_ccc_escal` |
+| `o_ccc_mrl` | output | [15:0] | Settings made by the controller | u_tgt_core `i_ccc_mrl` |
+| `o_ccc_mwl` | output | [15:0] | Settings made by the controller | u_tgt_core `i_ccc_mwl` |
+| `o_ccc_acc_nak` | output | 1 bit | Settings made by the controller | u_tgt_core `i_ccc_acc_nak` |
+| `o_ccc_end_crc` | output | 1 bit | Settings made by the controller | u_tgt_hdr `i_cfg_end_crc` |
+| `i_cfg_ent_on` | input | [3:0] | Identity of the virtual targets | u_tgt_sdr `i_cfg_ent_on`, u_tgt_core `o_ent_on` |
+| `i_cfg_sa_vld` | input | [3:0] | Identity of the virtual targets | u_tgt_sdr `i_cfg_sa_vld`, u_tgt_core `o_ent_sa_vld` |
+| `i_cfg_sa` | input | [3:0][6:0] | Identity of the virtual targets | u_tgt_sdr `i_cfg_sa`, u_tgt_core `o_ent_sa` |
+| `i_cfg_pid` | input | [3:0][47:0] | Identity of the virtual targets | u_tgt_core `o_ent_pid` |
+| `i_cfg_bcr` | input | [3:0][7:0] | Identity of the virtual targets | u_tgt_core `o_ent_bcr` |
+| `i_cfg_dcr` | input | [3:0][7:0] | Identity of the virtual targets | u_tgt_core `o_ent_dcr` |
+| `i_cfg_per_time` | input | [7:0] | Options of the target | u_tgt_core `o_ent_per_time` |
+| `i_cfg_chip_time` | input | [7:0] | Options of the target | u_tgt_core `o_ent_chip_time` |
+| `i_cfg_gcap1` | input | [2:0] | Options of the target | u_tgt_core `o_ent_gcap1` |
+| `i_cfg_gcap2` | input | [3:0] | Options of the target | u_tgt_core `o_ent_gcap2` |
+| `i_cfg_sc_on` | input | 1 bit | Options of the target | u_tgt_core `o_ent_sc_on` |
+| `i_cfg_daa_ent` | input | 1 bit | Options of the target | u_tgt_core `o_ent_daa_ent` |
+| `i_cfg_daa_dasa` | input | 1 bit | Options of the target | u_tgt_core `o_ent_daa_dasa` |
+| `i_cfg_daa_aasa` | input | 1 bit | Options of the target | u_tgt_core `o_ent_daa_aasa` |
+| `i_cfg_rst_chip` | input | 1 bit | Options of the target | u_tgt_core `o_ent_rst_chip` |
+| `i_cfg_clr_da` | input | 1 bit | Options of the target | u_tgt_core `o_ent_clr_da` |
+| `i_daa_ok` | input | 1 bit | Options of the target | u_tgt_core `o_daa_ok` |
+| `i_da_pre_toggle` | input | 1 bit | Options of the target | u_tgt_core `o_da_pre_toggle` |
+| `i_da_pre_addr` | input | [6:0] | Options of the target | u_tgt_core `o_da_pre_addr` |
+| `i_cfg_mrl` | input | [15:0] | Options of the target | u_csr `o_i3c_t_max_mrl` |
+| `i_cfg_mwl` | input | [15:0] | Options of the target | u_csr `o_i3c_t_max_mwl` |
+| `i_cfg_ibi_len` | input | [7:0] | Options of the target | u_csr `o_i3c_t_speed_ibi_len` |
+| `i_cfg_turn` | input | [15:0] | Options of the target | u_csr `o_i3c_t_speed_turn` |
+| `i_cfg_rd_max` | input | [2:0] | Options of the target | u_csr `o_i3c_t_speed_rd_max` |
+| `i_cfg_wr_max` | input | [2:0] | Options of the target | u_csr `o_i3c_t_speed_wr_max` |
+| `i_cfg_ddr_en` | input | 1 bit | Options of the target | u_tgt_sdr `i_cfg_ddr_en`, u_tgt_hdr `i_cfg_ddr_en` |
+| `i_cfg_bt_en` | input | 1 bit | Options of the target | u_tgt_sdr `i_cfg_bt_en`, u_tgt_hdr `i_cfg_bt_en` |
+| `i_cfg_ver_eff` | input | [1:0] | Options of the target | u_csr `i_i3c_config_ver_eff`, u_host `o_ver_eff`, u_ctrl_cmd `i_ver_eff` |
+| `i_sts_vendor` | input | [7:0] | Live status, already in the SCL domain | u_tgt_core `o_sts_vendor` |
+| `i_sts_act_mode` | input | [1:0] | Live status, already in the SCL domain | u_tgt_core `o_sts_act_mode` |
+| `i_sts_pend` | input | [3:0] | Live status, already in the SCL domain | u_tgt_core `o_sts_pend` |
+| `i_sts_slept` | input | 1 bit | Live status, already in the SCL domain | u_tgt_core `o_sts_slept` |
+| `i_sts_dly_nak` | input | 1 bit | Live status, already in the SCL domain | u_tgt_core `o_sts_dly_nak` |
+| `i_sts_acc_ok` | input | 1 bit | Live status, already in the SCL domain | u_tgt_core `o_sts_acc_ok` |
 
 ## 6. Parameters
 

@@ -1,0 +1,76 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "=.=..=...=...=...=..==.=...",
+    "data": [
+     "D7",
+     "D6",
+     "D5",
+     "D4",
+     "D3",
+     "setup",
+     "repeated START",
+     "setup",
+     "STOP"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "1.01.0.1.0.1.0..10.1.01...."
+   },
+   {
+    "name": "SDA",
+    "wave": "0..............1....0..1..."
+   }
+  ],
+  [
+   "Pads of this IP",
+   {
+    "name": "o_pad_sda_oe",
+    "wave": "0...1.0.1.0.1.0...1......0."
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "command engine state",
+    "wave": "==......................==.",
+    "data": [
+     "WAIT",
+     "RUN",
+     "RESP",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "pulses sent",
+    "wave": "=.=..=...=...=...=...=.....",
+    "data": [
+     "3199",
+     "3200",
+     "3201",
+     "3202",
+     "3203",
+     "3204",
+     "3205"
+    ]
+   },
+   {
+    "name": "response push",
+    "wave": "0........................10"
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-017 simulated: test T10, 577.382 to 588.470 us"
+ },
+ "foot": {
+  "text": "One cell for each event, not to scale. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 3
+ }
+}

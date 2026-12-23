@@ -354,7 +354,7 @@
       "name": "Role change",
       "category": "Port",
       "active": "Peer",
-      "signals": "in: i_role_take_req, i_role_rec_req; out: o_role_give_req, o_role_active"
+      "signals": "in: i_role_take_req; out: o_role_give_req, o_role_active"
     },
     {
       "id": "BITRQ",

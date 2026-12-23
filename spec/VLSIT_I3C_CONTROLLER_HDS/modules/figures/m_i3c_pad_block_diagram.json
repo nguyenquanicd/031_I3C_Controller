@@ -43,12 +43,12 @@
       "key": "clk",
       "label": [
         "u_cell_clk",
-        "(m_vlsit_cell)"
+        "(library cells)"
       ],
       "width": 200,
       "row": 0,
       "col": 0,
-      "row_name": "u_cell_clk (m_vlsit_cell)",
+      "row_name": "u_cell_clk (VLSIT_CELL_CKMUX2)",
       "function": "Library multiplexers that replace SCL, SDA and the domain reset by the scan clock and reset.",
       "source": "Section 4.1"
     },
@@ -56,12 +56,12 @@
       "key": "tgt",
       "label": [
         "u_cell_tgt",
-        "(m_vlsit_cell)"
+        "(library cells)"
       ],
       "width": 200,
       "row": 0,
       "col": 1,
-      "row_name": "u_cell_tgt (m_vlsit_cell)",
+      "row_name": "u_cell_tgt (VLSIT_CELL_XOR2)",
       "function": "Library XOR cells that join the two edge flops and the two start toggles (PAD-03, PAD-04).",
       "source": "Section 4.1"
     },
@@ -83,12 +83,12 @@
       "key": "mux",
       "label": [
         "u_cell_role",
-        "(m_vlsit_cell)"
+        "(library cells)"
       ],
       "width": 200,
       "row": 1,
       "col": 1,
-      "row_name": "u_cell_role (m_vlsit_cell)",
+      "row_name": "u_cell_role (VLSIT_CELL_MUX2)",
       "function": "Library multiplexers that pass one engine to the pads (PAD-06).",
       "source": "Section 4.1"
     },
@@ -110,12 +110,12 @@
       "key": "syn",
       "label": [
         "u_sync_pin",
-        "(m_vlsit_sync)"
+        "(library cells)"
       ],
       "width": 200,
       "row": 2,
       "col": 0,
-      "row_name": "u_sync_pin (m_vlsit_sync)",
+      "row_name": "u_sync_pin (m_vlsit_afifo_cell_sync)",
       "function": "Synchronizers of both pins, preset to 1 (CDC-002).",
       "source": "Section 4.1"
     },

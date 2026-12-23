@@ -6,7 +6,7 @@ revision: "0.1"
 
 # M01. m_i3c_host module specification
 
-This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. No RTL exists yet.
+This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. The RTL is `rtl/m_i3c_host.sv`; verification results are in `verification/dv_spec.md`.
 
 ## 1. Overview
 
@@ -483,6 +483,123 @@ The port groups are listed in section 5.2.
 | EVT, Target events | `i_tgt_event` | Peer | One-cycle pulses |
 
 - **Address search:** the answer to `i_dev_addr` uses the same path as the index and has the same latency. The caller uses only one of the two at a time.
+
+### 5.3 As-built ports
+
+In 5.1 the rows `i_reg_wdata`, `i_cfg_host`, `o_sts_host`, `o_queue_rdata`, `o_tgt_req`, `o_tgt_config` stand for groups of ports. The RTL has the single ports below in their place.
+
+The table is read from the port list of the RTL. Direction and range are those of the code; the function is the comment of the port group. All ports of this table are levels or one-cycle strobes of the clock domain of their group; the names `_we`, `_req`, `_start` and `_done` mark strobes and `_toggle` marks a change of level for each event.
+
+| Port | Direction | Range | Port group | Connected to |
+|---|---|---|---|---|
+| `i_cfg_cmd_port` | input | [31:0] | Queue port registers | u_csr `o_i3c_cmd_port_data` |
+| `i_cfg_data_port` | input | [31:0] | Queue port registers | u_csr `o_i3c_data_port_data` |
+| `o_we_data_port` | output | 1 bit | Queue port registers | u_csr `i_hw_we_i3c_data_port_data` |
+| `o_ld_data_port` | output | [31:0] | Queue port registers | u_csr `i_hw_wdata_i3c_data_port_data` |
+| `i_cfg_tgt_tx_port` | input | [31:0] | Queue port registers | u_csr `o_i3c_t_tx_port_data` |
+| `o_sts_resp_port` | output | [31:0] | Queue port registers | u_csr `i_i3c_resp_port_data` |
+| `o_sts_ibi_port` | output | [31:0] | Queue port registers | u_csr `i_i3c_ibi_port_data` |
+| `o_sts_tgt_rx_port` | output | [31:0] | Queue port registers | u_csr `i_i3c_t_rx_port_data` |
+| `o_sts_tgt_msg` | output | [31:0] | Queue port registers | u_csr `i_i3c_t_msg_valid`, u_csr `i_i3c_t_msg_err`, u_csr `i_i3c_t_msg_type` and others |
+| `o_sts_tgt_cmd` | output | [31:0] | Queue port registers | u_csr `i_i3c_t_cmd_byte3`, u_csr `i_i3c_t_cmd_byte2`, u_csr `i_i3c_t_cmd_byte1` and others |
+| `i_cfg_pio_en` | input | 1 bit | Enables, queue resets and their hardware loads | u_csr `o_i3c_pio_ctrl_en` |
+| `i_cfg_bus_en` | input | 1 bit | Enables, queue resets and their hardware loads | u_csr `o_i3c_hc_ctrl_bus_en` |
+| `o_we_bus_en` | output | 1 bit | Enables, queue resets and their hardware loads | u_csr `i_hw_we_i3c_hc_ctrl_bus_en` |
+| `o_ld_bus_en` | output | 1 bit | Enables, queue resets and their hardware loads | u_csr `i_hw_wdata_i3c_hc_ctrl_bus_en` |
+| `i_cfg_tgt_en` | input | 1 bit | Enables, queue resets and their hardware loads | u_csr `o_i3c_t_ctrl_en`, u_tgt_core `i_cfg_en` |
+| `i_cfg_sc_en` | input | [1:0] | Enables, queue resets and their hardware loads | u_tgt_core `i_cfg_sc_en` |
+| `i_cfg_hc_rst` | input | [5:0] | Enables, queue resets and their hardware loads | u_csr `o_i3c_hc_rst_ibi`, u_csr `o_i3c_hc_rst_rx`, u_csr `o_i3c_hc_rst_tx` and others |
+| `o_we_hc_rst` | output | [5:0] | Enables, queue resets and their hardware loads | u_csr `i_hw_we_i3c_hc_rst_ibi`, u_csr `i_hw_we_i3c_hc_rst_rx`, u_csr `i_hw_we_i3c_hc_rst_tx` and others |
+| `i_cfg_tgt_rx_rst` | input | 1 bit | Enables, queue resets and their hardware loads | u_csr `o_i3c_t_ctrl_rx_rst`, u_tgt_core `i_cfg_rx_rst` |
+| `i_cfg_tgt_tx_rst` | input | 1 bit | Enables, queue resets and their hardware loads | u_csr `o_i3c_t_ctrl_tx_rst`, u_tgt_core `i_cfg_tx_rst` |
+| `o_we_tgt_rx_rst` | output | 1 bit | Enables, queue resets and their hardware loads | u_csr `i_hw_we_i3c_t_ctrl_rx_rst` |
+| `o_we_tgt_tx_rst` | output | 1 bit | Enables, queue resets and their hardware loads | u_csr `i_hw_we_i3c_t_ctrl_tx_rst` |
+| `i_cfg_que_thr` | input | [23:0] | Thresholds and DMA enables | u_csr `o_i3c_que_thr_ibi_sts`, u_csr `o_i3c_que_thr_resp`, u_csr `o_i3c_que_thr_cmd` |
+| `i_cfg_buf_thr` | input | [11:0] | Thresholds and DMA enables | u_csr `o_i3c_buf_thr_rx_start`, u_csr `o_i3c_buf_thr_tx_start`, u_csr `o_i3c_buf_thr_rx` and others |
+| `i_cfg_tgt_thr` | input | [5:0] | Thresholds and DMA enables | u_csr `o_i3c_t_thr_rx`, u_csr `o_i3c_t_thr_tx` |
+| `i_cfg_dma_en` | input | [3:0] | Thresholds and DMA enables | u_csr `o_i3c_t_ctrl_rx_dma`, u_csr `o_i3c_t_ctrl_tx_dma`, u_csr `o_i3c_dma_ctrl_rx_en` and others |
+| `i_cfg_irq_raw` | input | [4:0] | Interrupt registers of the controller side | u_csr `o_i3c_irq_raw_ver_err`, u_csr `o_i3c_irq_raw_str_to`, u_csr `o_i3c_irq_raw_arb_los` and others |
+| `i_cfg_irq_en` | input | [4:0] | Interrupt registers of the controller side | u_csr `o_i3c_irq_en_ver_err`, u_csr `o_i3c_irq_en_str_to`, u_csr `o_i3c_irq_en_arb_los` and others |
+| `i_cfg_irq_inj` | input | [4:0] | Interrupt registers of the controller side | u_csr `o_i3c_irq_inj_ver_err`, u_csr `o_i3c_irq_inj_str_to`, u_csr `o_i3c_irq_inj_arb_los` and others |
+| `o_we_irq_raw` | output | [4:0] | Interrupt registers of the controller side | u_csr `i_hw_we_i3c_irq_raw_ver_err`, u_csr `i_hw_we_i3c_irq_raw_str_to`, u_csr `i_hw_we_i3c_irq_raw_arb_los` and others |
+| `o_sts_irq` | output | [4:0] | Interrupt registers of the controller side | u_csr `i_i3c_irq_sts_ver_err`, u_csr `i_i3c_irq_sts_str_to`, u_csr `i_i3c_irq_sts_arb_los` and others |
+| `i_cfg_hci_sts` | input | [3:0] | Interrupt registers of the controller side | u_csr `o_i3c_hci_sts_seq_to`, u_csr `o_i3c_hci_sts_seq_stl`, u_csr `o_i3c_hci_sts_seq_can` and others |
+| `i_cfg_hci_sts_en` | input | [3:0] | Interrupt registers of the controller side | u_csr `o_i3c_hci_sts_en_seq_to`, u_csr `o_i3c_hci_sts_en_seq_stl`, u_csr `o_i3c_hci_sts_en_seq_can` and others |
+| `i_cfg_hci_sig_en` | input | [3:0] | Interrupt registers of the controller side | u_csr `o_i3c_hci_sig_en_seq_to`, u_csr `o_i3c_hci_sig_en_seq_stl`, u_csr `o_i3c_hci_sig_en_seq_can` and others |
+| `i_cfg_hci_frc` | input | [3:0] | Interrupt registers of the controller side | u_csr `o_i3c_hci_frc_seq_to`, u_csr `i_hw_clr_i3c_hci_frc_seq_to`, u_csr `o_i3c_hci_frc_seq_stl` and others |
+| `o_we_hci_sts` | output | [3:0] | Interrupt registers of the controller side | u_csr `i_hw_we_i3c_hci_sts_seq_to`, u_csr `i_hw_we_i3c_hci_sts_seq_stl`, u_csr `i_hw_we_i3c_hci_sts_seq_can` and others |
+| `i_cfg_pio_sts` | input | [1:0] | Interrupt registers of the controller side | u_csr `o_i3c_pio_sts_xfr_err`, u_csr `o_i3c_pio_sts_xfr_abt` |
+| `i_cfg_pio_sts_en` | input | [6:0] | Interrupt registers of the controller side | u_csr `o_i3c_pio_sts_en_xfr_err`, u_csr `o_i3c_pio_sts_en_xfr_abt`, u_csr `o_i3c_pio_sts_en_resp` and others |
+| `i_cfg_pio_sig_en` | input | [6:0] | Interrupt registers of the controller side | u_csr `o_i3c_pio_sig_en_xfr_err`, u_csr `o_i3c_pio_sig_en_xfr_abt`, u_csr `o_i3c_pio_sig_en_resp` and others |
+| `i_cfg_pio_frc` | input | [6:0] | Interrupt registers of the controller side | u_csr `o_i3c_pio_frc_xfr_err`, u_csr `i_hw_clr_i3c_pio_frc_xfr_err`, u_csr `o_i3c_pio_frc_xfr_abt` and others |
+| `o_we_pio_sts` | output | [1:0] | Interrupt registers of the controller side | u_csr `i_hw_we_i3c_pio_sts_xfr_err`, u_csr `i_hw_we_i3c_pio_sts_xfr_abt` |
+| `o_sts_pio_lvl` | output | [4:0] | Interrupt registers of the controller side | u_csr `i_i3c_pio_sts_resp`, u_csr `i_i3c_pio_sts_cmd`, u_csr `i_i3c_pio_sts_ibi` and others |
+| `i_cfg_sc_int` | input | [12:0] | Interrupt registers of the controller side | u_csr `o_i3c_sc_int_da_err`, u_csr `o_i3c_sc_int_ccc_nak`, u_csr `o_i3c_sc_int_ccc_mod` and others |
+| `i_cfg_sc_int_en` | input | [12:0] | Interrupt registers of the controller side | u_csr `o_i3c_sc_int_en_da_err`, u_csr `o_i3c_sc_int_en_ccc_nak`, u_csr `o_i3c_sc_int_en_ccc_mod` and others |
+| `i_cfg_sc_frc` | input | [12:0] | Interrupt registers of the controller side | u_csr `o_i3c_sc_frc_da_err`, u_csr `i_hw_clr_i3c_sc_frc_da_err`, u_csr `o_i3c_sc_frc_ccc_nak` and others |
+| `o_we_sc_int` | output | [12:0] | Interrupt registers of the controller side | u_csr `i_hw_we_i3c_sc_int_da_err`, u_csr `i_hw_we_i3c_sc_int_ccc_nak`, u_csr `i_hw_we_i3c_sc_int_ccc_mod` and others |
+| `i_cfg_tgt_irq_raw` | input | [13:0] | Interrupt registers of the target side | u_csr `o_i3c_t_irq_raw_crc`, u_csr `o_i3c_t_irq_raw_par`, u_csr `o_i3c_t_irq_raw_unf` and others |
+| `i_cfg_tgt_irq_en` | input | [13:0] | Interrupt registers of the target side | u_csr `o_i3c_t_irq_en_crc`, u_csr `o_i3c_t_irq_en_par`, u_csr `o_i3c_t_irq_en_unf` and others |
+| `i_cfg_tgt_irq_inj` | input | [13:0] | Interrupt registers of the target side | u_csr `o_i3c_t_irq_inj_crc`, u_csr `o_i3c_t_irq_inj_par`, u_csr `o_i3c_t_irq_inj_unf` and others |
+| `o_we_tgt_irq_raw` | output | [13:0] | Interrupt registers of the target side | u_csr `i_hw_we_i3c_t_irq_raw_crc`, u_csr `i_hw_we_i3c_t_irq_raw_par`, u_csr `i_hw_we_i3c_t_irq_raw_unf` and others |
+| `o_sts_tgt_irq` | output | [13:0] | Interrupt registers of the target side | u_csr `i_i3c_t_irq_sts_crc`, u_csr `i_i3c_t_irq_sts_par`, u_csr `i_i3c_t_irq_sts_unf` and others |
+| `o_sts_dbg_que` | output | [28:0] | Fill levels for software | u_csr `i_i3c_dbg_que_ibi_cnt`, u_csr `i_i3c_dbg_que_ibi`, u_csr `i_i3c_dbg_que_resp` and others |
+| `o_sts_dbg_buf` | output | [15:0] | Fill levels for software | u_csr `i_i3c_dbg_buf_rx`, u_csr `i_i3c_dbg_buf_tx_free` |
+| `o_sts_tgt_lvl` | output | [19:0] | Fill levels for software | u_csr `i_i3c_t_lvl_msg`, u_csr `i_i3c_t_lvl_tx_free`, u_csr `i_i3c_t_lvl_rx` |
+| `i_cfg_ver_sel` | input | [1:0] | Protocol version | u_csr `o_i3c_config_ver_sel` |
+| `o_ver_eff` | output | [1:0] | Protocol version | u_csr `i_i3c_config_ver_eff`, u_ctrl_cmd `i_ver_eff`, u_tgt_ccc `i_cfg_ver_eff` |
+| `i_cfg_dat_i2c` | input | [PARA_DEV_NUM-1:0] | Device address table and device characteristics table | u_csr `o_i3c_dat_i2c` |
+| `i_cfg_dat_retry` | input | [PARA_DEV_NUM-1:0][1:0] | Device address table and device characteristics table | u_csr `o_i3c_dat_retry` |
+| `i_cfg_dat_da_par` | input | [PARA_DEV_NUM-1:0] | Device address table and device characteristics table | u_csr `o_i3c_dat_da_par` |
+| `i_cfg_dat_da` | input | [PARA_DEV_NUM-1:0][6:0] | Device address table and device characteristics table | u_csr `o_i3c_dat_da` |
+| `i_cfg_dat_crr_rej` | input | [PARA_DEV_NUM-1:0] | Device address table and device characteristics table | u_csr `o_i3c_dat_crr_rej` |
+| `i_cfg_dat_ibi_rej` | input | [PARA_DEV_NUM-1:0] | Device address table and device characteristics table | u_csr `o_i3c_dat_ibi_rej` |
+| `i_cfg_dat_ibi_pl` | input | [PARA_DEV_NUM-1:0] | Device address table and device characteristics table | u_csr `o_i3c_dat_ibi_pl` |
+| `i_cfg_dat_sa` | input | [PARA_DEV_NUM-1:0][6:0] | Device address table and device characteristics table | u_csr `o_i3c_dat_sa` |
+| `o_sts_dct_ph` | output | [PARA_DEV_NUM-1:0][31:0] | Device address table and device characteristics table | u_csr `i_i3c_dct_ph_pid` |
+| `o_sts_dct_pl` | output | [PARA_DEV_NUM-1:0][15:0] | Device address table and device characteristics table | u_csr `i_i3c_dct_pl_pid` |
+| `o_sts_dct_bcr` | output | [PARA_DEV_NUM-1:0][7:0] | Device address table and device characteristics table | u_csr `i_i3c_dct_ch_bcr` |
+| `o_sts_dct_dcr` | output | [PARA_DEV_NUM-1:0][7:0] | Device address table and device characteristics table | u_csr `i_i3c_dct_ch_dcr` |
+| `o_sts_dct_da` | output | [PARA_DEV_NUM-1:0][7:0] | Device address table and device characteristics table | u_csr `i_i3c_dct_da_da` |
+| `i_cfg_tbl_idx` | input | [4:0] | Device address table and device characteristics table | u_csr `o_i3c_dct_ofs_tbl_idx` |
+| `o_we_tbl_idx` | output | 1 bit | Device address table and device characteristics table | u_csr `i_hw_we_i3c_dct_ofs_tbl_idx` |
+| `o_ld_tbl_idx` | output | [4:0] | Device address table and device characteristics table | u_csr `i_hw_wdata_i3c_dct_ofs_tbl_idx` |
+| `i_cfg_bt_tid` | input | [3:0] | HDR-BT registers | u_csr `o_i3c_bt_ctrl_tid` |
+| `i_cfg_bt_addr` | input | [6:0] | HDR-BT registers | u_csr `o_i3c_bt_ctrl_addr` |
+| `i_cfg_bt_rate` | input | [2:0] | HDR-BT registers | u_csr `o_i3c_bt_ctrl_rate` |
+| `i_cfg_bt_opt` | input | [4:0] | HDR-BT registers | u_csr `o_i3c_bt_ctrl_old_frm`, u_csr `o_i3c_bt_ctrl_dly_off`, u_csr `o_i3c_bt_ctrl_crc32` and others |
+| `i_cfg_bt_bytes` | input | [31:0] | HDR-BT registers | u_csr `o_i3c_bt_cmd_byte3`, u_csr `o_i3c_bt_cmd_byte2`, u_csr `o_i3c_bt_cmd_byte1` and others |
+| `i_cfg_bt_len` | input | [15:0] | HDR-BT registers | u_csr `o_i3c_bt_len_len` |
+| `i_cfg_bt_start` | input | 1 bit | HDR-BT registers | u_csr `o_i3c_bt_ctrl_start` |
+| `i_cfg_bt_abort` | input | 1 bit | HDR-BT registers | u_csr `o_i3c_bt_ctrl_abort` |
+| `o_clr_bt_start` | output | 1 bit | HDR-BT registers | u_csr `i_hw_clr_i3c_bt_ctrl_start` |
+| `o_clr_bt_abort` | output | 1 bit | HDR-BT registers | u_csr `i_hw_clr_i3c_bt_ctrl_abort` |
+| `o_sts_bt` | output | [24:0] | HDR-BT registers | u_csr `i_i3c_bt_sts_tid`, u_csr `i_i3c_bt_sts_err`, u_csr `i_i3c_bt_sts_busy` and others |
+| `o_tx_level` | output | [8:0] | Command engine: queues | u_ctrl_cmd `i_tx_level` |
+| `o_tx_start_lvl` | output | [8:0] | Command engine: queues | u_ctrl_cmd `i_tx_start_lvl` |
+| `o_rx_free` | output | [8:0] | Command engine: queues | u_ctrl_cmd `i_rx_free` |
+| `o_rx_start_lvl` | output | [8:0] | Command engine: queues | u_ctrl_cmd `i_rx_start_lvl` |
+| `o_resp_full` | output | 1 bit | Command engine: queues | u_ctrl_cmd `i_resp_full` |
+| `o_ibi_full` | output | 1 bit | Command engine: queues | u_ctrl_cmd `i_ibi_full` |
+| `o_bus_en` | output | 1 bit | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `i_bus_en`, u_ctrl_bit `i_cfg_bus_en` |
+| `o_soft_rst` | output | 1 bit | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `i_soft_rst`, u_ctrl_bit `i_soft_rst`, u_ctrl_hdr `i_soft_rst` |
+| `i_ctrl_busy` | input | 1 bit | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `o_ctrl_busy` |
+| `i_dev_search` | input | 1 bit | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `o_dev_search` |
+| `i_daa_valid` | input | 1 bit | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `o_daa_valid` |
+| `i_daa_data` | input | [71:0] | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `o_daa_data` |
+| `i_cmd_event` | input | [7:0] | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `o_cmd_event` |
+| `i_sc_event` | input | [12:0] | Command engine: control, device entry, address assignment result and events | Logic of the top, net `w_sc_event` |
+| `i_tgt_max_we` | input | 1 bit | Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address} | u_tgt_core `o_csr_max_we` |
+| `i_tgt_max` | input | [31:0] | Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address} | u_tgt_core `o_csr_mrl`, u_tgt_core `o_csr_mwl` |
+| `i_own_addr_we` | input | 1 bit | Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address} | u_tgt_core `o_csr_hc_addr_we` |
+| `i_own_addr` | input | [7:0] | Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address} | u_tgt_core `o_csr_hc_addr` |
+| `o_we_tgt_max` | output | 1 bit | Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address} | u_csr `i_hw_we_i3c_t_max_mrl`, u_csr `i_hw_we_i3c_t_max_mwl` |
+| `o_ld_tgt_max` | output | [31:0] | Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address} | u_csr `i_hw_wdata_i3c_t_max_mrl`, u_csr `i_hw_wdata_i3c_t_max_mwl` |
+| `o_we_hc_addr` | output | 1 bit | Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address} | u_csr `i_hw_we_i3c_hc_addr_valid`, u_csr `i_hw_we_i3c_hc_addr_addr` |
+| `o_ld_hc_addr` | output | [7:0] | Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address} | u_csr `i_hw_wdata_i3c_hc_addr_valid`, u_csr `i_hw_wdata_i3c_hc_addr_addr` |
+| `o_we_acr_op` | output | 1 bit | Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address} | u_csr `i_hw_we_i3c_sc_ctrl_acr_op` |
+| `o_tgt_arm` | output | 1 bit | Target core | u_tgt_core `i_tgt_arm` |
+| `i_tgt_msg` | input | [63:0] | Target core | u_tgt_core `o_tgt_msg` |
 
 ## 6. Parameters
 

@@ -6,7 +6,7 @@ revision: "0.1"
 
 # M06. m_i3c_ctrl_hdr module specification
 
-This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. No RTL exists yet.
+This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. The RTL is `rtl/m_i3c_ctrl_hdr.sv`; verification results are in `verification/dv_spec.md`.
 
 ## 1. Overview
 
@@ -290,6 +290,28 @@ The port groups are listed in section 5.2.
 | STRM, Byte stream | `i_hdr_tx_valid`, `i_hdr_tx_data`, `o_hdr_tx_ready`, `o_hdr_rx_valid`, `o_hdr_rx_data`, `i_hdr_rx_ready` | Peer | Valid and ready |
 | CTL, Transfer control | `i_hdr_start`, `i_hdr_mode`, `i_hdr_cmd`, `i_hdr_len`, `o_hdr_done`, `o_hdr_err` | Peer | Start pulse, one done pulse with the error |
 | HBIT, Bit pairs | `o_pair_valid`, `o_pair_data`, `o_pair_oe`, `i_pair_ready`, `i_pair_rdata` | This module | Valid and ready, one pair for each SCL period |
+
+### 5.3 As-built ports
+
+The table is read from the port list of the RTL. Direction and range are those of the code; the function is the comment of the port group. All ports of this table are levels or one-cycle strobes of the clock domain of their group; the names `_we`, `_req`, `_start` and `_done` mark strobes and `_toggle` marks a change of level for each event.
+
+| Port | Direction | Range | Port group | Connected to |
+|---|---|---|---|---|
+| `i_soft_rst` | input | 1 bit | Clock and reset | u_host `o_soft_rst`, u_ctrl_cmd `i_soft_rst`, u_ctrl_bit `i_soft_rst` |
+| `i_hdr_leave` | input | 1 bit | Transfer control of the command engine; the fields are stable during a transfer | u_ctrl_cmd `o_hdr_leave` |
+| `i_hdr_keep` | input | 1 bit | Transfer control of the command engine; the fields are stable during a transfer | u_ctrl_cmd `o_hdr_keep` |
+| `i_hdr_crc32` | input | 1 bit | Transfer control of the command engine; the fields are stable during a transfer | u_ctrl_cmd `o_hdr_crc32` |
+| `i_hdr_dly_off` | input | 1 bit | Transfer control of the command engine; the fields are stable during a transfer | u_ctrl_cmd `o_hdr_dly_off` |
+| `i_hdr_old_frm` | input | 1 bit | Transfer control of the command engine; the fields are stable during a transfer | u_ctrl_cmd `o_hdr_old_frm` |
+| `i_hdr_end_cfg` | input | [2:0] | Transfer control of the command engine; the fields are stable during a transfer | u_ctrl_cmd `o_hdr_end_cfg` |
+| `i_hdr_abort` | input | 1 bit | Transfer control of the command engine; the fields are stable during a transfer | u_ctrl_cmd `o_hdr_abort` |
+| `i_hdr_blk_ok` | input | 1 bit | Transfer control of the command engine; the fields are stable during a transfer | u_ctrl_cmd `o_hdr_blk_ok` |
+| `o_hdr_stall` | output | 1 bit | Byte stream | u_ctrl_cmd `i_hdr_stall` |
+| `o_hdr_kept` | output | 1 bit | Result | u_ctrl_cmd `i_hdr_kept` |
+| `o_hdr_cnt` | output | [15:0] | Result | u_ctrl_cmd `i_hdr_cnt` |
+| `o_pair_patt` | output | 1 bit | Bit pairs of the bit engine | u_ctrl_bit `i_pair_patt` |
+| `o_pair_pu` | output | 1 bit | Bit pairs of the bit engine | u_ctrl_bit `i_pair_pu` |
+| `i_pair_done` | input | 1 bit | Bit pairs of the bit engine | u_ctrl_bit `o_pair_done` |
 
 ## 6. Parameters
 

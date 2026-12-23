@@ -1,0 +1,83 @@
+$comment WF-007 window of test T18, synthesis branch $end
+$timescale 1ps $end
+$scope module i3c_wave $end
+$var wire 1 s0 scl $end
+$var wire 1 s1 sda $end
+$var wire 1 s2 a_sda $end
+$var wire 1 s3 a_sda_oe $end
+$var wire 1 s4 a_sda_pu $end
+$var wire 1 s5 b_sda_oe $end
+$var wire 3 s6 a_bit_st $end
+$var wire 3 s7 a_cmd_st $end
+$var wire 4 s8 a_seq_st $end
+$var wire 1 s9 b_req_st $end
+$var wire 2 s10 a_role $end
+$var wire 1 s11 b_role $end
+$var wire 1 s12 a_hst $end
+$var wire 1 s13 a_hel $end
+$upscope $end
+$enddefinitions $end
+#257980054
+$dumpvars
+1s0
+0s1
+0s2
+0s3
+0s4
+1s5
+b10 s6
+b11 s7
+b100 s8
+0s9
+b11 s10
+0s11
+0s12
+0s13
+$end
+#257982054
+b101 s8
+#257985054
+0s0
+#257989054
+1s1
+#258018750
+b11 s6
+#258025086
+1s0
+#258026086
+0s5
+#258058782
+b1 s6
+#258062118
+b1000 s8
+#258063786
+1s3
+#258066786
+0s1
+#258100482
+b10 s6
+#258106818
+0s0
+#258118830
+1s4
+#258300642
+b11 s6
+#258306978
+1s0
+#258320658
+b101 s6
+#258323994
+1s2
+#258326994
+1s1
+#258340674
+b110 s6
+#258342342
+b0 s8
+#258344010
+b101 s7
+#258345678
+0s3
+#258349014
+b0 s7
+#258526994

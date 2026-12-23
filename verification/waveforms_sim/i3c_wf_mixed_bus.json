@@ -1,0 +1,81 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "==.=.=..=.=.=|==..=.=.",
+    "data": [
+     "ACK",
+     "D7",
+     "D6",
+     "D5",
+     "D4",
+     "D3",
+     "D2",
+     "D0",
+     "T",
+     "setup",
+     "STOP"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "101010.101010|10.101.."
+   },
+   {
+    "name": "SDA",
+    "wave": "0.....1......|..0...1."
+   }
+  ],
+  [
+   "SCL phase",
+   {
+    "name": "SCL time",
+    "wave": "======.======|==.===..",
+    "data": [
+     "high 40 ns",
+     "low 200 ns",
+     "high 40 ns",
+     "low 40 ns",
+     "high 40 ns",
+     "low 40 ns",
+     "high 40 ns",
+     "low 40 ns",
+     "high 40 ns",
+     "low 40 ns",
+     "high 40 ns",
+     "low 40 ns",
+     "high 40 ns",
+     "low 40 ns",
+     "high 40 ns",
+     "low 200 ns",
+     "high 589 ns"
+    ]
+   }
+  ],
+  [
+   "I3C target",
+   {
+    "name": "SCL, filter off",
+    "wave": "101010.101010|10.101.."
+   }
+  ],
+  [
+   "I2C device",
+   {
+    "name": "SCL after its filter",
+    "wave": "0............|.......1"
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-022 simulated: test T13, 39.921 to 40.491 us, 41.442 to 41.947 us"
+ },
+ "foot": {
+  "text": "One cell for each event, not to scale. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

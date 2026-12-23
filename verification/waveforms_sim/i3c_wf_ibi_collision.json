@@ -1,0 +1,85 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "frame",
+    "wave": "==.===..======..=",
+    "data": [
+     "free",
+     "0x31 R",
+     "ACK",
+     "0x43",
+     "T",
+     "7E W",
+     "ACK",
+     "0x00",
+     "0x01",
+     "T",
+     "P",
+     "free"
+    ]
+   },
+   {
+    "name": "SDA driver",
+    "wave": "=..==.=..==...=..",
+    "data": [
+     "pull-up",
+     "IP",
+     "target",
+     "IP",
+     "target",
+     "IP",
+     "pull-up"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "command engine state",
+    "wave": "=..=...=.....==..",
+    "data": [
+     "RUN",
+     "SERVE",
+     "RUN",
+     "RESP",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "header lost",
+    "wave": "0.10............."
+   },
+   {
+    "name": "IBI queue push",
+    "wave": "0.....10........."
+   },
+   {
+    "name": "response push",
+    "wave": "0.............10."
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "request state",
+    "wave": "==...=...........",
+    "data": [
+     "COND",
+     "SENT",
+     "IDLE"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-021 simulated: test T03, 74.607 to 81.154 us"
+ },
+ "foot": {
+  "text": "One cell for each bus event of 90 ns or more. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

@@ -1,0 +1,18 @@
+line 74.4 % (1964 of 2641), toggle 40.2 % (24437 of 60768); 21 of 21 tests passed, seed 1, the two IPs of the bench merged, toggle counts both directions
+
+module                     line                         toggle
+TOTAL                       74.4 % (1964 of 2641)        40.2 % (24437 of 60768)
+m_i3c_ctrl_bit              95.8 % (205 of 214)          55.0 % (764 of 1388)
+m_i3c_ctrl_cmd              93.9 % (352 of 375)          70.2 % (2432 of 3462)
+m_i3c_ctrl_hdr              94.4 % (221 of 234)          85.6 % (1211 of 1414)
+m_i3c_fifo                  95.0 % (95 of 100)           64.4 % (2427 of 3766)
+m_i3c_host                 100.0 % (72 of 72)            41.6 % (2692 of 6478)
+m_i3c_mem                  100.0 % (30 of 30)            71.8 % (1834 of 2556)
+m_i3c_pad                  100.0 % (19 of 19)            84.2 % (170 of 202)
+m_i3c_tgt_ccc               82.6 % (109 of 132)          34.6 % (957 of 2764)
+m_i3c_tgt_core              94.7 % (142 of 150)          40.2 % (2094 of 5214)
+m_i3c_tgt_hdr               98.6 % (138 of 140)          88.0 % (1165 of 1324)
+m_i3c_tgt_sdr               96.8 % (121 of 125)          56.6 % (837 of 1478)
+m_i3c_top                  100.0 % (1 of 1)              33.5 % (3276 of 9772)
+m_vlsit_csr_i3c             43.8 % (459 of 1049)         21.8 % (4570 of 20942)
+m_vlsit_csr_sync             0.0 % (0 of 0)             100.0 % (8 of 8)

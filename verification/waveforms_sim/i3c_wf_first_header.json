@@ -1,0 +1,73 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "=..==.....|==...=......=...=...",
+    "data": [
+     "free",
+     "START",
+     "A6",
+     "A0",
+     "RnW",
+     "ACK",
+     "D7",
+     "D6"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "1...0...1.|.0.1.0..1...0.1.0.1."
+   },
+   {
+    "name": "SDA",
+    "wave": "1..0...1..|0..................."
+   }
+  ],
+  [
+   "Controller",
+   {
+    "name": "o_pad_sda_oe",
+    "wave": "0.1...0...|1......0.1.........."
+   },
+   {
+    "name": "o_pad_sda_pu_en",
+    "wave": "1.........|..........0........."
+   },
+   {
+    "name": "SCL timing",
+    "wave": "==........|................=...",
+    "data": [
+     "6",
+     "7",
+     "1"
+    ]
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "filtered SCL",
+    "wave": "1....0...1|..0.1.0....1.0.1.0.1"
+   },
+   {
+    "name": "o_pad_sda_oe (tgt)",
+    "wave": "0.........|......1....0........"
+   },
+   {
+    "name": "o_pad_flt_dis (tgt)",
+    "wave": "0.........|.............1......"
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-004 simulated: test T01, 5.972 to 7.423 us, 13.408 to 16.490 us"
+ },
+ "foot": {
+  "text": "One cell for each event, not to scale. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

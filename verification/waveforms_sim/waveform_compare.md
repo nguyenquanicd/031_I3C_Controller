@@ -1,0 +1,28 @@
+# Waveform comparison
+
+Written by `scripts/waves.py`. Simulation branch: synthesis (library cells). Each `.vcd` is the window of one scenario, cut from the dump of the named test; signal names in it are those of `tb/i3c_wave.sv`. MATCH means: same levels in the same order on every lane of the figure; bit numbers, data and cell widths may differ and are noted. The result was judged by the tool author from `compare.txt`; the review by a named engineer is pending.
+
+| WF-ID | Specification figure | Simulated file | Result | Note |
+|---|---|---|---|---|
+| WF-001 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_reset_pad.svg) | [i3c_wf_reset_pad.svg](i3c_wf_reset_pad.svg), test T01 | DIFFERENT | `o_pad_sda` stays 0 after the enable, the figure shows 1. `o_pad_sda_oe` is 0 at this time, so the value has no effect: the pad flop loads a value only one clock before its enable (PAD-01). All other lanes agree. Proposed: figure note (specification). |
+| WF-002 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_i2c_stretch.svg) | [i3c_wf_i2c_stretch.svg](i3c_wf_i2c_stretch.svg), test T05 | MATCH | The stretch timer also shows short pulses in every bit, because the bench models the resistor rise time. |
+| WF-003 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_i2c_arb_loss.svg) | [i3c_wf_i2c_arb_loss.svg](i3c_wf_i2c_arb_loss.svg), test T05 | MATCH | The loss is in A6 of the simulated frame, not A5. The bench holds SDA low as the other controller and sends no further clocks. |
+| WF-004 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_first_header.svg) | [i3c_wf_first_header.svg](i3c_wf_first_header.svg), test T01 | MATCH | SCL timing code 6 and 7 are the slow header times, 1 is the I3C time. |
+| WF-005 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_sdr_write.svg) | [i3c_wf_sdr_write.svg](i3c_wf_sdr_write.svg), test T01 | MATCH |  |
+| WF-006 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_sdr_read.svg) | [i3c_wf_sdr_read.svg](i3c_wf_sdr_read.svg), test T01 | MATCH |  |
+| WF-007 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_read_abort.svg) | [i3c_wf_read_abort.svg](i3c_wf_read_abort.svg), test T18 | MATCH |  |
+| WF-008 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_entdaa.svg) | [i3c_wf_entdaa.svg](i3c_wf_entdaa.svg), test T01 | MATCH |  |
+| WF-009 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_ibi_mdb.svg) | [i3c_wf_ibi_mdb.svg](i3c_wf_ibi_mdb.svg), test T03 | MATCH | State DONE lasts one core clock and is inside the last cell. |
+| WF-010 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_ibi_nack.svg) | [i3c_wf_ibi_nack.svg](i3c_wf_ibi_nack.svg), test T03 | MATCH | The old result of the request before is seen until the new request is written. |
+| WF-011 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_hot_join.svg) | [i3c_wf_hot_join.svg](i3c_wf_hot_join.svg), test T04 | MATCH | The ENTDAA frame is shown in full. State COND is before the window. |
+| WF-012 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_role_handoff.svg) | [i3c_wf_role_handoff.svg](i3c_wf_role_handoff.svg), test T09 | MATCH |  |
+| WF-013 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_ddr_read_crc.svg) | [i3c_wf_ddr_read_crc.svg](i3c_wf_ddr_read_crc.svg), test T19 | MATCH | One data word pair of 4 bytes gives one queue word; the figure shows two queue words. |
+| WF-014 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_bt_write.svg) | [i3c_wf_bt_write.svg](i3c_wf_bt_write.svg), test T07 | MATCH | The simulated transfer has 34 bytes, so two data blocks are seen. |
+| WF-015 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_apb_dma.svg) | [i3c_wf_apb_dma.svg](i3c_wf_apb_dma.svg), test T12 | MATCH | Four words are written. The refused address is 0x0002. The DMA request rises again because the queue is still below its threshold. |
+| WF-016 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_patterns.svg) | [i3c_wf_patterns.svg](i3c_wf_patterns.svg), test T11 | DIFFERENT | `exit seen` also pulses in the target reset pattern, because its first edges are an exit pattern. In SDR mode this has no effect (test T11 checks the events). Proposed: figure note (specification). |
+| WF-017 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_bus_recovery.svg) | [i3c_wf_bus_recovery.svg](i3c_wf_bus_recovery.svg), test T10 | DIFFERENT | `o_pad_sda_oe` is 1 with value 0 at the end of each SCL high phase in which SDA was read as 0. The IP holds the level until SCL falls, so a late release of SDA is not seen as a STOP. No contention. Proposed: figure note (specification). |
+| WF-018 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_tx_underrun.svg) | [i3c_wf_tx_underrun.svg](i3c_wf_tx_underrun.svg), test T10 | MATCH |  |
+| WF-019 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_rx_full.svg) | [i3c_wf_rx_full.svg](i3c_wf_rx_full.svg), test T10 | MATCH | Queue push is shown as the valid level of a valid/ready pair: it waits while the queue is full. Software reads several words. |
+| WF-020 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_handoff_ce3.svg) | [i3c_wf_handoff_ce3.svg](i3c_wf_handoff_ce3.svg), test T16 | MATCH |  |
+| WF-021 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_ibi_collision.svg) | [i3c_wf_ibi_collision.svg](i3c_wf_ibi_collision.svg), test T03 | MATCH | The refused header is shown with the bits on the bus, 0x31 R. |
+| WF-022 | [figure](../../spec/VLSIT_I3C_CONTROLLER_HDS/figures/i3c_wf_mixed_bus.svg) | [i3c_wf_mixed_bus.svg](i3c_wf_mixed_bus.svg), test T13 | MATCH |  |

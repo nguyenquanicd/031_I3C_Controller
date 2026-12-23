@@ -1,0 +1,78 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "HDR word",
+    "wave": "=.=====..====.",
+    "data": [
+     "header",
+     "turn",
+     "data",
+     "preamble",
+     "data",
+     "preamble",
+     "token C",
+     "CRC-5",
+     "pattern",
+     "header"
+    ]
+   },
+   {
+    "name": "SDA driver",
+    "wave": "=.=........=.=",
+    "data": [
+     "IP",
+     "target",
+     "IP",
+     "pull-up"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "HDR engine state",
+    "wave": "====.....=.==.",
+    "data": [
+     "IDLE",
+     "HEAD",
+     "TURN",
+     "DATA",
+     "CRC",
+     "EXIT",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "receive queue push",
+    "wave": "0......10....."
+   },
+   {
+    "name": "CRC error",
+    "wave": "0..........1.."
+   },
+   {
+    "name": "response error",
+    "wave": "=............=",
+    "data": [
+     "0x0",
+     "0x1"
+    ]
+   },
+   {
+    "name": "o_int_hci",
+    "wave": "0............1"
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-013 simulated: test T19, 68.364 to 71.778 us"
+ },
+ "foot": {
+  "text": "One cell for each bus event of 20 ns or more. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

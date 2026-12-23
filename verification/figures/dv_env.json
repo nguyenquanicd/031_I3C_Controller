@@ -1,0 +1,340 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "dv_env.drawio",
+  "table_suffix": "DV_ENV",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 130,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "tb",
+      "(tb_i3c_top)"
+    ],
+    "block_label": [
+      "tb",
+      "(tb_i3c_top)"
+    ],
+    "block_row": [
+      "tb_i3c_top",
+      "Environment with two IPs on one bus.",
+      "Section 4.1"
+    ]
+  },
+  "frame_row": [
+    "tb_i3c_top frame",
+    "Environment with two IPs on one bus.",
+    "Section 4.1"
+  ],
+  "frame_interfaces": [
+    "CLK",
+    "TOK"
+  ],
+  "blocks": [
+    {
+      "key": "tst",
+      "label": [
+        "Tests",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 0,
+      "col": 0,
+      "row_name": "Tests (function)",
+      "function": "Active. Software sequences and checks of one testcase (tests/tNN files).",
+      "source": "Section 9",
+      "block_type": "function"
+    },
+    {
+      "key": "apb",
+      "label": [
+        "apb",
+        "(i3c_apb_bfm)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 1,
+      "row_name": "apb (i3c_apb_bfm)",
+      "function": "Active. APB4 manager of one IP with random wait-free transfers.",
+      "source": "Section 5.2"
+    },
+    {
+      "key": "dut",
+      "label": [
+        "dut",
+        "(m_i3c_top)"
+      ],
+      "width": 140,
+      "row": 0,
+      "col": 2,
+      "row_name": "dut (m_i3c_top)",
+      "function": "DUT boundary. Two instances: device A is the controller, device B the target.",
+      "source": "Section 1.5"
+    },
+    {
+      "key": "xck",
+      "label": [
+        "ca, cx",
+        "(i3c_apb_chk, i3c_x_chk)"
+      ],
+      "width": 300,
+      "row": 1,
+      "col": 1,
+      "row_name": "ca, cx (i3c_apb_chk, i3c_x_chk)",
+      "function": "Passive. Assertions of APB4 and of the relations between APB, queues, DMA, interrupts and pads.",
+      "source": "Section 5.6"
+    },
+    {
+      "key": "cov",
+      "label": [
+        "fc",
+        "(i3c_fcov)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 0,
+      "row_name": "fc (i3c_fcov)",
+      "function": "Passive. Functional coverage points sampled from accepted APB accesses.",
+      "source": "Section 5.8"
+    },
+    {
+      "key": "pad",
+      "label": [
+        "pscl, psda",
+        "(i3c_pad_model)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 2,
+      "row_name": "pscl, psda (i3c_pad_model)",
+      "function": "Active. Pad delay and 50 ns spike filter for each line of each IP.",
+      "source": "Section 5.3"
+    },
+    {
+      "key": "mon",
+      "label": [
+        "mon",
+        "(i3c_bus_mon)"
+      ],
+      "width": 160,
+      "row": 2,
+      "col": 0,
+      "row_name": "mon (i3c_bus_mon)",
+      "function": "Passive. Decodes START, STOP and bytes from the lines only.",
+      "source": "Section 5.5"
+    },
+    {
+      "key": "lin",
+      "label": [
+        "Line model",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 2,
+      "col": 2,
+      "row_name": "Line model (function)",
+      "function": "Active. Wired lines with pull-up rise time, keeper, contention and float counters.",
+      "source": "Section 5.1",
+      "block_type": "function"
+    },
+    {
+      "key": "bck",
+      "label": [
+        "cb, ci",
+        "(i3c_bus_chk, i3c_i2c_chk)"
+      ],
+      "width": 320,
+      "row": 2,
+      "col": 1,
+      "row_name": "cb, ci (i3c_bus_chk, i3c_i2c_chk)",
+      "function": "Passive. Assertions of the I3C and I2C bus rules and of the pad controls.",
+      "source": "Section 5.7"
+    },
+    {
+      "key": "dev",
+      "label": [
+        "dev",
+        "(i3c_i2c_dev)"
+      ],
+      "width": 160,
+      "row": 3,
+      "col": 2,
+      "row_name": "dev (i3c_i2c_dev)",
+      "function": "Active. I2C memory device with stretching and refusal.",
+      "source": "Section 5.4"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "CALL",
+      "src": "tst",
+      "src_side": "R",
+      "dst": "apb",
+      "dst_side": "L"
+    },
+    {
+      "id": "APB",
+      "src": "apb",
+      "src_side": "R",
+      "dst": "dut",
+      "dst_side": "L"
+    },
+    {
+      "id": "APBM",
+      "src": "apb",
+      "src_side": "B",
+      "dst": "xck",
+      "dst_side": "T"
+    },
+    {
+      "id": "ACC",
+      "src": "xck",
+      "src_side": "L",
+      "dst": "cov",
+      "dst_side": "R"
+    },
+    {
+      "id": "PADS",
+      "src": "dut",
+      "src_side": "B",
+      "dst": "pad",
+      "dst_side": "T"
+    },
+    {
+      "id": "LINE",
+      "src": "pad",
+      "src_side": "B",
+      "dst": "lin",
+      "dst_side": "T"
+    },
+    {
+      "id": "OBS",
+      "src": "lin",
+      "src_side": "L",
+      "dst": "bck",
+      "dst_side": "R"
+    },
+    {
+      "id": "LMON",
+      "src": "bck",
+      "src_side": "L",
+      "dst": "mon",
+      "dst_side": "R"
+    },
+    {
+      "id": "I2CD",
+      "src": "dev",
+      "src_side": "T",
+      "dst": "lin",
+      "dst_side": "B"
+    }
+  ],
+  "externals": [
+    {
+      "id": "CLK",
+      "block": "dut",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CLK",
+        "Clocks, reset"
+      ]
+    },
+    {
+      "id": "TOK",
+      "block": "mon",
+      "side": "L",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "TOK",
+        "Token queue"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "CALL",
+      "name": "Bus tasks",
+      "category": "Internal",
+      "active": "Tests starts",
+      "signals": "Tests -> apb: wr, rd, poll, cmd, resp"
+    },
+    {
+      "id": "APB",
+      "name": "APB4",
+      "category": "Internal",
+      "active": "apb starts",
+      "signals": "apb -> dut: psel, penable, pwrite, paddr, pwdata, pstrb, pready, prdata, pslverr"
+    },
+    {
+      "id": "APBM",
+      "name": "Observed APB",
+      "category": "Internal",
+      "active": "apb starts",
+      "signals": "apb -> ca, cx: psel, penable, pwrite, pready, paddr, prdata"
+    },
+    {
+      "id": "ACC",
+      "name": "Accepted access",
+      "category": "Internal",
+      "active": "ca, cx starts",
+      "signals": "ca, cx -> fc: done, wr, a, wd, rd"
+    },
+    {
+      "id": "PADS",
+      "name": "Pad controls",
+      "category": "Internal",
+      "active": "dut starts",
+      "signals": "dut -> pscl, psda: o_pad_scl, o_pad_scl_oe, o_pad_sda, o_pad_sda_oe, o_pad_flt_dis, i_pad_scl, i_pad_sda"
+    },
+    {
+      "id": "LINE",
+      "name": "Delayed drive",
+      "category": "Internal",
+      "active": "pscl, psda starts",
+      "signals": "pscl, psda -> Line model: l_scl, l_scl_oe, l_sda, l_sda_oe"
+    },
+    {
+      "id": "OBS",
+      "name": "Observed lines",
+      "category": "Internal",
+      "active": "Line model starts",
+      "signals": "Line model -> cb, ci: scl, sda"
+    },
+    {
+      "id": "LMON",
+      "name": "Lines and HDR state",
+      "category": "Internal",
+      "active": "cb, ci starts",
+      "signals": "cb, ci -> mon: scl, sda, hdr"
+    },
+    {
+      "id": "I2CD",
+      "name": "Device drive",
+      "category": "Internal",
+      "active": "dev starts",
+      "signals": "dev -> Line model: dv_sda_low, dv_scl_low"
+    },
+    {
+      "id": "CLK",
+      "name": "Clocks, reset",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: clk_a, clk_b, pclk, rst_n"
+    },
+    {
+      "id": "TOK",
+      "name": "Token queue",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "out: mon.q read by the tests"
+    }
+  ],
+  "legend_note": "Solid boxes are modules, dashed boxes are code inside tb_i3c_top. Active or passive is stated in the block table. Arrows show the direction of the drive or of the observation.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

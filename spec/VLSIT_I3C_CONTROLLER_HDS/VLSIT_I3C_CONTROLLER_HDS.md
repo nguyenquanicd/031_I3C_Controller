@@ -14,7 +14,7 @@ csr_spec: "VLSIT_I3C_CONTROLLER_CSR.xlsx"
 
 > **Purpose:** Normative design contract for architecture, RTL, verification, DFT, and physical integration of this IP.
 >
-> **Status of this draft (0.4, 2026-12-23):** all sections, the register workbook and the 11 module specifications are written for review. No RTL exists. Timing, logic depth and area are estimates; nothing has been simulated or synthesized. Section 20 lists the open items.
+> **Status of this draft (0.5, 2026-12-24):** all sections, the register workbook and the 11 module specifications are written for review. The first RTL is in `rtl/`; its simulation results and known gaps are in `verification/dv_spec.md` and its defects in `verification/bug_report.md`. Timing and area are estimates: no target library was used. Section 20 lists the open items and the decisions made while the RTL was written.
 >
 > Requirement terms: **shall** = mandatory and testable; **should** = recommended; **may** = optional.
 
@@ -712,7 +712,7 @@ Main decisions and their cost:
       "name": "Controller role change",
       "category": "custom",
       "active": "u_tgt_core -> u_ctrl_cmd",
-      "signals": "u_tgt_core -> u_ctrl_cmd: w_role_take_req, w_role_rec_req; u_ctrl_cmd -> u_tgt_core: w_role_give_req, w_role_active"
+      "signals": "u_tgt_core -> u_ctrl_cmd: w_role_take_req; u_ctrl_cmd -> u_tgt_core: w_role_give_req, w_role_active"
     },
     {
       "id": "TBYTE",
@@ -891,7 +891,7 @@ The static settings of section 11.3 go from the register block directly to the b
 | o_pad_sda_pu_en | Output | 1 | SDA open-drain class pull-up enable | CLK-CORE | level | 0 | Section 6.5 | All |
 | o_pad_sda_hk_en | Output | 1 | SDA High-Keeper enable | CLK-CORE | level | 0 | Section 6.5 | All |
 | o_pad_drv_sel | Output | 2 | Drive strength and slew select for both pads | CLK-CORE | static while the bus is busy | 0x0 | Section 6.5 | All |
-| o_pad_flt_dis | Output | 1 | 1 = bypass the 50 ns spike filter of both pads | CLK-CORE or CLK-SCL | level | 0 | Changes only while SCL is low or the bus is disabled | All |
+| o_pad_flt_dis | Output | 1 | 1 = bypass the 50 ns spike filter of both pads | CLK-CORE or CLK-SCL | level | 0 | Changes only while SCL is low or the bus is disabled. A device that was the controller of an I3C bus keeps the bypass after a handoff (DEC-020) | All |
 | i_dft_scan_mode | Input | 1 | 1 = all flops use the scan clock | Asynchronous | static | 0 | Constant in functional mode | All |
 | i_dft_scan_en | Input | 1 | Scan shift enable | Scan clock | level | 0 | Constant 0 in functional mode | All |
 | i_dft_scan_clk | Input | 1 | Scan clock that replaces the SCL and SDA pin clocks | Scan clock | level, used as clock in scan mode | 0 | Used only when i_dft_scan_mode = 1 | All |
@@ -953,7 +953,7 @@ SCL has out / oe = value / 1 in every phase of this table and never uses a pull-
 
 | Phase | SDA out / oe | PU | HK | What changes, and when |
 |---|---|---|---|---|
-| Bus free, available or idle | 1 / 0 | 1 | 1 | A target may pull SDA low to ask for a START. PU can be turned off by software to save power |
+| Bus free, available or idle | any / 0 | 1 | 1 | The value has no effect while the enable is 0; it is loaded one core cycle before the enable. A target may pull SDA low to ask for a START. PU can be turned off by software to save power |
 | START | 0 / 1 | 1 | 1 | SDA falls first; SCL falls at least 38.4 ns later |
 | Header bit after START, value 0 | 0 / 1 | 1 | 1 | Open drain, SCL low for at least 200 ns |
 | Header bit after START, value 1 | 1 / 0 | 1 | 1 | SDA is sampled after SCL rises. A 0 means a target won |
@@ -1125,7 +1125,7 @@ All parameters are `parameter logic [31:0]` with the three comment lines of REF-
 | CFG-TGT | `PARA_EN_CTRL` = 0, `PARA_EN_HANDOFF` = 0, `PARA_EN_HDR_DDR` = 0, `PARA_EN_HDR_BT` = 0, `PARA_GRP_NUM` = 0, `PARA_VTGT_NUM` = 1 | Target | No controller modules | All |
 | CFG-I2C | As CFG-CTRL, `PARA_EN_HDR_DDR` = 0 | Controller in I2C mode | No target or HDR modules | All |
 
-An illegal value stops elaboration with an error message (REQ-PARAM-001).
+An illegal value stops elaboration with an error message (REQ-PARAM-001). The checks are elaboration system tasks outside the `VLSIT_SYNTHESIS` branch: simulation and lint run them, a synthesis run that defines `VLSIT_SYNTHESIS` does not. Lint the chosen parameter set before synthesis.
 
 ## 9. Data representation and arithmetic
 
@@ -3673,7 +3673,7 @@ The acceptance point of a command is the pop from its queue. Commands run in que
 | OP-008 | **Serve a Hot-Join.** Address 7'h02 wins a header | Acknowledges or refuses as `i3c_hc_ctrl` selects | IBI queue entry; software starts OP-006 | As OP-007 |
 | OP-009 | **HDR-DDR transfer.** Command with the HDR-DDR mode | ENTHDR0, command word, data words, checksum, exit pattern | Response; error 0x1 or 0x2 | As OP-003 |
 | OP-010 | **HDR-BT transfer.** `i3c_bt_ctrl.start`, command queue empty | ENTHDR3, header, blocks, checksum, exit pattern | `bt_done` or `bt_err` event and `i3c_bt_sts` | Refused with 0x9 when the queue is not empty |
-| OP-011 | **Target write reception.** Own address and write, enabled | Acknowledge, parity check, push of each byte | Message entry `i3c_t_msg` | The last byte needs no later SCL edge |
+| OP-011 | **Target write reception.** Own address and write, enabled | Acknowledge, parity check, push of each byte | Message entry `i3c_t_msg` | The last byte crosses to the core clock without a later SCL edge. A last word with fewer than four bytes, and the message entry, reach the queues when the message closes (repeated START, STOP or HDR exit) |
 | OP-012 | **Target read answer.** Own address and read, message armed | Acknowledge, data, end mark after the last byte | Message entry | Not acknowledged when no message is armed |
 | OP-013 | **Target request.** `i3c_t_req.start`, or the Hot-Join condition | Waits for the bus condition, pulls SDA low, sends the address, then the payload | `i3c_t_req_sts.result` and an event | After the bus available time (1 us) or idle time (200 us) |
 | OP-014 | **Role handoff.** Internal command 7 in the active device; standby device ready | GETACCCR, STOP, SCL overlap, lock time | `ho_*` and `acc_ok` events; `i3c_hc_state.own` | Overlap at least 200 ns; test after at least 100 us, then a second wait of the same length |
@@ -3796,6 +3796,8 @@ The acceptance point of a command is the pop from its queue. Commands run in que
 ```
 
 *Figure 10-10. WF-001: reset, then I3C bus enable. Source: `figures/i3c_wf_reset_pad.json`.*
+
+As built: `o_pad_sda` keeps 0 after the enable and is loaded one core cycle before `o_pad_sda_oe` rises. The line is the same, because the enable is 0.
 
 ![WF-002: I2C write byte, the target stretches SCL after the acknowledge](figures/i3c_wf_i2c_stretch.svg)
 
@@ -5104,6 +5106,8 @@ The acceptance point of a command is the pop from its queue. Commands run in que
 
 *Figure 10-25. WF-016: HDR exit pattern and target reset pattern. Source: `figures/i3c_wf_patterns.json`.*
 
+As built: the exit event also pulses at the fourth falling edge of SDA inside the target reset pattern. It has no effect outside an HDR mode.
+
 ![WF-017: recovery when a target holds SDA low](figures/i3c_wf_bus_recovery.svg)
 
 ```wavedrom
@@ -5179,6 +5183,8 @@ The acceptance point of a command is the pop from its queue. Commands run in que
 ```
 
 *Figure 10-26. WF-017: recovery when a target holds SDA low. Source: `figures/i3c_wf_bus_recovery.json`.*
+
+As built: when SDA was read as 0, the IP also drives 0 at the end of the SCL high phase. This holds the level until SCL falls, so the released line cannot look like a STOP.
 
 ![WF-018: the transmit queue is empty in the middle of a write](figures/i3c_wf_tx_underrun.svg)
 
@@ -5656,7 +5662,7 @@ Depths are the default parameter values.
 | MEM-006 | Target transmit queue | 64 x 32 | 1 write, 1 read | 2 cycles, prefetched | None | Pointers only | None | `PARA_MEM_TYPE` |
 | MEM-007 | Target receive queue | 64 x 32 | 1 write, 1 read | 2 cycles, prefetched | None | Pointers only | None | `PARA_MEM_TYPE` |
 | MEM-008 | Target message queue | 8 x 32 | 1 write, 1 read | 1 cycle, prefetched | None | Pointers only | None | Flop array |
-| MEM-009 | Crossing FIFOs of CDC-003 and CDC-004 | 4 entries each | 1 write, 1 read, two clocks | As in the library cell | None | Pointers only | None | m_vlsit_afifo |
+| MEM-009 | Crossing FIFOs of CDC-003 and CDC-004 | 4 entries each | 1 write, 1 read, two clocks | Write: storing clock. Read: first word visible without a read command | None | Pointers only | None | Flops in m_i3c_tgt_core (DEC-012) |
 | MEM-010 | Device table and result table | 16 entries | Register block | 0 | None | Workbook values | None | Flops |
 
 - **Collision:** the queue logic never reads and writes the same address in one cycle, because a word is read only after its write has completed. The macro needs no defined read-during-write result.
@@ -5676,7 +5682,7 @@ The workbook REF-010 is the only place that defines registers, fields, offsets, 
 | CSR workbook file | [VLSIT_I3C_CONTROLLER_CSR.xlsx](VLSIT_I3C_CONTROLLER_CSR.xlsx), beside this file |
 | Sheet used for this IP | `ASYNC_CSR`. The sheet `CSR` still holds the sample rows of the template and is not used |
 | Workbook revision / date | 1.0 / 2026-12-23 |
-| CSR generator | APB-CSR-Generator v3.3 or later (`https://github.com/nguyenquanicd/APB-CSR-Generator`), register event sideband on |
+| CSR generator | APB-CSR-Generator v3.7 or later (`https://github.com/nguyenquanicd/APB-CSR-Generator`), register event sideband on |
 | CSR module name | `m_vlsit_csr_i3c` |
 | Register prefix | `i3c` |
 | IP version | 1.0 |
@@ -5728,7 +5734,7 @@ The HCI names are longer than the name limits of REF-008, so the workbook uses s
 | PIO_INTR_FORCE | `i3c_pio_frc` |
 | PIO_CONTROL | `i3c_pio_ctrl` |
 | Device Address Table, DWORD 0 | `i3c_dat` |
-| Device Characteristic Table, DWORD 0 to 3 | `i3c_dct_pidh`, `i3c_dct_pidl`, `i3c_dct_char`, `i3c_dct_da` |
+| Device Characteristic Table, DWORD 0 to 3 | `i3c_dct_ph`, `i3c_dct_pl`, `i3c_dct_ch`, `i3c_dct_da` |
 | Hardware Identification, header to COMP_TYPE | `i3c_id_ext`, `i3c_id_vendor`, `i3c_id_ver`, `i3c_id_type` |
 | Controller Config, header and register | `i3c_mode_ext`, `i3c_mode_cap` |
 | Debug Specific, header | `i3c_dbg_ext` |
@@ -5958,7 +5964,7 @@ The IP has the register bus as its only software interface. Every table uses the
 | MA01 | Choose dynamic addresses | M | APB4 write | `i3c_dat.da` of each free entry, `i3c_dct_ofs.tbl_idx` = 0x0 | One free address for each device that can answer. |
 | MA02 | Reset old addresses | O, after a warm start | APB4 write | `i3c_cmd_port.data`: broadcast RSTDAA command | Removes addresses from an earlier session. |
 | MA03 | Start the assignment | M | APB4 write | `i3c_cmd_port.data`: address assignment command, two writes | Runs ENTDAA for the number of devices in the command. |
-| MA04 | Read the result | M | APB4 read | `i3c_resp_port.data`, `i3c_dct_ofs.tbl_idx`, `i3c_dct_pidh`, `i3c_dct_pidl`, `i3c_dct_char`, `i3c_dct_da` | A refused address after the last device is the normal end when fewer devices were found. |
+| MA04 | Read the result | M | APB4 read | `i3c_resp_port.data`, `i3c_dct_ofs.tbl_idx`, `i3c_dct_ph`, `i3c_dct_pl`, `i3c_dct_ch`, `i3c_dct_da` | A refused address after the last device is the normal end when fewer devices were found. |
 | MA05 | Set the device options | M | APB4 write | `i3c_dat.ibi_pl`, `i3c_dat.ibi_rej`, `i3c_dat.crr_rej` | Taken from the characteristics of the device, before its interrupts are enabled. |
 | MA06 | Write transmit data | O, for a write | APB4 write | `i3c_data_port.data` | At least the start level, or the whole message when it is shorter. |
 | MA07 | Queue the transfer | M | APB4 write | `i3c_cmd_port.data`: transfer command, two writes | The transfer starts when the bus is free. |
@@ -6011,7 +6017,7 @@ The IP has the register bus as its only software interface. Every table uses the
 | MD02 | Write read data | O, when the controller reads | APB4 write | `i3c_t_tx_port.data` | At least the first words, before the message is armed. |
 | MD03 | Arm the read message | O, when the controller reads | APB4 write | `i3c_t_tx_msg.vt`, `i3c_t_tx_msg.len`, one write | From now on the target acknowledges a read. The last byte carries the end mark. |
 | MD04 | Get the message entry | M | APB4 read or `o_int_tgt` | `i3c_t_irq_sts.msg`, `i3c_t_msg.valid`, `i3c_t_msg.type`, `i3c_t_msg.vt`, `i3c_t_msg.len`, `i3c_t_msg.err` | One entry for each finished message, in bus order. |
-| MD05 | Read received data | O, for a write message | APB4 read | `i3c_t_rx_port.data`; for HDR also `i3c_t_cmd` | Length divided by four, rounded up, gives the number of words. |
+| MD05 | Read received data | O, for a write message | APB4 read | `i3c_t_rx_port.data`; for HDR also `i3c_t_cmd`, which holds the command bytes of the entry read last from `i3c_t_msg` (DEC-021) | Length divided by four, rounded up, gives the number of words. |
 | MD06 | Follow setting changes | O, on a setting change | APB4 read | `i3c_t_irq_sts.ccc`, `i3c_t_irq_sts.group`, `i3c_t_max`, `i3c_t_sts`, `i3c_t_grp` | The IP has already answered the controller; software updates its copy. |
 | MD07 | Leave the mode | O | APB4 read and write | Poll `i3c_t_sts.busy` = 0, then `i3c_t_ctrl.en` = 0 | The target ignores the bus. It must join again to be used. |
 
@@ -6044,7 +6050,7 @@ The IP has the register bus as its only software interface. Every table uses the
 | MF04 | Read the device list | M, in the standby device | APB4 read and write | `i3c_t_msg`, `i3c_t_rx_port.data`, then `i3c_sc_ctrl.dly_nak` = 1, `i3c_sc_ctrl.rx_nak` = 1, `i3c_sc_ctrl.acr_op` = 1 | The device refuses the role until these bits are clear. |
 | MF05 | Give the role | M, in the active device | APB4 write | `i3c_sc_ctrl.acr_op` = 0, `i3c_cmd_port.data`: internal command 7 | The IP sends GETACCCR and overlaps SCL as in section 6.5.6. |
 | MF06 | Check the old controller | M | APB4 read | `i3c_sc_int.ho_prim`, `i3c_sc_int.ho_rem`, `i3c_sc_int.ho_err`, `i3c_sc_int.ho_ce3` | `ho_ce3` means that the new controller was silent and this device has the role again. |
-| MF07 | Check the new controller | M | APB4 read | `i3c_sc_int.acc_ok`, `i3c_hc_state.own` = 1 | Commands may be queued now. |
+| MF07 | Check the new controller | M | APB4 read | `i3c_sc_int.acc_ok`, `i3c_hc_state.own` = 1 | Commands may be queued now. The IP keeps the role with `i3c_hc_ctrl.bus_en` = 0; from the first write of 1 the bit controls the role as usual (DEC-019). |
 
 #### 11.2.10 Error recovery
 
@@ -6077,7 +6083,7 @@ The IP has the register bus as its only software interface. Every table uses the
 | `i3c_data_port` | hardware load | Push of the transmit queue, pop of the receive queue | CLK-CORE | The field always reloads the first receive word. After a write event the IP takes the written value and then loads the receive word again |
 | `i3c_resp_port`, `i3c_ibi_port`, `i3c_t_rx_port`, `i3c_t_msg` | status in | First word of each queue | CLK-CORE | `o_reg_rd_en` with the port address removes the word. An empty queue gives 0 |
 | `i3c_dat` | control out | Device table to m_i3c_ctrl_cmd | CLK-CORE | Bank of `PARA_DEV_NUM` entries; the top sets the bank parameter of the generated module |
-| `i3c_dct_pidh`, `i3c_dct_pidl`, `i3c_dct_char`, `i3c_dct_da` | status in | Result table in m_i3c_host | CLK-CORE | Banks of `PARA_DEV_NUM` entries. Hardware writes them during address assignment |
+| `i3c_dct_ph`, `i3c_dct_pl`, `i3c_dct_ch`, `i3c_dct_da` | status in | Result table in m_i3c_host | CLK-CORE | Banks of `PARA_DEV_NUM` entries. Hardware writes them during address assignment |
 | `i3c_hci_sts`, `i3c_pio_sts` (events), `i3c_sc_int` | hardware load | Event pulses, gated by the status enable | CLK-CORE | The load value is the old value OR the new event, because a load replaces the whole field |
 | `i3c_pio_sts` (levels) | status in | Queue thresholds, gated by the status enable | CLK-CORE | Clears when the queue is served |
 | `i3c_irq_*`, `i3c_t_irq_*` | hardware load and control out | Event pulses, enables, injection | CLK-CORE | `sts` is raw AND enable. `o_int_hci` is the OR of the HCI, standby and `i3c_irq_sts` causes; `o_int_tgt` is the OR of `i3c_t_irq_sts`. Both are registered |
@@ -6089,7 +6095,7 @@ The IP has the register bus as its only software interface. Every table uses the
 | `i3c_t_rst.per_req` | hardware load | `o_ctrl_rst_per_req` | CLK-CORE | Set by the target reset pattern, cleared by software |
 | `i3c_sc_*` settings | control out | Identity and options of the standby role | CLK-CORE to CLK-SCL | Sampled when `i3c_sc_ctrl.en` changes from 0x0 (DEC-009). While it is not 0x0 they replace the entry 0 identity of the target block |
 
-In one cycle a software write to an `rwi` field wins over a hardware load; the IP repeats the load. A hardware load to a `w1c` field wins over a software clear, so a new event is kept. The fields of one register that are not named here follow the rule of their group.
+In one cycle a software write to an `rwi` field wins over a hardware load; the IP repeats the load. The generated register block itself gives the hardware load priority, so the IP holds the load back in the cycle of a write event to that register (DEC-016). A hardware load to a `w1c` field wins over a software clear, so a new event is kept. The fields of one register that are not named here follow the rule of their group.
 
 ### 11.4 APB access behavior of the CSR
 
@@ -6166,7 +6172,16 @@ The user set the limit as a number of gates: fewer than 16 between two flops. Th
 
 ### 13.2 Deep combinational paths and architecture decisions
 
-Depths are estimates in 2-input gate levels, made from the structure. Synthesis has not been run.
+The depths in the table are estimates in 2-input gate levels, made from the structure before the RTL.
+
+**Measured on the RTL (2026-12-24).** The complete top was mapped with yosys and ABC to 2-input gates and 2-to-1 multiplexers, with four optimization recipes. This is a gate count, not a timing result; no cell library was used.
+
+| Configuration | Result |
+|---|---|
+| Default parameters | One recipe brings every path of all clock domains to 15 gates or fewer. The other three leave paths at 16 or 17 gates. |
+| Largest parameters (32 devices, 4 virtual targets, queues of 64 to 256 words) | No recipe meets the limit for every path. With the best result of each path, 20 of 55510 register inputs stay at 16 gates: 5 in the register read path (DP-009), 13 in the controller, 2 in the target. |
+
+There is no margin at 15 gates, so synthesis with the target library has to confirm FREQ-001 to FREQ-004.
 
 | Path ID | Block / function | Start register -> end register | Estimated depth (method) | Target | Decision | Latency or interface impact | Requirement |
 |---|---|---|---|---|---|---|---|
@@ -6178,7 +6193,7 @@ Depths are estimates in 2-input gate levels, made from the structure. Synthesis 
 | DP-006 | Target address match for up to 21 addresses (static, 4 dynamic, 4 x 4 group) | Shift register -> acknowledge | About 10 (7-bit compare, OR tree) | FREQ-003 | Meets target within the half period before the acknowledge | None | REQ-FUNC-008 |
 | DP-007 | Queues, pointer compare and threshold | Pointer -> request | About 10 (9-bit subtract) | FREQ-001 | Fill level is a registered up/down counter; the compare is registered | Threshold flags are 1 cycle late | REQ-CLK-002 |
 | DP-008 | Data queue in a flop array, 256 words | Read pointer -> data | About 16 (256-to-1 multiplexer) | FREQ-001 | Split: 16-to-1 stage, register, 16-to-1 stage; one prefetched word at the output | 2 cycles, hidden by the prefetch | REQ-CLK-002 |
-| DP-009 | Register block, read multiplexer over 197 words (297 at the largest parameters) | Address -> read data | About 14 (default) to 16 (largest): address decode 5, AND-OR tree 9 to 11 | FREQ-001 | At risk above 15 for 32 devices. Then the generated block needs one register stage in the read path; check in synthesis (DEP-004) | Possible extra wait state | REQ-CLK-002 |
+| DP-009 | Register block, read multiplexer over 197 words (297 at the largest parameters) | Address -> read data | About 14 (default) to 16 (largest): address decode 5, AND-OR tree 9 to 11 | FREQ-001 | Measured: 16 gates at the largest parameters. Then the generated block needs one register stage in the read path; check in synthesis (DEP-004) | Possible extra wait state | REQ-CLK-002 |
 
 ## 14. RTL implementation contract
 
@@ -6190,8 +6205,8 @@ REF-008 is the mandatory coding rule. No exception to it is planned. The points 
 - Ports are `input wire` and `output logic`. Names follow the prefixes `i_`, `o_`, `w_`, `reg_`, `PARA_`, `LPARA_` and `ENUM_ST_`.
 - State uses `always_ff` with one clock for each process. Next-state logic is in a separate `always_comb` with a default for every output.
 - **No latches** (REQ-RTL-001). A value that must be held uses a flop with an enable, or a library synchronizer.
-- XOR and multiplexer cells on pad controls, and clock multiplexers, are library cells (m_vlsit_cell). They are never written as RTL expressions, so that synthesis cannot restructure them.
-- Synchronizers and asynchronous FIFOs are library modules. A value that crosses a clock domain comes directly from a flop.
+- XOR and multiplexer cells on pad controls, and clock multiplexers, are library cells (`VLSIT_CELL_XOR2`, `VLSIT_CELL_MUX2`, `VLSIT_CELL_CKMUX2`), instantiated only in m_i3c_pad. They are never written as RTL expressions, so that synthesis cannot restructure them.
+- Synchronizers are the library module `m_vlsit_afifo_cell_sync`. The two crossing FIFOs are written in m_i3c_tgt_core and use that synchronizer for their Gray pointers (DEC-012). A value that crosses a clock domain comes directly from a flop.
 - Flops on the falling edge of SCL are allowed only in m_i3c_tgt_sdr, m_i3c_tgt_ccc, m_i3c_tgt_hdr and m_i3c_pad. No process uses both edges; a double-rate output uses two flops and one XOR cell (PAD-03).
 - Assertions and test code stay outside the RTL files.
 - Lint findings are fixed in the RTL. A waiver is not accepted as a fix; if a finding cannot be removed, the reason is reported.
@@ -6215,10 +6230,10 @@ The hierarchy has 12 modules written for this IP, one generated register block a
 | m_i3c_tgt_hdr | Target HDR; separate because it is optional | m_i3c_top/u_tgt_hdr | CLK-SCL | Pins, bytes | new | [M09](modules/M09_m_i3c_tgt_hdr.md) |
 | m_i3c_tgt_core | Target requests, timers and crossing to the queues | m_i3c_top/u_tgt_core | CLK-CORE, CLK-SCL | Queues, toggles | new | [M10](modules/M10_m_i3c_tgt_core.md) |
 | m_i3c_pad | Pad stage; separate because all contention rules are proved here | m_i3c_top/u_pad | CLK-CORE, CLK-SCL | Pad pins | new | [M11](modules/M11_m_i3c_pad.md) |
-| m_vlsit_sync | Two-flop synchronizer | Several | Destination clock | Bit | reused | N/A: library, DEP-002 |
-| m_vlsit_afifo | Asynchronous FIFO for CDC-003 and CDC-004 | m_i3c_tgt_core | Both clocks | Push and pop | reused | N/A: library, DEP-002 |
+| m_vlsit_afifo_cell_sync | Two-flop synchronizer of one bit | Several | Destination clock | Bit | reused | N/A: library, DEP-002 |
+| m_vlsit_sfifo_ram_macro | SRAM macro wrapper, only with `PARA_MEM_TYPE` = 1 | m_i3c_mem | CLK-CORE | One write, one read port | reused | N/A: library, DEP-002 |
 | m_vlsit_tie | Tie cells of the version register | m_i3c_top | None | Constant | reused | N/A: library, DEP-002 |
-| m_vlsit_cell | Library XOR, multiplexer and clock multiplexer cells | m_i3c_pad | None | Cell pins | reused | N/A: library, DEP-002 |
+| VLSIT_CELL_XOR2, VLSIT_CELL_MUX2, VLSIT_CELL_CKMUX2 | Library XOR, multiplexer and clock multiplexer cells | m_i3c_pad | None | Cell pins | reused | N/A: library, DEP-002 |
 
 ### 14.3 Synthesis assumptions
 
@@ -6230,11 +6245,11 @@ The hierarchy has 12 modules written for this IP, one generated register block a
 | Libraries/corners | Not chosen. The depth limit of section 13.1 replaces a library until then |
 | Memory flow | `PARA_MEM_TYPE` = 0 needs none; 1 needs a macro in m_i3c_mem |
 | Lint rule configuration | Rule checker of REF-008 and a lint tool with all width, latch, clock and unused-signal rules on |
-| Cells that must be kept | m_vlsit_cell, m_vlsit_sync, m_vlsit_afifo, m_vlsit_tie, and both flops of each XOR pair |
+| Cells that must be kept | VLSIT_CELL_XOR2, VLSIT_CELL_MUX2, VLSIT_CELL_CKMUX2, m_vlsit_afifo_cell_sync, m_vlsit_tie, and both flops of each XOR pair |
 
 ## 15. Verification specification
 
-This section is a plan. No RTL exists and no test has been run.
+This section is the plan. The testbench that exists, its results and the plan items that it does not cover are described in `verification/dv_spec.md`.
 
 ### 15.1 Scope and strategy
 
@@ -6296,6 +6311,7 @@ Assertions are off while the reset of their domain is active. Payload flops with
 | COV-002 | Transfer type x speed x bus type x end reason | REQ-FUNC-001, REQ-FUNC-003, REQ-FUNC-006, REQ-FUNC-007 | Verification | All legal crosses hit |
 | COV-003 | Every error of section 12 | All functional requirements | Verification | Each one hit at least once |
 | COV-004 | Queue levels 0, 1, threshold - 1, threshold, full - 1 and full with a push and a pop in the same cycle | REQ-IF-011 | Verification | All hit |
+| COV-005 | Line and toggle coverage of all modules of section 14.2 with Source new or top | All | Verification | Measured first; the target is set after the baseline (DEC-015) |
 
 ### 15.4 Formal, CDC, and RDC
 
@@ -6359,7 +6375,7 @@ Maximum transition, capacitance and fanout come from the library. The enable and
 |---|---|---|---|---|---|---|---|
 | EXC-001 | `set_max_delay` with `set_false_path -hold` | Request, acknowledge and data flops of m_vlsit_csr_i3c | None | First flop or enabled flop in the other domain | One period of the receiving clock | Functional | CDC-001: data is stable before the request arrives |
 | EXC-002 | `set_false_path` | `i_pad_scl`, `i_pad_sda` | None | First flop of the pin synchronizers | No check | Functional | CDC-002: the synchronizer resolves the level |
-| EXC-003 | `set_max_delay` with `set_false_path -hold` | Gray pointers and data of m_vlsit_afifo | None | Synchronizer and read flops | One CLK-CORE period | Functional | CDC-003 and CDC-004: pointer bits must arrive within one source period |
+| EXC-003 | `set_max_delay` with `set_false_path -hold` | Gray pointers and data of the crossing FIFOs in m_i3c_tgt_core | None | Synchronizer and read flops | One CLK-CORE period | Functional | CDC-003 and CDC-004: pointer bits must arrive within one source period |
 | EXC-004 | `set_false_path` | Event toggles in the SCL and SDA domains | None | First flop of the synchronizers in CLK-CORE | No check | Functional | CDC-005 |
 | EXC-005 | `set_max_delay` and `set_min_delay` | Toggles between CLK-SDA and CLK-SCL | None | Detector flops in the other pin clock | Maximum 10 ns, minimum 0 ns, clock paths included | Functional | CDC-007 and CDC-008: the protocol separates the edges by at least 19.2 ns and 3 ns |
 | EXC-006 | `set_false_path` | Settings of CDC-006 | None | SCL domain flops | No check | Target enabled only after the last change | Values are stable while used |
@@ -6435,11 +6451,11 @@ All entries are planned. Results are added when the RTL exists.
 | ASM-003 | Assumption | 0.30 ns covers clock-to-Q, setup and uncertainty at 600 MHz. | Time per gate in 13.1 | Open: replace when a library is chosen |
 | ASM-004 | Assumption | SDA edges that matter are at least 24 ns apart. | Depth budget of CLK-SDA | Open: check with the pattern timing of REF-003 |
 | ASM-005 | Assumption | Split of the 12 ns read budget in DP-005. | Pad selection | Open: replace with pad data |
-| ASM-006 | Assumption | Error responses are always on and the non-secure check is always off, so the IP has no ports for them. | APB behaviour of section 11.4 | Open: user to confirm |
+| ASM-006 | Assumption | Error responses are always on and the non-secure check is always off, so the IP has no ports for them. | APB behaviour of section 11.4 | Confirmed by the user 2026-12-23 |
 | DEP-001 | Dependency | Pads meet section 6.5.8. | I2C and I3C electrical compliance | Integrator |
-| DEP-002 | Dependency | Library modules for synchronizer, asynchronous FIFO, tie, XOR and multiplexers. | Names and versions not checked | Open: user to name the library |
+| DEP-002 | Dependency | Library modules for synchronizer, asynchronous FIFO, tie, XOR and multiplexers. | `000_Common` of the same repository: m_vlsit_afifo_cell_sync, m_vlsit_tie, m_vlsit_sfifo_ram_macro, VLSIT_CELL_XOR2, VLSIT_CELL_MUX2, VLSIT_CELL_CKMUX2 | Closed 2026-12-23: names in DEC-013 |
 | DEP-003 | Dependency | CSR workbook with short names for the HCI registers and the name table of section 11.1. | HCI drivers work by offset | Closed 2026-12-23: workbook 1.0 written |
-| DEP-004 | Dependency | Read path of the generated register block may exceed 15 gates with 32 devices (DP-009). | Needs a read pipeline option in APB-CSR-Generator, or `PARA_DEV_NUM` at most 16 at 600 MHz | Open: check in synthesis |
+| DEP-004 | Dependency | Read path of the generated register block may exceed 15 gates with 32 devices (DP-009). | Needs a read pipeline option in APB-CSR-Generator, or `PARA_DEV_NUM` at most 16 at 600 MHz | Open: 16 gates measured at the largest parameters on 2026-12-24; check in synthesis |
 | DEC-001 | Decision | HDR-BT uses dedicated VLSIT command registers. | HCI drivers are not affected | Decided by the user 2026-12-23 |
 | DEC-002 | Decision | HCI PIO mode only, with DMA request and acknowledge. | No system memory access | Follows from the APB4 choice 2026-12-23 |
 | DEC-003 | Decision | The target registers form a separate block at 0x1800 inside the HCI range, with a vendor capability header (ID 0xC0 to 0xCF). | Found by HCI software and also usable without the controller role | Decided by the user 2026-12-23 |
@@ -6451,6 +6467,24 @@ All entries are planned. Results are added when the RTL exists.
 | DEC-010 | Decision | Combo commands, automatic IBI read commands, IBI timestamps, scheduled commands and IBI credits of HCI are not supported. | All are optional; the capability bits read 0 | Decided by the user 2026-12-23 |
 | DEC-006 | Decision | Waveform plan: 22 figures, WF-001 to WF-022. | Section 10.3 | Decided by the user 2026-12-23 |
 | DEC-011 | Decision | The module specifications add 25 waveforms, MWF-01 to MWF-03 in each file. | They cover module functions that WF-001 to WF-022 do not show | Decided by the user 2026-12-23 |
+| DEC-012 | Decision | The two crossing FIFOs are written in m_i3c_tgt_core, because SCL stops at any time and the library FIFO needs clock edges after the last write. Rules: (1) the Gray write pointer changes on the SCL edge that stores the byte; (2) a new core pointer is visible after two SCL edges, with no output stage; (3) left-over bytes are discarded by moving the read start point, with no handshake that needs SCL. | 4 entries each way; receive 12 bits, transmit 9 bits | Decided by the user 2026-12-23 |
+| DEC-013 | Decision | Library modules come from `000_Common`: synchronizer m_vlsit_afifo_cell_sync, tie m_vlsit_tie, macro wrapper m_vlsit_sfifo_ram_macro, pad cells VLSIT_CELL_XOR2, VLSIT_CELL_MUX2, VLSIT_CELL_CKMUX2. | Replaces the placeholder names of draft 0.4 | Author choice 2026-12-23, follows from the only library of the repository |
+| DEC-014 | Decision | The DCT register banks are named i3c_dct_ph, i3c_dct_pl and i3c_dct_ch. | The longer names gave generated names above 30 characters (rule NAM-07). Offsets and fields are unchanged | Author choice 2026-12-23 |
+| DEC-015 | Decision | Code coverage of the RTL testbench: line and toggle, plus functional coverage. | Section 15.3 | Decided by the user 2026-12-23 |
+| DEC-016 | Decision | The register workbook turns the register event ports on (they were specified in section 11.1 but missing in the workbook). Generator v3.7 gives a hardware load of an `rwi` field priority over a software write, so the IP blocks the load in the cycle of a write event to that register; the behavior of section 11.3 does not change. | Sections 11.1, 11.3 | Implementation choice made during the RTL work, 2026-12-23 |
+| DEC-017 | Decision | A forced queue level bit of `i3c_pio_intr_frc` stays set until software writes 0. Forced event bits clear themselves. | Section 11, interrupt test | Implementation choice made during the RTL work, 2026-12-23 |
+| DEC-018 | Decision | The phase counter of the bit engine counts up, because the low time of a bit belongs to an operation that is known only after the counter has started. | M05 section 7.1 | Implementation choice made during the RTL work, 2026-12-23 |
+| DEC-019 | Decision | A device that takes the role by handoff keeps it with `bus_en` = 0 until software writes `bus_en` = 1 once. | Section 11.2.9; the sequence never set the bit in the standby device | Author choice, confirmed by the user 2026-12-24 |
+| DEC-020 | Decision | After a handoff the old controller of an I3C bus keeps its spike filter bypassed. | Section 6.2; the filter would remove SCL pulses of 40 ns before the next 7'h7E header | Author choice, confirmed by the user 2026-12-24 |
+| DEC-021 | Decision | `i3c_t_cmd` holds the command bytes of the message entry read last. It reads 0 after a read of the empty queue. | Section 11.2.7, MD04 and MD05 | Author choice, confirmed by the user 2026-12-24 |
+| DEC-022 | Decision | Write events of the queue ports pass one more register stage in the host block. | One core cycle more from the APB write to the queue; needed for REQ-CLK-002 | Author choice, confirmed by the user 2026-12-24 |
+| DEC-023 | Decision | Command engine: a write response gives the number of bytes moved; a private read of length 0 is refused (0xA); every command gives one response whatever its `roc` bit; the only end-transfer type is 1; an abort does not cut the service of a target request; one IBI status word is written for each four data bytes; a byte that finds the receive queue full until the time-out is lost and not counted. | M04; behaviour of cases that the HCI leaves to the host | Author choice, confirmed by the user 2026-12-24 |
+| DEC-024 | Decision | HDR engine: a frame with an error ends with the exit pattern also when the next command keeps the mode; error priority is abort, checksum, parity, framing, refused, ended early; HDR-DDR commands with an odd length and reads of length 0 are refused; an HDR-BT write waits for its first data before the START. | M06 and M09 | Author choice, confirmed by the user 2026-12-24 |
+| DEC-025 | Decision | Target requests: a request that is not allowed gives result 3 at once; a Hot-Join device takes part in ENTDAA only after its request; words left in the transmit queue need `tx_rst`; the limits MRL and MWL are reported to software and not enforced by hardware. | M07, M08 and M10 | Author choice, confirmed by the user 2026-12-24 |
+| DEC-026 | Decision | Target commands: only DEFTGTS, SETBUSCON and DEFGRPA give their data to software; virtual targets share the limits and the event enables; group addresses accept direct writes only of ENEC, DISEC, ENTASx, SETMWL, SETMRL, ENDXFER and RSTGRPA. | M08 | Author choice, confirmed by the user 2026-12-24 |
+| DEC-027 | Decision | Depth of the target: the HDR engine gives address and direction to the SDR engine one SCL period before the last header pair, so the match is registered; the status bytes of direct CCCs are sampled up to one SCL period earlier; the flush conditions of the transmit FIFO are registered. The timing on the bus does not change. | M07, M08, M09, M10 | Author choice, confirmed by the user 2026-12-24 |
+| ASM-007 | Assumption | REQ-IF-004 has one exception: after an end-of-data bit of 1 no SCL edge is left to load a value before the next enable of the target (section 6.5.4). | An option is a delay of the enable, which costs output time | Open: user to confirm |
+| ASM-008 | Assumption | `i3c_hc_ctrl.i2c_dev` and `i3c_que_thr.ibi_seg` are stored and readable, and have no effect. | Software finds no error when it writes them | Open: user to confirm |
 
 ## 21. Glossary
 

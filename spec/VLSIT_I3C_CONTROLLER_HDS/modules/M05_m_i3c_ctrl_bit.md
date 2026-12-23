@@ -6,7 +6,7 @@ revision: "0.1"
 
 # M05. m_i3c_ctrl_bit module specification
 
-This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. No RTL exists yet.
+This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. The RTL is `rtl/m_i3c_ctrl_bit.sv`; verification results are in `verification/dv_spec.md`.
 
 ## 1. Overview
 
@@ -426,6 +426,53 @@ The port groups are listed in section 5.2.
 | ROLEC, Role control | `i_role_op`, `o_role_state`, `o_role_sel` | Peer | One-cycle operation, level state |
 
 - **Order of a bit request:** the engine takes a request while SCL is low. Its condition `w_req_bit` is 1 when the frame is open and no START or STOP is waiting, so SCL goes low also without a request. `w_stall` then holds SCL low until a request has been taken and the SDA setup time is over.
+
+### 5.3 As-built ports
+
+In 5.1 the rows `i_cfg_bit` stand for groups of ports. The RTL has the single ports below in their place.
+
+The table is read from the port list of the RTL. Direction and range are those of the code; the function is the comment of the port group. All ports of this table are levels or one-cycle strobes of the clock domain of their group; the names `_we`, `_req`, `_start` and `_done` mark strobes and `_toggle` marks a change of level for each event.
+
+| Port | Direction | Range | Port group | Connected to |
+|---|---|---|---|---|
+| `i_soft_rst` | input | 1 bit | Clock and reset | u_host `o_soft_rst`, u_ctrl_cmd `i_soft_rst`, u_ctrl_hdr `i_soft_rst` |
+| `o_role_ce3` | output | 1 bit | Role: bit 0 = accept the role at the next STOP, bit 1 = give the role at the next STOP | u_ctrl_cmd `i_role_ce3` |
+| `i_pair_patt` | input | 1 bit | Bit pairs of the HDR engine | u_ctrl_hdr `o_pair_patt` |
+| `i_pair_pu` | input | 1 bit | Bit pairs of the HDR engine | u_ctrl_hdr `o_pair_pu` |
+| `o_pair_done` | output | 1 bit | Bit pairs of the HDR engine | u_ctrl_hdr `i_pair_done` |
+| `i_cfg_bus_en` | input | 1 bit | Settings: role, bus and pad | u_host `o_bus_en`, u_ctrl_cmd `i_bus_en` |
+| `i_cfg_tgt_on` | input | 1 bit | Settings: role, bus and pad | Logic of the top, net `w_stby_on` |
+| `i_cfg_start_stby` | input | 1 bit | Settings: role, bus and pad | Logic of the top, net `w_stby_start` |
+| `i_cfg_bus_type` | input | [1:0] | Settings: role, bus and pad | u_csr `o_i3c_config_bus_type`, u_ctrl_cmd `i_cfg_bus_type`, u_pad `i_cfg_bus_type` |
+| `i_cfg_slow_hdr` | input | [1:0] | Settings: role, bus and pad | u_csr `o_i3c_config_slow_hdr` |
+| `i_cfg_fmp_drv` | input | 1 bit | Settings: role, bus and pad | u_csr `o_i3c_pad_ctrl_fmp_drv` |
+| `i_cfg_idle_pu_off` | input | 1 bit | Settings: role, bus and pad | u_csr `o_i3c_pad_ctrl_idle_pu_off` |
+| `i_cfg_od_high` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_od_high` |
+| `i_cfg_od_low` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_od_low` |
+| `i_cfg_pp_high` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_pp_high` |
+| `i_cfg_pp_low` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_pp_low` |
+| `i_cfg_sdr1_low` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_sdr12_sdr1_low` |
+| `i_cfg_sdr2_low` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_sdr12_sdr2_low` |
+| `i_cfg_sdr3_low` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_sdr34_sdr3_low` |
+| `i_cfg_sdr4_low` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_sdr34_sdr4_low` |
+| `i_cfg_fm_high` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_fm_high` |
+| `i_cfg_fm_low` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_fm_low` |
+| `i_cfg_fmp_high` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_fmp_high` |
+| `i_cfg_fmp_low` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_fmp_low` |
+| `i_cfg_sm_high` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_sm_high` |
+| `i_cfg_sm_low` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_sm_low` |
+| `i_cfg_cbp` | input | [7:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_start_cbp` |
+| `i_cfg_cas` | input | [7:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_start_cas` |
+| `i_cfg_i2c_hold` | input | [11:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_data_i2c_hold` |
+| `i_cfg_smp_dly` | input | [7:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_data_smp_dly` |
+| `i_cfg_pp_hold` | input | [7:0] | Settings: phase times in core cycles | u_csr `o_i3c_tm_data_pp_hold` |
+| `i_cfg_free` | input | [15:0] | Settings: long times | u_csr `o_i3c_tm_free_free` |
+| `i_cfg_tick` | input | [9:0] | Settings: long times | u_csr `o_i3c_tm_tick_tick`, u_tgt_core `i_cfg_tick` |
+| `i_cfg_str_limit` | input | [15:0] | Settings: long times | u_csr `o_i3c_tm_str_limit` |
+| `i_cfg_lock` | input | [15:0] | Settings: long times | u_csr `o_i3c_tm_hand_lock` |
+| `i_cfg_ovl` | input | [15:0] | Settings: long times | u_csr `o_i3c_tm_hand_ovl` |
+| `i_cfg_test_wait` | input | [15:0] | Settings: long times | u_csr `o_i3c_tm_test_wait` |
+| `o_tick` | output | 1 bit | 1 us tick for the stall timer of the command engine | u_ctrl_cmd `i_tick` |
 
 ## 6. Parameters
 

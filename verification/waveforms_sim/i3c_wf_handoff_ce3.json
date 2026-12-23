@@ -1,0 +1,71 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "=.=..=...|...=|....=|==",
+    "data": [
+     "setup",
+     "STOP",
+     "free",
+     "START",
+     "STOP",
+     "START",
+     "A6"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "01.......|....|.....|.0"
+   },
+   {
+    "name": "SDA",
+    "wave": "0.1......|...0|....1|0."
+   }
+  ],
+  [
+   "Old controller",
+   {
+    "name": "role state",
+    "wave": "=..=..=..|.=..|.=...|..",
+    "data": [
+     "ACTIVE",
+     "OVLP",
+     "WATCH",
+     "TEST",
+     "ACTIVE"
+    ]
+   },
+   {
+    "name": "o_pad_scl_oe",
+    "wave": "1......0.|....|...1.|.."
+   },
+   {
+    "name": "o_pad_scl_hk_en",
+    "wave": "1........|....|.....|.."
+   },
+   {
+    "name": "o_pad_sda_pu_en",
+    "wave": "1.......0|....|..1..|.."
+   },
+   {
+    "name": "o_pad_sda_oe",
+    "wave": "1...0....|..1.|...0.|1."
+   },
+   {
+    "name": "i3c_sc_int.ho_ce3",
+    "wave": "0........|....|..1..|.."
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-020 simulated: test T16, 42.895 to 43.200 us, 144.203 to 144.253 us, 245.207 to 245.367 us, 275.921 to 276.011 us"
+ },
+ "foot": {
+  "text": "One cell for each event, not to scale. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

@@ -1,0 +1,246 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "dv_tb.drawio",
+  "table_suffix": "DV_TB",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 130,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "tb",
+      "(tb_i3c_top)"
+    ],
+    "block_label": [
+      "tb",
+      "(tb_i3c_top)"
+    ],
+    "block_row": [
+      "tb_i3c_top",
+      "Testbench hierarchy. The test layer enters by an include file.",
+      "Section 4.1"
+    ]
+  },
+  "frame_row": [
+    "tb_i3c_top frame",
+    "Testbench hierarchy. The test layer enters by an include file.",
+    "Section 4.1"
+  ],
+  "frame_interfaces": [
+    "PLUS",
+    "LOG"
+  ],
+  "blocks": [
+    {
+      "key": "gen",
+      "label": [
+        "Clock and reset",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 0,
+      "col": 0,
+      "row_name": "Clock and reset (function)",
+      "function": "Clock generators with adjustable periods, reset edge, watchdog, plusargs TEST, SEED, MUT, VCD, WAVE.",
+      "source": "Section 5.1",
+      "block_type": "function"
+    },
+    {
+      "key": "da",
+      "label": [
+        "d[0]",
+        "(generate block)"
+      ],
+      "width": 200,
+      "row": 0,
+      "col": 1,
+      "row_name": "d[0] (generate block)",
+      "function": "Device A: apb, dut, pscl, psda, ca, cx, fc.",
+      "source": "Section 5.1"
+    },
+    {
+      "key": "db",
+      "label": [
+        "d[1]",
+        "(generate block)"
+      ],
+      "width": 200,
+      "row": 1,
+      "col": 1,
+      "row_name": "d[1] (generate block)",
+      "function": "Device B: the same instances with clock clk_b.",
+      "source": "Section 5.1"
+    },
+    {
+      "key": "run",
+      "label": [
+        "run_test",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 0,
+      "row_name": "run_test (function)",
+      "function": "Selects the testcase task by number (tests/tests.svh).",
+      "source": "Section 7",
+      "block_type": "function"
+    },
+    {
+      "key": "sum",
+      "label": [
+        "Verdict",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 2,
+      "col": 0,
+      "row_name": "Verdict (function)",
+      "function": "Counts checks and assertion failures, prints RESULT, ASSERTION and FCOV lines.",
+      "source": "Section 8.4",
+      "block_type": "function"
+    },
+    {
+      "key": "lns",
+      "label": [
+        "Bus",
+        "(lines, mon, cb, ci, dev)"
+      ],
+      "width": 320,
+      "row": 0,
+      "col": 2,
+      "row_name": "Bus (lines, mon, cb, ci, dev)",
+      "function": "Shared lines, bus monitor, bus checkers and the I2C device.",
+      "source": "Section 5"
+    },
+    {
+      "key": "wav",
+      "label": [
+        "wv",
+        "(i3c_wave)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 2,
+      "row_name": "wv (i3c_wave)",
+      "function": "Probes for the waveform evidence, only with I3C_WAVE.",
+      "source": "Section 5.9"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "CKA",
+      "src": "gen",
+      "src_side": "R",
+      "dst": "da",
+      "dst_side": "L"
+    },
+    {
+      "id": "SEQ",
+      "src": "run",
+      "src_side": "R",
+      "dst": "db",
+      "dst_side": "L"
+    },
+    {
+      "id": "LNA",
+      "src": "da",
+      "src_side": "R",
+      "dst": "lns",
+      "dst_side": "L"
+    },
+    {
+      "id": "VER",
+      "src": "run",
+      "src_side": "B",
+      "dst": "sum",
+      "dst_side": "T"
+    },
+    {
+      "id": "PRB",
+      "src": "db",
+      "src_side": "R",
+      "dst": "wav",
+      "dst_side": "L"
+    }
+  ],
+  "externals": [
+    {
+      "id": "PLUS",
+      "block": "gen",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "PLUS",
+        "Plusargs"
+      ]
+    },
+    {
+      "id": "LOG",
+      "block": "sum",
+      "side": "L",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "LOG",
+        "Log"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "CKA",
+      "name": "Clocks of A",
+      "category": "Internal",
+      "active": "Clock and reset starts",
+      "signals": "Clock and reset -> d[0]: clk_a, pclk, rst_n"
+    },
+    {
+      "id": "SEQ",
+      "name": "Register sequences",
+      "category": "Internal",
+      "active": "run_test starts",
+      "signals": "run_test -> d[1]: wr, rd on d[0].apb and d[1].apb"
+    },
+    {
+      "id": "LNA",
+      "name": "Pads of A",
+      "category": "Internal",
+      "active": "d[0] starts",
+      "signals": "d[0] -> Bus: p_scl, p_sda and enables"
+    },
+    {
+      "id": "VER",
+      "name": "Check results",
+      "category": "Internal",
+      "active": "run_test starts",
+      "signals": "run_test -> Verdict: chk, eq"
+    },
+    {
+      "id": "PRB",
+      "name": "Probed state",
+      "category": "Internal",
+      "active": "d[1] starts",
+      "signals": "d[1] -> wv: engine states of the DUT"
+    },
+    {
+      "id": "PLUS",
+      "name": "Plusargs",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: TEST, SEED, MUT, VCD, WAVE, WCLK, LINES"
+    },
+    {
+      "id": "LOG",
+      "name": "Log",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "out: RESULT, ASSERTION, FCOV, SIM-BRANCH"
+    }
+  ],
+  "legend_note": "Solid boxes are modules or generate blocks, dashed boxes are code inside tb_i3c_top. wv reads signals inside the DUT and takes part in no verdict.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

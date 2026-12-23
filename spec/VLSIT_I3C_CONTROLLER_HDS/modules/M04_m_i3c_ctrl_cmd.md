@@ -6,7 +6,7 @@ revision: "0.1"
 
 # M04. m_i3c_ctrl_cmd module specification
 
-This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. No RTL exists yet.
+This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. The RTL is `rtl/m_i3c_ctrl_cmd.sv`; verification results are in `verification/dv_spec.md`.
 
 ## 1. Overview
 
@@ -414,7 +414,7 @@ The port groups are listed in section 5.2.
       "name": "Role change",
       "category": "Port",
       "active": "Peer",
-      "signals": "in: i_role_take_req, i_role_rec_req; out: o_role_give_req, o_role_active"
+      "signals": "in: i_role_take_req; out: o_role_give_req, o_role_active"
     },
     {
       "id": "BITRQ",
@@ -497,7 +497,6 @@ The port groups are listed in section 5.2.
 | `i_hdr_done` | input | 1 | pulse, 1 cycle | CLK-CORE | 0 | The exit pattern has been sent | u_ctrl_hdr `o_hdr_done` |
 | `i_hdr_err` | input | 4 | data, valid with hdr_done | CLK-CORE | 0 | Error code of section 12 | u_ctrl_hdr `o_hdr_err` |
 | `i_role_take_req` | input | 1 | pulse, 1 cycle | CLK-CORE | 0 | The standby device accepted the role | u_tgt_core `o_role_take_req` |
-| `i_role_rec_req` | input | 1 | pulse, 1 cycle | CLK-CORE | 0 | Software asks for the role | u_tgt_core `o_role_rec_req` |
 | `o_role_give_req` | output | 1 | pulse, 1 cycle | CLK-CORE | 0 | The role was given to another device | u_tgt_core `i_role_give_req` |
 | `o_role_active` | output | 1 | level | CLK-CORE | 0 | This IP is the active controller | u_tgt_core `i_role_active` |
 | `i_cfg_cmd` | input | Fields | static | CLK-CORE | Workbook | Bus enable, abort, resume, stall limit, reject settings, version | u_csr |
@@ -513,10 +512,63 @@ The port groups are listed in section 5.2.
 | CFG, Settings | `i_cfg_cmd` | Peer | Quasi-static |
 | RESPO, Responses | `o_resp_valid`, `o_resp_data` | This module | One-cycle write; the space is checked first |
 | IBIO, IBI queue | `o_ibi_valid`, `o_ibi_data` | This module | One-cycle write |
-| ROLE, Role change | `i_role_take_req`, `i_role_rec_req`, `o_role_give_req`, `o_role_active` | Peer | One-cycle requests |
+| ROLE, Role change | `i_role_take_req`, `o_role_give_req`, `o_role_active` | Peer | One-cycle requests |
 | BITRQ, Bit requests | `o_bit_valid`, `o_bit_op`, `o_bit_data`, `o_bit_mode`, `o_bit_timing`, `o_role_op`, `i_bit_ready`, `i_bit_done`, `i_bit_rdata`, `i_bit_arb_lost`, `i_bus_state`, `i_role_state` | This module | Valid and ready. A missing valid in an allowed bit stalls SCL |
 | DATA, Data queues | `i_tx_valid`, `i_tx_data`, `o_tx_ready`, `o_rx_valid`, `o_rx_data`, `i_rx_ready` | This module | Valid and ready |
 | CHDR, HDR stream | `o_hdr_start`, `o_hdr_mode`, `o_hdr_cmd`, `o_hdr_len`, `o_hdr_tx_valid`, `o_hdr_tx_data`, `i_hdr_tx_ready`, `i_hdr_rx_valid`, `i_hdr_rx_data`, `o_hdr_rx_ready`, `i_hdr_done`, `i_hdr_err` | This module | Start pulse, bytes with valid and ready, one done pulse |
+
+### 5.3 As-built ports
+
+In 5.1 the rows `i_cfg_cmd` stand for groups of ports. The RTL has the single ports below in their place.
+
+The table is read from the port list of the RTL. Direction and range are those of the code; the function is the comment of the port group. All ports of this table are levels or one-cycle strobes of the clock domain of their group; the names `_we`, `_req`, `_start` and `_done` mark strobes and `_toggle` marks a change of level for each event.
+
+| Port | Direction | Range | Port group | Connected to |
+|---|---|---|---|---|
+| `i_soft_rst` | input | 1 bit | Clock and reset | u_host `o_soft_rst`, u_ctrl_bit `i_soft_rst`, u_ctrl_hdr `i_soft_rst` |
+| `o_dev_search` | output | 1 bit | Command queue, device table and address assignment result | u_host `i_dev_search` |
+| `o_daa_valid` | output | 1 bit | Command queue, device table and address assignment result | u_host `i_daa_valid` |
+| `o_daa_data` | output | [71:0] | Command queue, device table and address assignment result | u_host `i_daa_data` |
+| `i_tx_level` | input | [8:0] | Data queues | u_host `o_tx_level` |
+| `i_tx_start_lvl` | input | [8:0] | Data queues | u_host `o_tx_start_lvl` |
+| `i_rx_free` | input | [8:0] | Data queues | u_host `o_rx_free` |
+| `i_rx_start_lvl` | input | [8:0] | Data queues | u_host `o_rx_start_lvl` |
+| `i_resp_full` | input | 1 bit | Response queue and in-band interrupt queue (bit 32 marks a status word) | u_host `o_resp_full` |
+| `i_ibi_full` | input | 1 bit | Response queue and in-band interrupt queue (bit 32 marks a status word) | u_host `o_ibi_full` |
+| `i_bus_en` | input | 1 bit | Control, busy flag and events | u_host `o_bus_en`, u_ctrl_bit `i_cfg_bus_en` |
+| `i_ver_eff` | input | [1:0] | Control, busy flag and events | u_csr `i_i3c_config_ver_eff`, u_host `o_ver_eff`, u_tgt_ccc `i_cfg_ver_eff` |
+| `o_ctrl_busy` | output | 1 bit | Control, busy flag and events | u_host `i_ctrl_busy` |
+| `o_cmd_event` | output | [7:0] | Control, busy flag and events | u_host `i_cmd_event` |
+| `o_sc_event` | output | [12:0] | Control, busy flag and events | Logic of the top, net `w_sc_event_ctrl` |
+| `i_role_ce3` | input | 1 bit | Bit engine | u_ctrl_bit `o_role_ce3` |
+| `i_tick` | input | 1 bit | Bit engine | u_ctrl_bit `o_tick` |
+| `o_hdr_leave` | output | 1 bit | HDR engine | u_ctrl_hdr `i_hdr_leave` |
+| `o_hdr_keep` | output | 1 bit | HDR engine | u_ctrl_hdr `i_hdr_keep` |
+| `o_hdr_crc32` | output | 1 bit | HDR engine | u_ctrl_hdr `i_hdr_crc32` |
+| `o_hdr_dly_off` | output | 1 bit | HDR engine | u_ctrl_hdr `i_hdr_dly_off` |
+| `o_hdr_old_frm` | output | 1 bit | HDR engine | u_ctrl_hdr `i_hdr_old_frm` |
+| `o_hdr_end_cfg` | output | [2:0] | HDR engine | u_ctrl_hdr `i_hdr_end_cfg` |
+| `o_hdr_abort` | output | 1 bit | HDR engine | u_ctrl_hdr `i_hdr_abort` |
+| `o_hdr_blk_ok` | output | 1 bit | HDR engine | u_ctrl_hdr `i_hdr_blk_ok` |
+| `i_hdr_stall` | input | 1 bit | HDR engine | u_ctrl_hdr `o_hdr_stall` |
+| `i_hdr_kept` | input | 1 bit | HDR engine | u_ctrl_hdr `o_hdr_kept` |
+| `i_hdr_cnt` | input | [15:0] | HDR engine | u_ctrl_hdr `o_hdr_cnt` |
+| `i_cfg_run` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_pio_ctrl_run` |
+| `i_cfg_abort` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | Logic of the top, net `w_cmd_abort` |
+| `i_cfg_halt_to` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_hc_ctrl_halt_to` |
+| `i_cfg_hj_nack` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_hc_ctrl_hj_nack` |
+| `i_cfg_iba_inc` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_hc_ctrl_iba_inc` |
+| `i_cfg_halted` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_hc_ctrl_resume` |
+| `o_we_halted` | output | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `i_hw_we_i3c_hc_ctrl_resume` |
+| `i_cfg_ntf` | input | [2:0] | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_ibi_ntf_ibi_rej`, u_csr `o_i3c_ibi_ntf_crr_rej`, u_csr `o_i3c_ibi_ntf_hj_rej` |
+| `i_cfg_bus_type` | input | [1:0] | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_config_bus_type`, u_ctrl_bit `i_cfg_bus_type`, u_pad `i_cfg_bus_type` |
+| `i_cfg_stall_limit` | input | [13:0] | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_tm_stall_limit` |
+| `i_cfg_acr_op` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_sc_ctrl_acr_op`, u_tgt_core `i_cfg_sc_acr_op` |
+| `i_cfg_prime` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_sc_ctrl_prime` |
+| `o_sts_tid` | output | [3:0] | Debug status | u_csr `i_i3c_dbg_state_tid` |
+| `o_sts_state` | output | [5:0] | Debug status | u_csr `i_i3c_dbg_state_state` |
+| `o_sts_xfer` | output | [5:0] | Debug status | u_csr `i_i3c_dbg_state_xfer` |
+| `o_sts_ce2` | output | [7:0] | Debug status | u_csr `i_i3c_dbg_err_ce2` |
 
 ## 6. Parameters
 

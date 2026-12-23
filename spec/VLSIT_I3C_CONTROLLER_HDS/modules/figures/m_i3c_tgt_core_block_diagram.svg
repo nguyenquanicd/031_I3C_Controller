@@ -4,9 +4,9 @@
 <rect x="1370" y="510" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
 <text x="1450" y="536" text-anchor="middle">Word packer</text>
 <text x="1450" y="558" text-anchor="middle">(function)</text>
-<rect x="1720" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
-<text x="1830" y="536" text-anchor="middle">u_afifo_rx</text>
-<text x="1830" y="558" text-anchor="middle">(m_vlsit_afifo)</text>
+<rect x="1720" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1830" y="536" text-anchor="middle">Receive crossing</text>
+<text x="1830" y="558" text-anchor="middle">(function)</text>
 <rect x="610" y="700" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
 <text x="700" y="726" text-anchor="middle">Request logic</text>
 <text x="700" y="748" text-anchor="middle">(function)</text>
@@ -15,16 +15,16 @@
 <text x="1070" y="748" text-anchor="middle">(function)</text>
 <rect x="1350" y="700" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
 <text x="1450" y="726" text-anchor="middle">u_sync_evt</text>
-<text x="1450" y="748" text-anchor="middle">(m_vlsit_sync)</text>
+<text x="1450" y="748" text-anchor="middle">(library cells)</text>
 <rect x="630" y="890" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
 <text x="700" y="916" text-anchor="middle">Bus timers</text>
 <text x="700" y="938" text-anchor="middle">(function)</text>
 <rect x="1360" y="890" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
 <text x="1450" y="916" text-anchor="middle">Word unpacker</text>
 <text x="1450" y="938" text-anchor="middle">(function)</text>
-<rect x="1720" y="890" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
-<text x="1830" y="916" text-anchor="middle">u_afifo_tx</text>
-<text x="1830" y="938" text-anchor="middle">(m_vlsit_afifo)</text>
+<rect x="1720" y="890" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1830" y="916" text-anchor="middle">Transmit crossing</text>
+<text x="1830" y="938" text-anchor="middle">(function)</text>
 <text x="2080" y="536" text-anchor="middle">TRXB</text>
 <text x="2080" y="558" text-anchor="middle">SCL side</text>
 <text x="2080" y="916" text-anchor="middle">TTXB</text>

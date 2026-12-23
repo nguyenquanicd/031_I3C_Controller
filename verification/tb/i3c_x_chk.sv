@@ -1,0 +1,23 @@
+// Relations between the register interface, the bus, the DMA requests and the interrupts of one device (6 assertions).
+`timescale 1ns/1ps
+`include "i3c_chk.svh"
+module i3c_x_chk #(parameter string PRE = "X", parameter int N = 7) (
+  input logic pclk, clk, rst_n, done, wr, input logic [15:0] a, input logic [31:0] rdata, input logic [3:0] req, ack, input logic int_hci, int_tgt, input logic [1:0] oe, input logic busy, sda, scl);
+`include "i3c_regs.svh"
+  int hit[N], bad[N]; initial foreach (hit[i]) begin hit[i] = 0; bad[i] = 0; end
+  int n_cmd = 0, n_rsp = 0; logic [3:0] l_ack = 0, l_req = 0; logic en = 0; int off = 0;
+  always @(posedge pclk) if (!rst_n) begin n_cmd = 0; n_rsp = 0; end else if (done) begin
+    if (wr && a == A_CMD_PORT) n_cmd++;
+    if (!wr && a == A_RESP_PORT && rdata != 0) begin n_rsp++; `CK(1, "a response never comes without its command", 1'b1, 2*n_rsp <= n_cmd) end
+    if (!wr && a == A_PIO_STS && rdata[4]) begin `CK(2, "response status only with an open command", 1'b1, 2*n_rsp < n_cmd) end
+  end
+  always @(posedge clk) begin
+    l_ack <= ack; l_req <= req;
+    `CK(3, "pads are released in reset", !rst_n, oe == 0)
+    `CK(4, "interrupts and requests are 0 in reset", !rst_n, {int_hci, int_tgt, req} == 0)
+    if (rst_n) begin
+      `CK(5, "a DMA request falls after its acknowledge", |(ack & ~l_ack & l_req), 1'b1)
+      `CK(6, "an acknowledged DMA request is 0 in the next cycle", |l_ack, (req & l_ack) == 0)
+    end
+  end
+endmodule

@@ -58,15 +58,16 @@
     {
       "key": "frx",
       "label": [
-        "u_afifo_rx",
-        "(m_vlsit_afifo)"
+        "Receive crossing",
+        "(function)"
       ],
       "width": 220,
       "row": 0,
       "col": 3,
-      "row_name": "u_afifo_rx (m_vlsit_afifo)",
+      "row_name": "Receive crossing",
       "function": "Crossing of received bytes, CDC-003.",
-      "source": "Section 4.1"
+      "source": "Section 4.1",
+      "block_type": "function"
     },
     {
       "key": "req",
@@ -100,12 +101,12 @@
       "key": "syn",
       "label": [
         "u_sync_evt",
-        "(m_vlsit_sync)"
+        "(library cells)"
       ],
       "width": 200,
       "row": 1,
       "col": 2,
-      "row_name": "u_sync_evt (m_vlsit_sync)",
+      "row_name": "u_sync_evt (m_vlsit_afifo_cell_sync)",
       "function": "One synchronizer for each event toggle, CDC-005.",
       "source": "Section 4.1"
     },
@@ -140,15 +141,16 @@
     {
       "key": "ftx",
       "label": [
-        "u_afifo_tx",
-        "(m_vlsit_afifo)"
+        "Transmit crossing",
+        "(function)"
       ],
       "width": 220,
       "row": 2,
       "col": 3,
-      "row_name": "u_afifo_tx (m_vlsit_afifo)",
+      "row_name": "Transmit crossing",
       "function": "Crossing of bytes to send, CDC-004.",
-      "source": "Section 4.1"
+      "source": "Section 4.1",
+      "block_type": "function"
     }
   ],
   "connectors": [
@@ -320,8 +322,8 @@
       "id": "RXB",
       "name": "Received bytes",
       "category": "Internal",
-      "active": "u_afifo_rx starts",
-      "signals": "u_afifo_rx -> Word packer: w_rd_valid, w_rd_data; Word packer -> u_afifo_rx: w_rd_en"
+      "active": "Receive crossing starts",
+      "signals": "Receive crossing -> Word packer: w_rd_valid, w_rd_data; Word packer -> Receive crossing: w_rd_en"
     },
     {
       "id": "MLEN",
@@ -363,7 +365,7 @@
       "name": "Bytes to send",
       "category": "Internal",
       "active": "Word unpacker starts",
-      "signals": "Word unpacker -> u_afifo_tx: w_wr_en, w_wr_data; u_afifo_tx -> Word unpacker: w_wr_full"
+      "signals": "Word unpacker -> Transmit crossing: w_wr_en, w_wr_data; Transmit crossing -> Word unpacker: w_wr_full"
     },
     {
       "id": "TGTRX",
@@ -391,7 +393,7 @@
       "name": "Role change",
       "category": "Port",
       "active": "This module",
-      "signals": "in: i_role_give_req, i_role_active; out: o_role_take_req, o_role_rec_req"
+      "signals": "in: i_role_give_req, i_role_active; out: o_role_take_req"
     },
     {
       "id": "TEVT",

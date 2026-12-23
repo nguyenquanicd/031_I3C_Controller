@@ -6,7 +6,7 @@ revision: "0.1"
 
 # M11. m_i3c_pad module specification
 
-This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. No RTL exists yet.
+This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. The RTL is `rtl/m_i3c_pad.sv`; verification results are in `verification/dv_spec.md`.
 
 ## 1. Overview
 
@@ -43,12 +43,12 @@ Latency counts cycles of the clock domain of the function.
 
 | Block | Type | Function | State elements | Inputs (from) | Outputs (to) |
 |---|---|---|---|---|---|
-| u_cell_clk | instance (`m_vlsit_cell`) | Library multiplexers that replace SCL, SDA and the domain reset by the scan clock and reset. | None | port group PIN | `w_clk_scl` (u_cell_tgt); port group CLKO |
-| u_cell_tgt | instance (`m_vlsit_cell`) | Library XOR cells that join the two edge flops and the two start toggles (PAD-03, PAD-04). | None | `w_clk_scl` (u_cell_clk); port group TPAD | `w_tgt_sda_val`, `w_tgt_sda_en` (u_cell_role) |
+| u_cell_clk | instance (`VLSIT_CELL_CKMUX2`) | Library multiplexers that replace SCL, SDA and the domain reset by the scan clock and reset. | None | port group PIN | `w_clk_scl` (u_cell_tgt); port group CLKO |
+| u_cell_tgt | instance (`VLSIT_CELL_XOR2`) | Library XOR cells that join the two edge flops and the two start toggles (PAD-03, PAD-04). | None | `w_clk_scl` (u_cell_clk); port group TPAD | `w_tgt_sda_val`, `w_tgt_sda_en` (u_cell_role) |
 | Controller stage | function | Output flops of the controller. Value first, enable one cycle later, and the reverse at release (PAD-01). | Value (2), enable (2), delay flops (4) | port group CPAD | `reg_scl`, `reg_scl_oe`, `reg_sda`, `reg_sda_oe` (u_cell_role) |
-| u_cell_role | instance (`m_vlsit_cell`) | Library multiplexers that pass one engine to the pads (PAD-06). | None | `reg_scl`, `reg_scl_oe`, `reg_sda`, `reg_sda_oe` (Controller stage); `w_tgt_sda_val`, `w_tgt_sda_en` (u_cell_tgt); `reg_role_sel` (Static control) | `w_scl_oe`, `w_sda_oe`, `w_scl_val`, `w_sda_val` (Scan gate) |
+| u_cell_role | instance (`VLSIT_CELL_MUX2`) | Library multiplexers that pass one engine to the pads (PAD-06). | None | `reg_scl`, `reg_scl_oe`, `reg_sda`, `reg_sda_oe` (Controller stage); `w_tgt_sda_val`, `w_tgt_sda_en` (u_cell_tgt); `reg_role_sel` (Static control) | `w_scl_oe`, `w_sda_oe`, `w_scl_val`, `w_sda_val` (Scan gate) |
 | Scan gate | function | Last gate before the port. It forces both enables to 0 in scan mode. | None | `w_scl_oe`, `w_sda_oe`, `w_scl_val`, `w_sda_val` (u_cell_role) | port group PADO |
-| u_sync_pin | instance (`m_vlsit_sync`) | Synchronizers of both pins, preset to 1 (CDC-002). | 4 flops | None | `w_scl_sync`, `w_sda_sync` (Static control); port group SYNC |
+| u_sync_pin | instance (`m_vlsit_afifo_cell_sync`) | Synchronizers of both pins, preset to 1 (CDC-002). | 4 flops | None | `w_scl_sync`, `w_sda_sync` (Static control); port group SYNC |
 | Static control | function | Holds drive select, pull-up, keeper and filter controls and lets them change only while the bus is free. | Controls (7), bus free flag | `w_scl_sync`, `w_sda_sync` (u_sync_pin); port group CFGP | `reg_role_sel` (u_cell_role); port group PADC |
 
 The port groups are listed in section 5.2.
@@ -103,12 +103,12 @@ The port groups are listed in section 5.2.
       "key": "clk",
       "label": [
         "u_cell_clk",
-        "(m_vlsit_cell)"
+        "(library cells)"
       ],
       "width": 200,
       "row": 0,
       "col": 0,
-      "row_name": "u_cell_clk (m_vlsit_cell)",
+      "row_name": "u_cell_clk (VLSIT_CELL_CKMUX2)",
       "function": "Library multiplexers that replace SCL, SDA and the domain reset by the scan clock and reset.",
       "source": "Section 4.1"
     },
@@ -116,12 +116,12 @@ The port groups are listed in section 5.2.
       "key": "tgt",
       "label": [
         "u_cell_tgt",
-        "(m_vlsit_cell)"
+        "(library cells)"
       ],
       "width": 200,
       "row": 0,
       "col": 1,
-      "row_name": "u_cell_tgt (m_vlsit_cell)",
+      "row_name": "u_cell_tgt (VLSIT_CELL_XOR2)",
       "function": "Library XOR cells that join the two edge flops and the two start toggles (PAD-03, PAD-04).",
       "source": "Section 4.1"
     },
@@ -143,12 +143,12 @@ The port groups are listed in section 5.2.
       "key": "mux",
       "label": [
         "u_cell_role",
-        "(m_vlsit_cell)"
+        "(library cells)"
       ],
       "width": 200,
       "row": 1,
       "col": 1,
-      "row_name": "u_cell_role (m_vlsit_cell)",
+      "row_name": "u_cell_role (VLSIT_CELL_MUX2)",
       "function": "Library multiplexers that pass one engine to the pads (PAD-06).",
       "source": "Section 4.1"
     },
@@ -170,12 +170,12 @@ The port groups are listed in section 5.2.
       "key": "syn",
       "label": [
         "u_sync_pin",
-        "(m_vlsit_sync)"
+        "(library cells)"
       ],
       "width": 200,
       "row": 2,
       "col": 0,
-      "row_name": "u_sync_pin (m_vlsit_sync)",
+      "row_name": "u_sync_pin (m_vlsit_afifo_cell_sync)",
       "function": "Synchronizers of both pins, preset to 1 (CDC-002).",
       "source": "Section 4.1"
     },
@@ -497,6 +497,23 @@ The port groups are listed in section 5.2.
 | CFGP, Settings | `i_cfg_pad` | Peer | Quasi-static |
 
 - **Reset path:** `o_rst_n_scl` is the core reset outside scan mode. Its release needs no synchronizer, because the target enable is 0 at that time (TOP section 7.3).
+
+### 5.3 As-built ports
+
+In 5.1 the rows `i_cfg_pad` stand for groups of ports. The RTL has the single ports below in their place.
+
+The table is read from the port list of the RTL. Direction and range are those of the code; the function is the comment of the port group. All ports of this table are levels or one-cycle strobes of the clock domain of their group; the names `_we`, `_req`, `_start` and `_done` mark strobes and `_toggle` marks a change of level for each event.
+
+| Port | Direction | Range | Port group | Connected to |
+|---|---|---|---|---|
+| `i_cfg_bus_type` | input | [1:0] | Settings, quasi-static | u_csr `o_i3c_config_bus_type`, u_ctrl_cmd `i_cfg_bus_type`, u_ctrl_bit `i_cfg_bus_type` |
+| `i_cfg_flt_keep` | input | 1 bit | Settings, quasi-static | u_csr `o_i3c_pad_ctrl_flt_keep`, u_tgt_sdr `i_cfg_flt_keep` |
+| `i_cfg_hk_off` | input | 1 bit | Settings, quasi-static | u_csr `o_i3c_pad_ctrl_hk_off` |
+| `i_cfg_i2c_scl_pu` | input | 1 bit | Settings, quasi-static | u_csr `o_i3c_pad_ctrl_i2c_scl_pu` |
+| `i_cfg_i2c_sda_pu` | input | 1 bit | Settings, quasi-static | u_csr `o_i3c_pad_ctrl_i2c_sda_pu` |
+| `o_sts_flt_dis` | output | 1 bit | Status for the register block: filter bypass, SDA enable, SCL enable | u_csr `i_i3c_pad_sts_flt_dis` |
+| `o_sts_sda_oe` | output | 1 bit | Status for the register block: filter bypass, SDA enable, SCL enable | u_csr `i_i3c_pad_sts_sda_oe` |
+| `o_sts_scl_oe` | output | 1 bit | Status for the register block: filter bypass, SDA enable, SCL enable | u_csr `i_i3c_pad_sts_scl_oe` |
 
 ## 6. Parameters
 

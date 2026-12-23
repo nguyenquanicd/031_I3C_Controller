@@ -1,0 +1,5 @@
+`verilator_config
+// Trace only the probes of i3c_wave.sv
+tracing_off -scope "tb_i3c_top.d*"
+tracing_off -scope "tb_i3c_top.c*"
+tracing_off -scope "tb_i3c_top.mon*"

@@ -6,7 +6,7 @@ revision: "0.1"
 
 # M07. m_i3c_tgt_sdr module specification
 
-This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. No RTL exists yet.
+This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. The RTL is `rtl/m_i3c_tgt_sdr.sv`; verification results are in `verification/dv_spec.md`.
 
 ## 1. Overview
 
@@ -423,6 +423,58 @@ The port groups are listed in section 5.2.
 | THDR, HDR engine | `o_hdr_active`, `o_hdr_mode_sel`, `o_hdr_tx_byte`, `o_hdr_sda_in`, `o_hdr_restart`, `i_hdr_tx_pop`, `i_hdr_sda_pair`, `i_hdr_oe`, `i_hdr_rx_push`, `i_hdr_rx_byte`, `i_hdr_crc_err` | This module | Active level, bytes on SCL edges |
 | TCCC, Command code engine | `o_ccc_valid`, `o_ccc_byte`, `o_ccc_start`, `o_ccc_hdr`, `i_ccc_tx_byte`, `i_ccc_ack`, `i_dyn_addr`, `i_grp_addr`, `i_ccc_state` | This module | One pulse for each byte |
 | CFGT, Settings | `i_cfg_tgt` | Peer | Quasi-static, CDC-006 |
+
+### 5.3 As-built ports
+
+In 5.1 the rows `o_tgt_state`, `i_ccc_state`, `i_cfg_tgt` stand for groups of ports. The RTL has the single ports below in their place.
+
+The table is read from the port list of the RTL. Direction and range are those of the code; the function is the comment of the port group. All ports of this table are levels or one-cycle strobes of the clock domain of their group; the names `_we`, `_req`, `_start` and `_done` mark strobes and `_toggle` marks a change of level for each event.
+
+| Port | Direction | Range | Port group | Connected to |
+|---|---|---|---|---|
+| `o_tx_load` | output | 1 bit | Bytes to and from the crossing FIFOs of u_tgt_core. Push is used by the next SCL rising edge, pop and load by the next SCL falling edge | u_tgt_core `i_tx_load` |
+| `i_tx_vt` | input | [1:0] | Bytes to and from the crossing FIFOs of u_tgt_core. Push is used by the next SCL rising edge, pop and load by the next SCL falling edge | u_tgt_core `o_tx_vt` |
+| `o_tgt_hdr_mode` | output | [1:0] | Events and state for the core | u_tgt_core `i_tgt_hdr_mode` |
+| `o_tgt_busy` | output | 1 bit | Events and state for the core | u_tgt_core `i_tgt_busy` |
+| `i_req_pend` | input | 1 bit | Requests of the core: enable, start request, and the request for the next header | u_tgt_core `o_req_pend` |
+| `i_req_type` | input | [1:0] | Requests of the core: enable, start request, and the request for the next header | u_tgt_core `o_req_type` |
+| `i_req_vt` | input | [1:0] | Requests of the core: enable, start request, and the request for the next header | u_tgt_core `o_req_vt` |
+| `i_req_mdb_en` | input | 1 bit | Requests of the core: enable, start request, and the request for the next header | u_tgt_core `o_req_mdb_en` |
+| `i_req_mdb` | input | [7:0] | Requests of the core: enable, start request, and the request for the next header | u_tgt_core `o_req_mdb` |
+| `i_req_plen` | input | [2:0] | Requests of the core: enable, start request, and the request for the next header | u_tgt_core `o_req_plen` |
+| `i_req_data` | input | [31:0] | Requests of the core: enable, start request, and the request for the next header | u_tgt_core `o_req_data` |
+| `o_ccc_dyn_hit` | output | [3:0] | Command code engine | u_tgt_ccc `i_ccc_dyn_hit` |
+| `o_ccc_sa_hit` | output | [3:0] | Command code engine | u_tgt_ccc `i_ccc_sa_hit` |
+| `o_ccc_grp_hit` | output | [15:0] | Command code engine | u_tgt_ccc `i_ccc_grp_hit` |
+| `o_ccc_rstart` | output | 1 bit | Command code engine | u_tgt_ccc `i_ccc_rstart` |
+| `o_ccc_fresh` | output | 1 bit | Command code engine | u_tgt_ccc `i_ccc_fresh` |
+| `o_ccc_stop` | output | 1 bit | Command code engine | u_tgt_ccc `i_ccc_stop` |
+| `o_ccc_hdr_on` | output | 1 bit | Command code engine | u_tgt_ccc `i_ccc_hdr_on` |
+| `o_ccc_tx_pop` | output | 1 bit | Command code engine | u_tgt_ccc `i_ccc_tx_pop` |
+| `o_ccc_tx_end` | output | 1 bit | Command code engine | u_tgt_ccc `i_ccc_tx_end` |
+| `o_ccc_err` | output | 1 bit | Command code engine | u_tgt_ccc `i_ccc_err` |
+| `o_ccc_rst_patt` | output | 1 bit | Command code engine | u_tgt_ccc `i_ccc_rst_patt` |
+| `o_daa_step` | output | 1 bit | Command code engine | u_tgt_ccc `i_daa_step` |
+| `i_ccc_code_st` | input | 1 bit | Command code engine | u_tgt_ccc `o_ccc_code_st` |
+| `i_ccc_dir_st` | input | 1 bit | Command code engine | u_tgt_ccc `o_ccc_dir_st` |
+| `i_ccc_sw` | input | 1 bit | Command code engine | u_tgt_ccc `o_ccc_sw` |
+| `i_ccc_code` | input | [7:0] | Command code engine | u_tgt_ccc `o_ccc_code` |
+| `i_daa_on` | input | 1 bit | Command code engine | u_tgt_ccc `o_daa_on` |
+| `i_daa_low` | input | 1 bit | Command code engine | u_tgt_ccc `o_daa_low` |
+| `i_ccc_event` | input | [5:0] | Command code engine | u_tgt_ccc `o_ccc_event` |
+| `o_hdr_tx_empty` | output | 1 bit | HDR engine | u_tgt_hdr `i_hdr_tx_empty` |
+| `o_hdr_match` | output | 1 bit | HDR engine | u_tgt_hdr `i_hdr_match` |
+| `o_hdr_rd_ok` | output | 1 bit | HDR engine | u_tgt_hdr `i_hdr_rd_ok` |
+| `i_hdr_addr` | input | [6:0] | HDR engine | u_tgt_hdr `o_hdr_addr` |
+| `i_hdr_rnw` | input | 1 bit | HDR engine | u_tgt_hdr `o_hdr_rnw` |
+| `i_cfg_ent_on` | input | [3:0] | Settings | u_tgt_ccc `i_cfg_ent_on`, u_tgt_core `o_ent_on` |
+| `i_cfg_sa_vld` | input | [3:0] | Settings | u_tgt_ccc `i_cfg_sa_vld`, u_tgt_core `o_ent_sa_vld` |
+| `i_cfg_sa` | input | [3:0][6:0] | Settings | u_tgt_ccc `i_cfg_sa`, u_tgt_core `o_ent_sa` |
+| `i_cfg_nack_priv` | input | 1 bit | Settings | u_tgt_core `o_ent_nack_priv` |
+| `i_cfg_i2c_en` | input | 1 bit | Settings | u_csr `o_i3c_t_ctrl_i2c_en` |
+| `i_cfg_ddr_en` | input | 1 bit | Settings | u_tgt_ccc `i_cfg_ddr_en`, u_tgt_hdr `i_cfg_ddr_en` |
+| `i_cfg_bt_en` | input | 1 bit | Settings | u_tgt_ccc `i_cfg_bt_en`, u_tgt_hdr `i_cfg_bt_en` |
+| `i_cfg_flt_keep` | input | 1 bit | Settings | u_csr `o_i3c_pad_ctrl_flt_keep`, u_pad `i_cfg_flt_keep` |
 
 ## 6. Parameters
 

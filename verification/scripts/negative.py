@@ -1,0 +1,83 @@
+"""negative.py <rtl folder> <new work folder> [--seed N]: controlled negative run of every testcase.
+
+Copies the RTL, puts one plausible fault for each test behind the bench variable `mut`, builds once and runs each
+test twice: fault 0 (baseline, must pass) and its own fault (must fail). Prints one line per test and writes
+negative.md (table for the review ledger). Exit code 0 only if every baseline passes and every fault is detected.
+"""
+import argparse, os, re, shutil, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+# An expression between two @ is replaced inside its context, so the context makes the place unique.
+# test: (file, original expression, faulty expression, fault in words, check expected to detect it)
+FAULTS = {
+    1: ('m_i3c_ctrl_cmd.sv', "~(^w_tx_byte)", "(^w_tx_byte)", 'even parity in place of odd parity of write data', 'write frame, target message'),
+    2: ('m_i3c_tgt_ccc.sv', "reg_mwl_vld ? reg_mwl : i_cfg_mwl", "i_cfg_mwl", 'SETMWL accepted but not stored', 'register t_max'),
+    3: ('m_i3c_tgt_sdr.sv', "(w_req_type == ENUM_REQ_IBI) & i_req_mdb_en", "1'b0", 'interrupt without its mandatory byte', 'IBI frame or IBI queue'),
+    4: ('m_i3c_tgt_ccc.sv', "i_cfg_daa_ent & i_daa_ok", "1'b0", 'device does not take part in ENTDAA', 'assignment after the Hot-Join'),
+    5: ('m_i3c_ctrl_bit.sv', "~w_i2c | (reg_fsm_bit_current_state != ENUM_ST_BIT_HIGH) | i_scl_sync", "1'b1", 'SCL high time counted while SCL is stretched', 'I2C high time or stretched transfer'),
+    6: ('m_i3c_ctrl_hdr.sv', "w_bt ? (i_hdr_crc32 ? LPARA_CRC32_INIT : LPARA_CRC16_INIT) : LPARA_CRC5_INIT", "w_bt ? (i_hdr_crc32 ? LPARA_CRC32_INIT : LPARA_CRC16_INIT) : 32'h0", 'wrong start value of CRC-5', 'HDR-DDR transfer result'),
+    7: ('m_i3c_ctrl_hdr.sv', "{1'b0, w_rx_byte[7:4], 1'b0} + 6'h2", "{1'b0, w_rx_byte[7:4], 1'b0} + 6'h1", 'last HDR-BT block one byte short', 'HDR-BT read data'),
+    8: ('m_i3c_tgt_sdr.sv', "(|w_hit_grp) & ~w_new_own & ~w_new_sta", "1'b0", 'group address never matches', 'group write'),
+    9: ('m_i3c_ctrl_bit.sv', "~w_role_ctrl | reg_taken", "~w_role_ctrl", 'new controller drops the role without bus_en', 'B is the active controller'),
+    10: ('m_i3c_ctrl_cmd.sv', "i_cfg_abort | (reg_bt & i_bt_cmd[63])", "1'b0", 'software abort has no effect on the frame', 'abort 0x8'),
+    11: ('m_i3c_tgt_ccc.sv', "w_in_dir ? reg_defb[3:0] : i_ccc_byte[3:0]", "4'h1", 'every RSTACT arms the peripheral reset', 'whole target reset only, no reset event'),
+    12: ('m_i3c_host.sv', "9'h1 << ({1'b0, code} + 4'h1)", "9'h1 << ({1'b0, code} + 4'h2)", 'threshold twice too high', 'DMA request'),
+    13: ('m_i3c_pad.sv', "(i_cfg_bus_type != LPARA_BUS_I2C[1:0]) & ~i_cfg_flt_keep", "1'b0", 'spike filter never switched off', 'filter off after the first header'),
+    14: ('m_i3c_ctrl_cmd.sv', "(reg_fsm_cmd_current_state == ENUM_ST_CMD_RESP) & reg_rnw", "1'b0", 'last, partly filled word of a read is not stored', 'read data of random length'),
+    15: ('m_i3c_tgt_core.sv', "(reg_rx_rptr ^ {1'b0, reg_rx_rptr[2:1]}) != w_rx_wsync", "(reg_rx_rptr[1:0] ^ {1'b0, reg_rx_rptr[1]}) != {^w_rx_wsync[2:1], w_rx_wsync[0]}", 'full crossing FIFO looks empty', 'no lost byte with a stopped core clock'),
+    16: ('m_i3c_ctrl_bit.sv', "(reg_fsm_role_current_state == ENUM_ST_ROLE_TEST)\n               & (w_fsm_role_nxt_state == ENUM_ST_ROLE_ACTIVE)", "1'b0", 'silent new controller is not reported', 'ho_ce3'),
+    17: ('m_i3c_tgt_sdr.sv', "(|w_hit_sa) & i_cfg_i2c_en & ~w_in_hdr", "1'b0", 'static address never answered in I2C use', 'static address acknowledged'),
+    18: ('m_i3c_ctrl_cmd.sv', "(i_ver_eff == 2'd0) & ~reg_bt", "1'b0", 'version 1.0 setting does not refuse new commands', 'HDR-DDR refused in version 1.0'),
+    19: ('m_i3c_ctrl_hdr.sv', "reg_word_done & w_rnw & ~reg_crc_ok", "1'b0", 'checksum error of a read is ignored', 'DDR read, wrong checksum bit'),
+    20: ('m_i3c_ctrl_bit.sv', "w_low_sel  = @i_cfg_sm_low@;", "i_cfg_fm_low", 'Standard-mode uses the SCL low time of Fast-mode', 'Sm low time and period'),
+    21: ('m_i3c_ctrl_cmd.sv', "w_go_cmd ? @reg_len@ : (reg_left", "{4'h0, reg_len[11:0]}", 'length counter with 12 bits', '4096 byte write'),
+}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('rtl'); ap.add_argument('work'); ap.add_argument('--seed', default='1'); ap.add_argument('--jobs', type=int, default=6)
+    a = ap.parse_args()
+    here = Path(__file__).resolve().parent; work = Path(a.work); work.mkdir(parents=True)
+    shutil.copytree(a.rtl, work / 'rtl')
+    for n, (f, old, new, _, _) in FAULTS.items():
+        p = work / 'rtl' / f; t = p.read_text(encoding='utf-8').replace('\r\n', '\n')
+        pre, _, rest = old.partition('@'); mid, _, post = rest.partition('@')
+        if not rest: pre, mid, post = '', old, ''
+        old = pre + mid + post
+        if t.count(old) != 1:
+            print('fault %d: expression found %d times in %s' % (n, t.count(old), f)); return 2
+        p.write_text(t.replace(old, pre + "((tb_i3c_top.mut == %d) ? (%s) : (%s))" % (n, new, mid) + post), encoding='utf-8', newline='\n')
+    env = dict(os.environ, RTL_DIR=str((work / 'rtl').resolve()).replace('\\', '/'))
+    bash = shutil.which('bash')
+    subprocess.run([bash, str(here / 'build.sh').replace('\\', '/'), str((work / 'build').resolve()).replace('\\', '/')], env=env)
+    exe = (work / 'build' / 'sim.exe').resolve()
+    if not exe.is_file():
+        print('build failed'); return 2
+    env['PATH'] = os.environ.get('GXX_BIN', r'C:\msys64\ucrt64\bin') + os.pathsep + env['PATH']
+
+    def run(n, mut):
+        try:
+            o = subprocess.run([str(exe), '+TEST=%d' % n, '+SEED=' + a.seed, '+MUT=%d' % mut], env=env, capture_output=True, text=True, timeout=900).stdout
+        except subprocess.TimeoutExpired as e:
+            o = (e.stdout or b'').decode(errors='replace') + '\nRESULT FAIL time-out'
+        (work / ('t%02d_%s.log' % (n, 'fault' if mut else 'base'))).write_text(o, encoding='utf-8')
+        return o
+    with ThreadPoolExecutor(a.jobs) as ex:
+        jobs = {(n, m): ex.submit(run, n, m) for n in FAULTS for m in (0, n)}
+    rows, bad = [], 0
+    for n, (f, _, _, words, exp) in FAULTS.items():
+        base, flt = jobs[n, 0].result(), jobs[n, n].result()
+        ok0 = 'RESULT PASS' in base; det = 'RESULT PASS' not in flt
+        first = re.search(r'^(?:FAIL|  ASSERT) .*$', flt, re.M); first = first.group(0).strip()[:110] if first else '-'
+        bad += not (ok0 and det)
+        print('T%02d baseline %s, fault %s: %s | %s' % (n, 'PASS' if ok0 else 'FAIL', 'DETECTED' if det else 'SURVIVED', words, first))
+        rows.append('| T%02d | `%s` | %s | %s | %s | %s | `%s` |' % (n, f, words, exp, 'PASS' if ok0 else 'FAIL', 'DETECTED' if det else 'SURVIVED', first.replace('|', '/')))
+    (work / 'negative.md').write_text('| Test | File | Fault | Check expected to detect it | Baseline | Fault run | First message of the fault run |\n|---|---|---|---|---|---|---|\n' + '\n'.join(rows) + '\n', encoding='utf-8')
+    print('RESULT: %d of %d tests qualified' % (len(FAULTS) - bad, len(FAULTS)))
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

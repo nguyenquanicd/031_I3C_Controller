@@ -1,0 +1,90 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "frame",
+    "wave": "=.|.===...==|.=============",
+    "data": [
+     "free",
+     "S",
+     "0x02 W",
+     "ACK",
+     "P",
+     "free",
+     "S",
+     "7E W",
+     "ACK",
+     "0x07",
+     "T",
+     "7E R",
+     "ACK",
+     "PID, BCR, DCR",
+     "0x31, PAR",
+     "ACK",
+     "7E R",
+     "NACK",
+     "P"
+    ]
+   },
+   {
+    "name": "SDA driver",
+    "wave": "=.|.===.....|====...=.=..=.",
+    "data": [
+     "pull-up",
+     "IP+target",
+     "target",
+     "IP",
+     "pull-up",
+     "IP",
+     "pull-up",
+     "IP",
+     "target",
+     "IP",
+     "pull-up"
+    ]
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "i3c_t_ctrl.en",
+    "wave": "01|.........|.............."
+   },
+   {
+    "name": "request state",
+    "wave": "=.|.==.=....|..............",
+    "data": [
+     "IDLE",
+     "PULL",
+     "SENT",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "i3c_t_irq_raw.hj",
+    "wave": "0.|....1....|.............."
+   },
+   {
+    "name": "i3c_t_addr.da_vld",
+    "wave": "0.|.........|..........1..."
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "IBI queue push",
+    "wave": "0.|.....10..|.............."
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-011 simulated: test T04, 5.842 to 6.142 us, 204.078 to 216.008 us, 217.876 to 249.255 us"
+ },
+ "foot": {
+  "text": "One cell for each bus event of 90 ns or more. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 3
+ }
+}

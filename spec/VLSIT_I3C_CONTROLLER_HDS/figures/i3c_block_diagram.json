@@ -483,7 +483,7 @@
       "name": "Controller role change",
       "category": "custom",
       "active": "u_tgt_core -> u_ctrl_cmd",
-      "signals": "u_tgt_core -> u_ctrl_cmd: w_role_take_req, w_role_rec_req; u_ctrl_cmd -> u_tgt_core: w_role_give_req, w_role_active"
+      "signals": "u_tgt_core -> u_ctrl_cmd: w_role_take_req; u_ctrl_cmd -> u_tgt_core: w_role_give_req, w_role_active"
     },
     {
       "id": "TBYTE",

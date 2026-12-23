@@ -1,0 +1,92 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "frame",
+    "wave": "===...==========",
+    "data": [
+     "free",
+     "0x31 R",
+     "NACK",
+     "7E W",
+     "ACK",
+     "0x81",
+     "T",
+     "0x31 W",
+     "ACK",
+     "0x01",
+     "T",
+     "P",
+     "free"
+    ]
+   },
+   {
+    "name": "SDA driver",
+    "wave": "===..=.==..==.=.",
+    "data": [
+     "pull-up",
+     "target",
+     "pull-up",
+     "IP",
+     "target",
+     "IP",
+     "target",
+     "IP",
+     "pull-up"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "command engine state",
+    "wave": "==............=.",
+    "data": [
+     "IDLE",
+     "SERVE",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "IBI queue push",
+    "wave": "0...10.........."
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "request state",
+    "wave": "==.=............",
+    "data": [
+     "IDLE",
+     "SENT",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "i3c_t_req_sts.result",
+    "wave": "==.=.........=..",
+    "data": [
+     "1 accepted",
+     "0 none",
+     "2 refused",
+     "3 refused, off"
+    ]
+   },
+   {
+    "name": "i3c_t_sts.ibi_on",
+    "wave": "1............0.."
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-010 simulated: test T03, 44.302 to 53.012 us"
+ },
+ "foot": {
+  "text": "One cell for each bus event of 90 ns or more. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

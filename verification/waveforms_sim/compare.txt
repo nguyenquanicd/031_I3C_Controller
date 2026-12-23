@@ -1,0 +1,392 @@
+== WF-001 i3c_wf_reset_pad (T01)
+  Core/i_clk_core                        spec clock
+                                         sim  clock
+  Core/i_rst_n_core                      spec 0 1
+                                         sim  0 1
+  Core/i3c_config.bus_type               spec [0x0] [0x1]
+                                         sim  [0] [1]
+  Core/i3c_hc_ctrl.bus_en                spec 0 1
+                                         sim  0 1
+  Core/bus free time over                spec 0 1
+                                         sim  0 1
+  Pads/o_pad_drv_sel                     spec [0x0] [0x2]
+                                         sim  [0] [2]
+  Pads/o_pad_flt_dis                     spec 0 1
+                                         sim  0 1
+  Pads/o_pad_scl                         spec 0 1
+                                         sim  0 1
+  Pads/o_pad_scl_oe                      spec 0 1
+                                         sim  0 1
+  Pads/o_pad_sda                         spec 0 1
+                                         sim  0
+  Pads/o_pad_sda_oe                      spec 0
+                                         sim  0
+  Pads/o_pad_sda_pu_en                   spec 0 1
+                                         sim  0 1
+  Pads/o_pad_sda_hk_en                   spec 0 1
+                                         sim  0 1
+== WF-004 i3c_wf_first_header (T01)
+  Bus/phase                              spec [free] [START] [A6 = 1] [...] [RnW = 0] [ACK] [next bit]
+                                         sim  [free] [START] [A6] [A0] [RnW] [ACK] [D7] [D6]
+  Bus/SCL                                spec 1 0 1 0 1 0 1 0
+                                         sim  1 0 1 0 1 0 1 0 1 0 1
+  Bus/SDA                                spec 1 0 1 0
+                                         sim  1 0 1 0
+  Controller/o_pad_sda_oe                spec 0 1 0 1 0 1
+                                         sim  0 1 0 1 0 1
+  Controller/o_pad_sda_pu_en             spec 1
+                                         sim  1 0
+  Controller/SCL timing                  spec [Fm+] [I3C]
+                                         sim  [6] [7] [1]
+  Target/filtered SCL                    spec 1 0 1 0 1 0 1 0
+                                         sim  1 0 1 0 1 0 1 0 1 0 1
+  Target/o_pad_sda_oe (tgt)              spec 0 1 0
+                                         sim  0 1 0
+  Target/o_pad_flt_dis (tgt)             spec 0 1
+                                         sim  0 1
+== WF-005 i3c_wf_sdr_write (T01)
+  Bus/phase                              spec [START] [A6 = 1 (OD)] [...] [ACK (OD)] [D7 = 1] [...] [T parity] [STOP]
+                                         sim  [free] [START] [A6] [A5] [RnW] [ACK] [D7] [D6] [D0] [T] [setup] [STOP]
+  Bus/SCL                                spec 1 0 1 0 1 0 1 0 1 0 1
+                                         sim  1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
+  Bus/SDA                                spec 0 1 0 1 0 1
+                                         sim  1 0 1 0 1
+  Bus/SDA driver                         spec [ctrl] [pull-up] [target] [both 0] [ctrl] [pull-up]
+                                         sim  [pull-up] [IP] [IP+target] [target] [pull-up] [IP] [pull-up]
+  SDA pad of this IP/o_pad_sda           spec 0 1 0 1
+                                         sim  1 0 1 0 1
+  SDA pad of this IP/o_pad_sda_oe        spec 1 0 1 0
+                                         sim  0 1 0 1 0
+  SDA pad of this IP/o_pad_sda_pu_en     spec 1 0 1
+                                         sim  1 0 1
+  Target/o_pad_sda_oe (tgt)              spec 0 1 0
+                                         sim  0 1 0
+== WF-006 i3c_wf_sdr_read (T01)
+  Bus/phase                              spec [ACK (OD)] [D7 = 1] [...] [T = 1] [D7 = 0] [...] [T = 0] [STOP]
+                                         sim  [RnW] [ACK] [D7] [D6] [D0] [T] [D7] [D6] [D0] [T] [setup] [STOP]
+  Bus/SCL                                spec 0 1 0 1 0 1 0 1 0 1 0 1
+                                         sim  1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
+  Bus/SDA                                spec 0 1 0 1
+                                         sim  1 0 1 0 1 0 1 0 1
+  Bus/SDA driver                         spec [target] [keeper] [target] [both 0] [ctrl] [pull-up]
+                                         sim  [pull-up] [target] [keeper] [target] [keeper] [IP] [pull-up]
+  SDA pad of this IP/o_pad_sda           spec 0 1
+                                         sim  0 1
+  SDA pad of this IP/o_pad_sda_oe        spec 0 1 0
+                                         sim  0 1 0
+  SDA pad of this IP/o_pad_sda_pu_en     spec 1 0 1
+                                         sim  1 0 1
+  Target/o_pad_sda_oe (tgt)              spec 1 0 1 0
+                                         sim  0 1 0 1 0
+== WF-008 i3c_wf_entdaa (T01)
+  Bus/frame                              spec [S] [7E W] [ACK] [0x07] [T] [Sr] [7E R] [ACK] [PID, BCR, DCR (64 bits)] [address, PAR] [ACK] [Sr] [7E R] [NACK] [P]
+                                         sim  [free] [S] [7E W] [ACK] [0x07] [T] [7E R] [ACK] [PID, BCR, DCR] [0x31, PAR] [ACK] [7E R] [NACK] [P]
+  Bus/SDA driver                         spec [ctrl] [target] [ctrl] [target] [ctrl] [target] [ctrl] [pull-up] [ctrl]
+                                         sim  [pull-up] [IP] [pull-up] [IP] [target] [IP] [target] [IP+target] [IP] [pull-up] [IP] [pull-up]
+  Bus/SDA mode                           spec [OD] [PP] [OD] [PP] [OD]
+                                         sim  [OD] [PP] [OD] [PP] [OD]
+  Core/sequencer state                   spec [START] [ADDR] [ACK] [DATA] [NINTH] [START] [ADDR] [ACK] [DAA] [START] [ADDR] [ACK] [STOP]
+                                         sim  [START] [ADDR] [ACK] [DATA] [START] [ADDR] [ACK] [DAA] [START] [ADDR] [ACK] [STOP] [IDLE]
+  Core/result table write                spec 0 1 0
+                                         sim  0 1 0
+  Target/i3c_t_addr.da_vld               spec 0 1
+                                         sim  0 1
+  Target/i3c_t_irq_raw.addr              spec 0 1
+                                         sim  0 1
+== WF-009 i3c_wf_ibi_mdb (T03)
+  Bus/phase                              spec [available] [START request] [A6 = 0] [...] [RnW = 1] [ACK] [MDB7 = 0] [...] [T = 0] [STOP]
+                                         sim  [free] [START] [A6] [A5] [A0] [RnW] [ACK] [D7] [D6] [T] [setup] [STOP]
+  Bus/SCL                                spec 1 0 1 0 1 0 1 0 1 0 1 0 1
+                                         sim  1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
+  Bus/SDA                                spec 1 0 1 0
+                                         sim  1 0 1 0 1 0 1
+  Bus/SDA driver                         spec [pull-up] [target] [pull-up] [ctrl] [both 0] [target] [both 0] [ctrl]
+                                         sim  [pull-up] [target] [IP+target] [target] [pull-up] [IP] [IP+target] [target] [IP] [pull-up]
+  Controller/SCL driven low              spec 0 1 0 1 0 1 0 1 0 1 0 1 0
+                                         sim  0 1 0 1 0 1 0 1 0 1 0 1 0 1 0
+  Controller/o_pad_sda_oe                spec 0 1 0 1
+                                         sim  0 1 0 1 0 1 0
+  Controller/o_pad_sda_pu_en             spec 1 0 1
+                                         sim  1 0 1
+  Target/o_pad_sda_oe (tgt)              spec 0 1 0 1 0
+                                         sim  0 1 0 1 0
+  Target/request state                   spec [COND] [PULL] [SENT] [DONE] [IDLE]
+                                         sim  [IDLE] [COND] [PULL] [SENT] [IDLE]
+  Core/IBI queue push                    spec 0 1 0
+                                         sim  0 1 0
+== WF-010 i3c_wf_ibi_nack (T03)
+  Bus/frame                              spec [S] [IBI address, R] [NACK] [Sr] [7E W] [ACK] [DISEC 0x81, T] [Sr] [address, W] [ACK] [0x01, T] [P]
+                                         sim  [free] [0x31 R] [NACK] [7E W] [ACK] [0x81] [T] [0x31 W] [ACK] [0x01] [T] [P] [free]
+  Bus/SDA driver                         spec [target] [pull-up] [ctrl] [target] [ctrl] [target] [ctrl]
+                                         sim  [pull-up] [target] [pull-up] [IP] [target] [IP] [target] [IP] [pull-up]
+  Core/command engine state              spec [SERVE] [IDLE]
+                                         sim  [IDLE] [SERVE] [IDLE]
+  Core/IBI queue push                    spec 0 1 0
+                                         sim  0 1 0
+  Target/request state                   spec [PULL] [SENT] [DONE] [IDLE]
+                                         sim  [IDLE] [SENT] [IDLE]
+  Target/i3c_t_req_sts.result            spec [0x0] [0x2] [0x3]
+                                         sim  [1 accepted] [0 none] [2 refused] [3 refused, off]
+  Target/i3c_t_sts.ibi_on                spec 1 0
+                                         sim  1 0
+== WF-021 i3c_wf_ibi_collision (T03)
+  Bus/frame                              spec [free] [S] [7E sent, 0x2A wins] [ACK] [MDB, T] [Sr] [7E W] [ACK] [Sr] [command data] [P] [free]
+                                         sim  [free] [0x31 R] [ACK] [0x43] [T] [7E W] [ACK] [0x00] [0x01] [T] [P] [free]
+  Bus/SDA driver                         spec [pull-up] [ctrl] [both] [ctrl] [target] [ctrl] [target] [ctrl] [shared] [ctrl] [pull-up]
+                                         sim  [pull-up] [IP] [target] [IP] [target] [IP] [pull-up]
+  Core/command engine state              spec [WAIT] [RUN] [SERVE] [WAIT] [RUN] [RESP] [IDLE]
+                                         sim  [RUN] [SERVE] [RUN] [RESP] [IDLE]
+  Core/header lost                       spec 0 1 0
+                                         sim  0 1 0
+  Core/IBI queue push                    spec 0 1 0
+                                         sim  0 1 0
+  Core/response push                     spec 0 1 0
+                                         sim  0 1 0
+  Target/request state                   spec [COND] [SENT] [DONE] [IDLE]
+                                         sim  [COND] [SENT] [IDLE]
+== WF-011 i3c_wf_hot_join (T04)
+  Bus/frame                              spec [bus idle] [S] [7'h02, W] [ACK] [P] [free] [S] [ENTDAA (WF-008)] [P] [free]
+                                         sim  [free] [S] [0x02 W] [ACK] [P] [free] [S] [7E W] [ACK] [0x07] [T] [7E R] [ACK] [PID, BCR, DCR] [0x31, PAR] [ACK] [7E R] [NACK] [P]
+  Bus/SDA driver                         spec [pull-up] [target] [ctrl] [pull-up] [ctrl] [shared] [ctrl] [pull-up]
+                                         sim  [pull-up] [IP+target] [target] [IP] [pull-up] [IP] [pull-up] [IP] [target] [IP] [pull-up]
+  Target/i3c_t_ctrl.en                   spec 0 1
+                                         sim  0 1
+  Target/request state                   spec [IDLE] [COND] [PULL] [SENT] [DONE] [IDLE]
+                                         sim  [IDLE] [PULL] [SENT] [IDLE]
+  Target/i3c_t_irq_raw.hj                spec 0 1
+                                         sim  0 1
+  Target/i3c_t_addr.da_vld               spec 0 1
+                                         sim  0 1
+  Core/IBI queue push                    spec 0 1 0
+                                         sim  0 1 0
+== WF-002 i3c_wf_i2c_stretch (T05)
+  Bus/phase                              spec [idle] [START] [A6 = 1] [...] [ACK] [stretch] [D7 = 1] [D6]
+                                         sim  [free] [START] [A6] [A5] [RnW] [ACK] [D7] [D6]
+  Bus/SCL                                spec 1 0 1 0 1 0 1 0
+                                         sim  1 0 1 0 1 0 1 0 1 0
+  Bus/SDA                                spec 1 0 1 0 1
+                                         sim  1 0 1 0 1 0
+  Pads of this IP/o_pad_scl              spec 0
+                                         sim  0
+  Pads of this IP/o_pad_scl_oe           spec 0 1 0 1 0 1 0 1
+                                         sim  0 1 0 1 0 1 0 1 0 1
+  Pads of this IP/o_pad_sda              spec 0
+                                         sim  0
+  Pads of this IP/o_pad_sda_oe           spec 0 1 0
+                                         sim  0 1 0 1 0 1
+  Core/high timer runs                   spec 0 1 0 1 0 1 0
+                                         sim  0 1 0 1 0 1 0 1 0
+  Core/stretch timer runs                spec 0 1 0
+                                         sim  0 1 0 1 0 1 0
+== WF-003 i3c_wf_i2c_arb_loss (T05)
+  Bus/phase                              spec [START] [A6 = 1 both] [A5: 1 lost to 0] [other controller]
+                                         sim  [free] [START] [setup]
+  Bus/SCL                                spec 1 0 1 0 1 0 1 0
+                                         sim  1 0 1
+  Bus/SDA                                spec 0 1 0
+                                         sim  1 0
+  Pads of this IP/o_pad_scl_oe           spec 0 1 0 1 0
+                                         sim  0 1 0
+  Pads of this IP/o_pad_sda_oe           spec 1 0
+                                         sim  0 1 0
+  Core/bit engine state                  spec [START] [LOW] [HIGH] [LOW] [HIGH] [FREE]
+                                         sim  [IDLE] [START] [LOW] [HIGH] [FREE]
+  Core/arbitration lost                  spec 0 1 0
+                                         sim  0 1 0
+  Core/i3c_irq_raw.arb_los               spec 0 1
+                                         sim  0 1
+  Core/o_int_hci                         spec 0 1
+                                         sim  0 1
+== WF-014 i3c_wf_bt_write (T07)
+  Command/i3c_bt_ctrl.start              spec 0 1 0
+                                         sim  0 1 0
+  Command/i3c_bt_sts.busy                spec 0 1 0
+                                         sim  0 1 0
+  Command/i3c_irq_raw.bt_done            spec 0 1
+                                         sim  0 1
+  Command/i3c_bt_sts.err                 spec [0x0]
+                                         sim  [0x0]
+  Bus/frame                              spec [free] [S, 7E W, ACK] [ENTHDR3, T] [header: 6 bytes] [Transition] [control] [data 0 to 31] [CRC block: 5 bytes] [Verify] [exit pattern] [P] [free]
+                                         sim  [free] [S] [7E W] [ACK] [0x23] [T] [header] [turn] [control] [data] [control] [data] [CRC ctl] [CRC] [verify] [pattern] [P]
+  Bus/SDA driver                         spec [pull-up] [shared] [ctrl] [shared] [ctrl] [shared] [ctrl] [pull-up]
+                                         sim  [pull-up] [IP] [pull-up] [target] [IP] [pull-up]
+  Core/HDR engine state                  spec [IDLE] [HEAD] [TURN] [DATA] [CRC] [EXIT] [IDLE]
+                                         sim  [IDLE] [HEAD] [TURN] [DATA] [CRC] [EXIT] [IDLE]
+== WF-012 i3c_wf_role_handoff (T09)
+  Bus/phase                              spec [STOP] [overlap] [lock time] [bus free] [START] [header]
+                                         sim  [setup] [STOP] [free] [START] [A6]
+  Bus/SCL                                spec 0 1 0
+                                         sim  0 1 0
+  Bus/SDA                                spec 0 1 0
+                                         sim  0 1 0
+  Old controller/role state (old)        spec [ACTIVE] [OVLP] [WATCH] [STBY]
+                                         sim  [ACTIVE] [OVLP] [WATCH] [STBY]
+  Old controller/o_pad_scl_oe (old)      spec 1 0
+                                         sim  1 0
+  Old controller/o_pad_scl_hk_en (old)   spec 1 0
+                                         sim  1 0
+  Old controller/o_pad_sda_pu_en (old)   spec 1 0
+                                         sim  1 0
+  New controller/role state (new)        spec [STBY] [LOCK] [ACTIVE]
+                                         sim  [STBY] [LOCK] [ACTIVE]
+  New controller/o_pad_scl_oe (new)      spec 0 1
+                                         sim  0 1
+  New controller/o_pad_sda_pu_en (new)   spec 0 1
+                                         sim  0 1
+  New controller/o_pad_sda_oe (new)      spec 0 1
+                                         sim  0 1
+== WF-017 i3c_wf_bus_recovery (T10)
+  Bus/phase                              spec [SDA stuck] [pulses] [START] [STOP] [free]
+                                         sim  [D7] [D6] [D5] [D4] [D3] [setup] [repeated START] [setup] [STOP]
+  Bus/SCL                                spec 1 0 1 0 1 0 1 0 1 0 1
+                                         sim  1 0 1 0 1 0 1 0 1 0 1 0 1
+  Bus/SDA                                spec 0 1 0 1
+                                         sim  0 1 0 1
+  Pads of this IP/o_pad_sda_oe           spec 0 1 0
+                                         sim  0 1 0 1 0 1 0 1 0
+  Core/command engine state              spec [RUN] [RESP] [IDLE]
+                                         sim  [WAIT] [RUN] [RESP] [IDLE]
+  Core/pulses sent                       spec [0] [1] [2] [7] [8]
+                                         sim  [3199] [3200] [3201] [3202] [3203] [3204] [3205]
+  Core/response push                     spec 0 1 0
+                                         sim  0 1 0
+== WF-018 i3c_wf_tx_underrun (T10)
+  Bus/phase                              spec [D0] [T, stalled] [D7] [T, stalled] [STOP] [free]
+                                         sim  [D1] [D0] [T] [D7] [D0] [T] [setup] [STOP]
+  Bus/SCL                                spec 0 1 0 1 0 1 0 1 0 1
+                                         sim  1 0 1 0 1 0 1 0 1 0 1 0 1
+  Bus/SDA                                spec 1 0 1 0 1
+                                         sim  1 0 1 0 1
+  Core/transmit words                    spec [0] [1] [0]
+                                         sim  [0] [1] [0]
+  Core/sequencer state                   spec [DATA] [NINTH] [DATA] [NINTH] [STOP] [IDLE]
+                                         sim  [DATA] [NINTH] [DATA] [NINTH] [STOP] [IDLE]
+  Core/stall timer runs                  spec 0 1 0 1 0
+                                         sim  0 1 0 1 0
+  Core/transmit queue push               spec 0 1 0
+                                         sim  0 1 0
+  Core/response error                    spec [none] [0x6]
+                                         sim  [0x5] [0x0] [0x6]
+== WF-019 i3c_wf_rx_full (T10)
+  Bus/phase                              spec [D0] [T = 1, SCL stalled] [D7] [D6]
+                                         sim  [D1] [D0] [T] [D7]
+  Bus/SCL                                spec 0 1 0 1 0 1 0 1
+                                         sim  1 0 1 0 1 0 1
+  Bus/SDA                                spec 1 0 1
+                                         sim  0 1 0
+  Bus/SDA driver                         spec [target] [keeper] [target]
+                                         sim  [target] [keeper] [target]
+  Core/receive queue full                spec 1 0 1
+                                         sim  1 0 1 0
+  Core/sequencer state                   spec [DATA] [NINTH] [DATA]
+                                         sim  [DATA] [NINTH] [DATA]
+  Core/stall timer runs                  spec 0 1 0
+                                         sim  0 1 0
+  Core/receive queue pop                 spec 0 1 0
+                                         sim  0 1 0 1 0 1 0 1 0
+  Core/receive queue push                spec 0 1 0
+                                         sim  1 0
+== WF-016 i3c_wf_patterns (T11)
+  Bus/pattern                            spec [HDR exit pattern] [STOP] [S] [RSTACT] [target reset pattern] [Sr] [STOP]
+                                         sim  [LOW] [HIGH] [LOW] [HIGH] [LOW] [HIGH] [LOW] [HIGH] [LOW] [PATT] [HIGH] [STOP] [START] [LOW] [PATT] [HIGH] [START] [LOW] [HIGH] [STOP] [FREE]
+  Bus/SCL                                spec 0 1 x 0 1 0 1
+                                         sim  0 1 0 1 0 1 0 1 0 1 0 1 0 1
+  Bus/SDA                                spec 1 0 1 0 1 0 1 0 1 0 x 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
+                                         sim  1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
+  Target/SDA edges                       spec [0] [1] [2] [3] [4] [5] [6] [7] [0] [1] [2] [3] [4] [5] [6] [7] [8] [9] [10] [11] [12] [13] [14]
+                                         sim  [0] [1] [0] [1] [0] [1] [2] [3] [4] [5] [6] [7] [0] [1] [2] [3] [4] [5] [6] [7] [8] [9] [10] [11] [12] [13] [14] [15] [0]
+  Target/exit seen                       spec 0 1 0
+                                         sim  0 1 0 1 0
+  Target/reset pattern seen              spec 0 1
+                                         sim  0 1
+  Target/o_ctrl_rst_per_req              spec 0 1
+                                         sim  0 1
+== WF-015 i3c_wf_apb_dma (T12)
+  DMA, CLK-CORE/i_clk_core               spec clock
+                                         sim  clock
+  DMA, CLK-CORE/o_dma_tx_req             spec 0 1 0
+                                         sim  0 1 0 1 0
+  DMA, CLK-CORE/i_dma_tx_ack             spec 0 1 0
+                                         sim  0 1 0
+  DMA, CLK-CORE/transmit queue push      spec 0 1 0
+                                         sim  0 1 0
+  APB, CLK-APB/i_clk_apb                 spec clock
+                                         sim  clock
+  APB, CLK-APB/i_apb_psel                spec 0 1 0 1 0
+                                         sim  1 0 1 0 1 0 1 0 1
+  APB, CLK-APB/i_apb_penable             spec 0 1 0 1 0
+                                         sim  1 0 1 0 1 0 1 0
+  APB, CLK-APB/i_apb_pwrite              spec 0 1 0 1 0
+                                         sim  1 0 1
+  APB, CLK-APB/i_apb_paddr               spec x [data port] x [0x0042] x
+                                         sim  [0x0014] [0x1100] [0x1108] [0x3FF0] [0x0002] [0x0040]
+  APB, CLK-APB/o_apb_pready              spec 0 1 0 1 0
+                                         sim  0 1 0 1 0 1 0
+  APB, CLK-APB/o_apb_pslverr             spec 0 1 0
+                                         sim  0 1
+== WF-022 i3c_wf_mixed_bus (T13)
+  Bus/phase                              spec [START] [header bit] [...] [bit = 0] [bit = 1] [STOP] [free]
+                                         sim  [ACK] [D7] [D6] [D5] [D4] [D3] [D2] [D0] [T] [setup] [STOP]
+  Bus/SCL                                spec 1 0 1 0 1 0 1 0 1 0 1
+                                         sim  1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
+  Bus/SDA                                spec 0 1 0 1 0 1
+                                         sim  0 1 0 1
+  SCL phase/SCL time                     spec [long] [200 ns] [40 ns] [low] [40 ns] [low] [40 ns] [low] [40 ns] [low] [long]
+                                         sim  [high 40 ns] [low 200 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 200 ns] [high 589 ns]
+  I3C target/SCL, filter off             spec 1 0 1 0 1 0 1 0 1 0 1
+                                         sim  1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
+  I2C device/SCL after its filter        spec 1 0 1
+                                         sim  0 1
+== WF-020 i3c_wf_handoff_ce3 (T16)
+  Bus/phase                              spec [STOP] [overlap] [no START seen] [test] [take back] [7'h7E, W]
+                                         sim  [setup] [STOP] [free] [START] [STOP] [START] [A6]
+  Bus/SCL                                spec 1 0
+                                         sim  0 1 0
+  Bus/SDA                                spec 0 1 0
+                                         sim  0 1 0 1 0
+  Old controller/role state              spec [ACTIVE] [OVLP] [WATCH] [TEST] [ACTIVE]
+                                         sim  [ACTIVE] [OVLP] [WATCH] [TEST] [ACTIVE]
+  Old controller/o_pad_scl_oe            spec 1 0 1
+                                         sim  1 0 1
+  Old controller/o_pad_scl_hk_en         spec 1
+                                         sim  1
+  Old controller/o_pad_sda_pu_en         spec 1 0 1
+                                         sim  1 0 1
+  Old controller/o_pad_sda_oe            spec 1 0 1
+                                         sim  1 0 1 0 1
+  Old controller/i3c_sc_int.ho_ce3       spec 0 1
+                                         sim  0 1
+== WF-007 i3c_wf_read_abort (T18)
+  Bus/phase                              spec [D0 = 1] [T = 1] [repeated START] [STOP]
+                                         sim  [D0] [setup] [repeated START] [setup] [STOP]
+  Bus/SCL                                spec 0 1 0 1 0 1
+                                         sim  1 0 1 0 1
+  Bus/SDA                                spec 1 0 1
+                                         sim  0 1 0 1
+  Bus/SDA driver                         spec [target] [keeper] [ctrl] [pull-up]
+                                         sim  [target] [keeper] [IP] [pull-up]
+  SDA pad of this IP/o_pad_sda           spec 0 1
+                                         sim  0 1
+  SDA pad of this IP/o_pad_sda_oe        spec 0 1 0
+                                         sim  0 1 0
+  SDA pad of this IP/o_pad_sda_pu_en     spec 0 1
+                                         sim  0 1
+  Target/o_pad_sda_oe (tgt)              spec 1 0
+                                         sim  1 0
+  Core/bit engine state                  spec [LOW] [HIGH] [LOW] [HIGH] [START] [LOW] [HIGH] [STOP] [FREE]
+                                         sim  [LOW] [HIGH] [START] [LOW] [HIGH] [STOP] [FREE]
+== WF-013 i3c_wf_ddr_read_crc (T19)
+  Bus/HDR word                           spec [PRE 01] [command: read, address] [parity] [PRE 1] [0: ACK] [data word 0] [parity] [PRE 11] [data word 1] [parity] [PRE 01] [0xC, CRC-5] [exit pattern] [P]
+                                         sim  [header] [turn] [data] [preamble] [data] [preamble] [token C] [CRC-5] [pattern] [header]
+  Bus/SDA driver                         spec [ctrl] [target] [shared] [target] [ctrl]
+                                         sim  [IP] [target] [IP] [pull-up]
+  Core/HDR engine state                  spec [HEAD] [TURN] [DATA] [CRC] [EXIT] [IDLE]
+                                         sim  [IDLE] [HEAD] [TURN] [DATA] [CRC] [EXIT] [IDLE]
+  Core/receive queue push                spec 0 1 0 1 0
+                                         sim  0 1 0
+  Core/CRC error                         spec 0 1
+                                         sim  0 1
+  Core/response error                    spec [none] [0x1]
+                                         sim  [0x0] [0x1]
+  Core/o_int_hci                         spec 0 1
+                                         sim  0 1

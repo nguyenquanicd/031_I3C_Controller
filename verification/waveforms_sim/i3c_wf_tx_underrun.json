@@ -1,0 +1,79 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "==..=|.......=..|=..=|.....=.=..",
+    "data": [
+     "D1",
+     "D0",
+     "T",
+     "D7",
+     "D0",
+     "T",
+     "setup",
+     "STOP"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "101.0|.....1.0.1|01.0|...1.01..."
+   },
+   {
+    "name": "SDA",
+    "wave": "1....|....0...1.|....|..0....1.."
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "transmit words",
+    "wave": "=....|..==......|....|..........",
+    "data": [
+     "0",
+     "1",
+     "0"
+    ]
+   },
+   {
+    "name": "sequencer state",
+    "wave": "=..=.|......=...|..=.|....=...=.",
+    "data": [
+     "DATA",
+     "NINTH",
+     "DATA",
+     "NINTH",
+     "STOP",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "stall timer runs",
+    "wave": "0..1.|...0......|..1.|.0........"
+   },
+   {
+    "name": "transmit queue push",
+    "wave": "0....|.10.......|....|.........."
+   },
+   {
+    "name": "response error",
+    "wave": "=....|..........|=...|.........=",
+    "data": [
+     "0x5",
+     "0x0",
+     "0x6"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-018 simulated: test T10, 51.115 to 51.245 us, 83.154 to 83.341 us, 93.446 to 93.546 us, 193.222 to 193.652 us"
+ },
+ "foot": {
+  "text": "One cell for each event, not to scale. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

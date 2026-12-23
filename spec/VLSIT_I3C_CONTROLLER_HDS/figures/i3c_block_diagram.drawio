@@ -998,7 +998,7 @@
             <mxRectangle width="470" height="36" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="i2__r12__c4" value="u_tgt_core -&gt; u_ctrl_cmd: w_role_take_req, w_role_rec_req; u_ctrl_cmd -&gt; u_tgt_core: w_role_give_req, w_role_active" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;fillColor=none;strokeColor=#000000;strokeWidth=1;overflow=hidden;pointerEvents=1;align=left;verticalAlign=middle;spacing=4;fontSize=18;fontColor=#000000;" vertex="1" parent="i2__r12" vlsit_native_table="1">
+        <mxCell id="i2__r12__c4" value="u_tgt_core -&gt; u_ctrl_cmd: w_role_take_req; u_ctrl_cmd -&gt; u_tgt_core: w_role_give_req, w_role_active" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;fillColor=none;strokeColor=#000000;strokeWidth=1;overflow=hidden;pointerEvents=1;align=left;verticalAlign=middle;spacing=4;fontSize=18;fontColor=#000000;" vertex="1" parent="i2__r12" vlsit_native_table="1">
           <mxGeometry x="970" width="1430" height="36" as="geometry">
             <mxRectangle width="1430" height="36" as="alternateBounds" />
           </mxGeometry>

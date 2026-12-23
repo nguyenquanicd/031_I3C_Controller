@@ -6,7 +6,7 @@ revision: "0.1"
 
 # M10. m_i3c_tgt_core module specification
 
-This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. No RTL exists yet.
+This file is one part of the IP specification. The [TOP specification](../VLSIT_I3C_CONTROLLER_HDS.md) holds the requirements, registers and targets of the whole IP and has priority. The RTL is `rtl/m_i3c_tgt_core.sv`; verification results are in `verification/dv_spec.md`.
 
 ## 1. Overview
 
@@ -43,14 +43,14 @@ Latency counts cycles of the clock domain of the function.
 
 | Block | Type | Function | State elements | Inputs (from) | Outputs (to) |
 |---|---|---|---|---|---|
-| Word packer | function | Joins four bytes into a word and closes the word at the end of a message. | Word (32), byte index (2) | `w_rd_valid`, `w_rd_data` (u_afifo_rx); port group TGTRX | `w_rd_en` (u_afifo_rx); `w_byte_cnt`, `w_msg_end`, `w_ovf` (Message builder); port group TGTRX |
-| u_afifo_rx | instance (`m_vlsit_afifo`) | Crossing of received bytes, CDC-003. | 4 entries | `w_rd_en` (Word packer); port group TRXB | `w_rd_valid`, `w_rd_data` (Word packer) |
+| Word packer | function | Joins four bytes into a word and closes the word at the end of a message. | Word (32), byte index (2) | `w_rd_valid`, `w_rd_data` (Receive crossing); port group TGTRX | `w_rd_en` (Receive crossing); `w_byte_cnt`, `w_msg_end`, `w_ovf` (Message builder); port group TGTRX |
+| Receive crossing | function | Crossing of received bytes, CDC-003. | 4 entries | `w_rd_en` (Word packer); port group TRXB | `w_rd_valid`, `w_rd_data` (Word packer) |
 | Request logic | function | State machine of target requests (section 7). | State (3), start toggle | `w_req_ack`, `w_req_nack`, `w_req_lost`, `w_start_seen` (Message builder); `w_cond_ok` (Bus timers); port group TREQ; port group ROLE | port group ROLE |
 | Message builder | function | Turns bus events into message entries, interrupt events and reset requests. | Length (16), type (4), error (3), reset flags (2) | `w_byte_cnt`, `w_msg_end`, `w_ovf` (Word packer); `w_evt_sync` (u_sync_evt) | `w_req_ack`, `w_req_nack`, `w_req_lost`, `w_start_seen` (Request logic); `w_msg_arm`, `w_flush` (Word unpacker); port group TEVT; port group RSTRQ |
-| u_sync_evt | instance (`m_vlsit_sync`) | One synchronizer for each event toggle, CDC-005. | 2 flops for each toggle | port group TEV | `w_evt_sync` (Message builder); port group TEV |
+| u_sync_evt | instance (`m_vlsit_afifo_cell_sync`) | One synchronizer for each event toggle, CDC-005. | 2 flops for each toggle | port group TEV | `w_evt_sync` (Message builder); port group TEV |
 | Bus timers | function | Measures bus available and bus idle time from the synchronized lines. | Counter (16), flags (2) | port group SYNC | `w_cond_ok` (Request logic) |
-| Word unpacker | function | Splits words into bytes and adds the last mark. | Word (32), byte index (2), length (16) | `w_msg_arm`, `w_flush` (Message builder); `w_wr_full` (u_afifo_tx); port group TGTTX | `w_wr_en`, `w_wr_data` (u_afifo_tx); port group TGTTX |
-| u_afifo_tx | instance (`m_vlsit_afifo`) | Crossing of bytes to send, CDC-004. | 4 entries | `w_wr_en`, `w_wr_data` (Word unpacker); port group TTXB | `w_wr_full` (Word unpacker); port group TTXB |
+| Word unpacker | function | Splits words into bytes and adds the last mark. | Word (32), byte index (2), length (16) | `w_msg_arm`, `w_flush` (Message builder); `w_wr_full` (Transmit crossing); port group TGTTX | `w_wr_en`, `w_wr_data` (Transmit crossing); port group TGTTX |
+| Transmit crossing | function | Crossing of bytes to send, CDC-004. | 4 entries | `w_wr_en`, `w_wr_data` (Word unpacker); port group TTXB | `w_wr_full` (Word unpacker); port group TTXB |
 
 The port groups are listed in section 5.2.
 
@@ -119,15 +119,16 @@ The port groups are listed in section 5.2.
     {
       "key": "frx",
       "label": [
-        "u_afifo_rx",
-        "(m_vlsit_afifo)"
+        "Receive crossing",
+        "(function)"
       ],
       "width": 220,
       "row": 0,
       "col": 3,
-      "row_name": "u_afifo_rx (m_vlsit_afifo)",
+      "row_name": "Receive crossing",
       "function": "Crossing of received bytes, CDC-003.",
-      "source": "Section 4.1"
+      "source": "Section 4.1",
+      "block_type": "function"
     },
     {
       "key": "req",
@@ -161,12 +162,12 @@ The port groups are listed in section 5.2.
       "key": "syn",
       "label": [
         "u_sync_evt",
-        "(m_vlsit_sync)"
+        "(library cells)"
       ],
       "width": 200,
       "row": 1,
       "col": 2,
-      "row_name": "u_sync_evt (m_vlsit_sync)",
+      "row_name": "u_sync_evt (m_vlsit_afifo_cell_sync)",
       "function": "One synchronizer for each event toggle, CDC-005.",
       "source": "Section 4.1"
     },
@@ -201,15 +202,16 @@ The port groups are listed in section 5.2.
     {
       "key": "ftx",
       "label": [
-        "u_afifo_tx",
-        "(m_vlsit_afifo)"
+        "Transmit crossing",
+        "(function)"
       ],
       "width": 220,
       "row": 2,
       "col": 3,
-      "row_name": "u_afifo_tx (m_vlsit_afifo)",
+      "row_name": "Transmit crossing",
       "function": "Crossing of bytes to send, CDC-004.",
-      "source": "Section 4.1"
+      "source": "Section 4.1",
+      "block_type": "function"
     }
   ],
   "connectors": [
@@ -381,8 +383,8 @@ The port groups are listed in section 5.2.
       "id": "RXB",
       "name": "Received bytes",
       "category": "Internal",
-      "active": "u_afifo_rx starts",
-      "signals": "u_afifo_rx -> Word packer: w_rd_valid, w_rd_data; Word packer -> u_afifo_rx: w_rd_en"
+      "active": "Receive crossing starts",
+      "signals": "Receive crossing -> Word packer: w_rd_valid, w_rd_data; Word packer -> Receive crossing: w_rd_en"
     },
     {
       "id": "MLEN",
@@ -424,7 +426,7 @@ The port groups are listed in section 5.2.
       "name": "Bytes to send",
       "category": "Internal",
       "active": "Word unpacker starts",
-      "signals": "Word unpacker -> u_afifo_tx: w_wr_en, w_wr_data; u_afifo_tx -> Word unpacker: w_wr_full"
+      "signals": "Word unpacker -> Transmit crossing: w_wr_en, w_wr_data; Transmit crossing -> Word unpacker: w_wr_full"
     },
     {
       "id": "TGTRX",
@@ -452,7 +454,7 @@ The port groups are listed in section 5.2.
       "name": "Role change",
       "category": "Port",
       "active": "This module",
-      "signals": "in: i_role_give_req, i_role_active; out: o_role_take_req, o_role_rec_req"
+      "signals": "in: i_role_give_req, i_role_active; out: o_role_take_req"
     },
     {
       "id": "TEVT",
@@ -524,7 +526,6 @@ The port groups are listed in section 5.2.
 | `o_tgt_rx_data` | output | 32 | data, valid with tgt_rx_valid | CLK-CORE | 0 | Target receive word | u_host `i_tgt_rx_data` |
 | `o_tgt_event` | output | 14 + 32 | pulse, 1 cycle each | CLK-CORE | 0 | Event pulses of the target interrupt set and the message entry | u_host `i_tgt_event` |
 | `o_role_take_req` | output | 1 | pulse, 1 cycle | CLK-CORE | 0 | The standby device accepted the role | u_ctrl_cmd `i_role_take_req` |
-| `o_role_rec_req` | output | 1 | pulse, 1 cycle | CLK-CORE | 0 | Software asks for the role | u_ctrl_cmd `i_role_rec_req` |
 | `i_role_give_req` | input | 1 | pulse, 1 cycle | CLK-CORE | 0 | The role was given to another device | u_ctrl_cmd `o_role_give_req` |
 | `i_role_active` | input | 1 | level | CLK-CORE | 0 | This IP is the active controller | u_ctrl_cmd `o_role_active` |
 | `i_rx_push` | input | 1 | pulse, 1 SCL cycle | CLK-SCL | 0 | A byte was received | u_tgt_sdr `o_rx_push` |
@@ -550,7 +551,7 @@ The port groups are listed in section 5.2.
 | TGTRX, Receive queue | `o_tgt_rx_valid`, `o_tgt_rx_data`, `i_tgt_rx_ready` | This module | Valid and ready; a missing ready loses data |
 | TGTTX, Transmit queue | `i_tgt_tx_valid`, `i_tgt_tx_data`, `o_tgt_tx_ready` | Peer | Valid and ready |
 | TREQ, Request and settings | `i_tgt_req`, `i_tgt_config` | Peer | Level until the result |
-| ROLE, Role change | `o_role_take_req`, `o_role_rec_req`, `i_role_give_req`, `i_role_active` | This module | One-cycle requests |
+| ROLE, Role change | `o_role_take_req`, `i_role_give_req`, `i_role_active` | This module | One-cycle requests |
 | TEVT, Events | `o_tgt_event` | This module | One-cycle pulses |
 | RSTRQ, Reset requests | `o_ctrl_rst_per_req`, `o_ctrl_rst_chip_req` | This module | Level, cleared by software or reset |
 | TRXB, Received bytes, SCL side | `i_rx_push`, `i_rx_byte`, `i_clk_scl`, `i_rst_n_scl` | Peer | Push on an SCL edge |
@@ -559,6 +560,148 @@ The port groups are listed in section 5.2.
 | SYNC, Synchronized lines | `i_scl_sync`, `i_sda_sync` | Peer | Levels |
 
 - **Ordering:** the crossing FIFO and the event toggles are two paths. The message builder waits until the FIFO is empty before it closes an entry.
+
+### 5.3 As-built ports
+
+In 5.1 the rows `i_tgt_req`, `i_tgt_config`, `i_tgt_state` stand for groups of ports. The RTL has the single ports below in their place.
+
+The table is read from the port list of the RTL. Direction and range are those of the code; the function is the comment of the port group. All ports of this table are levels or one-cycle strobes of the clock domain of their group; the names `_we`, `_req`, `_start` and `_done` mark strobes and `_toggle` marks a change of level for each event.
+
+| Port | Direction | Range | Port group | Connected to |
+|---|---|---|---|---|
+| `i_tgt_arm` | input | 1 bit | Target queues of u_host | u_host `o_tgt_arm` |
+| `o_tgt_msg` | output | [63:0] | Target queues of u_host | u_host `i_tgt_msg` |
+| `i_tx_load` | input | 1 bit | Bytes to send, taken by the SCL falling edge | u_tgt_sdr `o_tx_load` |
+| `o_tx_vt` | output | [1:0] | Bytes to send, taken by the SCL falling edge | u_tgt_sdr `i_tx_vt` |
+| `o_tx_len` | output | [15:0] | Bytes to send, taken by the SCL falling edge | u_tgt_hdr `i_hdr_tx_len` |
+| `i_tgt_hdr_mode` | input | [1:0] | Events and state of the SCL side | u_tgt_sdr `o_tgt_hdr_mode` |
+| `i_tgt_busy` | input | 1 bit | Events and state of the SCL side | u_tgt_sdr `o_tgt_busy` |
+| `i_tgt_sda` | input | [1:0] | Events and state of the SCL side | u_tgt_sdr `o_tgt_sda`, u_pad `i_tgt_sda` |
+| `i_dyn_addr` | input | [3:0][7:0] | Events and state of the SCL side | u_tgt_sdr `i_dyn_addr`, u_tgt_ccc `o_dyn_addr` |
+| `i_grp_addr` | input | [15:0][7:0] | Events and state of the SCL side | u_tgt_sdr `i_grp_addr`, u_tgt_ccc `o_grp_addr` |
+| `i_ccc_ibi_on` | input | 1 bit | Events and state of the SCL side | u_tgt_ccc `o_ccc_ibi_on` |
+| `i_ccc_crr_on` | input | 1 bit | Events and state of the SCL side | u_tgt_ccc `o_ccc_crr_on` |
+| `i_ccc_hj_on` | input | 1 bit | Events and state of the SCL side | u_tgt_ccc `o_ccc_hj_on` |
+| `i_ccc_act_sts` | input | [1:0] | Events and state of the SCL side | u_tgt_ccc `o_ccc_act_sts` |
+| `i_ccc_rst_act` | input | [3:0] | Events and state of the SCL side | u_tgt_ccc `o_ccc_rst_act` |
+| `i_ccc_escal` | input | 1 bit | Events and state of the SCL side | u_tgt_ccc `o_ccc_escal` |
+| `i_ccc_mrl` | input | [15:0] | Events and state of the SCL side | u_tgt_ccc `o_ccc_mrl` |
+| `i_ccc_mwl` | input | [15:0] | Events and state of the SCL side | u_tgt_ccc `o_ccc_mwl` |
+| `i_ccc_acc_nak` | input | 1 bit | Events and state of the SCL side | u_tgt_ccc `o_ccc_acc_nak` |
+| `o_tgt_clr` | output | 1 bit | Control of the SCL side | u_tgt_ccc `i_tgt_clr` |
+| `o_req_pend` | output | 1 bit | Control of the SCL side | u_tgt_sdr `i_req_pend` |
+| `o_req_type` | output | [1:0] | Control of the SCL side | u_tgt_sdr `i_req_type` |
+| `o_req_vt` | output | [1:0] | Control of the SCL side | u_tgt_sdr `i_req_vt` |
+| `o_req_mdb_en` | output | 1 bit | Control of the SCL side | u_tgt_sdr `i_req_mdb_en` |
+| `o_req_mdb` | output | [7:0] | Control of the SCL side | u_tgt_sdr `i_req_mdb` |
+| `o_req_plen` | output | [2:0] | Control of the SCL side | u_tgt_sdr `i_req_plen` |
+| `o_req_data` | output | [31:0] | Control of the SCL side | u_tgt_sdr `i_req_data` |
+| `o_daa_ok` | output | 1 bit | Control of the SCL side | u_tgt_ccc `i_daa_ok` |
+| `o_da_pre_toggle` | output | 1 bit | Control of the SCL side | u_tgt_ccc `i_da_pre_toggle` |
+| `o_da_pre_addr` | output | [6:0] | Control of the SCL side | u_tgt_ccc `i_da_pre_addr` |
+| `o_sts_vendor` | output | [7:0] | Live status, registered in the SCL domain | u_tgt_ccc `i_sts_vendor` |
+| `o_sts_act_mode` | output | [1:0] | Live status, registered in the SCL domain | u_tgt_ccc `i_sts_act_mode` |
+| `o_sts_pend` | output | [3:0] | Live status, registered in the SCL domain | u_tgt_ccc `i_sts_pend` |
+| `o_sts_slept` | output | 1 bit | Live status, registered in the SCL domain | u_tgt_ccc `i_sts_slept` |
+| `o_sts_dly_nak` | output | 1 bit | Live status, registered in the SCL domain | u_tgt_ccc `i_sts_dly_nak` |
+| `o_sts_acc_ok` | output | 1 bit | Live status, registered in the SCL domain | u_tgt_ccc `i_sts_acc_ok` |
+| `o_ent_on` | output | [3:0] | Effective identity and options for the SCL side | u_tgt_sdr `i_cfg_ent_on`, u_tgt_ccc `i_cfg_ent_on` |
+| `o_ent_sa_vld` | output | [3:0] | Effective identity and options for the SCL side | u_tgt_sdr `i_cfg_sa_vld`, u_tgt_ccc `i_cfg_sa_vld` |
+| `o_ent_sa` | output | [3:0][6:0] | Effective identity and options for the SCL side | u_tgt_sdr `i_cfg_sa`, u_tgt_ccc `i_cfg_sa` |
+| `o_ent_pid` | output | [3:0][47:0] | Effective identity and options for the SCL side | u_tgt_ccc `i_cfg_pid` |
+| `o_ent_bcr` | output | [3:0][7:0] | Effective identity and options for the SCL side | u_tgt_ccc `i_cfg_bcr` |
+| `o_ent_dcr` | output | [3:0][7:0] | Effective identity and options for the SCL side | u_tgt_ccc `i_cfg_dcr` |
+| `o_ent_per_time` | output | [7:0] | Effective identity and options for the SCL side | u_tgt_ccc `i_cfg_per_time` |
+| `o_ent_chip_time` | output | [7:0] | Effective identity and options for the SCL side | u_tgt_ccc `i_cfg_chip_time` |
+| `o_ent_gcap1` | output | [2:0] | Effective identity and options for the SCL side | u_tgt_ccc `i_cfg_gcap1` |
+| `o_ent_gcap2` | output | [3:0] | Effective identity and options for the SCL side | u_tgt_ccc `i_cfg_gcap2` |
+| `o_ent_sc_on` | output | 1 bit | Effective identity and options for the SCL side | u_tgt_ccc `i_cfg_sc_on` |
+| `o_ent_daa_ent` | output | 1 bit | Effective identity and options for the SCL side | u_tgt_ccc `i_cfg_daa_ent` |
+| `o_ent_daa_dasa` | output | 1 bit | Effective identity and options for the SCL side | u_tgt_ccc `i_cfg_daa_dasa` |
+| `o_ent_daa_aasa` | output | 1 bit | Effective identity and options for the SCL side | u_tgt_ccc `i_cfg_daa_aasa` |
+| `o_ent_rst_chip` | output | 1 bit | Effective identity and options for the SCL side | u_tgt_ccc `i_cfg_rst_chip` |
+| `o_ent_clr_da` | output | 1 bit | Effective identity and options for the SCL side | u_tgt_ccc `i_cfg_clr_da` |
+| `o_ent_nack_priv` | output | 1 bit | Effective identity and options for the SCL side | u_tgt_sdr `i_cfg_nack_priv` |
+| `i_cfg_en` | input | 1 bit | Settings: target control and status bytes | u_csr `o_i3c_t_ctrl_en`, u_host `i_cfg_tgt_en` |
+| `i_cfg_hj_en` | input | 1 bit | Settings: target control and status bytes | u_csr `o_i3c_t_ctrl_hj_en` |
+| `i_cfg_nack_all` | input | 1 bit | Settings: target control and status bytes | u_csr `o_i3c_t_ctrl_nack_all` |
+| `i_cfg_sts_max` | input | 1 bit | Settings: target control and status bytes | u_csr `o_i3c_t_ctrl_sts_max` |
+| `i_cfg_tx_rst` | input | 1 bit | Settings: target control and status bytes | u_csr `o_i3c_t_ctrl_tx_rst`, u_host `i_cfg_tgt_tx_rst` |
+| `i_cfg_rx_rst` | input | 1 bit | Settings: target control and status bytes | u_csr `o_i3c_t_ctrl_rx_rst`, u_host `i_cfg_tgt_rx_rst` |
+| `i_cfg_vendor` | input | [7:0] | Settings: target control and status bytes | u_csr `o_i3c_t_gsts_vendor` |
+| `i_cfg_act_mode` | input | [1:0] | Settings: target control and status bytes | u_csr `o_i3c_t_gsts_act_mode` |
+| `i_cfg_pend` | input | [3:0] | Settings: target control and status bytes | u_csr `o_i3c_t_gsts_pend` |
+| `i_cfg_per_req` | input | 1 bit | Settings: target control and status bytes | u_csr `o_i3c_t_rst_per_req` |
+| `i_cfg_per_time` | input | [7:0] | Settings: target control and status bytes | u_csr `o_i3c_t_rst_per_time` |
+| `i_cfg_chip_time` | input | [7:0] | Settings: target control and status bytes | u_csr `o_i3c_t_rst_chip_time` |
+| `i_cfg_vt_en` | input | [3:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_en` |
+| `i_cfg_sa_vld` | input | [3:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_sa_vld` |
+| `i_cfg_sa` | input | [3:0][6:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_sa` |
+| `i_cfg_bcr` | input | [3:0][7:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_bcr` |
+| `i_cfg_dcr` | input | [3:0][7:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_dcr` |
+| `i_cfg_pidh` | input | [3:0][15:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_pidh` |
+| `i_cfg_pidl` | input | [3:0][31:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_pidl` |
+| `i_cfg_req_start` | input | 1 bit | Settings: request and transmit message | u_csr `o_i3c_t_req_start`, u_csr `i_hw_clr_i3c_t_req_start` |
+| `i_cfg_req_cancel` | input | 1 bit | Settings: request and transmit message | u_csr `o_i3c_t_req_cancel`, u_csr `i_hw_clr_i3c_t_req_cancel` |
+| `i_cfg_req_type` | input | 1 bit | Settings: request and transmit message | u_csr `o_i3c_t_req_type` |
+| `i_cfg_req_vt` | input | [1:0] | Settings: request and transmit message | u_csr `o_i3c_t_req_vt` |
+| `i_cfg_req_plen` | input | [2:0] | Settings: request and transmit message | u_csr `o_i3c_t_req_plen` |
+| `i_cfg_req_mdb` | input | [7:0] | Settings: request and transmit message | u_csr `o_i3c_t_req_mdb` |
+| `i_cfg_req_dat` | input | [31:0] | Settings: request and transmit message | u_csr `o_i3c_t_req_dat_data` |
+| `i_cfg_msg_vt` | input | [1:0] | Settings: request and transmit message | u_csr `o_i3c_t_tx_msg_vt` |
+| `i_cfg_msg_len` | input | [15:0] | Settings: request and transmit message | u_csr `o_i3c_t_tx_msg_len` |
+| `i_cfg_aval` | input | [15:0] | Settings: bus times | u_csr `o_i3c_tm_free_aval` |
+| `i_cfg_idle` | input | [15:0] | Settings: bus times | u_csr `o_i3c_tm_idle_idle` |
+| `i_cfg_tick` | input | [9:0] | Settings: bus times | u_csr `o_i3c_tm_tick_tick`, u_ctrl_bit `i_cfg_tick` |
+| `i_cfg_sc_en` | input | [1:0] | Settings: standby role | u_host `i_cfg_sc_en` |
+| `i_cfg_sc_rst_chip` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_ctrl_rst_chip` |
+| `i_cfg_sc_daa_ent` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_ctrl_daa_ent` |
+| `i_cfg_sc_daa_dasa` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_ctrl_daa_dasa` |
+| `i_cfg_sc_daa_aasa` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_ctrl_daa_aasa` |
+| `i_cfg_sc_xact_en` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_ctrl_xact_en` |
+| `i_cfg_sc_crr_send` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_ctrl_crr_send`, u_csr `i_hw_clr_i3c_sc_ctrl_crr_send` |
+| `i_cfg_sc_slept` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_ctrl_slept` |
+| `i_cfg_sc_acr_op` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_ctrl_acr_op`, u_ctrl_cmd `i_cfg_acr_op` |
+| `i_cfg_sc_dly_nak` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_ctrl_dly_nak` |
+| `i_cfg_sc_rx_nak` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_ctrl_rx_nak` |
+| `i_cfg_sc_sa_vld` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_addr_sa_vld` |
+| `i_cfg_sc_sa` | input | [6:0] | Settings: standby role | u_csr `o_i3c_sc_addr_sa` |
+| `i_cfg_sc_bcr_var` | input | [4:0] | Settings: standby role | u_csr `o_i3c_sc_char_bcr_var` |
+| `i_cfg_sc_dcr` | input | [7:0] | Settings: standby role | u_csr `o_i3c_sc_char_dcr` |
+| `i_cfg_sc_pid_hi` | input | [14:0] | Settings: standby role | u_csr `o_i3c_sc_char_pid_hi` |
+| `i_cfg_sc_pid` | input | [31:0] | Settings: standby role | u_csr `o_i3c_sc_pid_pid` |
+| `i_cfg_sc_gcap1` | input | [2:0] | Settings: standby role | u_csr `o_i3c_sc_gcap_byte1` |
+| `i_cfg_sc_gcap2` | input | [3:0] | Settings: standby role | u_csr `o_i3c_sc_gcap_byte2` |
+| `i_cfg_sc_clr_da` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_rsta_clr_da` |
+| `i_cfg_sc_per_time` | input | [7:0] | Settings: standby role | u_csr `o_i3c_sc_rsta_per_time` |
+| `i_cfg_sc_chip_time` | input | [7:0] | Settings: standby role | u_csr `o_i3c_sc_rsta_chip_time` |
+| `i_cfg_hc_addr` | input | [7:0] | Settings: standby role | u_csr `o_i3c_hc_addr_valid`, u_csr `o_i3c_hc_addr_addr` |
+| `o_csr_da_vld` | output | [3:0] | Results for the registers | u_csr `i_i3c_t_addr_da_vld` |
+| `o_csr_da` | output | [3:0][6:0] | Results for the registers | u_csr `i_i3c_t_addr_da`, u_csr `i_i3c_sc_addr_da` |
+| `o_csr_grp_vld` | output | [15:0] | Results for the registers | u_csr `i_i3c_t_grp_valid` |
+| `o_csr_grp` | output | [15:0][6:0] | Results for the registers | u_csr `i_i3c_t_grp_addr` |
+| `o_csr_rst_act` | output | [3:0] | Results for the registers | u_csr `i_i3c_t_sts_rst_act` |
+| `o_csr_act_sts` | output | [1:0] | Results for the registers | u_csr `i_i3c_t_sts_act_sts` |
+| `o_csr_hdr_mode` | output | [1:0] | Results for the registers | u_csr `i_i3c_t_sts_hdr_mode` |
+| `o_csr_hj_on` | output | 1 bit | Results for the registers | u_csr `i_i3c_t_sts_hj_on` |
+| `o_csr_crr_on` | output | 1 bit | Results for the registers | u_csr `i_i3c_t_sts_crr_on` |
+| `o_csr_ibi_on` | output | 1 bit | Results for the registers | u_csr `i_i3c_t_sts_ibi_on` |
+| `o_csr_act` | output | 1 bit | Results for the registers | u_csr `i_i3c_t_sts_act` |
+| `o_csr_busy` | output | 1 bit | Results for the registers | u_csr `i_i3c_t_sts_busy` |
+| `o_csr_req_result` | output | [2:0] | Results for the registers | u_csr `i_i3c_t_req_sts_result` |
+| `o_csr_req_pend` | output | 1 bit | Results for the registers | u_csr `i_i3c_t_req_sts_pend` |
+| `o_csr_max_we` | output | 1 bit | Results for the registers | u_host `i_tgt_max_we` |
+| `o_csr_mrl` | output | [15:0] | Results for the registers | u_host `i_tgt_max` |
+| `o_csr_mwl` | output | [15:0] | Results for the registers | u_host `i_tgt_max` |
+| `o_csr_per_req_we` | output | 1 bit | Results for the registers | u_csr `i_hw_we_i3c_t_rst_per_req` |
+| `o_csr_sc_hj_done` | output | 1 bit | Results for the registers | u_csr `i_i3c_sc_sts_hj_done` |
+| `o_csr_sc_crr` | output | [2:0] | Results for the registers | u_csr `i_i3c_sc_sts_crr` |
+| `o_csr_sc_action` | output | [7:0] | Results for the registers | u_csr `i_i3c_sc_rsta_action` |
+| `o_csr_dly_nak_we` | output | 1 bit | Results for the registers | u_csr `i_hw_we_i3c_sc_ctrl_dly_nak` |
+| `o_csr_rx_nak_we` | output | 1 bit | Results for the registers | u_csr `i_hw_we_i3c_sc_ctrl_rx_nak` |
+| `o_csr_hc_addr_we` | output | 1 bit | Results for the registers | u_host `i_own_addr_we` |
+| `o_csr_hc_addr` | output | [7:0] | Results for the registers | u_host `i_own_addr` |
+| `o_sc_event` | output | [5:0] | Standby events: 0 refused command, 1 setting, 2 reset, 3 role refused, 4 address, 5 request | Logic of the top, net `w_sc_event_tgt` |
 
 ## 6. Parameters
 

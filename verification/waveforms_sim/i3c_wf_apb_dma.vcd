@@ -1,0 +1,49 @@
+$comment WF-015 window of test T12, synthesis branch $end
+$timescale 1ps $end
+$scope module i3c_wave $end
+$var wire 1 s0 scl $end
+$var wire 1 s1 sda $end
+$var wire 1 s2 a_clk $end
+$var wire 1 s3 a_dtx_ack $end
+$var wire 1 s4 a_dtx_req $end
+$var wire 1 s5 a_pclk $end
+$var wire 1 s6 a_pen $end
+$var wire 1 s7 a_perr $end
+$var wire 1 s8 a_prdy $end
+$var wire 1 s9 a_psel $end
+$var wire 1 s10 a_pwr $end
+$var wire 1 s11 a_tx_push $end
+$var wire 3 s12 a_bit_st $end
+$var wire 3 s13 a_cmd_st $end
+$var wire 4 s14 a_seq_st $end
+$var wire 1 s15 b_req_st $end
+$var wire 2 s16 a_role $end
+$var wire 1 s17 b_role $end
+$var wire 1 s18 a_hst $end
+$var wire 1 s19 a_hel $end
+$upscope $end
+$enddefinitions $end
+#38608366
+$dumpvars
+1s0
+1s1
+1s2
+0s3
+0s4
+1s5
+1s6
+0s7
+0s8
+1s9
+1s10
+0s11
+b110 s12
+b0 s13
+b0 s14
+0s15
+b11 s16
+0s17
+0s18
+0s19
+$end
+#634500

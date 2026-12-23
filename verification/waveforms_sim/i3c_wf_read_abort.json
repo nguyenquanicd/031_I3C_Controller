@@ -1,0 +1,83 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "==......=.=.....=..",
+    "data": [
+     "D0",
+     "setup",
+     "repeated START",
+     "setup",
+     "STOP"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "10..1.....0..1....."
+   },
+   {
+    "name": "SDA",
+    "wave": "0.1.....0.......1.."
+   },
+   {
+    "name": "SDA driver",
+    "wave": "=....=.=..........=",
+    "data": [
+     "target",
+     "keeper",
+     "IP",
+     "pull-up"
+    ]
+   }
+  ],
+  [
+   "SDA pad of this IP",
+   {
+    "name": "o_pad_sda",
+    "wave": "0..............1..."
+   },
+   {
+    "name": "o_pad_sda_oe",
+    "wave": "0......1..........0"
+   },
+   {
+    "name": "o_pad_sda_pu_en",
+    "wave": "0..........1......."
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "o_pad_sda_oe (tgt)",
+    "wave": "1....0............."
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "bit engine state",
+    "wave": "=..=..=..=..=.=..=.",
+    "data": [
+     "LOW",
+     "HIGH",
+     "START",
+     "LOW",
+     "HIGH",
+     "STOP",
+     "FREE"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-007 simulated: test T18, 257.980 to 258.527 us"
+ },
+ "foot": {
+  "text": "One cell for each event, not to scale. Bars mark cut time."
+ },
+ "config": {
+  "hscale": 2
+ }
+}
