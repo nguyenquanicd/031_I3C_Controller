@@ -1074,6 +1074,10 @@ The IP has one power domain and no retention, so it needs no isolation or power-
 
 ## 8. Parameters and elaboration configurations
 
+The integrator can set 18 parameters at build time: 9 select the version and the features, and 9 set the sizes and the storage type.
+
+**Version and feature parameters (9)**
+
 | Parameter | Purpose | Default | Legal values / range | Unit | Dependencies / invalid combinations | Effect |
 |---|---|---|---|---|---|---|
 | PARA_MAX_VER | Highest I3C Basic version | 2 | 0 = v1.0, 1 = v1.1.1, 2 = v1.2 | none | 0 needs HDR and groups off | Selects the CCC set and limits |
@@ -1085,6 +1089,11 @@ The IP has one power domain and no retention, so it needs no isolation or power-
 | PARA_EN_HDR_BT | HDR-BT in every enabled role | 1 | 0, 1 | none | `PARA_MAX_VER` at least 1 | Framing, CRC-16 and CRC-32 |
 | PARA_GRP_NUM | Group addresses per target | 2 | 0 to 4 | address | 0 when `PARA_MAX_VER` = 0 | Address comparators |
 | PARA_VTGT_NUM | Target addresses (virtual targets) | 2 | 1 to 4 | address | None | Address and identity registers |
+
+**Size and storage parameters (9)**
+
+| Parameter | Purpose | Default | Legal values / range | Unit | Dependencies / invalid combinations | Effect |
+|---|---|---|---|---|---|---|
 | PARA_DEV_NUM | Entries of the device tables | 16 | 4, 8, 16, 32 | entry | None | Table size |
 | PARA_CMD_DEPTH | Command queue entries | 16 | 4 to 128, power of two | entry | None | Queue size |
 | PARA_RESP_DEPTH | Response queue entries | 16 | 4 to 128, power of two | entry | None | Queue size |
@@ -1093,9 +1102,21 @@ The IP has one power domain and no retention, so it needs no isolation or power-
 | PARA_RX_DEPTH | Controller receive words | 64 | 8 to 256, power of two | 32-bit word | None | Queue size |
 | PARA_TGT_TX_DEPTH | Target transmit words | 64 | 8 to 256, power of two | 32-bit word | None | Queue size |
 | PARA_TGT_RX_DEPTH | Target receive words | 64 | 8 to 256, power of two | 32-bit word | None | Queue size |
-| PARA_MEM_TYPE | Storage of the four data queues | 0 | 0 = flop array, 1 = SRAM macro | none | 1 needs a macro wrapper | Read latency is the same in both cases |
+| PARA_MEM_TYPE | Storage of the four data queues (`PARA_TX_DEPTH`, `PARA_RX_DEPTH`, `PARA_TGT_TX_DEPTH`, `PARA_TGT_RX_DEPTH`) | 0 | 0 = flop array, 1 = SRAM macro | none | 1 needs a macro wrapper | Read latency is the same in both cases |
 
 All parameters are `parameter logic [31:0]` with the three comment lines of REF-008. The ports do not depend on parameters. The defaults of the queues and the device table come from the user answer of 2026-12-23; the other defaults enable every feature.
+
+**No parameter for I2C.** The controller role always contains the I2C functions, and the target role always contains the I2C static address. Software selects the items below at run time.
+
+| Run-time selection | Register or command field | Limit set by a parameter |
+|---|---|---|
+| I2C or I3C bus | `i3c_config.bus_type` | None |
+| I3C Basic version | `i3c_config.ver_sel` | Not above `PARA_MAX_VER` |
+| Speed of a transfer | Mode field of the command | HDR modes need `PARA_EN_HDR_DDR` or `PARA_EN_HDR_BT` |
+| Bus timing | `i3c_tm_*` registers | None |
+| Target functions | `i3c_t_ctrl.i2c_en`, `i3c_t_ctrl.hj_en`, `i3c_t_ctrl.ddr_en`, `i3c_t_ctrl.bt_en` | The parameter of the same function |
+
+**Reference configurations.** The verification plan of section 15 uses these four sets.
 
 | Configuration | Parameter overrides | Features/interfaces | Expected hierarchy | Elaboration/lint/synthesis target |
 |---|---|---|---|---|
