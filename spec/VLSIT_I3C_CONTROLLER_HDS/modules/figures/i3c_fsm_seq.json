@@ -1,0 +1,316 @@
+{
+  "page_name": "FSM_SEQ",
+  "out_name": "i3c_fsm_seq.drawio",
+  "function": "Transfer sequencer",
+  "initial": "ENUM_ST_SEQ_IDLE",
+  "reset": {
+    "signal": "i_rst_n_core",
+    "active_level": "low"
+  },
+  "states": [
+    {
+      "name": "ENUM_ST_SEQ_IDLE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_SEQ_START",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_SEQ_ADDR",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_SEQ_ACK",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_SEQ_DATA",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_SEQ_NINTH",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_SEQ_DAA",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_SEQ_HDR",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_SEQ_STOP",
+      "conditional_exit": true,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_SEQ_IDLE",
+      "dst": "ENUM_ST_SEQ_IDLE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SEQ_START",
+      "dst": "ENUM_ST_SEQ_START",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SEQ_ADDR",
+      "dst": "ENUM_ST_SEQ_ADDR",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SEQ_ACK",
+      "dst": "ENUM_ST_SEQ_ACK",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SEQ_DATA",
+      "dst": "ENUM_ST_SEQ_DATA",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SEQ_NINTH",
+      "dst": "ENUM_ST_SEQ_NINTH",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SEQ_DAA",
+      "dst": "ENUM_ST_SEQ_DAA",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SEQ_HDR",
+      "dst": "ENUM_ST_SEQ_HDR",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SEQ_STOP",
+      "dst": "ENUM_ST_SEQ_STOP",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SEQ_IDLE",
+      "dst": "ENUM_ST_SEQ_START",
+      "label": "run",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SEQ_START",
+      "dst": "ENUM_ST_SEQ_ADDR",
+      "label": "START sent",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SEQ_ADDR",
+      "dst": "ENUM_ST_SEQ_ACK",
+      "label": "address sent",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SEQ_ADDR",
+      "dst": "ENUM_ST_SEQ_STOP",
+      "label": "arbitration lost",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SEQ_ACK",
+      "dst": "ENUM_ST_SEQ_DATA",
+      "label": "data phase",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SEQ_ACK",
+      "dst": "ENUM_ST_SEQ_DAA",
+      "label": "assign address",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SEQ_ACK",
+      "dst": "ENUM_ST_SEQ_START",
+      "label": "next header",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SEQ_ACK",
+      "dst": "ENUM_ST_SEQ_STOP",
+      "label": "refused or empty",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SEQ_DATA",
+      "dst": "ENUM_ST_SEQ_NINTH",
+      "label": "byte moved",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SEQ_NINTH",
+      "dst": "ENUM_ST_SEQ_DATA",
+      "label": "more bytes",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_SEQ_NINTH",
+      "dst": "ENUM_ST_SEQ_START",
+      "label": "repeated START",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SEQ_NINTH",
+      "dst": "ENUM_ST_SEQ_HDR",
+      "label": "enter HDR",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SEQ_NINTH",
+      "dst": "ENUM_ST_SEQ_STOP",
+      "label": "last byte",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SEQ_DAA",
+      "dst": "ENUM_ST_SEQ_START",
+      "label": "device done",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SEQ_HDR",
+      "dst": "ENUM_ST_SEQ_STOP",
+      "label": "HDR exit sent",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_SEQ_STOP",
+      "dst": "ENUM_ST_SEQ_IDLE",
+      "label": "bus free",
+      "route_type": "straight"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "run",
+      "expression": "w_seq_start"
+    },
+    {
+      "label": "START sent",
+      "expression": "w_bit_done"
+    },
+    {
+      "label": "address sent",
+      "expression": "w_byte_done && !w_arb_lost"
+    },
+    {
+      "label": "arbitration lost",
+      "expression": "w_arb_lost"
+    },
+    {
+      "label": "data phase",
+      "expression": "w_bit_done && w_ack && w_has_data"
+    },
+    {
+      "label": "assign address",
+      "expression": "w_bit_done && w_ack && w_is_daa"
+    },
+    {
+      "label": "next header",
+      "expression": "w_bit_done && w_ack && w_next_hdr"
+    },
+    {
+      "label": "refused or empty",
+      "expression": "w_bit_done && (!w_ack || w_no_data)"
+    },
+    {
+      "label": "byte moved",
+      "expression": "w_byte_done"
+    },
+    {
+      "label": "more bytes",
+      "expression": "w_bit_done && !w_last_byte"
+    },
+    {
+      "label": "repeated START",
+      "expression": "w_bit_done && w_last_byte && w_next_hdr"
+    },
+    {
+      "label": "enter HDR",
+      "expression": "w_bit_done && w_last_byte && w_is_enthdr"
+    },
+    {
+      "label": "last byte",
+      "expression": "w_bit_done && w_last_byte && !w_next_hdr && !w_is_enthdr, or stall limit"
+    },
+    {
+      "label": "device done",
+      "expression": "w_daa_done"
+    },
+    {
+      "label": "HDR exit sent",
+      "expression": "w_hdr_done"
+    },
+    {
+      "label": "bus free",
+      "expression": "w_bus_free"
+    }
+  ],
+  "layout": {
+    "margin": 160,
+    "positions": {
+      "ENUM_ST_SEQ_IDLE": [
+        300,
+        1125
+      ],
+      "ENUM_ST_SEQ_START": [
+        760,
+        300
+      ],
+      "ENUM_ST_SEQ_NINTH": [
+        2554,
+        300
+      ],
+      "ENUM_ST_SEQ_DAA": [
+        1358,
+        498
+      ],
+      "ENUM_ST_SEQ_ADDR": [
+        714,
+        762
+      ],
+      "ENUM_ST_SEQ_ACK": [
+        1174,
+        762
+      ],
+      "ENUM_ST_SEQ_DATA": [
+        1864,
+        646
+      ],
+      "ENUM_ST_SEQ_STOP": [
+        2094,
+        1323
+      ],
+      "ENUM_ST_SEQ_HDR": [
+        2692,
+        993
+      ]
+    }
+  }
+}

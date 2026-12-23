@@ -1,0 +1,383 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_ctrl_cmd_block_diagram.drawio",
+  "table_suffix": "M_I3C_CTRL_CMD",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 190,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_ctrl_cmd",
+      "(m_i3c_ctrl_cmd)"
+    ],
+    "block_label": [
+      "u_ctrl_cmd",
+      "(m_i3c_ctrl_cmd)"
+    ],
+    "block_row": [
+      "m_i3c_ctrl_cmd",
+      "Runs HCI commands as frames on the bus, serves requests of targets, and writes responses.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_ctrl_cmd frame",
+    "Runs HCI commands as frames on the bus, serves requests of targets, and writes responses.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "CMDI",
+    "BTI",
+    "CFG",
+    "RESPO",
+    "IBIO",
+    "ROLE",
+    "BITRQ",
+    "DATA",
+    "CHDR"
+  ],
+  "blocks": [
+    {
+      "key": "dec",
+      "label": [
+        "Descriptor decoder",
+        "(function)"
+      ],
+      "width": 260,
+      "row": 0,
+      "col": 0,
+      "row_name": "Descriptor decoder (function)",
+      "function": "Splits the two command words, checks type, mode, length and version, and keeps the fields during the transfer.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "cmd",
+      "label": [
+        "Command engine",
+        "(function)"
+      ],
+      "width": 200,
+      "row": 0,
+      "col": 1,
+      "row_name": "Command engine (function)",
+      "function": "State machine that runs one command or one request at a time (section 7).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "rsp",
+      "label": [
+        "Response builder",
+        "(function)"
+      ],
+      "width": 240,
+      "row": 0,
+      "col": 2,
+      "row_name": "Response builder (function)",
+      "function": "Keeps the first error and the moved length and writes the response word.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "srv",
+      "label": [
+        "Request server",
+        "(function)"
+      ],
+      "width": 200,
+      "row": 1,
+      "col": 0,
+      "row_name": "Request server (function)",
+      "function": "Compares a received address with 7'h02 and the device table and decides on acknowledge, payload and DISEC.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "seq",
+      "label": [
+        "Transfer sequencer",
+        "(function)"
+      ],
+      "width": 260,
+      "row": 1,
+      "col": 1,
+      "row_name": "Transfer sequencer (function)",
+      "function": "State machine that splits a transfer into bus operations (section 7).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "dat",
+      "label": [
+        "Byte data path",
+        "(function)"
+      ],
+      "width": 200,
+      "row": 1,
+      "col": 2,
+      "row_name": "Byte data path (function)",
+      "function": "Shifts bytes, makes and checks parity, packs bytes into words and runs the stall timer.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "DEC",
+      "src": "dec",
+      "src_side": "R",
+      "dst": "cmd",
+      "dst_side": "L"
+    },
+    {
+      "id": "RSP",
+      "src": "cmd",
+      "src_side": "R",
+      "dst": "rsp",
+      "dst_side": "L"
+    },
+    {
+      "id": "RUN",
+      "src": "cmd",
+      "src_side": "B",
+      "dst": "seq",
+      "dst_side": "T"
+    },
+    {
+      "id": "SRV",
+      "src": "srv",
+      "src_side": "R",
+      "dst": "seq",
+      "dst_side": "L"
+    },
+    {
+      "id": "BYT",
+      "src": "seq",
+      "src_side": "R",
+      "dst": "dat",
+      "dst_side": "L"
+    },
+    {
+      "id": "LEN",
+      "src": "dat",
+      "src_side": "T",
+      "dst": "rsp",
+      "dst_side": "B"
+    }
+  ],
+  "externals": [
+    {
+      "id": "CMDI",
+      "block": "dec",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CMDI",
+        "commands"
+      ]
+    },
+    {
+      "id": "BTI",
+      "block": "dec",
+      "side": "T",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "BTI",
+        "HDR-BT start"
+      ]
+    },
+    {
+      "id": "CFG",
+      "block": "cmd",
+      "side": "T",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CFG",
+        "Settings"
+      ]
+    },
+    {
+      "id": "RESPO",
+      "block": "rsp",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "RESPO",
+        "Responses"
+      ]
+    },
+    {
+      "id": "IBIO",
+      "block": "srv",
+      "side": "L",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "IBIO",
+        "IBI queue"
+      ]
+    },
+    {
+      "id": "ROLE",
+      "block": "srv",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "ROLE",
+        "Role change"
+      ]
+    },
+    {
+      "id": "BITRQ",
+      "block": "seq",
+      "side": "B",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "BITRQ",
+        "Bit requests"
+      ]
+    },
+    {
+      "id": "DATA",
+      "block": "dat",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "DATA",
+        "Data queues"
+      ]
+    },
+    {
+      "id": "CHDR",
+      "block": "dat",
+      "side": "B",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "CHDR",
+        "HDR stream"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "DEC",
+      "name": "Decoded command",
+      "category": "Internal",
+      "active": "Descriptor decoder starts",
+      "signals": "Descriptor decoder -> Command engine: w_cmd_legal, w_cmd_type; Command engine -> Descriptor decoder: w_load"
+    },
+    {
+      "id": "RSP",
+      "name": "Response request",
+      "category": "Internal",
+      "active": "Command engine starts",
+      "signals": "Command engine -> Response builder: w_resp_push, w_resp_clr"
+    },
+    {
+      "id": "RUN",
+      "name": "Transfer control",
+      "category": "Internal",
+      "active": "Command engine starts",
+      "signals": "Command engine -> Transfer sequencer: w_seq_start; Transfer sequencer -> Command engine: w_seq_done, w_hdr_lost"
+    },
+    {
+      "id": "SRV",
+      "name": "Request decision",
+      "category": "Internal",
+      "active": "Request server starts",
+      "signals": "Request server -> Transfer sequencer: w_srv_ack, w_srv_payload; Transfer sequencer -> Request server: w_addr_byte"
+    },
+    {
+      "id": "BYT",
+      "name": "Byte control",
+      "category": "Internal",
+      "active": "Transfer sequencer starts",
+      "signals": "Transfer sequencer -> Byte data path: w_shift, w_load_byte, w_stall_run; Byte data path -> Transfer sequencer: w_stall, w_stall_end"
+    },
+    {
+      "id": "LEN",
+      "name": "Transfer result",
+      "category": "Internal",
+      "active": "Byte data path starts",
+      "signals": "Byte data path -> Response builder: w_byte_count, w_data_err"
+    },
+    {
+      "id": "CMDI",
+      "name": "Commands and device entry",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_cmd_valid, i_cmd_data, i_dev_entry; out: o_cmd_ready, o_dev_idx, o_dev_addr"
+    },
+    {
+      "id": "BTI",
+      "name": "HDR-BT start",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_bt_start, i_bt_cmd; out: o_bt_result"
+    },
+    {
+      "id": "CFG",
+      "name": "Settings",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_cfg_cmd"
+    },
+    {
+      "id": "RESPO",
+      "name": "Responses",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_resp_valid, o_resp_data"
+    },
+    {
+      "id": "IBIO",
+      "name": "IBI queue",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_ibi_valid, o_ibi_data"
+    },
+    {
+      "id": "ROLE",
+      "name": "Role change",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_role_take_req, i_role_rec_req; out: o_role_give_req, o_role_active"
+    },
+    {
+      "id": "BITRQ",
+      "name": "Bit requests",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_bit_ready, i_bit_done, i_bit_rdata, i_bit_arb_lost, i_bus_state, i_role_state; out: o_bit_valid, o_bit_op, o_bit_data, o_bit_mode, o_bit_timing, o_role_op"
+    },
+    {
+      "id": "DATA",
+      "name": "Data queues",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_tx_valid, i_tx_data, i_rx_ready; out: o_tx_ready, o_rx_valid, o_rx_data"
+    },
+    {
+      "id": "CHDR",
+      "name": "HDR stream",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_hdr_tx_ready, i_hdr_rx_valid, i_hdr_rx_data, i_hdr_done, i_hdr_err; out: o_hdr_start, o_hdr_mode, o_hdr_cmd, o_hdr_len, o_hdr_tx_valid, o_hdr_tx_data, o_hdr_rx_ready"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

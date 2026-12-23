@@ -1,0 +1,250 @@
+{
+  "page_name": "FSM_CMD",
+  "out_name": "i3c_fsm_cmd.drawio",
+  "function": "Command engine",
+  "initial": "ENUM_ST_CMD_IDLE",
+  "reset": {
+    "signal": "i_rst_n_core",
+    "active_level": "low"
+  },
+  "states": [
+    {
+      "name": "ENUM_ST_CMD_IDLE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CMD_LOAD",
+      "conditional_exit": false,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CMD_WAIT",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CMD_RUN",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CMD_SERVE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CMD_RESP",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CMD_HALT",
+      "conditional_exit": true,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_CMD_IDLE",
+      "dst": "ENUM_ST_CMD_IDLE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CMD_WAIT",
+      "dst": "ENUM_ST_CMD_WAIT",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CMD_RUN",
+      "dst": "ENUM_ST_CMD_RUN",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CMD_SERVE",
+      "dst": "ENUM_ST_CMD_SERVE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CMD_RESP",
+      "dst": "ENUM_ST_CMD_RESP",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CMD_HALT",
+      "dst": "ENUM_ST_CMD_HALT",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CMD_IDLE",
+      "dst": "ENUM_ST_CMD_LOAD",
+      "label": "command ready",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CMD_IDLE",
+      "dst": "ENUM_ST_CMD_SERVE",
+      "label": "target request",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CMD_LOAD",
+      "dst": "ENUM_ST_CMD_WAIT",
+      "label": "legal command",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CMD_LOAD",
+      "dst": "ENUM_ST_CMD_RESP",
+      "label": "not supported",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CMD_WAIT",
+      "dst": "ENUM_ST_CMD_RUN",
+      "label": "data ready",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CMD_WAIT",
+      "dst": "ENUM_ST_CMD_RESP",
+      "label": "abort",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CMD_RUN",
+      "dst": "ENUM_ST_CMD_RESP",
+      "label": "transfer ended",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CMD_RUN",
+      "dst": "ENUM_ST_CMD_SERVE",
+      "label": "header lost",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CMD_SERVE",
+      "dst": "ENUM_ST_CMD_WAIT",
+      "label": "repeat command",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CMD_SERVE",
+      "dst": "ENUM_ST_CMD_IDLE",
+      "label": "request served",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CMD_RESP",
+      "dst": "ENUM_ST_CMD_IDLE",
+      "label": "no error",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CMD_RESP",
+      "dst": "ENUM_ST_CMD_HALT",
+      "label": "error",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CMD_HALT",
+      "dst": "ENUM_ST_CMD_IDLE",
+      "label": "resume",
+      "route_type": "straight"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "command ready",
+      "expression": "w_cmd_run && !w_cmd_empty && w_role_active && !w_tgt_req"
+    },
+    {
+      "label": "target request",
+      "expression": "w_tgt_req && w_role_active"
+    },
+    {
+      "label": "legal command",
+      "expression": "w_cmd_legal"
+    },
+    {
+      "label": "not supported",
+      "expression": "!w_cmd_legal"
+    },
+    {
+      "label": "data ready",
+      "expression": "w_start_level_ok && !w_abort"
+    },
+    {
+      "label": "abort",
+      "expression": "w_abort"
+    },
+    {
+      "label": "transfer ended",
+      "expression": "w_seq_done && !w_hdr_lost"
+    },
+    {
+      "label": "header lost",
+      "expression": "w_seq_done && w_hdr_lost"
+    },
+    {
+      "label": "repeat command",
+      "expression": "w_srv_done && reg_cmd_hold"
+    },
+    {
+      "label": "request served",
+      "expression": "w_srv_done && !reg_cmd_hold"
+    },
+    {
+      "label": "no error",
+      "expression": "!w_resp_full && reg_resp_err == 4'h0"
+    },
+    {
+      "label": "error",
+      "expression": "!w_resp_full && reg_resp_err != 4'h0"
+    },
+    {
+      "label": "resume",
+      "expression": "w_resume"
+    }
+  ],
+  "layout": {
+    "margin": 160,
+    "positions": {
+      "ENUM_ST_CMD_IDLE": [
+        300,
+        630
+      ],
+      "ENUM_ST_CMD_LOAD": [
+        760,
+        630
+      ],
+      "ENUM_ST_CMD_WAIT": [
+        1220,
+        630
+      ],
+      "ENUM_ST_CMD_RUN": [
+        1864,
+        300
+      ],
+      "ENUM_ST_CMD_SERVE": [
+        852,
+        300
+      ],
+      "ENUM_ST_CMD_RESP": [
+        1266,
+        993
+      ],
+      "ENUM_ST_CMD_HALT": [
+        300,
+        960
+      ]
+    }
+  }
+}

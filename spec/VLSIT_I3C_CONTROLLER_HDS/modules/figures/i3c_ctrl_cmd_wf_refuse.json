@@ -1,0 +1,81 @@
+{
+ "signal": [
+  [
+   "Clock",
+   {
+    "name": "i_clk_core",
+    "wave": "p.........."
+   }
+  ],
+  [
+   "Queue",
+   {
+    "name": "i_cmd_valid",
+    "wave": "01.......0."
+   },
+   {
+    "name": "o_cmd_ready",
+    "wave": "010.....10."
+   }
+  ],
+  [
+   "State",
+   {
+    "name": "command engine",
+    "wave": "=.===...==.",
+    "data": [
+     "IDLE",
+     "LOAD",
+     "RESP",
+     "HALT",
+     "IDLE",
+     "LOAD"
+    ]
+   },
+   {
+    "name": "sequencer",
+    "wave": "=..........",
+    "data": [
+     "IDLE"
+    ]
+   }
+  ],
+  [
+   "Response",
+   {
+    "name": "o_resp_valid",
+    "wave": "0...10....."
+   },
+   {
+    "name": "error code",
+    "wave": "x...=x.....",
+    "data": [
+     "0xA"
+    ]
+   }
+  ],
+  [
+   "Control",
+   {
+    "name": "resume",
+    "wave": "0......10.."
+   }
+  ],
+  [
+   "Bit engine",
+   {
+    "name": "o_bit_valid",
+    "wave": "0.........."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-02: command that is not supported, then resume"
+ },
+ "foot": {
+  "text": "One cell is one clock cycle. Nothing is sent on the bus."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

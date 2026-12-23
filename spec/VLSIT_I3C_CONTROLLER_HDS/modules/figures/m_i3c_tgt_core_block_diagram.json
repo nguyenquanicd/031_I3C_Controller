@@ -1,0 +1,441 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_tgt_core_block_diagram.drawio",
+  "table_suffix": "M_I3C_TGT_CORE",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 130,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_tgt_core",
+      "(m_i3c_tgt_core)"
+    ],
+    "block_label": [
+      "u_tgt_core",
+      "(m_i3c_tgt_core)"
+    ],
+    "block_row": [
+      "m_i3c_tgt_core",
+      "Core clock side of the target: byte crossing, message entries, events and requests.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_tgt_core frame",
+    "Core clock side of the target: byte crossing, message entries, events and requests.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "TGTRX",
+    "TGTTX",
+    "TREQ",
+    "ROLE",
+    "TEVT",
+    "RSTRQ",
+    "TRXB",
+    "TEV",
+    "TTXB",
+    "SYNC"
+  ],
+  "blocks": [
+    {
+      "key": "pck",
+      "label": [
+        "Word packer",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 2,
+      "row_name": "Word packer (function)",
+      "function": "Joins four bytes into a word and closes the word at the end of a message.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "frx",
+      "label": [
+        "u_afifo_rx",
+        "(m_vlsit_afifo)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 3,
+      "row_name": "u_afifo_rx (m_vlsit_afifo)",
+      "function": "Crossing of received bytes, CDC-003.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "req",
+      "label": [
+        "Request logic",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 0,
+      "row_name": "Request logic (function)",
+      "function": "State machine of target requests (section 7).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "msg",
+      "label": [
+        "Message builder",
+        "(function)"
+      ],
+      "width": 220,
+      "row": 1,
+      "col": 1,
+      "row_name": "Message builder (function)",
+      "function": "Turns bus events into message entries, interrupt events and reset requests.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "syn",
+      "label": [
+        "u_sync_evt",
+        "(m_vlsit_sync)"
+      ],
+      "width": 200,
+      "row": 1,
+      "col": 2,
+      "row_name": "u_sync_evt (m_vlsit_sync)",
+      "function": "One synchronizer for each event toggle, CDC-005.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "tmr",
+      "label": [
+        "Bus timers",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 2,
+      "col": 0,
+      "row_name": "Bus timers (function)",
+      "function": "Measures bus available and bus idle time from the synchronized lines.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "unp",
+      "label": [
+        "Word unpacker",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 2,
+      "col": 2,
+      "row_name": "Word unpacker (function)",
+      "function": "Splits words into bytes and adds the last mark.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "ftx",
+      "label": [
+        "u_afifo_tx",
+        "(m_vlsit_afifo)"
+      ],
+      "width": 220,
+      "row": 2,
+      "col": 3,
+      "row_name": "u_afifo_tx (m_vlsit_afifo)",
+      "function": "Crossing of bytes to send, CDC-004.",
+      "source": "Section 4.1"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "RXB",
+      "src": "frx",
+      "src_side": "L",
+      "dst": "pck",
+      "dst_side": "R"
+    },
+    {
+      "id": "MLEN",
+      "src": "pck",
+      "src_side": "L",
+      "dst": "msg",
+      "dst_side": "T"
+    },
+    {
+      "id": "EVT",
+      "src": "syn",
+      "src_side": "L",
+      "dst": "msg",
+      "dst_side": "R"
+    },
+    {
+      "id": "RQE",
+      "src": "msg",
+      "src_side": "L",
+      "dst": "req",
+      "dst_side": "R"
+    },
+    {
+      "id": "COND",
+      "src": "tmr",
+      "src_side": "T",
+      "dst": "req",
+      "dst_side": "B"
+    },
+    {
+      "id": "ARM",
+      "src": "msg",
+      "src_side": "B",
+      "dst": "unp",
+      "dst_side": "L"
+    },
+    {
+      "id": "TXB",
+      "src": "unp",
+      "src_side": "R",
+      "dst": "ftx",
+      "dst_side": "L"
+    }
+  ],
+  "externals": [
+    {
+      "id": "TGTRX",
+      "block": "pck",
+      "side": "T",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "TGTRX",
+        "Receive queue"
+      ]
+    },
+    {
+      "id": "TGTTX",
+      "block": "unp",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "TGTTX",
+        "Transmit queue"
+      ]
+    },
+    {
+      "id": "TREQ",
+      "block": "req",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "TREQ",
+        "request"
+      ]
+    },
+    {
+      "id": "ROLE",
+      "block": "req",
+      "side": "T",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "ROLE",
+        "Role change"
+      ]
+    },
+    {
+      "id": "TEVT",
+      "block": "msg",
+      "side": "T",
+      "dir": "out",
+      "pos": -140,
+      "text": [
+        "TEVT",
+        "Events"
+      ]
+    },
+    {
+      "id": "RSTRQ",
+      "block": "msg",
+      "side": "B",
+      "dir": "out",
+      "pos": 140,
+      "text": [
+        "RSTRQ",
+        "Reset requests"
+      ]
+    },
+    {
+      "id": "TRXB",
+      "block": "frx",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "TRXB",
+        "SCL side"
+      ]
+    },
+    {
+      "id": "TEV",
+      "block": "syn",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "TEV",
+        "Event toggles"
+      ]
+    },
+    {
+      "id": "TTXB",
+      "block": "ftx",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "TTXB",
+        "SCL side"
+      ]
+    },
+    {
+      "id": "SYNC",
+      "block": "tmr",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "SYNC",
+        "synced lines"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "RXB",
+      "name": "Received bytes",
+      "category": "Internal",
+      "active": "u_afifo_rx starts",
+      "signals": "u_afifo_rx -> Word packer: w_rd_valid, w_rd_data; Word packer -> u_afifo_rx: w_rd_en"
+    },
+    {
+      "id": "MLEN",
+      "name": "Message length",
+      "category": "Internal",
+      "active": "Word packer starts",
+      "signals": "Word packer -> Message builder: w_byte_cnt, w_msg_end, w_ovf"
+    },
+    {
+      "id": "EVT",
+      "name": "Bus events",
+      "category": "Internal",
+      "active": "u_sync_evt starts",
+      "signals": "u_sync_evt -> Message builder: w_evt_sync"
+    },
+    {
+      "id": "RQE",
+      "name": "Request events",
+      "category": "Internal",
+      "active": "Message builder starts",
+      "signals": "Message builder -> Request logic: w_req_ack, w_req_nack, w_req_lost, w_start_seen"
+    },
+    {
+      "id": "COND",
+      "name": "Bus condition",
+      "category": "Internal",
+      "active": "Bus timers starts",
+      "signals": "Bus timers -> Request logic: w_cond_ok"
+    },
+    {
+      "id": "ARM",
+      "name": "Read message",
+      "category": "Internal",
+      "active": "Message builder starts",
+      "signals": "Message builder -> Word unpacker: w_msg_arm, w_flush"
+    },
+    {
+      "id": "TXB",
+      "name": "Bytes to send",
+      "category": "Internal",
+      "active": "Word unpacker starts",
+      "signals": "Word unpacker -> u_afifo_tx: w_wr_en, w_wr_data; u_afifo_tx -> Word unpacker: w_wr_full"
+    },
+    {
+      "id": "TGTRX",
+      "name": "Receive queue",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_tgt_rx_ready; out: o_tgt_rx_valid, o_tgt_rx_data"
+    },
+    {
+      "id": "TGTTX",
+      "name": "Transmit queue",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_tgt_tx_valid, i_tgt_tx_data; out: o_tgt_tx_ready"
+    },
+    {
+      "id": "TREQ",
+      "name": "Request and settings",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_tgt_req, i_tgt_config"
+    },
+    {
+      "id": "ROLE",
+      "name": "Role change",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_role_give_req, i_role_active; out: o_role_take_req, o_role_rec_req"
+    },
+    {
+      "id": "TEVT",
+      "name": "Events",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_tgt_event"
+    },
+    {
+      "id": "RSTRQ",
+      "name": "Reset requests",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_ctrl_rst_per_req, o_ctrl_rst_chip_req"
+    },
+    {
+      "id": "TRXB",
+      "name": "Received bytes, SCL side",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_rx_push, i_rx_byte, i_clk_scl, i_rst_n_scl"
+    },
+    {
+      "id": "TEV",
+      "name": "Event toggles",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_event_toggle, i_tgt_state; out: o_start_toggle, o_tgt_en"
+    },
+    {
+      "id": "TTXB",
+      "name": "Bytes to send, SCL side",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_tx_pop; out: o_tx_byte, o_tx_empty"
+    },
+    {
+      "id": "SYNC",
+      "name": "Synchronized lines",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_scl_sync, i_sda_sync"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

@@ -1,0 +1,82 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "HDR word",
+    "wave": "==..====..===.===.=.=.",
+    "data": [
+     "PRE 01",
+     "command: read, address",
+     "parity",
+     "PRE 1",
+     "0: ACK",
+     "data word 0",
+     "parity",
+     "PRE 11",
+     "data word 1",
+     "parity",
+     "PRE 01",
+     "0xC, CRC-5",
+     "exit pattern",
+     "P"
+    ]
+   },
+   {
+    "name": "SDA driver",
+    "wave": "=.....=....==.....=...",
+    "data": [
+     "ctrl",
+     "target",
+     "shared",
+     "target",
+     "ctrl"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "HDR engine state",
+    "wave": "=....=.=........=.=.=.",
+    "data": [
+     "HEAD",
+     "TURN",
+     "DATA",
+     "CRC",
+     "EXIT",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "receive queue push",
+    "wave": "0..........10..10....."
+   },
+   {
+    "name": "CRC error",
+    "wave": "0.................1..."
+   },
+   {
+    "name": "response error",
+    "wave": "=...................=.",
+    "data": [
+     "none",
+     "0x1"
+    ]
+   },
+   {
+    "name": "o_int_hci",
+    "wave": "0....................1"
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-013: HDR-DDR read, the CRC check fails"
+ },
+ "foot": {
+  "text": "Each cell is one part of a 20-bit word. Data moves on both SCL edges."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

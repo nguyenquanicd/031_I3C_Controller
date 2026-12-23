@@ -1,0 +1,100 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "frame",
+    "wave": "=========...=.=====",
+    "data": [
+     "S",
+     "7E W",
+     "ACK",
+     "0x07",
+     "T",
+     "Sr",
+     "7E R",
+     "ACK",
+     "PID, BCR, DCR (64 bits)",
+     "address, PAR",
+     "ACK",
+     "Sr",
+     "7E R",
+     "NACK",
+     "P"
+    ]
+   },
+   {
+    "name": "SDA driver",
+    "wave": "=.==...=....=.==.==",
+    "data": [
+     "ctrl",
+     "target",
+     "ctrl",
+     "target",
+     "ctrl",
+     "target",
+     "ctrl",
+     "pull-up",
+     "ctrl"
+    ]
+   },
+   {
+    "name": "SDA mode",
+    "wave": "=..=...=.......=.=.",
+    "data": [
+     "OD",
+     "PP",
+     "OD",
+     "PP",
+     "OD"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "sequencer state",
+    "wave": "=========......====",
+    "data": [
+     "START",
+     "ADDR",
+     "ACK",
+     "DATA",
+     "NINTH",
+     "START",
+     "ADDR",
+     "ACK",
+     "DAA",
+     "START",
+     "ADDR",
+     "ACK",
+     "STOP"
+    ]
+   },
+   {
+    "name": "result table write",
+    "wave": "0.............10..."
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "i3c_t_addr.da_vld",
+    "wave": "0..............1..."
+   },
+   {
+    "name": "i3c_t_irq_raw.addr",
+    "wave": "0..............1..."
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-008: ENTDAA, one target takes an address, then no target is left"
+ },
+ "foot": {
+  "text": "Each cell is one byte or one bus event. The second header is refused, which ends the procedure."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

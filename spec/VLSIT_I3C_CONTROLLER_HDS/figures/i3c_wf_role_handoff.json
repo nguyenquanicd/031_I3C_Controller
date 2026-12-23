@@ -1,0 +1,85 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "=..=..=.|.=.=.=.",
+    "data": [
+     "STOP",
+     "overlap",
+     "lock time",
+     "bus free",
+     "START",
+     "header"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "01......|.....0."
+   },
+   {
+    "name": "SDA",
+    "wave": "0.1.....|...0..."
+   }
+  ],
+  [
+   "Old controller",
+   {
+    "name": "role state (old)",
+    "wave": "=..=..=.|.....=.",
+    "data": [
+     "ACTIVE",
+     "OVLP",
+     "WATCH",
+     "STBY"
+    ]
+   },
+   {
+    "name": "o_pad_scl_oe (old)",
+    "wave": "1.....0.|......."
+   },
+   {
+    "name": "o_pad_scl_hk_en (old)",
+    "wave": "1.......|.....0."
+   },
+   {
+    "name": "o_pad_sda_pu_en (old)",
+    "wave": "1.....0.|......."
+   }
+  ],
+  [
+   "New controller",
+   {
+    "name": "role state (new)",
+    "wave": "=...=...|.=.....",
+    "data": [
+     "STBY",
+     "LOCK",
+     "ACTIVE"
+    ]
+   },
+   {
+    "name": "o_pad_scl_oe (new)",
+    "wave": "0...1...|......."
+   },
+   {
+    "name": "o_pad_sda_pu_en (new)",
+    "wave": "0...1...|......."
+   },
+   {
+    "name": "o_pad_sda_oe (new)",
+    "wave": "0.......|...1..."
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-012: controller role handoff after GETACCCR"
+ },
+ "foot": {
+  "text": "SCL is driven high by at least one device until the new controller sends START (REQ-FUNC-005)."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

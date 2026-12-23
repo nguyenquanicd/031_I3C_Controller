@@ -1,0 +1,303 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_tgt_sdr_block_diagram.drawio",
+  "table_suffix": "M_I3C_TGT_SDR",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 130,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_tgt_sdr",
+      "(m_i3c_tgt_sdr)"
+    ],
+    "block_label": [
+      "u_tgt_sdr",
+      "(m_i3c_tgt_sdr)"
+    ],
+    "block_row": [
+      "m_i3c_tgt_sdr",
+      "Receives and sends SDR and I2C bytes with SCL as its clock, and detects bus events.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_tgt_sdr frame",
+    "Receives and sends SDR and I2C bytes with SCL as its clock, and detects bus events.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "PINS",
+    "TBYTE",
+    "TEVT",
+    "TPAD",
+    "THDR",
+    "TCCC",
+    "CFGT"
+  ],
+  "blocks": [
+    {
+      "key": "shf",
+      "label": [
+        "Shift register",
+        "(function)"
+      ],
+      "width": 200,
+      "row": 0,
+      "col": 1,
+      "row_name": "Shift register (function)",
+      "function": "Shifts received bits in on the rising edge and sent bits out on the falling edge. The next byte is loaded one bit early (DP-005).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "det",
+      "label": [
+        "Bus event detector",
+        "(function)"
+      ],
+      "width": 240,
+      "row": 1,
+      "col": 0,
+      "row_name": "Bus event detector (function)",
+      "function": "Finds START, STOP, HDR restart, HDR exit and target reset patterns from SDA edges, as in TOP section 7.2.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "fsm",
+      "label": [
+        "SDR engine",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 1,
+      "row_name": "SDR engine (function)",
+      "function": "State machine of the frame (section 7).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "sel",
+      "label": [
+        "Output select",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 2,
+      "row_name": "Output select (function)",
+      "function": "Selects SDA value and enable from the SDR engine, the command code engine or the HDR engine, one flop for each SCL edge.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "adr",
+      "label": [
+        "Address match",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 2,
+      "col": 1,
+      "row_name": "Address match (function)",
+      "function": "Compares the shifted address with all enabled addresses in the half period before the acknowledge (DP-006).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "EVT",
+      "src": "det",
+      "src_side": "R",
+      "dst": "fsm",
+      "dst_side": "L"
+    },
+    {
+      "id": "BITS",
+      "src": "shf",
+      "src_side": "B",
+      "dst": "fsm",
+      "dst_side": "T"
+    },
+    {
+      "id": "DRV",
+      "src": "fsm",
+      "src_side": "R",
+      "dst": "sel",
+      "dst_side": "L"
+    },
+    {
+      "id": "ADM",
+      "src": "adr",
+      "src_side": "T",
+      "dst": "fsm",
+      "dst_side": "B"
+    }
+  ],
+  "externals": [
+    {
+      "id": "PINS",
+      "block": "det",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "PINS",
+        "pins"
+      ]
+    },
+    {
+      "id": "TBYTE",
+      "block": "shf",
+      "side": "T",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "TBYTE",
+        "Bytes"
+      ]
+    },
+    {
+      "id": "TEVT",
+      "block": "det",
+      "side": "T",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "TEVT",
+        "Events"
+      ]
+    },
+    {
+      "id": "TPAD",
+      "block": "sel",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "TPAD",
+        "Pad request"
+      ]
+    },
+    {
+      "id": "THDR",
+      "block": "sel",
+      "side": "B",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "THDR",
+        "HDR engine"
+      ]
+    },
+    {
+      "id": "TCCC",
+      "block": "adr",
+      "side": "B",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "TCCC",
+        "CCC engine"
+      ]
+    },
+    {
+      "id": "CFGT",
+      "block": "adr",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CFGT",
+        "Settings"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "EVT",
+      "name": "Bus events",
+      "category": "Internal",
+      "active": "Bus event detector starts",
+      "signals": "Bus event detector -> SDR engine: w_start_seen, w_stop_seen, w_exit_seen"
+    },
+    {
+      "id": "BITS",
+      "name": "Bits and count",
+      "category": "Internal",
+      "active": "Shift register starts",
+      "signals": "Shift register -> SDR engine: w_bit_last, w_byte_last, w_par_err; SDR engine -> Shift register: w_load, w_dir"
+    },
+    {
+      "id": "DRV",
+      "name": "Drive control",
+      "category": "Internal",
+      "active": "SDR engine starts",
+      "signals": "SDR engine -> Output select: w_ack_en, w_read_en, w_src_sel"
+    },
+    {
+      "id": "ADM",
+      "name": "Match result",
+      "category": "Internal",
+      "active": "Address match starts",
+      "signals": "Address match -> SDR engine: w_addr_match, w_match_idx, w_hdr_7e; SDR engine -> Address match: w_cmp_en"
+    },
+    {
+      "id": "PINS",
+      "name": "Pin clocks and data",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_clk_scl, i_clk_sda, i_rst_n_scl, i_sda_pin"
+    },
+    {
+      "id": "TBYTE",
+      "name": "Bytes",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_tx_byte, i_tx_empty; out: o_rx_push, o_rx_byte, o_tx_pop"
+    },
+    {
+      "id": "TEVT",
+      "name": "Events",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_start_toggle, i_tgt_en; out: o_event_toggle, o_tgt_state"
+    },
+    {
+      "id": "TPAD",
+      "name": "Pad request",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_tgt_sda, o_tgt_sda_oe, o_tgt_flt_dis, o_start_set, o_start_clr"
+    },
+    {
+      "id": "THDR",
+      "name": "HDR engine",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_hdr_tx_pop, i_hdr_sda_pair, i_hdr_oe, i_hdr_rx_push, i_hdr_rx_byte, i_hdr_crc_err; out: o_hdr_active, o_hdr_mode_sel, o_hdr_tx_byte, o_hdr_sda_in, o_hdr_restart"
+    },
+    {
+      "id": "TCCC",
+      "name": "Command code engine",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_ccc_tx_byte, i_ccc_ack, i_dyn_addr, i_grp_addr, i_ccc_state; out: o_ccc_valid, o_ccc_byte, o_ccc_start, o_ccc_hdr"
+    },
+    {
+      "id": "CFGT",
+      "name": "Settings",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_cfg_tgt"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

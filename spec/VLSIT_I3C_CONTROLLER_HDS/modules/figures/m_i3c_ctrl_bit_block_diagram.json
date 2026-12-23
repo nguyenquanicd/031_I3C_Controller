@@ -1,0 +1,312 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_ctrl_bit_block_diagram.drawio",
+  "table_suffix": "M_I3C_CTRL_BIT",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 130,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_ctrl_bit",
+      "(m_i3c_ctrl_bit)"
+    ],
+    "block_label": [
+      "u_ctrl_bit",
+      "(m_i3c_ctrl_bit)"
+    ],
+    "block_row": [
+      "m_i3c_ctrl_bit",
+      "Makes the SCL waveform, forms START, STOP, bits and patterns, and owns the controller role.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_ctrl_bit frame",
+    "Makes the SCL waveform, forms START, STOP, bits and patterns, and owns the controller role.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "SYNC",
+    "BITRQ",
+    "HBIT",
+    "CPAD",
+    "CFGB",
+    "ROLEC"
+  ],
+  "blocks": [
+    {
+      "key": "smp",
+      "label": [
+        "Line sampler",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 1,
+      "row_name": "Line sampler (function)",
+      "function": "Finds edges, START and STOP on the synchronized lines, samples SDA and compares it with the sent value.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "tmr",
+      "label": [
+        "Phase timer",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 1,
+      "col": 0,
+      "row_name": "Phase timer (function)",
+      "function": "Loads the time of the next phase from the selected register and counts down. The zero flag is registered (DP-002).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "bit",
+      "label": [
+        "Bit state machine",
+        "(function)"
+      ],
+      "width": 240,
+      "row": 1,
+      "col": 1,
+      "row_name": "Bit state machine (function)",
+      "function": "State machine of one bit, START, STOP and pattern (section 7).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "out",
+      "label": [
+        "Output former",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 2,
+      "row_name": "Output former (function)",
+      "function": "Makes value, enable, pull-up and keeper requests of both lines in the order of PAD-01 and PAD-05.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "lng",
+      "label": [
+        "Long timers",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 2,
+      "col": 0,
+      "row_name": "Long timers (function)",
+      "function": "Makes the 1 us tick and counts bus free, stretch, overlap, lock and test times (DP-001).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "rol",
+      "label": [
+        "Controller role",
+        "(function)"
+      ],
+      "width": 200,
+      "row": 2,
+      "col": 1,
+      "row_name": "Controller role (function)",
+      "function": "State machine of the role (section 7).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "TMR",
+      "src": "tmr",
+      "src_side": "R",
+      "dst": "bit",
+      "dst_side": "L"
+    },
+    {
+      "id": "LINE",
+      "src": "smp",
+      "src_side": "B",
+      "dst": "bit",
+      "dst_side": "T"
+    },
+    {
+      "id": "PHS",
+      "src": "bit",
+      "src_side": "R",
+      "dst": "out",
+      "dst_side": "L"
+    },
+    {
+      "id": "ROL",
+      "src": "bit",
+      "src_side": "B",
+      "dst": "rol",
+      "dst_side": "T"
+    },
+    {
+      "id": "LTM",
+      "src": "lng",
+      "src_side": "R",
+      "dst": "rol",
+      "dst_side": "L"
+    }
+  ],
+  "externals": [
+    {
+      "id": "SYNC",
+      "block": "smp",
+      "side": "T",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "SYNC",
+        "synced lines"
+      ]
+    },
+    {
+      "id": "BITRQ",
+      "block": "bit",
+      "side": "T",
+      "dir": "in",
+      "pos": -140,
+      "text": [
+        "BITRQ",
+        "Bit requests"
+      ]
+    },
+    {
+      "id": "HBIT",
+      "block": "bit",
+      "side": "T",
+      "dir": "in",
+      "pos": 140,
+      "text": [
+        "HBIT",
+        "HDR bit pairs"
+      ]
+    },
+    {
+      "id": "CPAD",
+      "block": "out",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "CPAD",
+        "Pad request"
+      ]
+    },
+    {
+      "id": "CFGB",
+      "block": "tmr",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CFGB",
+        "Timing settings"
+      ]
+    },
+    {
+      "id": "ROLEC",
+      "block": "rol",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "ROLEC",
+        "Role control"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "TMR",
+      "name": "Phase time",
+      "category": "Internal",
+      "active": "Phase timer starts",
+      "signals": "Phase timer -> Bit state machine: reg_tmr_zero; Bit state machine -> Phase timer: w_tmr_load, w_tmr_sel"
+    },
+    {
+      "id": "LINE",
+      "name": "Line events",
+      "category": "Internal",
+      "active": "Line sampler starts",
+      "signals": "Line sampler -> Bit state machine: w_scl_high, w_sda_smp, w_arb_lost; Bit state machine -> Line sampler: w_smp_en, w_sda_sent"
+    },
+    {
+      "id": "PHS",
+      "name": "Phase control",
+      "category": "Internal",
+      "active": "Bit state machine starts",
+      "signals": "Bit state machine -> Output former: w_scl_set, w_sda_set, w_mode_od"
+    },
+    {
+      "id": "ROL",
+      "name": "Role and bus events",
+      "category": "Internal",
+      "active": "Bit state machine starts",
+      "signals": "Bit state machine -> Controller role: w_stop_sent, w_start_seen, w_scl_low; Controller role -> Bit state machine: w_role_run"
+    },
+    {
+      "id": "LTM",
+      "name": "Long times",
+      "category": "Internal",
+      "active": "Long timers starts",
+      "signals": "Long timers -> Controller role: reg_long_zero; Controller role -> Long timers: w_long_load, w_long_sel"
+    },
+    {
+      "id": "SYNC",
+      "name": "Synchronized lines",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_scl_sync, i_sda_sync"
+    },
+    {
+      "id": "BITRQ",
+      "name": "Bit requests",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_bit_valid, i_bit_op, i_bit_data, i_bit_mode, i_bit_timing; out: o_bit_ready, o_bit_done, o_bit_rdata, o_bit_arb_lost, o_bus_state"
+    },
+    {
+      "id": "HBIT",
+      "name": "HDR bit pairs",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_pair_valid, i_pair_data, i_pair_oe; out: o_pair_ready, o_pair_rdata"
+    },
+    {
+      "id": "CPAD",
+      "name": "Pad request",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_ctrl_scl, o_ctrl_scl_oe, o_ctrl_sda, o_ctrl_sda_oe, o_ctrl_pu_en, o_ctrl_hk_en, o_drv_sel"
+    },
+    {
+      "id": "CFGB",
+      "name": "Timing settings",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_cfg_bit"
+    },
+    {
+      "id": "ROLEC",
+      "name": "Role control",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_role_op; out: o_role_state, o_role_sel"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

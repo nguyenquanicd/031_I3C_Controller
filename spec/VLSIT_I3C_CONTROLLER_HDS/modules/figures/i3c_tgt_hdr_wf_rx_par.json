@@ -1,0 +1,67 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "i_clk_scl",
+    "wave": "101010|..1010"
+   },
+   {
+    "name": "bit on SDA",
+    "wave": "=====.|=..=..",
+    "data": [
+     "D1",
+     "D0",
+     "P1",
+     "P0",
+     "ignored",
+     "pattern",
+     "header"
+    ]
+   }
+  ],
+  [
+   "State",
+   {
+    "name": "HDR engine",
+    "wave": "=....=|...=..",
+    "data": [
+     "WRITE",
+     "SKIP",
+     "HEAD"
+    ]
+   }
+  ],
+  [
+   "Output",
+   {
+    "name": "o_hdr_rx_push",
+    "wave": "0.....|......"
+   },
+   {
+    "name": "o_hdr_rx_byte",
+    "wave": "x.....|......"
+   },
+   {
+    "name": "o_hdr_crc_err",
+    "wave": "0....1|...0.."
+   }
+  ],
+  [
+   "Input",
+   {
+    "name": "i_hdr_restart",
+    "wave": "0.....|..1.0."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-02: data word with wrong parity, then a restart"
+ },
+ "foot": {
+  "text": "One cell is half an SCL period. Nothing is pushed. The error level falls at the next header."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

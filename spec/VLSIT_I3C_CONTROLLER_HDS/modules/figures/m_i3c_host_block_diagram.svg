@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="815" viewBox="340 280 1490 815" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="340" y="280" width="1490" height="815" fill="#FFFFFF"/>
+<rect x="560" y="410" width="1040" height="580" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="610" y="510" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">Device tables</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="1330" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1440" y="536" text-anchor="middle">Interrupt logic</text>
+<text x="1440" y="558" text-anchor="middle">(function)</text>
+<rect x="610" y="700" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="726" text-anchor="middle">Port decoder</text>
+<text x="700" y="748" text-anchor="middle">(function)</text>
+<rect x="970" y="700" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1060" y="726" text-anchor="middle">u_fifo</text>
+<text x="1060" y="748" text-anchor="middle">(m_i3c_fifo)</text>
+<rect x="1320" y="700" width="240" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1440" y="726" text-anchor="middle">Threshold and DMA</text>
+<text x="1440" y="748" text-anchor="middle">(function)</text>
+<rect x="600" y="890" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="916" text-anchor="middle">HDR-BT command</text>
+<text x="700" y="938" text-anchor="middle">(function)</text>
+<text x="455" y="726" text-anchor="middle">REG</text>
+<text x="455" y="748" text-anchor="middle">registers</text>
+<text x="945" y="1036" text-anchor="middle">CMDQ</text>
+<text x="945" y="1058" text-anchor="middle">ctrl queues</text>
+<text x="1195" y="1036" text-anchor="middle">TGTQ</text>
+<text x="1195" y="1058" text-anchor="middle">target queues</text>
+<text x="1710" y="536" text-anchor="middle">INT</text>
+<text x="1710" y="558" text-anchor="middle">Interrupts</text>
+<text x="1440" y="331" text-anchor="middle">EVT</text>
+<text x="1440" y="353" text-anchor="middle">Target events</text>
+<text x="440" y="536" text-anchor="middle">DEV</text>
+<text x="440" y="558" text-anchor="middle">Device entry</text>
+<text x="1725" y="726" text-anchor="middle">DMA</text>
+<text x="1725" y="748" text-anchor="middle">DMA handshake</text>
+<text x="1578" y="451" text-anchor="end">u_host</text>
+<text x="1578" y="473" text-anchor="end">(m_i3c_host)</text>
+<text x="830" y="716" text-anchor="middle">PORT</text>
+<text x="1195" y="716" text-anchor="middle">LEVEL</text>
+<text x="1483" y="602" text-anchor="middle">THREV</text>
+<text x="743" y="602" text-anchor="middle">TABWR</text>
+<text x="743" y="792" text-anchor="middle">BTREG</text>
+<text x="470" y="916" text-anchor="middle">BT</text>
+<text x="470" y="938" text-anchor="middle">HDR-BT</text>
+<path d="M 600 920 L 510 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="510,920 522,914 522,926" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 510 730 L 610 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="610,730 598,736 598,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1020 760 L 1020 1040" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1020,1040 1014,1028 1026,1028" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1110 760 L 1110 1040" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1110,1040 1104,1028 1116,1028" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1550 540 L 1650 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1650,540 1638,546 1638,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1440 360 L 1440 510" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1440,510 1434,498 1446,498" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 510 540 L 610 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="610,540 598,546 598,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1560 730 L 1650 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1650,730 1638,736 1638,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 790 730 L 970 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="970,730 958,736 958,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1150 730 L 1320 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1320,730 1308,736 1308,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1440 700 L 1440 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1440,570 1446,582 1434,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 700 L 700 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,570 706,582 694,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 760 L 700 890" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,890 694,878 706,878" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1580" height="710" viewBox="340 280 1580 710" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="340" y="280" width="1580" height="710" fill="#FFFFFF"/>
+<rect x="530" y="410" width="1180" height="450" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="570" y="510" width="260" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">Descriptor decoder</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="1030" y="510" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1130" y="536" text-anchor="middle">Command engine</text>
+<text x="1130" y="558" text-anchor="middle">(function)</text>
+<rect x="1430" y="510" width="240" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1550" y="536" text-anchor="middle">Response builder</text>
+<text x="1550" y="558" text-anchor="middle">(function)</text>
+<rect x="600" y="760" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="786" text-anchor="middle">Request server</text>
+<text x="700" y="808" text-anchor="middle">(function)</text>
+<rect x="1000" y="760" width="260" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1130" y="786" text-anchor="middle">Transfer sequencer</text>
+<text x="1130" y="808" text-anchor="middle">(function)</text>
+<rect x="1450" y="760" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1550" y="786" text-anchor="middle">Byte data path</text>
+<text x="1550" y="808" text-anchor="middle">(function)</text>
+<text x="1550" y="931" text-anchor="middle">CHDR</text>
+<text x="1550" y="953" text-anchor="middle">HDR stream</text>
+<text x="1825" y="786" text-anchor="middle">DATA</text>
+<text x="1825" y="808" text-anchor="middle">Data queues</text>
+<text x="430" y="536" text-anchor="middle">CMDI</text>
+<text x="430" y="558" text-anchor="middle">commands</text>
+<text x="700" y="331" text-anchor="middle">BTI</text>
+<text x="700" y="353" text-anchor="middle">HDR-BT start</text>
+<text x="1815" y="536" text-anchor="middle">RESPO</text>
+<text x="1815" y="558" text-anchor="middle">Responses</text>
+<text x="1130" y="931" text-anchor="middle">BITRQ</text>
+<text x="1130" y="953" text-anchor="middle">Bit requests</text>
+<text x="700" y="931" text-anchor="middle">ROLE</text>
+<text x="700" y="953" text-anchor="middle">Role change</text>
+<text x="425" y="786" text-anchor="middle">IBIO</text>
+<text x="425" y="808" text-anchor="middle">IBI queue</text>
+<text x="1688" y="451" text-anchor="end">u_ctrl_cmd</text>
+<text x="1688" y="473" text-anchor="end">(m_i3c_ctrl_cmd)</text>
+<text x="855" y="526" text-anchor="middle">DEC</text>
+<text x="1255" y="526" text-anchor="middle">RSP</text>
+<text x="1163" y="602" text-anchor="middle">RUN</text>
+<text x="825" y="776" text-anchor="middle">SRV</text>
+<text x="1285" y="776" text-anchor="middle">BYT</text>
+<text x="1583" y="602" text-anchor="middle">LEN</text>
+<text x="1130" y="331" text-anchor="middle">CFG</text>
+<text x="1130" y="353" text-anchor="middle">Settings</text>
+<path d="M 1130 360 L 1130 510" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1130,510 1124,498 1136,498" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1550 820 L 1550 910" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1550,910 1544,898 1556,898" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1650 790 L 1760 790" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1760,790 1748,796 1748,784" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 480 540 L 570 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="570,540 558,546 558,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 360 L 700 510" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,510 694,498 706,498" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1670 540 L 1760 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1760,540 1748,546 1748,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1130 820 L 1130 910" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1130,910 1124,898 1136,898" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 910 L 700 820" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,820 706,832 694,832" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 600 790 L 480 790" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="480,790 492,784 492,796" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 830 540 L 1030 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1030,540 1018,546 1018,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1230 540 L 1430 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1430,540 1418,546 1418,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1130 570 L 1130 760" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1130,760 1124,748 1136,748" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 800 790 L 1000 790" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1000,790 988,796 988,784" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1260 790 L 1450 790" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1450,790 1438,796 1438,784" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1550 760 L 1550 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1550,570 1556,582 1544,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

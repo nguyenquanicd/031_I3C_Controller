@@ -1,0 +1,211 @@
+{
+  "page_name": "FSM_TSDR",
+  "out_name": "i3c_fsm_tsdr.drawio",
+  "function": "Target SDR engine",
+  "initial": "ENUM_ST_TSDR_WAIT",
+  "reset": {
+    "signal": "i_rst_n_core",
+    "active_level": "low"
+  },
+  "states": [
+    {
+      "name": "ENUM_ST_TSDR_WAIT",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TSDR_ADDR",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TSDR_ACK",
+      "conditional_exit": false,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TSDR_WRITE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TSDR_READ",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TSDR_HDR",
+      "conditional_exit": true,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_TSDR_WAIT",
+      "dst": "ENUM_ST_TSDR_WAIT",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TSDR_ADDR",
+      "dst": "ENUM_ST_TSDR_ADDR",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TSDR_WRITE",
+      "dst": "ENUM_ST_TSDR_WRITE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TSDR_READ",
+      "dst": "ENUM_ST_TSDR_READ",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TSDR_HDR",
+      "dst": "ENUM_ST_TSDR_HDR",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TSDR_WAIT",
+      "dst": "ENUM_ST_TSDR_ADDR",
+      "label": "START",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TSDR_ADDR",
+      "dst": "ENUM_ST_TSDR_ACK",
+      "label": "address match",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TSDR_ADDR",
+      "dst": "ENUM_ST_TSDR_WAIT",
+      "label": "no match",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TSDR_ACK",
+      "dst": "ENUM_ST_TSDR_WRITE",
+      "label": "write",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TSDR_ACK",
+      "dst": "ENUM_ST_TSDR_READ",
+      "label": "read",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TSDR_WRITE",
+      "dst": "ENUM_ST_TSDR_HDR",
+      "label": "HDR entered",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TSDR_WRITE",
+      "dst": "ENUM_ST_TSDR_WAIT",
+      "label": "parity error",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TSDR_READ",
+      "dst": "ENUM_ST_TSDR_WAIT",
+      "label": "read ended",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TSDR_HDR",
+      "dst": "ENUM_ST_TSDR_WAIT",
+      "label": "exit pattern",
+      "route_type": "straight"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "START",
+      "expression": "w_start_seen"
+    },
+    {
+      "label": "address match",
+      "expression": "w_bit_last && w_addr_match && w_can_answer"
+    },
+    {
+      "label": "no match",
+      "expression": "w_bit_last && !(w_addr_match && w_can_answer)"
+    },
+    {
+      "label": "write",
+      "expression": "!reg_rnw"
+    },
+    {
+      "label": "read",
+      "expression": "reg_rnw"
+    },
+    {
+      "label": "HDR entered",
+      "expression": "w_byte_last && w_is_enthdr"
+    },
+    {
+      "label": "parity error",
+      "expression": "w_byte_last && w_par_err"
+    },
+    {
+      "label": "read ended",
+      "expression": "w_byte_last && (w_last_byte || w_ctrl_abort)"
+    },
+    {
+      "label": "exit pattern",
+      "expression": "w_exit_seen"
+    }
+  ],
+  "layout": {
+    "margin": 160,
+    "positions": {
+      "ENUM_ST_TSDR_WAIT": [
+        300,
+        696
+      ],
+      "ENUM_ST_TSDR_ADDR": [
+        622,
+        300
+      ],
+      "ENUM_ST_TSDR_ACK": [
+        1220,
+        300
+      ],
+      "ENUM_ST_TSDR_READ": [
+        944,
+        696
+      ],
+      "ENUM_ST_TSDR_WRITE": [
+        1358,
+        1026
+      ],
+      "ENUM_ST_TSDR_HDR": [
+        622,
+        1158
+      ]
+    }
+  },
+  "global_overrides": [
+    {
+      "id": "G1",
+      "source": "ANY STATE",
+      "destination": "ENUM_ST_TSDR_ADDR",
+      "expression": "w_start_seen && reg_fsm_tsdr_current_state != ENUM_ST_TSDR_HDR",
+      "note": "A START has priority over every other exit."
+    },
+    {
+      "id": "G2",
+      "source": "ANY STATE",
+      "destination": "ENUM_ST_TSDR_WAIT",
+      "expression": "w_stop_seen && reg_fsm_tsdr_current_state != ENUM_ST_TSDR_HDR",
+      "note": "STOP and START are both seen on the next SCL falling edge; START wins."
+    }
+  ]
+}

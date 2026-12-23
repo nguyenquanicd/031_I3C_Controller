@@ -1,0 +1,71 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "=.=.......=.=.",
+    "data": [
+     "D0",
+     "T = 1, SCL stalled",
+     "D7",
+     "D6"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "010......10101"
+   },
+   {
+    "name": "SDA",
+    "wave": "1.........0.1."
+   },
+   {
+    "name": "SDA driver",
+    "wave": "=........==...",
+    "data": [
+     "target",
+     "keeper",
+     "target"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "receive queue full",
+    "wave": "1......0.1...."
+   },
+   {
+    "name": "sequencer state",
+    "wave": "=.=.......=...",
+    "data": [
+     "DATA",
+     "NINTH",
+     "DATA"
+    ]
+   },
+   {
+    "name": "stall timer runs",
+    "wave": "0.1....0......"
+   },
+   {
+    "name": "receive queue pop",
+    "wave": "0.....10......"
+   },
+   {
+    "name": "receive queue push",
+    "wave": "0.......10...."
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-019: the receive queue is full during a read"
+ },
+ "foot": {
+  "text": "Cells show order, not time. SCL is held low in the T bit until software reads one word. No data is lost."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

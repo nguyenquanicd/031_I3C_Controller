@@ -1,0 +1,55 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "i_clk_scl",
+    "wave": "0101010101"
+   },
+   {
+    "name": "bit on SDA",
+    "wave": "=.=.=.=.=.",
+    "data": [
+     "D1",
+     "D0",
+     "T",
+     "D7",
+     "D6"
+    ]
+   }
+  ],
+  [
+   "State",
+   {
+    "name": "SDR engine",
+    "wave": "=.........",
+    "data": [
+     "WRITE"
+    ]
+   }
+  ],
+  [
+   "Output",
+   {
+    "name": "o_rx_push",
+    "wave": "0....1.0.."
+   },
+   {
+    "name": "o_rx_byte",
+    "wave": "x....=.x..",
+    "data": [
+     "0x5A"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-01: end of a written byte"
+ },
+ "foot": {
+  "text": "One cell is half an SCL period. The byte is pushed on the rising edge of the ninth bit."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

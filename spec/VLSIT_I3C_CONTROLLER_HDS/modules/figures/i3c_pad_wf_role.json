@@ -1,0 +1,49 @@
+{
+ "signal": [
+  [
+   "Clock",
+   {
+    "name": "i_clk_core",
+    "wave": "p........"
+   }
+  ],
+  [
+   "Request",
+   {
+    "name": "i_role_sel",
+    "wave": "10......."
+   },
+   {
+    "name": "i_ctrl_scl_oe",
+    "wave": "1...0...."
+   }
+  ],
+  [
+   "Pad",
+   {
+    "name": "o_pad_scl_oe",
+    "wave": "1....0..."
+   },
+   {
+    "name": "o_pad_scl_hk_en",
+    "wave": "1........"
+   }
+  ],
+  [
+   "Role",
+   {
+    "name": "reg_role_sel",
+    "wave": "1.....0.."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-03: the role multiplexer waits for released lines"
+ },
+ "foot": {
+  "text": "One cell is one clock cycle."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

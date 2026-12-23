@@ -1,0 +1,70 @@
+{
+ "signal": [
+  [
+   "Clock",
+   {
+    "name": "i_clk_core",
+    "wave": "p......|.."
+   }
+  ],
+  [
+   "SCL side",
+   {
+    "name": "i_rx_push",
+    "wave": "01.....|0."
+   },
+   {
+    "name": "i_rx_byte",
+    "wave": "x=.....|x.",
+    "data": [
+     "B3"
+    ]
+   }
+  ],
+  [
+   "Crossing",
+   {
+    "name": "w_rd_valid",
+    "wave": "0..10..|.."
+   }
+  ],
+  [
+   "Packer",
+   {
+    "name": "byte index",
+    "wave": "=...=..|..",
+    "data": [
+     "3",
+     "0"
+    ]
+   }
+  ],
+  [
+   "Queue",
+   {
+    "name": "o_tgt_rx_valid",
+    "wave": "0....10|.."
+   },
+   {
+    "name": "o_tgt_rx_data",
+    "wave": "x....=x|..",
+    "data": [
+     "word"
+    ]
+   },
+   {
+    "name": "i_tgt_rx_ready",
+    "wave": "1......|.."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-01: fourth byte crosses and completes a word"
+ },
+ "foot": {
+  "text": "One cell is one clock cycle. One SCL cycle is about 48 core cycles at 12.5 MHz."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

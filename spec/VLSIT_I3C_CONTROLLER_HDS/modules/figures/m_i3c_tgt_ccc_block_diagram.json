@@ -1,0 +1,265 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_tgt_ccc_block_diagram.drawio",
+  "table_suffix": "M_I3C_TGT_CCC",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 130,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_tgt_ccc",
+      "(m_i3c_tgt_ccc)"
+    ],
+    "block_label": [
+      "u_tgt_ccc",
+      "(m_i3c_tgt_ccc)"
+    ],
+    "block_row": [
+      "m_i3c_tgt_ccc",
+      "Decodes common command codes, answers direct reads and holds the dynamic and group addresses.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_tgt_ccc frame",
+    "Decodes common command codes, answers direct reads and holds the dynamic and group addresses.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "CIN",
+    "COUT",
+    "ADDR",
+    "CFGC",
+    "CLKS"
+  ],
+  "blocks": [
+    {
+      "key": "daa",
+      "label": [
+        "Assignment shifter",
+        "(function)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 1,
+      "row_name": "Assignment shifter (function)",
+      "function": "Sends the 64 identification bits with arbitration, then receives address and parity.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "dec",
+      "label": [
+        "Code decoder",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 0,
+      "row_name": "Code decoder (function)",
+      "function": "Keeps the command code and the defining byte and checks them against the version.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "fsm",
+      "label": [
+        "CCC engine",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 1,
+      "row_name": "CCC engine (function)",
+      "function": "State machine of the command (section 7).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "rep",
+      "label": [
+        "Reply select",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 2,
+      "row_name": "Reply select (function)",
+      "function": "Selects the reply byte from identity, limits, status and capabilities, one byte early.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "reg",
+      "label": [
+        "Address and state",
+        "(function)"
+      ],
+      "width": 220,
+      "row": 2,
+      "col": 1,
+      "row_name": "Address and state (function)",
+      "function": "Holds addresses, length limits, enables, activity state and the reset action.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "DAAC",
+      "src": "daa",
+      "src_side": "B",
+      "dst": "fsm",
+      "dst_side": "T"
+    },
+    {
+      "id": "CODE",
+      "src": "dec",
+      "src_side": "R",
+      "dst": "fsm",
+      "dst_side": "L"
+    },
+    {
+      "id": "REPC",
+      "src": "fsm",
+      "src_side": "R",
+      "dst": "rep",
+      "dst_side": "L"
+    },
+    {
+      "id": "UPD",
+      "src": "fsm",
+      "src_side": "B",
+      "dst": "reg",
+      "dst_side": "T"
+    }
+  ],
+  "externals": [
+    {
+      "id": "CIN",
+      "block": "dec",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CIN",
+        "Received bytes"
+      ]
+    },
+    {
+      "id": "COUT",
+      "block": "rep",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "COUT",
+        "reply, ACK"
+      ]
+    },
+    {
+      "id": "ADDR",
+      "block": "reg",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "ADDR",
+        "addresses"
+      ]
+    },
+    {
+      "id": "CFGC",
+      "block": "daa",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CFGC",
+        "Identity"
+      ]
+    },
+    {
+      "id": "CLKS",
+      "block": "dec",
+      "side": "T",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CLKS",
+        "Clock and reset"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "DAAC",
+      "name": "Assignment control",
+      "category": "Internal",
+      "active": "Assignment shifter starts",
+      "signals": "Assignment shifter -> CCC engine: w_daa_lost, w_da_par_ok; CCC engine -> Assignment shifter: w_daa_run"
+    },
+    {
+      "id": "CODE",
+      "name": "Decoded code",
+      "category": "Internal",
+      "active": "Code decoder starts",
+      "signals": "Code decoder -> CCC engine: w_is_direct, w_is_bcast, w_need_defb, w_has_param"
+    },
+    {
+      "id": "REPC",
+      "name": "Reply control",
+      "category": "Internal",
+      "active": "CCC engine starts",
+      "signals": "CCC engine -> Reply select: w_reply_sel, w_reply_idx"
+    },
+    {
+      "id": "UPD",
+      "name": "Register update",
+      "category": "Internal",
+      "active": "CCC engine starts",
+      "signals": "CCC engine -> Address and state: w_upd_en, w_upd_sel"
+    },
+    {
+      "id": "CIN",
+      "name": "Received bytes",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_ccc_valid, i_ccc_byte, i_ccc_start, i_ccc_hdr"
+    },
+    {
+      "id": "COUT",
+      "name": "Reply and acknowledge",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_ccc_tx_byte, o_ccc_ack"
+    },
+    {
+      "id": "ADDR",
+      "name": "Addresses and state",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_dyn_addr, o_grp_addr, o_ccc_state"
+    },
+    {
+      "id": "CFGC",
+      "name": "Identity",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_cfg_ccc"
+    },
+    {
+      "id": "CLKS",
+      "name": "Clock and reset",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_clk_scl, i_rst_n_scl"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

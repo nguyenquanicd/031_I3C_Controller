@@ -1,0 +1,349 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_host_block_diagram.drawio",
+  "table_suffix": "M_I3C_HOST",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 130,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_host",
+      "(m_i3c_host)"
+    ],
+    "block_label": [
+      "u_host",
+      "(m_i3c_host)"
+    ],
+    "block_row": [
+      "m_i3c_host",
+      "Turns register accesses into queue operations, holds the queues and device tables, and drives interrupts and DMA requests.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_host frame",
+    "Turns register accesses into queue operations, holds the queues and device tables, and drives interrupts and DMA requests.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "REG",
+    "CMDQ",
+    "TGTQ",
+    "DEV",
+    "BT",
+    "DMA",
+    "INT",
+    "EVT"
+  ],
+  "blocks": [
+    {
+      "key": "tab",
+      "label": [
+        "Device tables",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 0,
+      "col": 0,
+      "row_name": "Device tables (function)",
+      "function": "Searches the device address table and stores the result of address assignment. The compare and the priority encode are two stages (DP-003).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "irq",
+      "label": [
+        "Interrupt logic",
+        "(function)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 2,
+      "row_name": "Interrupt logic (function)",
+      "function": "Holds events, combines them with the enables and registers the two outputs. A new event wins over a clear in the same cycle.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "dec",
+      "label": [
+        "Port decoder",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 0,
+      "row_name": "Port decoder (function)",
+      "function": "Decodes the address of a register event into push, pop and start pulses. A push into a full queue is blocked here.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "fifo",
+      "label": [
+        "u_fifo",
+        "(m_i3c_fifo)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 1,
+      "row_name": "u_fifo (m_i3c_fifo)",
+      "function": "Eight queues: command, response, IBI, transmit, receive, target transmit, target receive, target message.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "thr",
+      "label": [
+        "Threshold and DMA",
+        "(function)"
+      ],
+      "width": 240,
+      "row": 1,
+      "col": 2,
+      "row_name": "Threshold and DMA (function)",
+      "function": "Compares each level with its threshold and runs the four request and acknowledge pairs.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "bt",
+      "label": [
+        "HDR-BT command",
+        "(function)"
+      ],
+      "width": 200,
+      "row": 2,
+      "col": 0,
+      "row_name": "HDR-BT command (function)",
+      "function": "Checks the start condition, keeps busy, error and length, and computes the effective version.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "PORT",
+      "src": "dec",
+      "src_side": "R",
+      "dst": "fifo",
+      "dst_side": "L"
+    },
+    {
+      "id": "LEVEL",
+      "src": "fifo",
+      "src_side": "R",
+      "dst": "thr",
+      "dst_side": "L"
+    },
+    {
+      "id": "THREV",
+      "src": "thr",
+      "src_side": "T",
+      "dst": "irq",
+      "dst_side": "B"
+    },
+    {
+      "id": "TABWR",
+      "src": "dec",
+      "src_side": "T",
+      "dst": "tab",
+      "dst_side": "B"
+    },
+    {
+      "id": "BTREG",
+      "src": "dec",
+      "src_side": "B",
+      "dst": "bt",
+      "dst_side": "T"
+    }
+  ],
+  "externals": [
+    {
+      "id": "REG",
+      "block": "dec",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "REG",
+        "registers"
+      ]
+    },
+    {
+      "id": "CMDQ",
+      "block": "fifo",
+      "side": "B",
+      "dir": "out",
+      "pos": -50,
+      "text": [
+        "CMDQ",
+        "ctrl queues"
+      ]
+    },
+    {
+      "id": "TGTQ",
+      "block": "fifo",
+      "side": "B",
+      "dir": "out",
+      "pos": 50,
+      "text": [
+        "TGTQ",
+        "target queues"
+      ]
+    },
+    {
+      "id": "DEV",
+      "block": "tab",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "DEV",
+        "Device entry"
+      ]
+    },
+    {
+      "id": "BT",
+      "block": "bt",
+      "side": "L",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "BT",
+        "HDR-BT"
+      ]
+    },
+    {
+      "id": "DMA",
+      "block": "thr",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "DMA",
+        "DMA handshake"
+      ]
+    },
+    {
+      "id": "INT",
+      "block": "irq",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "INT",
+        "Interrupts"
+      ]
+    },
+    {
+      "id": "EVT",
+      "block": "irq",
+      "side": "T",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "EVT",
+        "Target events"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "PORT",
+      "name": "Queue operations",
+      "category": "Internal",
+      "active": "Port decoder starts",
+      "signals": "Port decoder -> u_fifo: w_push, w_push_data, w_pop; u_fifo -> Port decoder: w_full, w_empty"
+    },
+    {
+      "id": "LEVEL",
+      "name": "Fill levels",
+      "category": "Internal",
+      "active": "u_fifo starts",
+      "signals": "u_fifo -> Threshold and DMA: w_level, w_empty, w_full"
+    },
+    {
+      "id": "THREV",
+      "name": "Threshold events",
+      "category": "Internal",
+      "active": "Threshold and DMA starts",
+      "signals": "Threshold and DMA -> Interrupt logic: w_thr_flag"
+    },
+    {
+      "id": "TABWR",
+      "name": "Table index",
+      "category": "Internal",
+      "active": "Port decoder starts",
+      "signals": "Port decoder -> Device tables: w_tbl_idx, w_tbl_clr"
+    },
+    {
+      "id": "BTREG",
+      "name": "Command start",
+      "category": "Internal",
+      "active": "Port decoder starts",
+      "signals": "Port decoder -> HDR-BT command: w_bt_wr, w_cmd_empty"
+    },
+    {
+      "id": "REG",
+      "name": "Register events and fields",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_reg_wr_en, i_reg_wr_addr, i_reg_rd_en, i_reg_rd_addr, i_reg_wdata, i_cfg_host; out: o_sts_host, o_queue_rdata"
+    },
+    {
+      "id": "CMDQ",
+      "name": "Controller queues",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_cmd_ready, i_tx_ready, i_rx_valid, i_rx_data, i_resp_valid, i_resp_data, i_ibi_valid, i_ibi_data; out: o_cmd_valid, o_cmd_data, o_tx_valid, o_tx_data, o_rx_ready"
+    },
+    {
+      "id": "TGTQ",
+      "name": "Target queues",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_tgt_tx_ready, i_tgt_rx_valid, i_tgt_rx_data; out: o_tgt_tx_valid, o_tgt_tx_data, o_tgt_rx_ready, o_tgt_req, o_tgt_config"
+    },
+    {
+      "id": "DEV",
+      "name": "Device entry",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_dev_idx, i_dev_addr; out: o_dev_entry"
+    },
+    {
+      "id": "BT",
+      "name": "HDR-BT transfer",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_bt_result; out: o_bt_start, o_bt_cmd"
+    },
+    {
+      "id": "DMA",
+      "name": "DMA handshake",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_dma_tx_ack, i_dma_rx_ack, i_dma_tgt_tx_ack, i_dma_tgt_rx_ack; out: o_dma_tx_req, o_dma_rx_req, o_dma_tgt_tx_req, o_dma_tgt_rx_req"
+    },
+    {
+      "id": "INT",
+      "name": "Interrupts",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_int_hci, o_int_tgt"
+    },
+    {
+      "id": "EVT",
+      "name": "Target events",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_tgt_event"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

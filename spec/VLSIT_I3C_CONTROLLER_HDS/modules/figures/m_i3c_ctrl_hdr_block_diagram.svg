@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="610" viewBox="360 380 1360 610" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="360" y="380" width="1360" height="610" fill="#FFFFFF"/>
+<rect x="570" y="410" width="960" height="450" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="960" y="510" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1050" y="536" text-anchor="middle">Checksum unit</text>
+<text x="1050" y="558" text-anchor="middle">(function)</text>
+<rect x="610" y="760" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="786" text-anchor="middle">Word builder</text>
+<text x="700" y="808" text-anchor="middle">(function)</text>
+<rect x="980" y="760" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1050" y="786" text-anchor="middle">HDR engine</text>
+<text x="1050" y="808" text-anchor="middle">(function)</text>
+<rect x="1310" y="760" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1400" y="786" text-anchor="middle">Pair shifter</text>
+<text x="1400" y="808" text-anchor="middle">(function)</text>
+<text x="455" y="786" text-anchor="middle">STRM</text>
+<text x="455" y="808" text-anchor="middle">Byte stream</text>
+<text x="1508" y="451" text-anchor="end">u_ctrl_hdr</text>
+<text x="1508" y="473" text-anchor="end">(m_i3c_ctrl_hdr)</text>
+<text x="1088" y="602" text-anchor="middle">CRCV</text>
+<text x="815" y="776" text-anchor="middle">WRD</text>
+<text x="1145" y="776" text-anchor="middle">SHF</text>
+<text x="1050" y="931" text-anchor="middle">CTL</text>
+<text x="1050" y="953" text-anchor="middle">Transfer control</text>
+<text x="1635" y="786" text-anchor="middle">HBIT</text>
+<text x="1635" y="808" text-anchor="middle">Bit pairs</text>
+<path d="M 1050 910 L 1050 820" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1050,820 1056,832 1044,832" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1490 790 L 1580 790" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1580,790 1568,796 1568,784" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 520 790 L 610 790" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="610,790 598,796 598,784" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1050 570 L 1050 760" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1050,760 1044,748 1056,748" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 790 790 L 980 790" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="980,790 968,796 968,784" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1120 790 L 1310 790" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1310,790 1298,796 1298,784" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

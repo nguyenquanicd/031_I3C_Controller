@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="815" viewBox="320 305 1460 815" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="320" y="305" width="1460" height="815" fill="#FFFFFF"/>
+<rect x="540" y="410" width="1000" height="580" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="600" y="510" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="536" text-anchor="middle">u_cell_clk</text>
+<text x="700" y="558" text-anchor="middle">(m_vlsit_cell)</text>
+<rect x="990" y="510" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1090" y="536" text-anchor="middle">u_cell_tgt</text>
+<text x="1090" y="558" text-anchor="middle">(m_vlsit_cell)</text>
+<rect x="580" y="700" width="240" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="726" text-anchor="middle">Controller stage</text>
+<text x="700" y="748" text-anchor="middle">(function)</text>
+<rect x="990" y="700" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1090" y="726" text-anchor="middle">u_cell_role</text>
+<text x="1090" y="748" text-anchor="middle">(m_vlsit_cell)</text>
+<rect x="1360" y="700" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1430" y="726" text-anchor="middle">Scan gate</text>
+<text x="1430" y="748" text-anchor="middle">(function)</text>
+<rect x="600" y="890" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="916" text-anchor="middle">u_sync_pin</text>
+<text x="700" y="938" text-anchor="middle">(m_vlsit_sync)</text>
+<rect x="990" y="890" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1090" y="916" text-anchor="middle">Static control</text>
+<text x="1090" y="938" text-anchor="middle">(function)</text>
+<text x="855" y="356" text-anchor="middle">CLKO</text>
+<text x="855" y="378" text-anchor="middle">Pin domain clocks</text>
+<text x="420" y="726" text-anchor="middle">CPAD</text>
+<text x="420" y="748" text-anchor="middle">ctrl request</text>
+<text x="1645" y="726" text-anchor="middle">PADO</text>
+<text x="1645" y="748" text-anchor="middle">Pad drive</text>
+<text x="1090" y="1061" text-anchor="middle">CFGP</text>
+<text x="1090" y="1083" text-anchor="middle">Settings</text>
+<text x="1655" y="916" text-anchor="middle">PADC</text>
+<text x="1655" y="938" text-anchor="middle">Pad options</text>
+<text x="420" y="916" text-anchor="middle">SYNC</text>
+<text x="420" y="938" text-anchor="middle">synced lines</text>
+<text x="1670" y="536" text-anchor="middle">TPAD</text>
+<text x="1670" y="558" text-anchor="middle">Target request</text>
+<text x="1518" y="451" text-anchor="end">u_pad</text>
+<text x="1518" y="473" text-anchor="end">(m_i3c_pad)</text>
+<text x="825" y="526" text-anchor="middle">CKT</text>
+<text x="860" y="716" text-anchor="middle">COUT</text>
+<text x="1128" y="602" text-anchor="middle">TOUT</text>
+<text x="1128" y="792" text-anchor="middle">SELR</text>
+<text x="1230" y="716" text-anchor="middle">POUT</text>
+<text x="840" y="906" text-anchor="middle">FREE</text>
+<text x="575" y="356" text-anchor="middle">PIN</text>
+<text x="575" y="378" text-anchor="middle">Pins and scan</text>
+<path d="M 660 360 L 660 510" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="660,510 654,498 666,498" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 750 510 L 750 360" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="750,360 756,372 744,372" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 490 730 L 580 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="580,730 568,736 568,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1500 730 L 1590 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1590,730 1578,736 1578,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1090 1040 L 1090 950" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1090,950 1096,962 1084,962" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1190 920 L 1590 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1590,920 1578,926 1578,914" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 600 920 L 490 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="490,920 502,914 502,926" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1590 540 L 1190 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1190,540 1202,534 1202,546" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 800 540 L 990 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="990,540 978,546 978,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 820 730 L 990 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="990,730 978,736 978,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1090 570 L 1090 700" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1090,700 1084,688 1096,688" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1090 890 L 1090 760" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1090,760 1096,772 1084,772" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1190 730 L 1360 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1360,730 1348,736 1348,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 800 920 L 990 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="990,920 978,926 978,914" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

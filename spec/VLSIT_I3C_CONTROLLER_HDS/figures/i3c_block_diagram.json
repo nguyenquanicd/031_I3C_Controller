@@ -1,0 +1,582 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "i3c_block_diagram.drawio",
+  "table_suffix": "",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 130,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "TOP",
+      "(m_i3c_top)"
+    ],
+    "block_label": [
+      "TOP",
+      "(m_i3c_top)"
+    ],
+    "block_row": [
+      "TOP (m_i3c_top)",
+      "I3C Basic and I2C controller and target.",
+      "Section 14.2"
+    ]
+  },
+  "frame_row": [
+    "TOP (m_i3c_top) frame",
+    "IP top. It connects the blocks and checks the parameters. Synchronizers, asynchronous FIFOs and library cells are instances inside the drawn blocks.",
+    "Section 14.2"
+  ],
+  "frame_interfaces": [
+    "APB",
+    "CRAPB",
+    "INT",
+    "DMA",
+    "SCL",
+    "SDA",
+    "SCAN",
+    "RSTRQ",
+    "CRCOR"
+  ],
+  "blocks": [
+    {
+      "key": "tie",
+      "label": [
+        "u_tie",
+        "(m_vlsit_tie)"
+      ],
+      "width": 180,
+      "row": 0,
+      "col": 0,
+      "row_name": "u_tie (m_vlsit_tie)",
+      "function": "Tie cells that give the constant version number to the register block.",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "csr",
+      "label": [
+        "u_csr",
+        "(m_vlsit_csr_i3c)"
+      ],
+      "width": 220,
+      "row": 1,
+      "col": 0,
+      "row_name": "u_csr (m_vlsit_csr_i3c)",
+      "function": "Generated register block. It accepts APB accesses, moves them from the bus clock to the core clock and holds the software settings.",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "host",
+      "label": [
+        "u_host",
+        "(m_i3c_host)"
+      ],
+      "width": 160,
+      "row": 1,
+      "col": 1,
+      "row_name": "u_host (m_i3c_host)",
+      "function": "Host logic. It turns register accesses into queue operations, holds the eight queues and the device tables, compares fill levels with thresholds, and drives the interrupts and DMA requests.",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "ctrl_hdr",
+      "label": [
+        "u_ctrl_hdr",
+        "(m_i3c_ctrl_hdr)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 3,
+      "row_name": "u_ctrl_hdr (m_i3c_ctrl_hdr)",
+      "function": "Controller HDR framing. It builds and checks HDR-DDR and HDR-BT words, parity and cyclic redundancy codes. It is absent when both HDR parameters are 0.",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "ctrl_cmd",
+      "label": [
+        "u_ctrl_cmd",
+        "(m_i3c_ctrl_cmd)"
+      ],
+      "width": 220,
+      "row": 1,
+      "col": 2,
+      "row_name": "u_ctrl_cmd (m_i3c_ctrl_cmd)",
+      "function": "Command engine. It decodes command descriptors, builds SDR, CCC, address assignment and I2C frames, serves requests from targets, and writes responses.",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "ctrl_bit",
+      "label": [
+        "u_ctrl_bit",
+        "(m_i3c_ctrl_bit)"
+      ],
+      "width": 220,
+      "row": 1,
+      "col": 4,
+      "row_name": "u_ctrl_bit (m_i3c_ctrl_bit)",
+      "function": "Bit engine. It makes SCL from the core clock, forms START, STOP and data bits with the programmed timing, follows I2C clock stretching and arbitration, and measures bus idle times.",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "pad",
+      "label": [
+        "u_pad",
+        "(m_i3c_pad)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 5,
+      "row_name": "u_pad (m_i3c_pad)",
+      "function": "Pad stage. It selects the engine that owns the bus, joins the output flops without glitches, and controls the pull-up, keeper, drive and filter of the pads.",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "tgt_core",
+      "label": [
+        "u_tgt_core",
+        "(m_i3c_tgt_core)"
+      ],
+      "width": 220,
+      "row": 2,
+      "col": 2,
+      "row_name": "u_tgt_core (m_i3c_tgt_core)",
+      "function": "Core clock side of the target. It moves bytes between the queues and the target engines, raises interrupt, Hot-Join and role requests, and measures bus available and idle times.",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "tgt_sdr",
+      "label": [
+        "u_tgt_sdr",
+        "(m_i3c_tgt_sdr)"
+      ],
+      "width": 200,
+      "row": 2,
+      "col": 3,
+      "row_name": "u_tgt_sdr (m_i3c_tgt_sdr)",
+      "function": "Target SDR engine clocked by SCL. It detects bus events, matches addresses, receives and sends bytes, and selects the source of the target output data.",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "tgt_ccc",
+      "label": [
+        "u_tgt_ccc",
+        "(m_i3c_tgt_ccc)"
+      ],
+      "width": 200,
+      "row": 3,
+      "col": 3,
+      "row_name": "u_tgt_ccc (m_i3c_tgt_ccc)",
+      "function": "Target command code handler. It decodes common command codes, takes part in dynamic address assignment and holds the assigned addresses.",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "tgt_hdr",
+      "label": [
+        "u_tgt_hdr",
+        "(m_i3c_tgt_hdr)"
+      ],
+      "width": 200,
+      "row": 3,
+      "col": 4,
+      "row_name": "u_tgt_hdr (m_i3c_tgt_hdr)",
+      "function": "Target HDR engine. It receives and sends HDR-DDR and HDR-BT words on both SCL edges. It is absent when both HDR parameters are 0.",
+      "source": "Section 14.2"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "VER",
+      "src": "tie",
+      "src_side": "B",
+      "dst": "csr",
+      "dst_side": "T"
+    },
+    {
+      "id": "REG",
+      "src": "csr",
+      "src_side": "R",
+      "dst": "host",
+      "dst_side": "L"
+    },
+    {
+      "id": "CMDQ",
+      "src": "host",
+      "src_side": "R",
+      "dst": "ctrl_cmd",
+      "dst_side": "L"
+    },
+    {
+      "id": "TGTQ",
+      "src": "host",
+      "src_side": "B",
+      "dst": "tgt_core",
+      "dst_side": "L"
+    },
+    {
+      "id": "BITRQ",
+      "src": "ctrl_cmd",
+      "src_side": "R",
+      "dst": "ctrl_bit",
+      "dst_side": "L"
+    },
+    {
+      "id": "CHDR",
+      "src": "ctrl_cmd",
+      "src_side": "T",
+      "dst": "ctrl_hdr",
+      "dst_side": "L"
+    },
+    {
+      "id": "HBIT",
+      "src": "ctrl_hdr",
+      "src_side": "R",
+      "dst": "ctrl_bit",
+      "dst_side": "T"
+    },
+    {
+      "id": "CPAD",
+      "src": "ctrl_bit",
+      "src_side": "R",
+      "dst": "pad",
+      "dst_side": "L"
+    },
+    {
+      "id": "ROLE",
+      "src": "tgt_core",
+      "src_side": "T",
+      "dst": "ctrl_cmd",
+      "dst_side": "B"
+    },
+    {
+      "id": "TBYTE",
+      "src": "tgt_sdr",
+      "src_side": "L",
+      "dst": "tgt_core",
+      "dst_side": "R"
+    },
+    {
+      "id": "TPAD",
+      "src": "tgt_sdr",
+      "src_side": "R",
+      "dst": "pad",
+      "dst_side": "B"
+    },
+    {
+      "id": "TCCC",
+      "src": "tgt_sdr",
+      "src_side": "B",
+      "dst": "tgt_ccc",
+      "dst_side": "T"
+    },
+    {
+      "id": "THDR",
+      "src": "tgt_sdr",
+      "src_side": "R",
+      "dst": "tgt_hdr",
+      "dst_side": "T"
+    }
+  ],
+  "externals": [
+    {
+      "id": "APB",
+      "block": "csr",
+      "side": "L",
+      "dir": "in",
+      "pos": -10,
+      "text": [
+        "APB",
+        "APB4"
+      ]
+    },
+    {
+      "id": "CRAPB",
+      "block": "csr",
+      "side": "L",
+      "dir": "in",
+      "pos": 10,
+      "text": [
+        "CRAPB",
+        "i_clk_apb, i_rst_n_apb"
+      ]
+    },
+    {
+      "id": "INT",
+      "block": "host",
+      "side": "T",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "INT",
+        "interrupts"
+      ]
+    },
+    {
+      "id": "DMA",
+      "block": "host",
+      "side": "T",
+      "dir": "out",
+      "pos": 60,
+      "text": [
+        "DMA",
+        "request / ack"
+      ]
+    },
+    {
+      "id": "SCL",
+      "block": "pad",
+      "side": "R",
+      "dir": "out",
+      "pos": -15,
+      "text": [
+        "SCL",
+        "pad ring"
+      ]
+    },
+    {
+      "id": "SDA",
+      "block": "pad",
+      "side": "R",
+      "dir": "out",
+      "pos": 15,
+      "text": [
+        "SDA",
+        "pad ring"
+      ]
+    },
+    {
+      "id": "SCAN",
+      "block": "pad",
+      "side": "B",
+      "dir": "in",
+      "pos": 40,
+      "text": [
+        "SCAN",
+        "i_dft_scan_*"
+      ]
+    },
+    {
+      "id": "RSTRQ",
+      "block": "tgt_core",
+      "side": "L",
+      "dir": "out",
+      "pos": 20,
+      "text": [
+        "RSTRQ",
+        "reset requests"
+      ]
+    },
+    {
+      "id": "CRCOR",
+      "block": "host",
+      "side": "T",
+      "dir": "in",
+      "pos": -60,
+      "text": [
+        "CRCOR",
+        "i_clk_core, i_rst_n_core"
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "entry": "CRCOR",
+      "sinks": [
+        {
+          "id": "CK0",
+          "block": "csr",
+          "side": "B",
+          "pos": 0
+        },
+        {
+          "id": "CK1",
+          "block": "ctrl_cmd",
+          "side": "T",
+          "pos": -60
+        },
+        {
+          "id": "CK2",
+          "block": "ctrl_hdr",
+          "side": "T",
+          "pos": 0
+        },
+        {
+          "id": "CK3",
+          "block": "ctrl_bit",
+          "side": "T",
+          "pos": 60
+        },
+        {
+          "id": "CK4",
+          "block": "pad",
+          "side": "B",
+          "pos": 0
+        },
+        {
+          "id": "CK5",
+          "block": "tgt_core",
+          "side": "B",
+          "pos": 0
+        }
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "VER",
+      "name": "Version number",
+      "category": "custom",
+      "active": "u_tie -> u_csr",
+      "signals": "u_tie -> u_csr: w_ver_major, w_ver_minor"
+    },
+    {
+      "id": "REG",
+      "name": "Register fields and queue port events",
+      "category": "custom",
+      "active": "u_csr -> u_host",
+      "signals": "u_csr -> u_host: w_reg_wr_en, w_reg_wr_addr, w_reg_rd_en, w_reg_rd_addr, w_reg_wdata, w_cfg_host; u_host -> u_csr: w_sts_host, w_queue_rdata"
+    },
+    {
+      "id": "CMDQ",
+      "name": "Command, response and data queue access",
+      "category": "custom",
+      "active": "u_host -> u_ctrl_cmd",
+      "signals": "u_host -> u_ctrl_cmd: w_cmd_valid, w_cmd_data, w_tx_valid, w_tx_data, w_rx_ready, w_dev_entry, w_bt_start, w_bt_cmd; u_ctrl_cmd -> u_host: w_cmd_ready, w_tx_ready, w_rx_valid, w_rx_data, w_resp_valid, w_resp_data, w_ibi_valid, w_ibi_data, w_dev_idx, w_dev_addr, w_bt_result"
+    },
+    {
+      "id": "TGTQ",
+      "name": "Target queues and settings",
+      "category": "custom",
+      "active": "u_host -> u_tgt_core",
+      "signals": "u_host -> u_tgt_core: w_tgt_tx_valid, w_tgt_tx_data, w_tgt_rx_ready, w_tgt_req, w_tgt_config; u_tgt_core -> u_host: w_tgt_tx_ready, w_tgt_rx_valid, w_tgt_rx_data, w_tgt_event"
+    },
+    {
+      "id": "BITRQ",
+      "name": "Bit and bus condition requests",
+      "category": "custom",
+      "active": "u_ctrl_cmd -> u_ctrl_bit",
+      "signals": "u_ctrl_cmd -> u_ctrl_bit: w_bit_valid, w_bit_op, w_bit_data, w_bit_mode, w_bit_timing, w_role_op; u_ctrl_bit -> u_ctrl_cmd: w_bit_ready, w_bit_done, w_bit_rdata, w_bit_arb_lost, w_bus_state, w_role_state"
+    },
+    {
+      "id": "CHDR",
+      "name": "HDR byte stream",
+      "category": "custom",
+      "active": "u_ctrl_cmd -> u_ctrl_hdr",
+      "signals": "u_ctrl_cmd -> u_ctrl_hdr: w_hdr_start, w_hdr_mode, w_hdr_cmd, w_hdr_len, w_hdr_tx_valid, w_hdr_tx_data, w_hdr_rx_ready; u_ctrl_hdr -> u_ctrl_cmd: w_hdr_tx_ready, w_hdr_rx_valid, w_hdr_rx_data, w_hdr_done, w_hdr_err"
+    },
+    {
+      "id": "HBIT",
+      "name": "HDR bit pairs",
+      "category": "custom",
+      "active": "u_ctrl_hdr -> u_ctrl_bit",
+      "signals": "u_ctrl_hdr -> u_ctrl_bit: w_pair_valid, w_pair_data, w_pair_oe; u_ctrl_bit -> u_ctrl_hdr: w_pair_ready, w_pair_rdata"
+    },
+    {
+      "id": "CPAD",
+      "name": "Controller pad request",
+      "category": "custom",
+      "active": "u_ctrl_bit -> u_pad",
+      "signals": "u_ctrl_bit -> u_pad: w_ctrl_scl, w_ctrl_scl_oe, w_ctrl_sda, w_ctrl_sda_oe, w_ctrl_pu_en, w_ctrl_hk_en, w_drv_sel, w_role_sel; u_pad -> u_ctrl_bit: w_scl_sync, w_sda_sync"
+    },
+    {
+      "id": "ROLE",
+      "name": "Controller role change",
+      "category": "custom",
+      "active": "u_tgt_core -> u_ctrl_cmd",
+      "signals": "u_tgt_core -> u_ctrl_cmd: w_role_take_req, w_role_rec_req; u_ctrl_cmd -> u_tgt_core: w_role_give_req, w_role_active"
+    },
+    {
+      "id": "TBYTE",
+      "name": "Target bytes and bus events",
+      "category": "custom",
+      "active": "u_tgt_sdr -> u_tgt_core",
+      "signals": "u_tgt_sdr -> u_tgt_core: w_rx_push, w_rx_byte, w_tx_pop, w_event_toggle, w_tgt_state; u_tgt_core -> u_tgt_sdr: w_tx_byte, w_tx_empty, w_start_toggle, w_tgt_en"
+    },
+    {
+      "id": "TPAD",
+      "name": "Target pad request and pins",
+      "category": "custom",
+      "active": "u_tgt_sdr -> u_pad",
+      "signals": "u_tgt_sdr -> u_pad: w_tgt_sda, w_tgt_sda_oe, w_tgt_flt_dis, w_start_set, w_start_clr; u_pad -> u_tgt_sdr: w_clk_scl, w_clk_sda, w_rst_n_scl, w_sda_pin"
+    },
+    {
+      "id": "TCCC",
+      "name": "Command code bytes",
+      "category": "custom",
+      "active": "u_tgt_sdr -> u_tgt_ccc",
+      "signals": "u_tgt_sdr -> u_tgt_ccc: w_ccc_valid, w_ccc_byte, w_ccc_start, w_ccc_hdr; u_tgt_ccc -> u_tgt_sdr: w_ccc_tx_byte, w_ccc_ack, w_dyn_addr, w_grp_addr, w_ccc_state"
+    },
+    {
+      "id": "THDR",
+      "name": "Target HDR mode and data",
+      "category": "custom",
+      "active": "u_tgt_sdr -> u_tgt_hdr",
+      "signals": "u_tgt_sdr -> u_tgt_hdr: w_hdr_active, w_hdr_mode_sel, w_hdr_tx_byte, w_hdr_sda_in, w_hdr_restart; u_tgt_hdr -> u_tgt_sdr: w_hdr_sda_pair, w_hdr_oe, w_hdr_rx_push, w_hdr_rx_byte, w_hdr_tx_pop, w_hdr_crc_err"
+    },
+    {
+      "id": "APB",
+      "name": "APB4 host port",
+      "category": "standard protocol (APB4)",
+      "active": "SoC -> IP",
+      "signals": "SoC -> IP: i_apb_psel, i_apb_penable, i_apb_pwrite, i_apb_paddr, i_apb_pwdata, i_apb_pstrb, i_apb_pprot; IP -> SoC: o_apb_pready, o_apb_prdata, o_apb_pslverr"
+    },
+    {
+      "id": "CRAPB",
+      "name": "APB clock and reset",
+      "category": "custom",
+      "active": "SoC -> IP",
+      "signals": "i_clk_apb, i_rst_n_apb (active low)"
+    },
+    {
+      "id": "INT",
+      "name": "Interrupts",
+      "category": "custom",
+      "active": "IP -> SoC",
+      "signals": "o_int_hci, o_int_tgt"
+    },
+    {
+      "id": "DMA",
+      "name": "DMA handshake",
+      "category": "custom",
+      "active": "IP -> DMA controller",
+      "signals": "IP -> DMA: o_dma_tx_req, o_dma_rx_req, o_dma_tgt_tx_req, o_dma_tgt_rx_req; DMA -> IP: i_dma_tx_ack, i_dma_rx_ack, i_dma_tgt_tx_ack, i_dma_tgt_rx_ack"
+    },
+    {
+      "id": "SCL",
+      "name": "SCL pad signals",
+      "category": "standard protocol (I3C, I2C)",
+      "active": "IP -> pad ring",
+      "signals": "IP -> pad: o_pad_scl, o_pad_scl_oe, o_pad_scl_pu_en, o_pad_scl_hk_en, o_pad_drv_sel, o_pad_flt_dis; pad -> IP: i_pad_scl"
+    },
+    {
+      "id": "SDA",
+      "name": "SDA pad signals",
+      "category": "standard protocol (I3C, I2C)",
+      "active": "IP -> pad ring",
+      "signals": "IP -> pad: o_pad_sda, o_pad_sda_oe, o_pad_sda_pu_en, o_pad_sda_hk_en; pad -> IP: i_pad_sda. The drive and filter controls listed with SCL serve both pads."
+    },
+    {
+      "id": "SCAN",
+      "name": "Scan control",
+      "category": "custom",
+      "active": "Test controller -> IP",
+      "signals": "i_dft_scan_mode, i_dft_scan_en, i_dft_scan_clk, i_dft_scan_rst_n"
+    },
+    {
+      "id": "RSTRQ",
+      "name": "Target reset requests",
+      "category": "custom",
+      "active": "IP -> SoC reset controller",
+      "signals": "o_ctrl_rst_per_req, o_ctrl_rst_chip_req"
+    },
+    {
+      "id": "CRCOR",
+      "name": "Core clock and reset",
+      "category": "custom",
+      "active": "SoC -> IP",
+      "signals": "i_clk_core, i_rst_n_core (active low)"
+    }
+  ],
+  "legend_note": "The enclosing frame is the top module; blocks inside are its instances. The target SDR, CCC and HDR engines use the SCL pin as clock and receive no core clock.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

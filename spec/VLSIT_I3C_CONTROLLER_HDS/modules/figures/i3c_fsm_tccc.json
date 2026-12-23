@@ -1,0 +1,265 @@
+{
+  "page_name": "FSM_TCCC",
+  "out_name": "i3c_fsm_tccc.drawio",
+  "function": "Target CCC engine",
+  "initial": "ENUM_ST_TCCC_IDLE",
+  "reset": {
+    "signal": "i_rst_n_core",
+    "active_level": "low"
+  },
+  "states": [
+    {
+      "name": "ENUM_ST_TCCC_IDLE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TCCC_CODE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TCCC_DEFB",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TCCC_DATA",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TCCC_DIR",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TCCC_REPLY",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TCCC_DAA",
+      "conditional_exit": true,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_TCCC_IDLE",
+      "dst": "ENUM_ST_TCCC_IDLE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCCC_CODE",
+      "dst": "ENUM_ST_TCCC_CODE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCCC_DEFB",
+      "dst": "ENUM_ST_TCCC_DEFB",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCCC_DATA",
+      "dst": "ENUM_ST_TCCC_DATA",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCCC_DIR",
+      "dst": "ENUM_ST_TCCC_DIR",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCCC_REPLY",
+      "dst": "ENUM_ST_TCCC_REPLY",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCCC_DAA",
+      "dst": "ENUM_ST_TCCC_DAA",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCCC_IDLE",
+      "dst": "ENUM_ST_TCCC_CODE",
+      "label": "broadcast write",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCCC_CODE",
+      "dst": "ENUM_ST_TCCC_DEFB",
+      "label": "defining byte",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCCC_CODE",
+      "dst": "ENUM_ST_TCCC_DATA",
+      "label": "broadcast data",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCCC_CODE",
+      "dst": "ENUM_ST_TCCC_DIR",
+      "label": "direct code",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCCC_CODE",
+      "dst": "ENUM_ST_TCCC_DAA",
+      "label": "ENTDAA",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCCC_CODE",
+      "dst": "ENUM_ST_TCCC_IDLE",
+      "label": "no data",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCCC_DEFB",
+      "dst": "ENUM_ST_TCCC_DATA",
+      "label": "broadcast",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCCC_DEFB",
+      "dst": "ENUM_ST_TCCC_DIR",
+      "label": "direct",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCCC_DIR",
+      "dst": "ENUM_ST_TCCC_REPLY",
+      "label": "own read",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCCC_DIR",
+      "dst": "ENUM_ST_TCCC_DATA",
+      "label": "own write",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCCC_REPLY",
+      "dst": "ENUM_ST_TCCC_DIR",
+      "label": "reply sent",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCCC_DATA",
+      "dst": "ENUM_ST_TCCC_IDLE",
+      "label": "data ended",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCCC_DAA",
+      "dst": "ENUM_ST_TCCC_IDLE",
+      "label": "address taken",
+      "route_type": "straight"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "broadcast write",
+      "expression": "w_hdr_7e && !reg_rnw"
+    },
+    {
+      "label": "defining byte",
+      "expression": "w_byte_last && w_need_defb"
+    },
+    {
+      "label": "broadcast data",
+      "expression": "w_byte_last && w_is_bcast && w_has_param && !w_need_defb"
+    },
+    {
+      "label": "direct code",
+      "expression": "w_byte_last && w_is_direct && !w_need_defb"
+    },
+    {
+      "label": "ENTDAA",
+      "expression": "w_byte_last && w_is_entdaa && !w_da_valid"
+    },
+    {
+      "label": "no data",
+      "expression": "w_byte_last && w_no_param"
+    },
+    {
+      "label": "broadcast",
+      "expression": "w_byte_last && w_is_bcast"
+    },
+    {
+      "label": "direct",
+      "expression": "w_byte_last && w_is_direct"
+    },
+    {
+      "label": "own read",
+      "expression": "w_own_addr && reg_rnw"
+    },
+    {
+      "label": "own write",
+      "expression": "w_own_addr && !reg_rnw"
+    },
+    {
+      "label": "reply sent",
+      "expression": "w_byte_last && w_last_byte"
+    },
+    {
+      "label": "data ended",
+      "expression": "w_frame_new"
+    },
+    {
+      "label": "address taken",
+      "expression": "w_byte_last && w_da_par_ok"
+    }
+  ],
+  "layout": {
+    "margin": 160,
+    "positions": {
+      "ENUM_ST_TCCC_IDLE": [
+        300,
+        630
+      ],
+      "ENUM_ST_TCCC_CODE": [
+        806,
+        630
+      ],
+      "ENUM_ST_TCCC_DAA": [
+        576,
+        300
+      ],
+      "ENUM_ST_TCCC_DEFB": [
+        1220,
+        745
+      ],
+      "ENUM_ST_TCCC_DATA": [
+        990,
+        1125
+      ],
+      "ENUM_ST_TCCC_DIR": [
+        1726,
+        630
+      ],
+      "ENUM_ST_TCCC_REPLY": [
+        1726,
+        300
+      ]
+    }
+  },
+  "global_overrides": [
+    {
+      "id": "G1",
+      "source": "ANY STATE",
+      "destination": "ENUM_ST_TCCC_IDLE",
+      "expression": "(w_stop_seen || w_hdr_7e_end) && !w_hdr_mode_on",
+      "note": "A STOP, or a 7'h7E header after a direct command, ends the command."
+    }
+  ]
+}

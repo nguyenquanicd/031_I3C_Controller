@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1370" height="610" viewBox="380 380 1370 610" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="380" y="380" width="1370" height="610" fill="#FFFFFF"/>
+<rect x="570" y="410" width="1000" height="450" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="610" y="510" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">Write control</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="970" y="510" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1050" y="536" text-anchor="middle">u_mem</text>
+<text x="1050" y="558" text-anchor="middle">(m_i3c_mem)</text>
+<rect x="1310" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1420" y="536" text-anchor="middle">Prefetch register</text>
+<text x="1420" y="558" text-anchor="middle">(function)</text>
+<rect x="960" y="760" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1050" y="786" text-anchor="middle">Level counter</text>
+<text x="1050" y="808" text-anchor="middle">(function)</text>
+<text x="465" y="536" text-anchor="middle">PUSH</text>
+<text x="465" y="558" text-anchor="middle">Push port</text>
+<text x="1548" y="451" text-anchor="end">u_fifo</text>
+<text x="1548" y="473" text-anchor="end">(m_i3c_fifo)</text>
+<text x="830" y="526" text-anchor="middle">WMEM</text>
+<text x="1170" y="526" text-anchor="middle">RMEM</text>
+<text x="705" y="818" text-anchor="middle">INC</text>
+<text x="1165" y="776" text-anchor="middle">DEC</text>
+<text x="1050" y="931" text-anchor="middle">LVL</text>
+<text x="1050" y="953" text-anchor="middle">Level and clear</text>
+<text x="1670" y="536" text-anchor="middle">POP</text>
+<text x="1670" y="558" text-anchor="middle">Pop port</text>
+<path d="M 1050 820 L 1050 910" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1050,910 1044,898 1056,898" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1530 540 L 1620 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1620,540 1608,546 1608,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 520 540 L 610 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="610,540 598,546 598,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 790 540 L 970 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="970,540 958,546 958,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1130 540 L 1310 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1310,540 1298,546 1298,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 570 L 700 790 L 960 790" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="960,790 948,796 948,784" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1420 570 L 1420 790 L 1140 790" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1140,790 1152,784 1152,796" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

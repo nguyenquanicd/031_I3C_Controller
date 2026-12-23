@@ -1,0 +1,128 @@
+{
+  "title": "Initialization flow of m_i3c_top",
+  "out_name": "i3c_programming_flow.drawio",
+  "nodes": [
+    {
+      "id": "BEGIN",
+      "kind": "start",
+      "text": "Start"
+    },
+    {
+      "id": "IN01",
+      "kind": "step",
+      "option": "M",
+      "text": "Start clocks, release resets"
+    },
+    {
+      "id": "IN02",
+      "kind": "step",
+      "option": "M",
+      "text": "Identify the build"
+    },
+    {
+      "id": "IN03",
+      "kind": "step",
+      "option": "M",
+      "text": "Set version and bus type"
+    },
+    {
+      "id": "IN04",
+      "kind": "step",
+      "option": "M",
+      "text": "Set pads and timing"
+    },
+    {
+      "id": "IN05",
+      "kind": "decision",
+      "option": "O",
+      "text": "Is the controller role used?"
+    },
+    {
+      "id": "IN06",
+      "kind": "step",
+      "option": "M",
+      "text": "Fill the device table"
+    },
+    {
+      "id": "IN07",
+      "kind": "step",
+      "option": "M",
+      "text": "Set queues and interrupts"
+    },
+    {
+      "id": "IN08",
+      "kind": "step",
+      "option": "M",
+      "text": "Enable the bus"
+    },
+    {
+      "id": "IN09",
+      "kind": "step",
+      "option": "M",
+      "text": "Set identity, enable the target"
+    },
+    {
+      "id": "IN10",
+      "kind": "step",
+      "option": "M",
+      "text": "Check that the role is ready"
+    },
+    {
+      "id": "FINISH",
+      "kind": "end",
+      "text": "Ready"
+    }
+  ],
+  "edges": [
+    {
+      "src": "BEGIN",
+      "dst": "IN01"
+    },
+    {
+      "src": "IN01",
+      "dst": "IN02"
+    },
+    {
+      "src": "IN02",
+      "dst": "IN03"
+    },
+    {
+      "src": "IN03",
+      "dst": "IN04"
+    },
+    {
+      "src": "IN04",
+      "dst": "IN05"
+    },
+    {
+      "src": "IN05",
+      "dst": "IN06",
+      "label": "yes"
+    },
+    {
+      "src": "IN05",
+      "dst": "IN09",
+      "label": "no"
+    },
+    {
+      "src": "IN06",
+      "dst": "IN07"
+    },
+    {
+      "src": "IN07",
+      "dst": "IN08"
+    },
+    {
+      "src": "IN08",
+      "dst": "IN10"
+    },
+    {
+      "src": "IN09",
+      "dst": "IN10"
+    },
+    {
+      "src": "IN10",
+      "dst": "FINISH"
+    }
+  ]
+}

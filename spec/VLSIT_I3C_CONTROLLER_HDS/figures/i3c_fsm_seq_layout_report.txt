@@ -1,0 +1,16 @@
+FSM: Transfer sequencer
+STATES: 9, TRANSITIONS: 25
+GLOBAL CONTROLS: 0 (notation panel; exact guards in CONDITION_MAPPING)
+RESET ENTRY: 1, CONTINUATION ENTRIES: 0
+LAYOUT: manual
+CROSSINGS: 0
+CONNECTOR CONFLICTS: 0 (minimum clearance 50 px)
+LABEL CONFLICTS: 0
+MAX LABEL DISTANCE: 60.0 px (maximum 120 px)
+NODE HITS: 0
+BENDS: 21
+MINIMUM GAP: 204.0 px (minimum 180 px)
+TEXT FIT: PASS (worst fill ratio 0.71)
+DISTRIBUTION: PASS (9 x-centers, 7 y-centers)
+PAGE: 2763 x 1241 px
+RESULT: PASS

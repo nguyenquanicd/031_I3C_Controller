@@ -1,0 +1,63 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "i_clk_scl",
+    "wave": "01010101"
+   },
+   {
+    "name": "bit on SDA",
+    "wave": "=.=.=.=.",
+    "data": [
+     "A0",
+     "PAR",
+     "ACK",
+     "Sr"
+    ]
+   }
+  ],
+  [
+   "State",
+   {
+    "name": "CCC engine",
+    "wave": "=...=...",
+    "data": [
+     "DAA",
+     "IDLE"
+    ]
+   }
+  ],
+  [
+   "Check",
+   {
+    "name": "w_da_par_ok",
+    "wave": "0..1.0.."
+   }
+  ],
+  [
+   "Output",
+   {
+    "name": "o_ccc_ack",
+    "wave": "0..1..0."
+   },
+   {
+    "name": "o_dyn_addr",
+    "wave": "=...=...",
+    "data": [
+     "none",
+     "0x0A"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-01: assigned address with correct parity"
+ },
+ "foot": {
+  "text": "One cell is half an SCL period."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

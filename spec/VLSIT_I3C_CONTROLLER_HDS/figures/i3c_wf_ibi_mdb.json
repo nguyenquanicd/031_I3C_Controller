@@ -1,0 +1,94 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "==.=.=|=.=...=.=|=..=.",
+    "data": [
+     "available",
+     "START request",
+     "A6 = 0",
+     "...",
+     "RnW = 1",
+     "ACK",
+     "MDB7 = 0",
+     "...",
+     "T = 0",
+     "STOP"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "1..010|.10.1.010|.1.01"
+   },
+   {
+    "name": "SDA",
+    "wave": "10....|1.0......|....."
+   },
+   {
+    "name": "SDA driver",
+    "wave": "==....|=.=..==..|.==..",
+    "data": [
+     "pull-up",
+     "target",
+     "pull-up",
+     "ctrl",
+     "both 0",
+     "target",
+     "both 0",
+     "ctrl"
+    ]
+   }
+  ],
+  [
+   "Controller",
+   {
+    "name": "SCL driven low",
+    "wave": "0..101|.01.0.101|.0.10"
+   },
+   {
+    "name": "o_pad_sda_oe",
+    "wave": "0.....|..1...0..|.1..."
+   },
+   {
+    "name": "o_pad_sda_pu_en",
+    "wave": "1.....|......0..|....1"
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "o_pad_sda_oe (tgt)",
+    "wave": "01....|0....1...|..0.."
+   },
+   {
+    "name": "request state",
+    "wave": "==.=..|.........|...==",
+    "data": [
+     "COND",
+     "PULL",
+     "SENT",
+     "DONE",
+     "IDLE"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "IBI queue push",
+    "wave": "0.....|.........|...10"
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-009: in-band interrupt with a mandatory byte"
+ },
+ "foot": {
+  "text": "Cells show order, not time. The target asks for START, wins the header, and the controller acknowledges."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

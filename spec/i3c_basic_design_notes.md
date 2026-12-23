@@ -151,9 +151,11 @@ The PID is sent MSB first during ENTDAA and in GETPID.
     Controller then takes SDA low and issues STOP or Sr.
   - T = 1: more data follows. The Target drives SDA high and then releases it (the keeper holds high). The
     Controller can abort by pulling SDA low while SCL is high, which forms an Sr.
-- Handoff after header ACK on a private write: the Controller takes SDA back on the SCL falling edge of ACK.
-- Handoff after IBI ACK when BCR[2] = 1: the Controller holds SDA low; the Target starts driving the first MDB bit
-  after SCL rises (see section 6).
+- Handoff after header ACK on a private write: the Target releases SDA when it sees SCL rise. The Controller drives
+  SDA low after that same rising edge, so both hold the line low for a short time. The Controller drives the first
+  data bit push-pull from the next SCL falling edge. [v1.2 §4.3.2.3.1, PDF p66]
+- Handoff after IBI ACK when BCR[2] = 1: the Controller holds SDA low; the Target also drives SDA low after SCL
+  rises, and drives the first MDB bit push-pull from the next SCL falling edge. [v1.2 §4.3.2.3.2, PDF p67]
 - A Target should give up a read if SCL has not toggled for 150 us or more. [v1.2 PDF p70] (verify in spec - unit
   symbol lost in extraction)
 

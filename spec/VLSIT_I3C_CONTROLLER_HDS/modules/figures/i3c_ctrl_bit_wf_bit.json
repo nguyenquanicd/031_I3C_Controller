@@ -1,0 +1,87 @@
+{
+ "signal": [
+  [
+   "Clock",
+   {
+    "name": "i_clk_core",
+    "wave": "p..........."
+   }
+  ],
+  [
+   "Request",
+   {
+    "name": "i_bit_valid",
+    "wave": "1..0........"
+   },
+   {
+    "name": "o_bit_ready",
+    "wave": "0.10........"
+   }
+  ],
+  [
+   "Engine",
+   {
+    "name": "bit engine",
+    "wave": "=.=...=...=.",
+    "data": [
+     "HIGH",
+     "LOW",
+     "HIGH",
+     "LOW"
+    ]
+   },
+   {
+    "name": "phase timer",
+    "wave": "============",
+    "data": [
+     "1",
+     "0",
+     "3",
+     "2",
+     "1",
+     "0",
+     "3",
+     "2",
+     "1",
+     "0",
+     "3",
+     "2"
+    ]
+   }
+  ],
+  [
+   "Lines",
+   {
+    "name": "o_ctrl_scl",
+    "wave": "1.0...1...0."
+   },
+   {
+    "name": "o_ctrl_sda",
+    "wave": "0..1........"
+   }
+  ],
+  [
+   "Result",
+   {
+    "name": "o_bit_done",
+    "wave": "0.........10"
+   },
+   {
+    "name": "o_bit_rdata",
+    "wave": "x.........=x",
+    "data": [
+     "1"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-01: one push-pull bit with value 1"
+ },
+ "foot": {
+  "text": "One cell is one clock cycle. Low and high time are 4 cycles in this example."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

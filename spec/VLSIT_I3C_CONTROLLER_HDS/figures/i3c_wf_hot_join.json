@@ -1,0 +1,80 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "frame",
+    "wave": "=.|.==.===|==..==",
+    "data": [
+     "bus idle",
+     "S",
+     "7'h02, W",
+     "ACK",
+     "P",
+     "free",
+     "S",
+     "ENTDAA (WF-008)",
+     "P",
+     "free"
+    ]
+   },
+   {
+    "name": "SDA driver",
+    "wave": "=.|.=..=.=|==..==",
+    "data": [
+     "pull-up",
+     "target",
+     "ctrl",
+     "pull-up",
+     "ctrl",
+     "shared",
+     "ctrl",
+     "pull-up"
+    ]
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "i3c_t_ctrl.en",
+    "wave": "01|.......|......"
+   },
+   {
+    "name": "request state",
+    "wave": "==|.==..==|......",
+    "data": [
+     "IDLE",
+     "COND",
+     "PULL",
+     "SENT",
+     "DONE",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "i3c_t_irq_raw.hj",
+    "wave": "0.|.....1.|......"
+   },
+   {
+    "name": "i3c_t_addr.da_vld",
+    "wave": "0.|.......|....1."
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "IBI queue push",
+    "wave": "0.|.....10|......"
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-011: Hot-Join request, then address assignment"
+ },
+ "foot": {
+  "text": "Each cell is one bus event or a time. The gap is the bus idle time of i3c_tm_idle."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

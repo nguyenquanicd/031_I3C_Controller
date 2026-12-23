@@ -1,0 +1,66 @@
+{
+ "signal": [
+  [
+   "Control",
+   {
+    "name": "i_hdr_start",
+    "wave": "010...|........|."
+   }
+  ],
+  [
+   "State",
+   {
+    "name": "HDR engine",
+    "wave": "=.=...|...=.=..|.",
+    "data": [
+     "IDLE",
+     "HEAD",
+     "TURN",
+     "DATA"
+    ]
+   }
+  ],
+  [
+   "Stream",
+   {
+    "name": "i_hdr_tx_valid",
+    "wave": "0.....|...1....|."
+   },
+   {
+    "name": "o_hdr_tx_ready",
+    "wave": "0.....|....1010|."
+   }
+  ],
+  [
+   "Pairs",
+   {
+    "name": "o_pair_valid",
+    "wave": "0..1..|........|."
+   },
+   {
+    "name": "o_pair_data",
+    "wave": "x..=.=|.=.=.=..|.",
+    "data": [
+     "preamble",
+     "command",
+     "parity",
+     "turn",
+     "bytes 0, 1"
+    ]
+   },
+   {
+    "name": "i_pair_ready",
+    "wave": "0...10|10101010|."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-01: HDR-DDR write: command word, first data word"
+ },
+ "foot": {
+  "text": "Cells show order. One pair takes one SCL period."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

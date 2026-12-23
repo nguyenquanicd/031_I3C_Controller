@@ -1,0 +1,46 @@
+{
+ "signal": [
+  [
+   "Clock",
+   {
+    "name": "i_clk_core",
+    "wave": "p..........."
+   }
+  ],
+  [
+   "Event",
+   {
+    "name": "i_tgt_event (req)",
+    "wave": "010..10....."
+   },
+   {
+    "name": "software clear",
+    "wave": "0....10.10.."
+   }
+  ],
+  [
+   "Interrupt",
+   {
+    "name": "raw bit",
+    "wave": "0.1......0.."
+   },
+   {
+    "name": "enable bit",
+    "wave": "1..........."
+   },
+   {
+    "name": "o_int_tgt",
+    "wave": "0..1......0."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-02: target interrupt, clear in the same cycle as a new event"
+ },
+ "foot": {
+  "text": "One cell is one clock cycle. The second event stays recorded."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

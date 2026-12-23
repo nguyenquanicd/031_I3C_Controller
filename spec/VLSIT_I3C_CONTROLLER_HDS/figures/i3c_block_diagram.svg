@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2550" height="1090" viewBox="260 220 2550 1090" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="260" y="220" width="2550" height="1090" fill="#FFFFFF"/>
+<rect x="550" y="410" width="2110" height="770" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="1710" y="890" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1810" y="916" text-anchor="middle">u_tgt_sdr</text>
+<text x="1810" y="938" text-anchor="middle">(m_i3c_tgt_sdr)</text>
+<rect x="1710" y="1080" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1810" y="1106" text-anchor="middle">u_tgt_ccc</text>
+<text x="1810" y="1128" text-anchor="middle">(m_i3c_tgt_ccc)</text>
+<rect x="2100" y="1080" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="2200" y="1106" text-anchor="middle">u_tgt_hdr</text>
+<text x="2200" y="1128" text-anchor="middle">(m_i3c_tgt_hdr)</text>
+<rect x="610" y="510" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="536" text-anchor="middle">u_tie</text>
+<text x="700" y="558" text-anchor="middle">(m_vlsit_tie)</text>
+<rect x="590" y="700" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="726" text-anchor="middle">u_csr</text>
+<text x="700" y="748" text-anchor="middle">(m_vlsit_csr_i3c)</text>
+<rect x="980" y="700" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1060" y="726" text-anchor="middle">u_host</text>
+<text x="1060" y="748" text-anchor="middle">(m_i3c_host)</text>
+<rect x="1700" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1810" y="536" text-anchor="middle">u_ctrl_hdr</text>
+<text x="1810" y="558" text-anchor="middle">(m_i3c_ctrl_hdr)</text>
+<rect x="1310" y="700" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1420" y="726" text-anchor="middle">u_ctrl_cmd</text>
+<text x="1420" y="748" text-anchor="middle">(m_i3c_ctrl_cmd)</text>
+<rect x="2090" y="700" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="2200" y="726" text-anchor="middle">u_ctrl_bit</text>
+<text x="2200" y="748" text-anchor="middle">(m_i3c_ctrl_bit)</text>
+<rect x="2480" y="700" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="2550" y="726" text-anchor="middle">u_pad</text>
+<text x="2550" y="748" text-anchor="middle">(m_i3c_pad)</text>
+<rect x="1310" y="890" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1420" y="916" text-anchor="middle">u_tgt_core</text>
+<text x="1420" y="938" text-anchor="middle">(m_i3c_tgt_core)</text>
+<text x="500" y="681" text-anchor="middle">APB</text>
+<text x="500" y="703" text-anchor="middle">APB4</text>
+<text x="410" y="771" text-anchor="middle">CRAPB</text>
+<text x="410" y="793" text-anchor="middle">i_clk_apb, i_rst_n_apb</text>
+<text x="860" y="356" text-anchor="middle">CRCOR</text>
+<text x="860" y="378" text-anchor="middle">i_clk_core, i_rst_n_core</text>
+<text x="1205" y="356" text-anchor="middle">DMA</text>
+<text x="1205" y="378" text-anchor="middle">request / ack</text>
+<text x="1060" y="271" text-anchor="middle">INT</text>
+<text x="1060" y="293" text-anchor="middle">interrupts</text>
+<text x="2600" y="1251" text-anchor="middle">SCAN</text>
+<text x="2600" y="1273" text-anchor="middle">i_dft_scan_*</text>
+<text x="2730" y="681" text-anchor="middle">SCL</text>
+<text x="2730" y="703" text-anchor="middle">pad ring</text>
+<text x="2730" y="771" text-anchor="middle">SDA</text>
+<text x="2730" y="793" text-anchor="middle">pad ring</text>
+<text x="420" y="926" text-anchor="middle">RSTRQ</text>
+<text x="420" y="948" text-anchor="middle">reset requests</text>
+<text x="2638" y="451" text-anchor="end">TOP</text>
+<text x="2638" y="473" text-anchor="end">(m_i3c_top)</text>
+<text x="733" y="602" text-anchor="middle">VER</text>
+<text x="835" y="716" text-anchor="middle">REG</text>
+<text x="1180" y="716" text-anchor="middle">CMDQ</text>
+<text x="1100" y="896" text-anchor="middle">TGTQ</text>
+<text x="1575" y="716" text-anchor="middle">BITRQ</text>
+<text x="1470" y="526" text-anchor="middle">CHDR</text>
+<text x="1960" y="526" text-anchor="middle">HBIT</text>
+<text x="2350" y="716" text-anchor="middle">CPAD</text>
+<text x="1458" y="792" text-anchor="middle">ROLE</text>
+<text x="1575" y="906" text-anchor="middle">TBYTE</text>
+<text x="1950" y="896" text-anchor="middle">TPAD</text>
+<text x="1848" y="982" text-anchor="middle">TCCC</text>
+<text x="1950" y="958" text-anchor="middle">THDR</text>
+<path d="M 500 720 L 590 720" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="590,720 578,726 578,714" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 500 740 L 590 740" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="590,740 578,746 578,734" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1000 360 L 1000 700" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1000,700 994,688 1006,688" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1120 700 L 1120 360" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1120,360 1126,372 1114,372" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1060 700 L 1060 300" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1060,300 1066,312 1054,312" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 2600 1230 L 2600 760" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2600,760 2606,772 2594,772" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 2620 720 L 2710 720" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2710,720 2698,726 2698,714" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 2620 740 L 2710 740" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2710,740 2698,746 2698,734" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1310 930 L 500 930" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="500,930 512,924 512,936" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1000 422 L 562 422 L 562 714 A 6 6 0 0 0 562 726 L 562 734 A 6 6 0 0 0 562 746 L 562 924 A 6 6 0 0 0 562 936 L 562 1168 L 700 1168 L 700 936 A 6 6 0 0 1 700 924 L 700 760" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,760 706,772 694,772" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1000 422 L 1054 422 A 6 6 0 0 1 1066 422 L 1114 422 A 6 6 0 0 1 1126 422 L 1380 422 L 1380 700" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1380,700 1374,688 1386,688" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1000 422 L 1054 422 A 6 6 0 0 1 1066 422 L 1114 422 A 6 6 0 0 1 1126 422 L 1810 422 L 1810 510" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1810,510 1804,498 1816,498" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1000 422 L 1054 422 A 6 6 0 0 1 1066 422 L 1114 422 A 6 6 0 0 1 1126 422 L 2250 422 L 2250 700" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2250,700 2244,688 2256,688" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1000 422 L 562 422 L 562 714 A 6 6 0 0 0 562 726 L 562 734 A 6 6 0 0 0 562 746 L 562 924 A 6 6 0 0 0 562 936 L 562 1168 L 2550 1168 L 2550 760" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2550,760 2556,772 2544,772" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1000 422 L 562 422 L 562 714 A 6 6 0 0 0 562 726 L 562 734 A 6 6 0 0 0 562 746 L 562 924 A 6 6 0 0 0 562 936 L 562 1168 L 1420 1168 L 1420 950" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1420,950 1426,962 1414,962" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 570 L 700 700" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,700 694,688 706,688" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 810 730 L 980 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="980,730 968,736 968,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1140 730 L 1310 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1310,730 1298,736 1298,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1530 730 L 2090 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2090,730 2078,736 2078,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 2310 730 L 2480 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2480,730 2468,736 2468,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1420 890 L 1420 760" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1420,760 1426,772 1414,772" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1710 920 L 1530 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1530,920 1542,914 1542,926" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1810 950 L 1810 1080" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1810,1080 1804,1068 1816,1068" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1470 700 L 1470 540 L 1700 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1700,540 1688,546 1688,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1060 760 L 1060 910 L 1310 910" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1310,910 1298,916 1298,904" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1920 540 L 2160 540 L 2160 700" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2160,700 2154,688 2166,688" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1910 930 L 2200 930 L 2200 1080" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2200,1080 2194,1068 2206,1068" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1910 910 L 2500 910 L 2500 760" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2500,760 2506,772 2494,772" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

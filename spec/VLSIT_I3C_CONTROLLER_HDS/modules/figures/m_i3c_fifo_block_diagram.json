@@ -1,0 +1,212 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_fifo_block_diagram.drawio",
+  "table_suffix": "M_I3C_FIFO",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 190,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_fifo",
+      "(m_i3c_fifo)"
+    ],
+    "block_label": [
+      "u_fifo",
+      "(m_i3c_fifo)"
+    ],
+    "block_row": [
+      "m_i3c_fifo",
+      "Synchronous queue with a registered fill level and a prefetched output word.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_fifo frame",
+    "Synchronous queue with a registered fill level and a prefetched output word.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "PUSH",
+    "POP",
+    "LVL"
+  ],
+  "blocks": [
+    {
+      "key": "wr",
+      "label": [
+        "Write control",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 0,
+      "col": 0,
+      "row_name": "Write control (function)",
+      "function": "Blocks a push when the queue is full and advances the write pointer.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "mem",
+      "label": [
+        "u_mem",
+        "(m_i3c_mem)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 1,
+      "row_name": "u_mem (m_i3c_mem)",
+      "function": "Stores the words.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "pf",
+      "label": [
+        "Prefetch register",
+        "(function)"
+      ],
+      "width": 220,
+      "row": 0,
+      "col": 2,
+      "row_name": "Prefetch register (function)",
+      "function": "Reads ahead so that the first word is always at the output. It keeps one more word in reserve while a read runs.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "lvl",
+      "label": [
+        "Level counter",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 1,
+      "row_name": "Level counter (function)",
+      "function": "Counts up at a push and down at a pop. Both together leave it unchanged. Full and empty are registered.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "WMEM",
+      "src": "wr",
+      "src_side": "R",
+      "dst": "mem",
+      "dst_side": "L"
+    },
+    {
+      "id": "RMEM",
+      "src": "mem",
+      "src_side": "R",
+      "dst": "pf",
+      "dst_side": "L"
+    },
+    {
+      "id": "INC",
+      "src": "wr",
+      "src_side": "B",
+      "dst": "lvl",
+      "dst_side": "L"
+    },
+    {
+      "id": "DEC",
+      "src": "pf",
+      "src_side": "B",
+      "dst": "lvl",
+      "dst_side": "R"
+    }
+  ],
+  "externals": [
+    {
+      "id": "PUSH",
+      "block": "wr",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "PUSH",
+        "Push port"
+      ]
+    },
+    {
+      "id": "POP",
+      "block": "pf",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "POP",
+        "Pop port"
+      ]
+    },
+    {
+      "id": "LVL",
+      "block": "lvl",
+      "side": "B",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "LVL",
+        "Level and clear"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "WMEM",
+      "name": "Memory write",
+      "category": "Internal",
+      "active": "Write control starts",
+      "signals": "Write control -> u_mem: w_wr_en, w_wr_addr, w_wr_data"
+    },
+    {
+      "id": "RMEM",
+      "name": "Memory read",
+      "category": "Internal",
+      "active": "u_mem starts",
+      "signals": "u_mem -> Prefetch register: w_rd_data; Prefetch register -> u_mem: w_rd_en, w_rd_addr"
+    },
+    {
+      "id": "INC",
+      "name": "Accepted push",
+      "category": "Internal",
+      "active": "Write control starts",
+      "signals": "Write control -> Level counter: w_push_ok; Level counter -> Write control: reg_full"
+    },
+    {
+      "id": "DEC",
+      "name": "Accepted pop",
+      "category": "Internal",
+      "active": "Prefetch register starts",
+      "signals": "Prefetch register -> Level counter: w_pop_ok; Level counter -> Prefetch register: reg_empty"
+    },
+    {
+      "id": "PUSH",
+      "name": "Push port",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_push, i_push_data; out: o_full"
+    },
+    {
+      "id": "POP",
+      "name": "Pop port",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_pop; out: o_valid, o_pop_data"
+    },
+    {
+      "id": "LVL",
+      "name": "Level and clear",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_clr; out: o_level"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

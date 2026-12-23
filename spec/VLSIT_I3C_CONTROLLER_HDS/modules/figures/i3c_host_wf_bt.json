@@ -1,0 +1,62 @@
+{
+ "signal": [
+  [
+   "Clock",
+   {
+    "name": "i_clk_core",
+    "wave": "p.......|..."
+   }
+  ],
+  [
+   "Register",
+   {
+    "name": "write of start = 1",
+    "wave": "010..10.|..."
+   }
+  ],
+  [
+   "Queue",
+   {
+    "name": "command queue empty",
+    "wave": "0...1...|..."
+   }
+  ],
+  [
+   "HDR-BT",
+   {
+    "name": "o_bt_start",
+    "wave": "0.....10|..."
+   },
+   {
+    "name": "i3c_bt_sts.busy",
+    "wave": "0.....1.|.0."
+   },
+   {
+    "name": "i3c_bt_sts.err",
+    "wave": "=.=...=.|...",
+    "data": [
+     "0x0",
+     "0x9",
+     "0x0"
+    ]
+   },
+   {
+    "name": "bt_err event",
+    "wave": "0.10....|..."
+   },
+   {
+    "name": "done bit of i_bt_result",
+    "wave": "0.......|10."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-03: HDR-BT start refused, then accepted"
+ },
+ "foot": {
+  "text": "One cell is one clock cycle. The first start comes while a command waits in the queue."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

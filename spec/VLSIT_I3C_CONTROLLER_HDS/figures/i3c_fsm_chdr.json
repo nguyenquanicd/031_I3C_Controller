@@ -1,0 +1,216 @@
+{
+  "page_name": "FSM_CHDR",
+  "out_name": "i3c_fsm_chdr.drawio",
+  "function": "Controller HDR engine",
+  "initial": "ENUM_ST_CHDR_IDLE",
+  "reset": {
+    "signal": "i_rst_n_core",
+    "active_level": "low"
+  },
+  "states": [
+    {
+      "name": "ENUM_ST_CHDR_IDLE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CHDR_HEAD",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CHDR_TURN",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CHDR_DATA",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CHDR_CRC",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CHDR_RSTRT",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_CHDR_EXIT",
+      "conditional_exit": true,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_CHDR_IDLE",
+      "dst": "ENUM_ST_CHDR_IDLE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CHDR_HEAD",
+      "dst": "ENUM_ST_CHDR_HEAD",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CHDR_TURN",
+      "dst": "ENUM_ST_CHDR_TURN",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CHDR_DATA",
+      "dst": "ENUM_ST_CHDR_DATA",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CHDR_CRC",
+      "dst": "ENUM_ST_CHDR_CRC",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CHDR_RSTRT",
+      "dst": "ENUM_ST_CHDR_RSTRT",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CHDR_EXIT",
+      "dst": "ENUM_ST_CHDR_EXIT",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_CHDR_IDLE",
+      "dst": "ENUM_ST_CHDR_HEAD",
+      "label": "HDR entered",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CHDR_HEAD",
+      "dst": "ENUM_ST_CHDR_TURN",
+      "label": "header sent",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CHDR_TURN",
+      "dst": "ENUM_ST_CHDR_DATA",
+      "label": "accepted",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CHDR_TURN",
+      "dst": "ENUM_ST_CHDR_EXIT",
+      "label": "refused or empty",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CHDR_DATA",
+      "dst": "ENUM_ST_CHDR_CRC",
+      "label": "data ended",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CHDR_CRC",
+      "dst": "ENUM_ST_CHDR_RSTRT",
+      "label": "next transfer",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CHDR_CRC",
+      "dst": "ENUM_ST_CHDR_EXIT",
+      "label": "last transfer",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CHDR_RSTRT",
+      "dst": "ENUM_ST_CHDR_HEAD",
+      "label": "restart sent",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_CHDR_EXIT",
+      "dst": "ENUM_ST_CHDR_IDLE",
+      "label": "exit sent",
+      "route_type": "straight"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "HDR entered",
+      "expression": "w_hdr_start"
+    },
+    {
+      "label": "header sent",
+      "expression": "w_word_done"
+    },
+    {
+      "label": "accepted",
+      "expression": "w_bit_done && w_accept && w_has_data"
+    },
+    {
+      "label": "refused or empty",
+      "expression": "w_bit_done && (!w_accept || !w_has_data)"
+    },
+    {
+      "label": "data ended",
+      "expression": "w_word_done && (w_last_word || w_early_end || w_abort)"
+    },
+    {
+      "label": "next transfer",
+      "expression": "w_word_done && w_keep_hdr && !w_abort"
+    },
+    {
+      "label": "last transfer",
+      "expression": "w_word_done && (!w_keep_hdr || w_abort)"
+    },
+    {
+      "label": "restart sent",
+      "expression": "w_patt_done"
+    },
+    {
+      "label": "exit sent",
+      "expression": "w_patt_done"
+    }
+  ],
+  "layout": {
+    "margin": 160,
+    "positions": {
+      "ENUM_ST_CHDR_IDLE": [
+        300,
+        630
+      ],
+      "ENUM_ST_CHDR_HEAD": [
+        760,
+        300
+      ],
+      "ENUM_ST_CHDR_TURN": [
+        760,
+        630
+      ],
+      "ENUM_ST_CHDR_DATA": [
+        1220,
+        630
+      ],
+      "ENUM_ST_CHDR_CRC": [
+        1680,
+        630
+      ],
+      "ENUM_ST_CHDR_RSTRT": [
+        1404,
+        300
+      ],
+      "ENUM_ST_CHDR_EXIT": [
+        1128,
+        960
+      ]
+    }
+  }
+}

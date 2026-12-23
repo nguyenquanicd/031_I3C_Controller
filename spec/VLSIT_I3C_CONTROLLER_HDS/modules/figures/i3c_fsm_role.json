@@ -1,0 +1,235 @@
+{
+  "page_name": "FSM_ROLE",
+  "out_name": "i3c_fsm_role.drawio",
+  "function": "Controller role",
+  "initial": "ENUM_ST_ROLE_OFF",
+  "reset": {
+    "signal": "i_rst_n_core",
+    "active_level": "low"
+  },
+  "states": [
+    {
+      "name": "ENUM_ST_ROLE_OFF",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_ROLE_STBY",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_ROLE_LOCK",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_ROLE_ACTIVE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_ROLE_OVLP",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_ROLE_WATCH",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_ROLE_TEST",
+      "conditional_exit": true,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_ROLE_OFF",
+      "dst": "ENUM_ST_ROLE_OFF",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_ROLE_STBY",
+      "dst": "ENUM_ST_ROLE_STBY",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_ROLE_LOCK",
+      "dst": "ENUM_ST_ROLE_LOCK",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_ROLE_ACTIVE",
+      "dst": "ENUM_ST_ROLE_ACTIVE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_ROLE_OVLP",
+      "dst": "ENUM_ST_ROLE_OVLP",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_ROLE_WATCH",
+      "dst": "ENUM_ST_ROLE_WATCH",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_ROLE_TEST",
+      "dst": "ENUM_ST_ROLE_TEST",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_ROLE_OFF",
+      "dst": "ENUM_ST_ROLE_ACTIVE",
+      "label": "start as active",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_ROLE_OFF",
+      "dst": "ENUM_ST_ROLE_STBY",
+      "label": "start as standby",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_ROLE_ACTIVE",
+      "dst": "ENUM_ST_ROLE_OVLP",
+      "label": "role given",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_ROLE_OVLP",
+      "dst": "ENUM_ST_ROLE_WATCH",
+      "label": "overlap over",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_ROLE_WATCH",
+      "dst": "ENUM_ST_ROLE_STBY",
+      "label": "START seen",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_ROLE_WATCH",
+      "dst": "ENUM_ST_ROLE_TEST",
+      "label": "no START",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_ROLE_TEST",
+      "dst": "ENUM_ST_ROLE_STBY",
+      "label": "SCL low seen",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_ROLE_TEST",
+      "dst": "ENUM_ST_ROLE_ACTIVE",
+      "label": "new one silent",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_ROLE_STBY",
+      "dst": "ENUM_ST_ROLE_LOCK",
+      "label": "role accepted",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_ROLE_LOCK",
+      "dst": "ENUM_ST_ROLE_ACTIVE",
+      "label": "lock time over",
+      "route_type": "straight"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "start as active",
+      "expression": "w_role_en && !w_start_stby"
+    },
+    {
+      "label": "start as standby",
+      "expression": "w_role_en && w_start_stby"
+    },
+    {
+      "label": "role given",
+      "expression": "w_handoff_ack && w_stop_sent"
+    },
+    {
+      "label": "overlap over",
+      "expression": "w_tmr_zero"
+    },
+    {
+      "label": "START seen",
+      "expression": "w_start_seen"
+    },
+    {
+      "label": "no START",
+      "expression": "w_tmr_zero && w_bus_free"
+    },
+    {
+      "label": "SCL low seen",
+      "expression": "w_scl_low"
+    },
+    {
+      "label": "new one silent",
+      "expression": "w_tmr_zero"
+    },
+    {
+      "label": "role accepted",
+      "expression": "w_accept_ok && w_stop_seen"
+    },
+    {
+      "label": "lock time over",
+      "expression": "w_tmr_zero"
+    }
+  ],
+  "layout": {
+    "margin": 160,
+    "positions": {
+      "ENUM_ST_ROLE_OFF": [
+        760,
+        300
+      ],
+      "ENUM_ST_ROLE_STBY": [
+        300,
+        630
+      ],
+      "ENUM_ST_ROLE_LOCK": [
+        760,
+        630
+      ],
+      "ENUM_ST_ROLE_ACTIVE": [
+        1220,
+        630
+      ],
+      "ENUM_ST_ROLE_TEST": [
+        760,
+        960
+      ],
+      "ENUM_ST_ROLE_WATCH": [
+        760,
+        1290
+      ],
+      "ENUM_ST_ROLE_OVLP": [
+        1220,
+        1290
+      ]
+    }
+  },
+  "global_overrides": [
+    {
+      "id": "G1",
+      "source": "ANY STATE",
+      "destination": "ENUM_ST_ROLE_OFF",
+      "expression": "!w_role_en && !w_frame_busy",
+      "note": "Software disable takes effect only between frames."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "=.=.....=.|=.|..=..=",
+    "data": [
+     "D0",
+     "T, stalled",
+     "D7",
+     "T, stalled",
+     "STOP",
+     "free"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "010....101|0.|.101.."
+   },
+   {
+    "name": "SDA",
+    "wave": "1.0.....1.|0.|....1."
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "transmit words",
+    "wave": "=.....=.=.|..|......",
+    "data": [
+     "0",
+     "1",
+     "0"
+    ]
+   },
+   {
+    "name": "sequencer state",
+    "wave": "=.=.....=.|=.|..=..=",
+    "data": [
+     "DATA",
+     "NINTH",
+     "DATA",
+     "NINTH",
+     "STOP",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "stall timer runs",
+    "wave": "0.1...0...|1.|0....."
+   },
+   {
+    "name": "transmit queue push",
+    "wave": "0....10...|..|......"
+   },
+   {
+    "name": "response error",
+    "wave": "=.........|..|.....=",
+    "data": [
+     "none",
+     "0x6"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-018: the transmit queue is empty in the middle of a write"
+ },
+ "foot": {
+  "text": "Cells show order, not time. SCL is held low in the parity bit. New data ends the stall; at the limit the transfer ends with an error."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

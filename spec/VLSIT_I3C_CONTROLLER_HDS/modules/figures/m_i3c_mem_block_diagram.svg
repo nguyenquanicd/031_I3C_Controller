@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="510" viewBox="370 380 650 510" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="370" y="380" width="650" height="510" fill="#FFFFFF"/>
+<rect x="570" y="410" width="260" height="450" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="610" y="510" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">Storage array</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="610" y="760" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="786" text-anchor="middle">Read register</text>
+<text x="700" y="808" text-anchor="middle">(function)</text>
+<text x="743" y="602" text-anchor="middle">WORDS</text>
+<text x="460" y="536" text-anchor="middle">WR</text>
+<text x="460" y="558" text-anchor="middle">Write port</text>
+<text x="935" y="786" text-anchor="middle">RD</text>
+<text x="935" y="808" text-anchor="middle">Read port</text>
+<text x="808" y="451" text-anchor="end">u_mem</text>
+<text x="808" y="473" text-anchor="end">(m_i3c_mem)</text>
+<path d="M 520 540 L 610 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="610,540 598,546 598,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 790 790 L 880 790" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="880,790 868,796 868,784" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 570 L 700 760" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,760 694,748 706,748" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

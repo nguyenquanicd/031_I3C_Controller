@@ -1,0 +1,69 @@
+{
+ "signal": [
+  [
+   "State",
+   {
+    "name": "HDR engine",
+    "wave": "=....=|=|.=.",
+    "data": [
+     "DATA",
+     "CRC",
+     "EXIT",
+     "IDLE"
+    ]
+   }
+  ],
+  [
+   "Pairs",
+   {
+    "name": "i_pair_ready",
+    "wave": "01010.|.|..."
+   },
+   {
+    "name": "i_pair_rdata",
+    "wave": "=.=.x.|.|...",
+    "data": [
+     "data",
+     "parity"
+    ]
+   }
+  ],
+  [
+   "Check",
+   {
+    "name": "w_par_err",
+    "wave": "0...10|.|..."
+   }
+  ],
+  [
+   "Stream",
+   {
+    "name": "o_hdr_rx_valid",
+    "wave": "0.....|.|..."
+   }
+  ],
+  [
+   "Result",
+   {
+    "name": "o_hdr_done",
+    "wave": "0.....|.|.10"
+   },
+   {
+    "name": "o_hdr_err",
+    "wave": "x.....|.|.=x",
+    "data": [
+     "0x2"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-02: read word with wrong parity"
+ },
+ "foot": {
+  "text": "Cells show order. The transfer ends with the exit pattern."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

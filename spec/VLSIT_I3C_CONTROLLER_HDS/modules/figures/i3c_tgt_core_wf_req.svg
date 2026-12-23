@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="802" height="388" viewBox="0 0 802 388" font-family="Helvetica,Arial,sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="12" y="20" font-size="14" font-weight="bold">MWF-03: interrupt request accepted</text>
+<line x1="166" y1="30" x2="166" y2="360" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="218" y1="30" x2="218" y2="360" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="270" y1="30" x2="270" y2="360" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="322" y1="30" x2="322" y2="360" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="374" y1="30" x2="374" y2="360" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="426" y1="30" x2="426" y2="360" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="478" y1="30" x2="478" y2="360" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="530" y1="30" x2="530" y2="360" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="582" y1="30" x2="582" y2="360" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="634" y1="30" x2="634" y2="360" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="686" y1="30" x2="686" y2="360" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="738" y1="30" x2="738" y2="360" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="790" y1="30" x2="790" y2="360" stroke="#ccc" stroke-dasharray="2,3"/>
+<text x="12" y="49" font-size="12" font-weight="bold" fill="#225">Bus</text>
+<text x="158" y="79" font-size="12" text-anchor="end">SCL</text>
+<polyline points="166.0,63.0 218.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="218.0,63.0 270.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="270.0,63.0 322.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="322.0" y="76.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="322.0,63.0 374.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="374.0,63.0 426.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="426.0,63.0 478.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="478.0,63.0 530.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="530.0,63.0 530.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="530.0,81.0 582.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="582.0,81.0 634.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="634.0" y="76.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="634.0,81.0 686.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="686.0,81.0 738.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="738.0,81.0 790.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="158" y="109" font-size="12" text-anchor="end">SDA</text>
+<polyline points="166.0,93.0 218.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="218.0,93.0 270.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="270.0,93.0 322.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="322.0" y="106.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="322.0,93.0 374.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="374.0,93.0 426.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="426.0,93.0 478.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="478.0,93.0 478.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="478.0,111.0 530.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="530.0,111.0 582.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="582.0,111.0 634.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="634.0" y="106.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="634.0,111.0 686.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="686.0,111.0 738.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="738.0,111.0 790.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="12" y="139" font-size="12" font-weight="bold" fill="#225">Request</text>
+<text x="158" y="169" font-size="12" text-anchor="end">start bit of i_tgt_req</text>
+<polyline points="166.0,171.0 218.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="218.0,171.0 218.0,153.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="218.0,153.0 270.0,153.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="270.0,153.0 322.0,153.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="322.0" y="166.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="322.0,153.0 374.0,153.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="374.0,153.0 426.0,153.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="426.0,153.0 478.0,153.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="478.0,153.0 530.0,153.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="530.0,153.0 582.0,153.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="582.0,153.0 634.0,153.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="634.0" y="166.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="634.0,153.0 686.0,153.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="686.0,153.0 738.0,153.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="738.0,153.0 738.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="738.0,171.0 790.0,171.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="158" y="199" font-size="12" text-anchor="end">request state</text>
+<polygon points="170.0,183.0 266.0,183.0 270.0,192.0 266.0,201.0 170.0,201.0 166.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="218.0" y="196.0" text-anchor="middle" font-size="11">IDLE</text>
+<text x="322.0" y="196.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polygon points="274.0,183.0 422.0,183.0 426.0,192.0 422.0,201.0 274.0,201.0 270.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="348.0" y="196.0" text-anchor="middle" font-size="11">COND</text>
+<polygon points="430.0,183.0 578.0,183.0 582.0,192.0 578.0,201.0 430.0,201.0 426.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="504.0" y="196.0" text-anchor="middle" font-size="11">PULL</text>
+<text x="634.0" y="196.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polygon points="586.0,183.0 682.0,183.0 686.0,192.0 682.0,201.0 586.0,201.0 582.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="634.0" y="196.0" text-anchor="middle" font-size="11">SENT</text>
+<polygon points="690.0,183.0 734.0,183.0 738.0,192.0 734.0,201.0 690.0,201.0 686.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="712.0" y="196.0" text-anchor="middle" font-size="11">DONE</text>
+<polygon points="742.0,183.0 786.0,183.0 790.0,192.0 786.0,201.0 742.0,201.0 738.0,192.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="764.0" y="196.0" text-anchor="middle" font-size="11">IDLE</text>
+<text x="158" y="229" font-size="12" text-anchor="end">o_start_toggle</text>
+<polyline points="166.0,231.0 218.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="218.0,231.0 270.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="270.0,231.0 322.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="322.0" y="226.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="322.0,231.0 374.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="374.0,231.0 426.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="426.0,231.0 426.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="426.0,213.0 478.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="478.0,213.0 530.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="530.0,213.0 582.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="582.0,213.0 634.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="634.0" y="226.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="634.0,213.0 686.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="686.0,213.0 738.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="738.0,213.0 790.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="158" y="259" font-size="12" text-anchor="end">w_cond_ok</text>
+<polyline points="166.0,261.0 218.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="218.0,261.0 270.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="270.0,261.0 322.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="322.0" y="256.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="322.0,261.0 374.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="374.0,261.0 374.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="374.0,243.0 426.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="426.0,243.0 478.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="478.0,243.0 530.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="530.0,243.0 582.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="582.0,243.0 634.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="634.0" y="256.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="634.0,243.0 686.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="686.0,243.0 738.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="738.0,243.0 790.0,243.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="12" y="289" font-size="12" font-weight="bold" fill="#225">Result</text>
+<text x="158" y="319" font-size="12" text-anchor="end">o_tgt_event (req)</text>
+<polyline points="166.0,321.0 218.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="218.0,321.0 270.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="270.0,321.0 322.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="322.0" y="316.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="322.0,321.0 374.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="374.0,321.0 426.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="426.0,321.0 478.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="478.0,321.0 530.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="530.0,321.0 582.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="582.0,321.0 634.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="634.0" y="316.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polyline points="634.0,321.0 686.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="686.0,321.0 686.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="686.0,303.0 738.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="738.0,303.0 738.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="738.0,321.0 790.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="158" y="349" font-size="12" text-anchor="end">i3c_t_req_sts.result</text>
+<text x="322.0" y="346.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<text x="634.0" y="346.0" text-anchor="middle" font-size="14" fill="#555">//</text>
+<polygon points="170.0,333.0 682.0,333.0 686.0,342.0 682.0,351.0 170.0,351.0 166.0,342.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="426.0" y="346.0" text-anchor="middle" font-size="11">0x0</text>
+<polygon points="690.0,333.0 786.0,333.0 790.0,342.0 786.0,351.0 690.0,351.0 686.0,342.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="738.0" y="346.0" text-anchor="middle" font-size="11">0x1</text>
+<text x="12" y="380" font-size="11" fill="#444">Cells show order, not time.</text>
+</svg>

@@ -1,0 +1,68 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "===...=|=..=...=.=.",
+    "data": [
+     "idle",
+     "START",
+     "A6 = 1",
+     "...",
+     "ACK",
+     "stretch",
+     "D7 = 1",
+     "D6"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "1.0.1.0|.1.0...1.0."
+   },
+   {
+    "name": "SDA",
+    "wave": "10.1...|0...1......"
+   }
+  ],
+  [
+   "Pads of this IP",
+   {
+    "name": "o_pad_scl",
+    "wave": "0......|..........."
+   },
+   {
+    "name": "o_pad_scl_oe",
+    "wave": "0.1.0.1|.0.1.0...1."
+   },
+   {
+    "name": "o_pad_sda",
+    "wave": "0......|..........."
+   },
+   {
+    "name": "o_pad_sda_oe",
+    "wave": "01.0...|..........."
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "high timer runs",
+    "wave": "0...1.0|.1.0...1.0."
+   },
+   {
+    "name": "stretch timer runs",
+    "wave": "0......|.....1.0..."
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-002: I2C write byte, the target stretches SCL after the acknowledge"
+ },
+ "foot": {
+  "text": "Cells show order, not time. Both output values stay 0; only the enables move."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

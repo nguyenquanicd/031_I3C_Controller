@@ -1,0 +1,374 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_pad_block_diagram.drawio",
+  "table_suffix": "M_I3C_PAD",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 130,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_pad",
+      "(m_i3c_pad)"
+    ],
+    "block_label": [
+      "u_pad",
+      "(m_i3c_pad)"
+    ],
+    "block_row": [
+      "m_i3c_pad",
+      "Joins the output flops of both engines, selects the role, and drives every pad control. All contention rules are proved here.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_pad frame",
+    "Joins the output flops of both engines, selects the role, and drives every pad control. All contention rules are proved here.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "PIN",
+    "CLKO",
+    "TPAD",
+    "CPAD",
+    "SYNC",
+    "PADO",
+    "PADC",
+    "CFGP"
+  ],
+  "blocks": [
+    {
+      "key": "clk",
+      "label": [
+        "u_cell_clk",
+        "(m_vlsit_cell)"
+      ],
+      "width": 200,
+      "row": 0,
+      "col": 0,
+      "row_name": "u_cell_clk (m_vlsit_cell)",
+      "function": "Library multiplexers that replace SCL, SDA and the domain reset by the scan clock and reset.",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "tgt",
+      "label": [
+        "u_cell_tgt",
+        "(m_vlsit_cell)"
+      ],
+      "width": 200,
+      "row": 0,
+      "col": 1,
+      "row_name": "u_cell_tgt (m_vlsit_cell)",
+      "function": "Library XOR cells that join the two edge flops and the two start toggles (PAD-03, PAD-04).",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "ctl",
+      "label": [
+        "Controller stage",
+        "(function)"
+      ],
+      "width": 240,
+      "row": 1,
+      "col": 0,
+      "row_name": "Controller stage (function)",
+      "function": "Output flops of the controller. Value first, enable one cycle later, and the reverse at release (PAD-01).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "mux",
+      "label": [
+        "u_cell_role",
+        "(m_vlsit_cell)"
+      ],
+      "width": 200,
+      "row": 1,
+      "col": 1,
+      "row_name": "u_cell_role (m_vlsit_cell)",
+      "function": "Library multiplexers that pass one engine to the pads (PAD-06).",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "gat",
+      "label": [
+        "Scan gate",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 2,
+      "row_name": "Scan gate (function)",
+      "function": "Last gate before the port. It forces both enables to 0 in scan mode.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "syn",
+      "label": [
+        "u_sync_pin",
+        "(m_vlsit_sync)"
+      ],
+      "width": 200,
+      "row": 2,
+      "col": 0,
+      "row_name": "u_sync_pin (m_vlsit_sync)",
+      "function": "Synchronizers of both pins, preset to 1 (CDC-002).",
+      "source": "Section 4.1"
+    },
+    {
+      "key": "sta",
+      "label": [
+        "Static control",
+        "(function)"
+      ],
+      "width": 200,
+      "row": 2,
+      "col": 1,
+      "row_name": "Static control (function)",
+      "function": "Holds drive select, pull-up, keeper and filter controls and lets them change only while the bus is free.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "CKT",
+      "src": "clk",
+      "src_side": "R",
+      "dst": "tgt",
+      "dst_side": "L"
+    },
+    {
+      "id": "COUT",
+      "src": "ctl",
+      "src_side": "R",
+      "dst": "mux",
+      "dst_side": "L"
+    },
+    {
+      "id": "TOUT",
+      "src": "tgt",
+      "src_side": "B",
+      "dst": "mux",
+      "dst_side": "T"
+    },
+    {
+      "id": "SELR",
+      "src": "sta",
+      "src_side": "T",
+      "dst": "mux",
+      "dst_side": "B"
+    },
+    {
+      "id": "POUT",
+      "src": "mux",
+      "src_side": "R",
+      "dst": "gat",
+      "dst_side": "L"
+    },
+    {
+      "id": "FREE",
+      "src": "syn",
+      "src_side": "R",
+      "dst": "sta",
+      "dst_side": "L"
+    }
+  ],
+  "externals": [
+    {
+      "id": "PIN",
+      "block": "clk",
+      "side": "T",
+      "dir": "in",
+      "pos": -50,
+      "text": [
+        "PIN",
+        "Pins and scan"
+      ]
+    },
+    {
+      "id": "CLKO",
+      "block": "clk",
+      "side": "T",
+      "dir": "out",
+      "pos": 50,
+      "text": [
+        "CLKO",
+        "Pin domain clocks"
+      ]
+    },
+    {
+      "id": "TPAD",
+      "block": "tgt",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "TPAD",
+        "Target request"
+      ]
+    },
+    {
+      "id": "CPAD",
+      "block": "ctl",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CPAD",
+        "ctrl request"
+      ]
+    },
+    {
+      "id": "SYNC",
+      "block": "syn",
+      "side": "L",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "SYNC",
+        "synced lines"
+      ]
+    },
+    {
+      "id": "PADO",
+      "block": "gat",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "PADO",
+        "Pad drive"
+      ]
+    },
+    {
+      "id": "PADC",
+      "block": "sta",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "PADC",
+        "Pad options"
+      ]
+    },
+    {
+      "id": "CFGP",
+      "block": "sta",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CFGP",
+        "Settings"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "CKT",
+      "name": "Pin clock",
+      "category": "Internal",
+      "active": "u_cell_clk starts",
+      "signals": "u_cell_clk -> u_cell_tgt: w_clk_scl"
+    },
+    {
+      "id": "COUT",
+      "name": "Controller drive",
+      "category": "Internal",
+      "active": "Controller stage starts",
+      "signals": "Controller stage -> u_cell_role: reg_scl, reg_scl_oe, reg_sda, reg_sda_oe"
+    },
+    {
+      "id": "TOUT",
+      "name": "Target drive",
+      "category": "Internal",
+      "active": "u_cell_tgt starts",
+      "signals": "u_cell_tgt -> u_cell_role: w_tgt_sda_val, w_tgt_sda_en"
+    },
+    {
+      "id": "SELR",
+      "name": "Role select",
+      "category": "Internal",
+      "active": "Static control starts",
+      "signals": "Static control -> u_cell_role: reg_role_sel"
+    },
+    {
+      "id": "POUT",
+      "name": "Selected drive",
+      "category": "Internal",
+      "active": "u_cell_role starts",
+      "signals": "u_cell_role -> Scan gate: w_scl_oe, w_sda_oe, w_scl_val, w_sda_val"
+    },
+    {
+      "id": "FREE",
+      "name": "Line levels",
+      "category": "Internal",
+      "active": "u_sync_pin starts",
+      "signals": "u_sync_pin -> Static control: w_scl_sync, w_sda_sync"
+    },
+    {
+      "id": "PIN",
+      "name": "Pins and scan",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_pad_scl, i_pad_sda, i_dft_scan_mode, i_dft_scan_en, i_dft_scan_clk, i_dft_scan_rst_n"
+    },
+    {
+      "id": "CLKO",
+      "name": "Pin domain clocks",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_clk_scl, o_clk_sda, o_rst_n_scl, o_sda_pin"
+    },
+    {
+      "id": "TPAD",
+      "name": "Target request",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_tgt_sda, i_tgt_sda_oe, i_tgt_flt_dis, i_start_set, i_start_clr"
+    },
+    {
+      "id": "CPAD",
+      "name": "Controller request",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_ctrl_scl, i_ctrl_scl_oe, i_ctrl_sda, i_ctrl_sda_oe, i_ctrl_pu_en, i_ctrl_hk_en, i_drv_sel, i_role_sel"
+    },
+    {
+      "id": "SYNC",
+      "name": "Synchronized lines",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_scl_sync, o_sda_sync"
+    },
+    {
+      "id": "PADO",
+      "name": "Pad drive",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_pad_scl, o_pad_scl_oe, o_pad_sda, o_pad_sda_oe"
+    },
+    {
+      "id": "PADC",
+      "name": "Pad options",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_pad_scl_pu_en, o_pad_scl_hk_en, o_pad_sda_pu_en, o_pad_sda_hk_en, o_pad_drv_sel, o_pad_flt_dis"
+    },
+    {
+      "id": "CFGP",
+      "name": "Settings",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_cfg_pad"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

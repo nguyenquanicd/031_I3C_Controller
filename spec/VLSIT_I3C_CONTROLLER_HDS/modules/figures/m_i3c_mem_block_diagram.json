@@ -1,0 +1,124 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_mem_block_diagram.drawio",
+  "table_suffix": "M_I3C_MEM",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 190,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_mem",
+      "(m_i3c_mem)"
+    ],
+    "block_label": [
+      "u_mem",
+      "(m_i3c_mem)"
+    ],
+    "block_row": [
+      "m_i3c_mem",
+      "Storage of one queue as a flop array or as an SRAM macro. It is the only technology-dependent storage of the IP.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_mem frame",
+    "Storage of one queue as a flop array or as an SRAM macro. It is the only technology-dependent storage of the IP.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "WR",
+    "RD"
+  ],
+  "blocks": [
+    {
+      "key": "arr",
+      "label": [
+        "Storage array",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 0,
+      "col": 0,
+      "row_name": "Storage array (function)",
+      "function": "Flops with one write enable for each word. With `PARA_MEM_TYPE` = 1 the wrapper of the macro takes its place.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "rd",
+      "label": [
+        "Read register",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 0,
+      "row_name": "Read register (function)",
+      "function": "Selects a word in two 16-to-1 stages (DP-008) and registers it. The first stage uses the address of the cycle before.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "WORDS",
+      "src": "arr",
+      "src_side": "B",
+      "dst": "rd",
+      "dst_side": "T"
+    }
+  ],
+  "externals": [
+    {
+      "id": "WR",
+      "block": "arr",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "WR",
+        "Write port"
+      ]
+    },
+    {
+      "id": "RD",
+      "block": "rd",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "RD",
+        "Read port"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "WORDS",
+      "name": "Stored words",
+      "category": "Internal",
+      "active": "Storage array starts",
+      "signals": "Storage array -> Read register: reg_mem"
+    },
+    {
+      "id": "WR",
+      "name": "Write port",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_wr_en, i_wr_addr, i_wr_data"
+    },
+    {
+      "id": "RD",
+      "name": "Read port",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_rd_en, i_rd_addr; out: o_rd_data"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

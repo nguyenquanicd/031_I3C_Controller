@@ -1,0 +1,93 @@
+{
+ "signal": [
+  [
+   "Clock",
+   {
+    "name": "i_clk_core",
+    "wave": "p.........|..."
+   }
+  ],
+  [
+   "Queue",
+   {
+    "name": "i_cmd_valid",
+    "wave": "010.......|..."
+   },
+   {
+    "name": "o_cmd_ready",
+    "wave": "010.......|..."
+   }
+  ],
+  [
+   "Table",
+   {
+    "name": "o_dev_idx",
+    "wave": "x.=.......|...",
+    "data": [
+     "2"
+    ]
+   },
+   {
+    "name": "i_dev_entry",
+    "wave": "x...=.....|...",
+    "data": [
+     "entry 2"
+    ]
+   }
+  ],
+  [
+   "State",
+   {
+    "name": "command engine",
+    "wave": "=.=..==...|...",
+    "data": [
+     "IDLE",
+     "LOAD",
+     "WAIT",
+     "RUN"
+    ]
+   },
+   {
+    "name": "sequencer",
+    "wave": "=......=..|.=.",
+    "data": [
+     "IDLE",
+     "START",
+     "ADDR"
+    ]
+   }
+  ],
+  [
+   "Bit engine",
+   {
+    "name": "o_bit_valid",
+    "wave": "0......1.0|.1."
+   },
+   {
+    "name": "o_bit_op",
+    "wave": "x......=.x|.=.",
+    "data": [
+     "START",
+     "BIT"
+    ]
+   },
+   {
+    "name": "i_bit_ready",
+    "wave": "0.......10|..."
+   },
+   {
+    "name": "i_bit_done",
+    "wave": "0.........|10."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-01: command from the queue to the START request"
+ },
+ "foot": {
+  "text": "One cell is one clock cycle. The bus is free."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "signal": [
+  [
+   "Clock",
+   {
+    "name": "i_clk_core",
+    "wave": "p....|......"
+   }
+  ],
+  [
+   "Request",
+   {
+    "name": "i_bit_valid",
+    "wave": "0....|.10..."
+   },
+   {
+    "name": "o_bit_ready",
+    "wave": "0....|.10..."
+   }
+  ],
+  [
+   "Engine",
+   {
+    "name": "bit engine",
+    "wave": "==...|....=.",
+    "data": [
+     "HIGH",
+     "LOW",
+     "HIGH"
+    ]
+   },
+   {
+    "name": "phase timer",
+    "wave": "=====|..====",
+    "data": [
+     "0",
+     "3",
+     "2",
+     "1",
+     "0",
+     "1",
+     "0",
+     "3",
+     "2"
+    ]
+   }
+  ],
+  [
+   "Lines",
+   {
+    "name": "o_ctrl_scl",
+    "wave": "10...|....1."
+   },
+   {
+    "name": "o_ctrl_sda",
+    "wave": "0....|..1..."
+   }
+  ],
+  [
+   "Engine",
+   {
+    "name": "w_stall",
+    "wave": "01...|..0..."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-02: SCL stays low until a request comes"
+ },
+ "foot": {
+  "text": "One cell is one clock cycle. After the late request the setup time of SDA is still kept."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

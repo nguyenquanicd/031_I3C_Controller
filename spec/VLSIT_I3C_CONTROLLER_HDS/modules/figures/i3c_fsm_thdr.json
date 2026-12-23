@@ -1,0 +1,229 @@
+{
+  "page_name": "FSM_THDR",
+  "out_name": "i3c_fsm_thdr.drawio",
+  "function": "Target HDR engine",
+  "initial": "ENUM_ST_THDR_IDLE",
+  "reset": {
+    "signal": "i_rst_n_core",
+    "active_level": "low"
+  },
+  "states": [
+    {
+      "name": "ENUM_ST_THDR_IDLE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_THDR_HEAD",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_THDR_TURN",
+      "conditional_exit": false,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_THDR_WRITE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_THDR_READ",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_THDR_CRC",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_THDR_SKIP",
+      "conditional_exit": true,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_THDR_IDLE",
+      "dst": "ENUM_ST_THDR_IDLE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_THDR_HEAD",
+      "dst": "ENUM_ST_THDR_HEAD",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_THDR_WRITE",
+      "dst": "ENUM_ST_THDR_WRITE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_THDR_READ",
+      "dst": "ENUM_ST_THDR_READ",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_THDR_CRC",
+      "dst": "ENUM_ST_THDR_CRC",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_THDR_SKIP",
+      "dst": "ENUM_ST_THDR_SKIP",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_THDR_IDLE",
+      "dst": "ENUM_ST_THDR_HEAD",
+      "label": "HDR entered",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_THDR_HEAD",
+      "dst": "ENUM_ST_THDR_TURN",
+      "label": "own header",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_THDR_HEAD",
+      "dst": "ENUM_ST_THDR_SKIP",
+      "label": "other or error",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_THDR_TURN",
+      "dst": "ENUM_ST_THDR_WRITE",
+      "label": "write",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_THDR_TURN",
+      "dst": "ENUM_ST_THDR_READ",
+      "label": "read",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_THDR_WRITE",
+      "dst": "ENUM_ST_THDR_CRC",
+      "label": "checksum next",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_THDR_WRITE",
+      "dst": "ENUM_ST_THDR_SKIP",
+      "label": "parity error",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_THDR_READ",
+      "dst": "ENUM_ST_THDR_CRC",
+      "label": "last word",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_THDR_CRC",
+      "dst": "ENUM_ST_THDR_SKIP",
+      "label": "checksum done",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_THDR_SKIP",
+      "dst": "ENUM_ST_THDR_HEAD",
+      "label": "restart pattern",
+      "route_type": "curved"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "HDR entered",
+      "expression": "w_hdr_mode_on"
+    },
+    {
+      "label": "own header",
+      "expression": "w_word_last && w_addr_match && !w_par_err && w_can_answer"
+    },
+    {
+      "label": "other or error",
+      "expression": "w_word_last && !(w_addr_match && !w_par_err && w_can_answer)"
+    },
+    {
+      "label": "write",
+      "expression": "!reg_rnw"
+    },
+    {
+      "label": "read",
+      "expression": "reg_rnw"
+    },
+    {
+      "label": "checksum next",
+      "expression": "w_word_last && w_crc_next"
+    },
+    {
+      "label": "parity error",
+      "expression": "w_word_last && w_par_err"
+    },
+    {
+      "label": "last word",
+      "expression": "w_word_last && (w_last_word || w_ctrl_abort)"
+    },
+    {
+      "label": "checksum done",
+      "expression": "w_word_last"
+    },
+    {
+      "label": "restart pattern",
+      "expression": "w_restart_seen"
+    }
+  ],
+  "layout": {
+    "margin": 160,
+    "positions": {
+      "ENUM_ST_THDR_IDLE": [
+        300,
+        300
+      ],
+      "ENUM_ST_THDR_HEAD": [
+        760,
+        300
+      ],
+      "ENUM_ST_THDR_TURN": [
+        1266,
+        300
+      ],
+      "ENUM_ST_THDR_WRITE": [
+        1266,
+        630
+      ],
+      "ENUM_ST_THDR_READ": [
+        1772,
+        630
+      ],
+      "ENUM_ST_THDR_CRC": [
+        1312,
+        960
+      ],
+      "ENUM_ST_THDR_SKIP": [
+        714,
+        795
+      ]
+    }
+  },
+  "global_overrides": [
+    {
+      "id": "G1",
+      "source": "ANY STATE",
+      "destination": "ENUM_ST_THDR_IDLE",
+      "expression": "w_exit_seen",
+      "note": "The exit pattern ends every state."
+    }
+  ]
+}

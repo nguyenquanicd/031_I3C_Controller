@@ -1,0 +1,92 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "frame",
+    "wave": "===..==.=.====..==.",
+    "data": [
+     "free",
+     "S",
+     "7E sent, 0x2A wins",
+     "ACK",
+     "MDB, T",
+     "Sr",
+     "7E W",
+     "ACK",
+     "Sr",
+     "command data",
+     "P",
+     "free"
+    ]
+   },
+   {
+    "name": "SDA driver",
+    "wave": "===..==.=..===..==.",
+    "data": [
+     "pull-up",
+     "ctrl",
+     "both",
+     "ctrl",
+     "target",
+     "ctrl",
+     "target",
+     "ctrl",
+     "shared",
+     "ctrl",
+     "pull-up"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "command engine state",
+    "wave": "==....=..==......==",
+    "data": [
+     "WAIT",
+     "RUN",
+     "SERVE",
+     "WAIT",
+     "RUN",
+     "RESP",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "header lost",
+    "wave": "0....10............"
+   },
+   {
+    "name": "IBI queue push",
+    "wave": "0.......10........."
+   },
+   {
+    "name": "response push",
+    "wave": "0................10"
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "request state",
+    "wave": "==......==.........",
+    "data": [
+     "COND",
+     "SENT",
+     "DONE",
+     "IDLE"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-021: a target wins the header of a queued command"
+ },
+ "foot": {
+  "text": "Each cell is one byte or one bus event. The command starts again after the request is served."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

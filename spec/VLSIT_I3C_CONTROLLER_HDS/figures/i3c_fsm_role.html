@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FSM: Controller role</title>
+  <style>body{font:16px system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#111}svg{max-width:100%;height:auto}a{color:#1457a6}</style>
+</head>
+<body>
+  <h1>FSM: Controller role</h1>
+  <p>Initial state: <code>ENUM_ST_ROLE_OFF</code></p>
+  <p>Reset entry: <code>i_rst_n_core</code> active-low.</p>
+  <figure><svg xmlns="http://www.w3.org/2000/svg" width="1345" height="1457.41" viewBox="10 30 1345 1457.41" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="10" y="30" width="1345" height="1457.41" fill="#FFFFFF"/>
+<ellipse cx="735" cy="190" rx="110" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="735" y="197" text-anchor="middle">ENUM_ST_ROLE_OFF</text>
+<ellipse cx="275" cy="520" rx="115" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="275" y="527" text-anchor="middle">ENUM_ST_ROLE_STBY</text>
+<ellipse cx="735" cy="520" rx="115" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="735" y="527" text-anchor="middle">ENUM_ST_ROLE_LOCK</text>
+<ellipse cx="1195" cy="520" rx="130" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1195" y="527" text-anchor="middle">ENUM_ST_ROLE_ACTIVE</text>
+<ellipse cx="1195" cy="1180" rx="115" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1195" y="1187" text-anchor="middle">ENUM_ST_ROLE_OVLP</text>
+<ellipse cx="735" cy="1180" rx="120" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="735" y="1187" text-anchor="middle">ENUM_ST_ROLE_WATCH</text>
+<ellipse cx="735" cy="850" rx="115" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="735" y="857" text-anchor="middle">ENUM_ST_ROLE_TEST</text>
+<rect x="40" y="1339.41" width="548" height="118" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="44" y="1383.41" text-anchor="start">GLOBAL NEXT-STATE CONTROL</text>
+<text x="44" y="1405.41" text-anchor="start">G1  ANY STATE -&gt; ENUM_ST_ROLE_OFF</text>
+<text x="44" y="1427.41" text-anchor="start">Software disable takes effect only between frames.</text>
+<path d="M 735 60 L 734.937 62.4145 L 734.772 65.4342 L 734.538 68.973 L 734.271 72.945 L 734.003 77.2642 L 733.769 81.8447 L 733.604 86.6005 L 733.541 91.4456 L 733.615 96.294 L 733.86 101.06 L 734.311 105.657 L 735 110 L 736.014 114.351 L 737.37 118.97 L 739 123.77 L 740.835 128.662 L 742.807 133.557 L 744.847 138.367 L 746.887 143.004 L 748.858 147.378 L 750.693 151.402 L 752.323 154.987 L 753.679 158.044 L 754.693 160.485" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="754.693,160.485 744.548,151.706 755.63,147.101" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="750.468" y="76.3424" width="206" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="853.468" y="97.3424" text-anchor="middle">i_rst_n_core == 1'b0</text>
+<path d="M 696.966 1151.55 L 278.433 549.987" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="278.433,549.987 290.211,556.41 280.361,563.264" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="434.199" y="836.767" width="107" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="487.699" y="857.767" text-anchor="middle">START seen</text>
+<path d="M 1202.8 549.946 L 1195 1150" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1195,1150 1189.16,1137.92 1201.16,1138.08" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="1145.4" y="835.973" width="107" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="1198.9" y="856.973" text-anchor="middle">role given</text>
+<path d="M 695.911 218.042 L 314.301 491.806" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="314.301,491.806 320.554,479.936 327.548,489.687" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="421.906" y="340.924" width="166.4" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="505.106" y="361.924" text-anchor="middle">start as standby</text>
+<path d="M 774.089 218.042 L 1155.19 491.441" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1155.19,491.441 1141.94,489.322 1148.94,479.571" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="886.39" y="340.742" width="156.5" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="964.64" y="361.742" text-anchor="middle">start as active</text>
+<path d="M 774.301 821.806 L 1147.84 547.957" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1147.84,547.957 1141.71,559.89 1134.62,550.213" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="887.771" y="670.881" width="146.6" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="961.071" y="691.881" text-anchor="middle">new one silent</text>
+<path d="M 695.699 821.806 L 330.01 546.345" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="330.01,546.345 343.205,548.773 335.985,558.358" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="449.455" y="670.076" width="126.8" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="512.855" y="691.076" text-anchor="middle">SCL low seen</text>
+<path d="M 850 520 L 1065 520" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1065,520 1053,526 1053,514" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="884.2" y="506" width="146.6" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="957.5" y="527" text-anchor="middle">lock time over</text>
+<path d="M 390 520 L 620 520" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="620,520 608,526 608,514" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="436.65" y="506" width="136.7" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="505" y="527" text-anchor="middle">role accepted</text>
+<path d="M 1080 1180 L 855 1180" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="855,1180 867,1174 867,1186" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="904.1" y="1166" width="126.8" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="967.5" y="1187" text-anchor="middle">overlap over</text>
+<path d="M 752.933 1150.34 L 717.815 879.663" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="717.815,879.663 725.309,890.791 713.408,892.335" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="691.774" y="1001" width="87.2" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="735.374" y="1022" text-anchor="middle">no START</text>
+<path d="M 652.5 170.157 L 652.29 166.028 L 651.736 160.508 L 650.953 153.875 L 650.056 146.407 L 649.158 138.382 L 648.375 130.078 L 647.821 121.775 L 647.611 113.75 L 647.859 106.282 L 648.681 99.6485 L 650.189 94.1284 L 652.5 90 L 655.96 86.9656 L 660.667 84.5323 L 666.356 82.6853 L 672.767 81.4097 L 679.636 80.6908 L 686.7 80.5137 L 693.698 80.8636 L 700.367 81.7257 L 706.444 83.0852 L 711.667 84.9273 L 715.773 87.2372 L 718.5 90 L 719.822 93.689 L 720.008 98.6214 L 719.24 104.549 L 717.699 111.222 L 715.566 118.393 L 713.023 125.812 L 710.251 133.232 L 707.431 140.402 L 704.744 147.076 L 702.372 153.003 L 700.495 157.935 L 699.296 161.624" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="699.296,161.624 697.3,148.357 708.712,152.067" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 188.75 500.157 L 188.53 496.028 L 187.951 490.508 L 187.133 483.875 L 186.194 476.407 L 185.256 468.382 L 184.438 460.078 L 183.859 451.775 L 183.639 443.75 L 183.898 436.282 L 184.757 429.649 L 186.334 424.128 L 188.75 420 L 192.304 416.97 L 197.056 414.547 L 202.766 412.715 L 209.194 411.457 L 216.102 410.756 L 223.25 410.594 L 230.398 410.955 L 237.306 411.821 L 243.734 413.176 L 249.444 415.002 L 254.196 417.282 L 257.75 420 L 260.166 423.623 L 261.743 428.467 L 262.602 434.288 L 262.861 440.841 L 262.641 447.883 L 262.062 455.17 L 261.244 462.456 L 260.306 469.498 L 259.367 476.052 L 258.549 481.873 L 257.97 486.717 L 257.75 490.339" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="257.75,490.339 252.487,477.998 264.465,478.724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700.5 496 L 700.28 492.086 L 699.701 486.852 L 698.883 480.562 L 697.944 473.481 L 697.006 465.873 L 696.188 458 L 695.609 450.127 L 695.389 442.519 L 695.648 435.438 L 696.507 429.148 L 698.084 423.914 L 700.5 420 L 704.054 417.097 L 708.806 414.722 L 714.516 412.875 L 720.944 411.556 L 727.852 410.764 L 735 410.5 L 742.148 410.764 L 749.056 411.556 L 755.484 412.875 L 761.194 414.722 L 765.946 417.097 L 769.5 420 L 771.916 423.914 L 773.493 429.148 L 774.352 435.438 L 774.611 442.519 L 774.391 450.127 L 773.812 458 L 772.994 465.873 L 772.056 473.481 L 771.117 480.562 L 770.299 486.852 L 769.72 492.086 L 769.5 496" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="769.5,496 764.182,483.683 776.163,484.355" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1214.5 490.339 L 1214.25 486.717 L 1213.6 481.873 L 1212.67 476.052 L 1211.61 469.498 L 1210.55 462.456 L 1209.62 455.17 L 1208.97 447.883 L 1208.72 440.841 L 1209.02 434.288 L 1209.99 428.467 L 1211.77 423.623 L 1214.5 420 L 1218.52 417.282 L 1223.89 415.002 L 1230.34 413.176 L 1237.61 411.821 L 1245.42 410.955 L 1253.5 410.594 L 1261.58 410.756 L 1269.39 411.457 L 1276.66 412.715 L 1283.11 414.547 L 1288.48 416.97 L 1292.5 420 L 1295.23 424.128 L 1297.01 429.649 L 1297.98 436.282 L 1298.28 443.75 L 1298.03 451.775 L 1297.38 460.078 L 1296.45 468.382 L 1295.39 476.407 L 1294.33 483.875 L 1293.4 490.508 L 1292.75 496.028 L 1292.5 500.157" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1292.5,500.157 1287.23,487.818 1299.21,488.539" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1212.25 1209.66 L 1212.03 1213.28 L 1211.45 1218.13 L 1210.63 1223.95 L 1209.69 1230.5 L 1208.76 1237.54 L 1207.94 1244.83 L 1207.36 1252.12 L 1207.14 1259.16 L 1207.4 1265.71 L 1208.26 1271.53 L 1209.83 1276.38 L 1212.25 1280 L 1215.8 1282.72 L 1220.56 1285 L 1226.27 1286.82 L 1232.69 1288.18 L 1239.6 1289.05 L 1246.75 1289.41 L 1253.9 1289.24 L 1260.81 1288.54 L 1267.23 1287.28 L 1272.94 1285.45 L 1277.7 1283.03 L 1281.25 1280 L 1283.67 1275.87 L 1285.24 1270.35 L 1286.1 1263.72 L 1286.36 1256.25 L 1286.14 1248.22 L 1285.56 1239.92 L 1284.74 1231.62 L 1283.81 1223.59 L 1282.87 1216.13 L 1282.05 1209.49 L 1281.47 1203.97 L 1281.25 1199.84" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1281.25,1199.84 1287.88,1211.51 1275.9,1212.14" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 645 1199.84 L 644.771 1203.97 L 644.167 1209.49 L 643.312 1216.13 L 642.333 1223.59 L 641.354 1231.62 L 640.5 1239.92 L 639.896 1248.22 L 639.667 1256.25 L 639.938 1263.72 L 640.833 1270.35 L 642.479 1275.87 L 645 1280 L 648.708 1283.03 L 653.667 1285.45 L 659.625 1287.28 L 666.333 1288.54 L 673.542 1289.24 L 681 1289.41 L 688.458 1289.05 L 695.667 1288.18 L 702.375 1286.82 L 708.333 1285 L 713.292 1282.72 L 717 1280 L 719.521 1276.38 L 721.167 1271.53 L 722.062 1265.71 L 722.333 1259.16 L 722.104 1252.12 L 721.5 1244.83 L 720.646 1237.54 L 719.667 1230.5 L 718.688 1223.95 L 717.833 1218.13 L 717.229 1213.28 L 717 1209.66" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="717,1209.66 723.746,1221.26 711.77,1222.02" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 769.047 878.655 L 767.963 882.33 L 766.227 887.243 L 764.018 893.147 L 761.515 899.794 L 758.895 906.937 L 756.336 914.328 L 754.017 921.718 L 752.116 928.861 L 750.81 935.508 L 750.279 941.412 L 750.699 946.325 L 752.25 950 L 755.216 952.753 L 759.583 955.057 L 765.085 956.895 L 771.45 958.254 L 778.412 959.117 L 785.7 959.469 L 793.047 959.295 L 800.183 958.58 L 806.841 957.308 L 812.75 955.464 L 817.643 953.033 L 821.25 950 L 823.666 945.872 L 825.243 940.351 L 826.102 933.718 L 826.361 926.25 L 826.141 918.225 L 825.562 909.922 L 824.744 901.618 L 823.806 893.593 L 822.867 886.125 L 822.049 879.492 L 821.47 873.972 L 821.25 869.843" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="821.25,869.843 827.879,881.507 815.896,882.145" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>
+<figcaption>Editable source: <a href="i3c_fsm_role.drawio">Controller role.drawio</a> | <a href="i3c_fsm_role.json">Controller role.json</a></figcaption></figure>
+  <section><h2>Global Next-State Control</h2><ul>
+    <li><code>G1: ANY STATE -&gt; ENUM_ST_ROLE_OFF</code>; guard <code>!w_role_en &amp;&amp; !w_frame_busy</code> <span>Software disable takes effect only between frames.</span></li>
+  </ul></section>
+  <section><h2>Transition and Global State Control Mapping</h2><table><thead><tr><th>Kind</th><th>Label / effect</th><th>Boolean expression</th></tr></thead><tbody>
+    <tr><td>Transition</td><td>start as active</td><td><code>w_role_en &amp;&amp; !w_start_stby</code></td></tr>
+    <tr><td>Transition</td><td>start as standby</td><td><code>w_role_en &amp;&amp; w_start_stby</code></td></tr>
+    <tr><td>Transition</td><td>role given</td><td><code>w_handoff_ack &amp;&amp; w_stop_sent</code></td></tr>
+    <tr><td>Transition</td><td>overlap over</td><td><code>w_tmr_zero</code></td></tr>
+    <tr><td>Transition</td><td>START seen</td><td><code>w_start_seen</code></td></tr>
+    <tr><td>Transition</td><td>no START</td><td><code>w_tmr_zero &amp;&amp; w_bus_free</code></td></tr>
+    <tr><td>Transition</td><td>SCL low seen</td><td><code>w_scl_low</code></td></tr>
+    <tr><td>Transition</td><td>new one silent</td><td><code>w_tmr_zero</code></td></tr>
+    <tr><td>Transition</td><td>role accepted</td><td><code>w_accept_ok &amp;&amp; w_stop_seen</code></td></tr>
+    <tr><td>Transition</td><td>lock time over</td><td><code>w_tmr_zero</code></td></tr>
+    <tr><td>Global control</td><td>G1: ANY STATE -&gt; ENUM_ST_ROLE_OFF</td><td><code>!w_role_en &amp;&amp; !w_frame_busy</code></td></tr>
+  </tbody></table></section>
+</body>
+</html>

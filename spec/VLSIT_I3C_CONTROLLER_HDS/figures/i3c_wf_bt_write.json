@@ -1,0 +1,86 @@
+{
+ "signal": [
+  [
+   "Command",
+   {
+    "name": "i3c_bt_ctrl.start",
+    "wave": "010...................."
+   },
+   {
+    "name": "i3c_bt_sts.busy",
+    "wave": "0.1...................0"
+   },
+   {
+    "name": "i3c_irq_raw.bt_done",
+    "wave": "0.....................1"
+   },
+   {
+    "name": "i3c_bt_sts.err",
+    "wave": "=......................",
+    "data": [
+     "0x0"
+    ]
+   }
+  ],
+  [
+   "Bus",
+   {
+    "name": "frame",
+    "wave": "=.=.=.=..=.==..=..==.==",
+    "data": [
+     "free",
+     "S, 7E W, ACK",
+     "ENTHDR3, T",
+     "header: 6 bytes",
+     "Transition",
+     "control",
+     "data 0 to 31",
+     "CRC block: 5 bytes",
+     "Verify",
+     "exit pattern",
+     "P",
+     "free"
+    ]
+   },
+   {
+    "name": "SDA driver",
+    "wave": "=.=.=....=.=......==..=",
+    "data": [
+     "pull-up",
+     "shared",
+     "ctrl",
+     "shared",
+     "ctrl",
+     "shared",
+     "ctrl",
+     "pull-up"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "HDR engine state",
+    "wave": "=.....=..=.=...=...=.=.",
+    "data": [
+     "IDLE",
+     "HEAD",
+     "TURN",
+     "DATA",
+     "CRC",
+     "EXIT",
+     "IDLE"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-014: HDR-BT write of one block of 32 bytes"
+ },
+ "foot": {
+  "text": "Each cell is one or more bytes. The accept bits are in the Transition and Verify bytes."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

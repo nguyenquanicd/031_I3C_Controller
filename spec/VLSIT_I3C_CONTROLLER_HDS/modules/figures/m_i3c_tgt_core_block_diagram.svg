@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1860" height="840" viewBox="350 280 1860 840" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="350" y="280" width="1860" height="840" fill="#FFFFFF"/>
+<rect x="570" y="410" width="1410" height="580" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="1370" y="510" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1450" y="536" text-anchor="middle">Word packer</text>
+<text x="1450" y="558" text-anchor="middle">(function)</text>
+<rect x="1720" y="510" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1830" y="536" text-anchor="middle">u_afifo_rx</text>
+<text x="1830" y="558" text-anchor="middle">(m_vlsit_afifo)</text>
+<rect x="610" y="700" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="726" text-anchor="middle">Request logic</text>
+<text x="700" y="748" text-anchor="middle">(function)</text>
+<rect x="960" y="700" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1070" y="726" text-anchor="middle">Message builder</text>
+<text x="1070" y="748" text-anchor="middle">(function)</text>
+<rect x="1350" y="700" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1450" y="726" text-anchor="middle">u_sync_evt</text>
+<text x="1450" y="748" text-anchor="middle">(m_vlsit_sync)</text>
+<rect x="630" y="890" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="916" text-anchor="middle">Bus timers</text>
+<text x="700" y="938" text-anchor="middle">(function)</text>
+<rect x="1360" y="890" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1450" y="916" text-anchor="middle">Word unpacker</text>
+<text x="1450" y="938" text-anchor="middle">(function)</text>
+<rect x="1720" y="890" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1830" y="916" text-anchor="middle">u_afifo_tx</text>
+<text x="1830" y="938" text-anchor="middle">(m_vlsit_afifo)</text>
+<text x="2080" y="536" text-anchor="middle">TRXB</text>
+<text x="2080" y="558" text-anchor="middle">SCL side</text>
+<text x="2080" y="916" text-anchor="middle">TTXB</text>
+<text x="2080" y="938" text-anchor="middle">SCL side</text>
+<text x="1030" y="1061" text-anchor="middle">RSTRQ</text>
+<text x="1030" y="1083" text-anchor="middle">Reset requests</text>
+<text x="1030" y="331" text-anchor="middle">TEVT</text>
+<text x="1030" y="353" text-anchor="middle">Events</text>
+<text x="1450" y="331" text-anchor="middle">TGTRX</text>
+<text x="1450" y="353" text-anchor="middle">Receive queue</text>
+<text x="475" y="726" text-anchor="middle">TREQ</text>
+<text x="475" y="748" text-anchor="middle">request</text>
+<text x="700" y="331" text-anchor="middle">ROLE</text>
+<text x="700" y="353" text-anchor="middle">Role change</text>
+<text x="2105" y="726" text-anchor="middle">TEV</text>
+<text x="2105" y="748" text-anchor="middle">Event toggles</text>
+<text x="450" y="916" text-anchor="middle">SYNC</text>
+<text x="450" y="938" text-anchor="middle">synced lines</text>
+<text x="1450" y="1061" text-anchor="middle">TGTTX</text>
+<text x="1450" y="1083" text-anchor="middle">Transmit queue</text>
+<text x="1958" y="451" text-anchor="end">u_tgt_core</text>
+<text x="1958" y="473" text-anchor="end">(m_i3c_tgt_core)</text>
+<text x="1555" y="526" text-anchor="middle">RXB</text>
+<text x="1120" y="526" text-anchor="middle">MLEN</text>
+<text x="1205" y="716" text-anchor="middle">EVT</text>
+<text x="815" y="716" text-anchor="middle">RQE</text>
+<text x="738" y="792" text-anchor="middle">COND</text>
+<text x="1125" y="948" text-anchor="middle">ARM</text>
+<text x="1565" y="906" text-anchor="middle">TXB</text>
+<path d="M 2030 540 L 1940 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1940,540 1952,534 1952,546" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1940 920 L 2030 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2030,920 2018,926 2018,914" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1030 760 L 1030 1040" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1030,1040 1024,1028 1036,1028" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1030 700 L 1030 360" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1030,360 1036,372 1024,372" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1450 510 L 1450 360" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1450,360 1456,372 1444,372" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 520 730 L 610 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="610,730 598,736 598,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 700 L 700 360" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,360 706,372 694,372" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 2030 730 L 1550 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1550,730 1562,724 1562,736" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 520 920 L 630 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="630,920 618,926 618,914" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1450 1040 L 1450 950" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1450,950 1456,962 1444,962" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1720 540 L 1530 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1530,540 1542,534 1542,546" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1350 730 L 1180 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1180,730 1192,724 1192,736" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 960 730 L 790 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="790,730 802,724 802,736" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 890 L 700 760" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,760 706,772 694,772" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1540 920 L 1720 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1720,920 1708,926 1708,914" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1120 760 L 1120 920 L 1360 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1360,920 1348,926 1348,914" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1370 540 L 1120 540 L 1120 700" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1120,700 1114,688 1126,688" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FSM: Target HDR engine</title>
+  <style>body{font:16px system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#111}svg{max-width:100%;height:auto}a{color:#1457a6}</style>
+</head>
+<body>
+  <h1>FSM: Target HDR engine</h1>
+  <p>Initial state: <code>ENUM_ST_THDR_IDLE</code></p>
+  <p>Reset entry: <code>i_rst_n_core</code> active-low.</p>
+  <figure><svg xmlns="http://www.w3.org/2000/svg" width="1915" height="1106.91" viewBox="-23 50.5 1915 1106.91" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="-23" y="50.5" width="1915" height="1106.91" fill="#FFFFFF"/>
+<ellipse cx="275" cy="190" rx="115" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="275" y="197" text-anchor="middle">ENUM_ST_THDR_IDLE</text>
+<ellipse cx="735" cy="190" rx="115" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="735" y="197" text-anchor="middle">ENUM_ST_THDR_HEAD</text>
+<ellipse cx="1241" cy="190" rx="115" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1241" y="197" text-anchor="middle">ENUM_ST_THDR_TURN</text>
+<ellipse cx="1241" cy="520" rx="120" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1241" y="527" text-anchor="middle">ENUM_ST_THDR_WRITE</text>
+<ellipse cx="1747" cy="520" rx="115" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1747" y="527" text-anchor="middle">ENUM_ST_THDR_READ</text>
+<ellipse cx="1287" cy="850" rx="110" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1287" y="857" text-anchor="middle">ENUM_ST_THDR_CRC</text>
+<ellipse cx="689" cy="685" rx="115" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="689" y="692" text-anchor="middle">ENUM_ST_THDR_SKIP</text>
+<rect x="40" y="1009.41" width="520" height="118" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="44" y="1053.41" text-anchor="start">GLOBAL NEXT-STATE CONTROL</text>
+<text x="44" y="1075.41" text-anchor="start">G1  ANY STATE -&gt; ENUM_ST_THDR_IDLE</text>
+<text x="44" y="1097.41" text-anchor="start">The exit pattern ends every state.</text>
+<path d="M 60 190 L 62.4161 190 L 65.4398 190 L 68.9844 190 L 72.963 190 L 77.2888 190 L 81.875 190 L 86.6348 190 L 91.4815 190 L 96.3281 190 L 101.088 190 L 105.674 190 L 110 190 L 114.326 190 L 118.912 190 L 123.672 190 L 128.519 190 L 133.365 190 L 138.125 190 L 142.711 190 L 147.037 190 L 151.016 190 L 154.56 190 L 157.584 190 L 160 190" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="160,190 148,196 148,184" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="7" y="236" width="206" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="110" y="257" text-anchor="middle">i_rst_n_core == 1'b0</text>
+<path d="M 1209.67 828.664 L 748.851 710.617" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="748.851,710.617 761.964,707.782 758.987,719.407" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="910.912" y="755.64" width="136.7" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="979.262" y="776.64" text-anchor="middle">checksum done</text>
+<path d="M 1290.04 217.136 L 1704.29 492.146" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1704.29,492.146 1690.97,490.507 1697.61,480.51" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="1473.36" y="340.641" width="47.6" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="1497.16" y="361.641" text-anchor="middle">read</text>
+<path d="M 1164.01 543.012 L 756.523 660.716" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="756.523,660.716 766.387,651.621 769.717,663.15" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="896.868" y="587.864" width="126.8" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="960.268" y="608.864" text-anchor="middle">parity error</text>
+<path d="M 1707.7 548.194 L 1332.18 822.648" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1332.18,822.648 1338.33,810.723 1345.41,820.411" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="1471.39" y="671.421" width="97.1" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="1519.94" y="692.421" text-anchor="middle">last word</text>
+<path d="M 850 190 L 1126 190" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1126,190 1114,196 1114,184" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="934.5" y="176" width="107" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="988" y="197" text-anchor="middle">own header</text>
+<path d="M 703.657 655.245 L 708.176 645.019 L 714.373 632.27 L 721.887 617.348 L 730.355 600.601 L 739.416 582.379 L 748.709 563.033 L 757.874 542.912 L 766.548 522.365 L 774.37 501.742 L 780.979 481.393 L 786.014 461.668 L 789.113 442.916 L 790.189 423.984 L 789.581 403.757 L 787.567 382.641 L 784.423 361.042 L 780.427 339.368 L 775.857 318.024 L 770.991 297.418 L 766.105 277.955 L 761.477 260.043 L 757.385 244.088 L 754.107 230.496 L 751.919 219.674" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="751.919,219.674 760.178,230.247 748.416,232.624" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="710.657" y="430.165" width="156.5" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="788.907" y="451.165" text-anchor="middle">restart pattern</text>
+<path d="M 687.155 217.28 L 683.051 227.577 L 677.39 240.411 L 670.513 255.432 L 662.761 272.29 L 654.473 290.633 L 645.99 310.109 L 637.652 330.369 L 629.8 351.06 L 622.774 371.832 L 616.915 392.334 L 612.562 412.215 L 610.057 431.123 L 609.514 450.223 L 610.634 470.639 L 613.139 491.959 L 616.749 513.772 L 621.185 535.665 L 626.168 557.228 L 631.419 578.048 L 636.658 597.714 L 641.607 615.814 L 645.986 631.937 L 649.516 645.67 L 651.917 656.603" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="651.917,656.603 643.482,646.169 655.203,643.595" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="536.729" y="418.12" width="146.6" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="610.029" y="439.12" text-anchor="middle">other or error</text>
+<path d="M 390 190 L 620 190" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="620,190 608,196 608,184" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="446.55" y="176" width="116.9" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="505" y="197" text-anchor="middle">HDR entered</text>
+<path d="M 1245.18 549.982 L 1276.24 820.144" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1276.24,820.144 1268.91,808.908 1280.83,807.537" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="1192.36" y="671.063" width="136.7" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="1260.71" y="692.063" text-anchor="middle">checksum next</text>
+<path d="M 1234.1 219.946 L 1241 490" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1241,490 1234.7,478.157 1246.69,477.851" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="1208.8" y="340.973" width="57.5" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="1237.55" y="361.973" text-anchor="middle">write</text>
+<path d="M 240.5 166 L 240.28 162.086 L 239.701 156.852 L 238.883 150.562 L 237.944 143.481 L 237.006 135.873 L 236.188 128 L 235.609 120.127 L 235.389 112.519 L 235.648 105.438 L 236.507 99.1481 L 238.084 93.9144 L 240.5 90 L 244.054 87.0972 L 248.806 84.7222 L 254.516 82.875 L 260.944 81.5556 L 267.852 80.7639 L 275 80.5 L 282.148 80.7639 L 289.056 81.5556 L 295.484 82.875 L 301.194 84.7222 L 305.946 87.0972 L 309.5 90 L 311.916 93.9144 L 313.493 99.1481 L 314.352 105.438 L 314.611 112.519 L 314.391 120.127 L 313.812 128 L 312.994 135.873 L 312.056 143.481 L 311.117 150.562 L 310.299 156.852 L 309.72 162.086 L 309.5 166" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="309.5,166 304.182,153.683 316.163,154.355" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700.5 166 L 700.28 162.086 L 699.701 156.852 L 698.883 150.562 L 697.944 143.481 L 697.006 135.873 L 696.188 128 L 695.609 120.127 L 695.389 112.519 L 695.648 105.438 L 696.507 99.1481 L 698.084 93.9144 L 700.5 90 L 704.054 87.0972 L 708.806 84.7222 L 714.516 82.875 L 720.944 81.5556 L 727.852 80.7639 L 735 80.5 L 742.148 80.7639 L 749.056 81.5556 L 755.484 82.875 L 761.194 84.7222 L 765.946 87.0972 L 769.5 90 L 771.916 93.9144 L 773.493 99.1481 L 774.352 105.438 L 774.611 112.519 L 774.391 120.127 L 773.812 128 L 772.994 135.873 L 772.056 143.481 L 771.117 150.562 L 770.299 156.852 L 769.72 162.086 L 769.5 166" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="769.5,166 764.182,153.683 776.163,154.355" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1313 496 L 1319.08 495.847 L 1327.2 495.444 L 1336.97 494.875 L 1347.96 494.222 L 1359.78 493.569 L 1372 493 L 1384.22 492.597 L 1396.04 492.444 L 1407.03 492.625 L 1416.8 493.222 L 1424.92 494.319 L 1431 496 L 1435.51 498.472 L 1439.19 501.778 L 1442.06 505.75 L 1444.11 510.222 L 1445.34 515.028 L 1445.75 520 L 1445.34 524.972 L 1444.11 529.778 L 1442.06 534.25 L 1439.19 538.222 L 1435.51 541.528 L 1431 544 L 1424.92 545.681 L 1416.8 546.778 L 1407.03 547.375 L 1396.04 547.556 L 1384.22 547.403 L 1372 547 L 1359.78 546.431 L 1347.96 545.778 L 1336.97 545.125 L 1327.2 544.556 L 1319.08 544.153 L 1313 544" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1313,544 1325.15,538.303 1324.85,550.3" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1764.25 549.661 L 1764.03 553.283 L 1763.45 558.127 L 1762.63 563.948 L 1761.69 570.502 L 1760.76 577.544 L 1759.94 584.83 L 1759.36 592.117 L 1759.14 599.159 L 1759.4 605.712 L 1760.26 611.533 L 1761.83 616.377 L 1764.25 620 L 1767.8 622.718 L 1772.56 624.998 L 1778.27 626.824 L 1784.69 628.179 L 1791.6 629.045 L 1798.75 629.406 L 1805.9 629.244 L 1812.81 628.543 L 1819.23 627.285 L 1824.94 625.453 L 1829.7 623.03 L 1833.25 620 L 1835.67 615.872 L 1837.24 610.351 L 1838.1 603.718 L 1838.36 596.25 L 1838.14 588.225 L 1837.56 579.922 L 1836.74 571.618 L 1835.81 563.593 L 1834.87 556.125 L 1834.05 549.492 L 1833.47 543.972 L 1833.25 539.843" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1833.25,539.843 1839.88,551.507 1827.9,552.145" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1303.5 879.661 L 1303.29 883.283 L 1302.74 888.127 L 1301.95 893.948 L 1301.06 900.502 L 1300.16 907.544 L 1299.38 914.83 L 1298.82 922.117 L 1298.61 929.159 L 1298.86 935.712 L 1299.68 941.533 L 1301.19 946.377 L 1303.5 950 L 1306.9 952.718 L 1311.44 954.998 L 1316.91 956.824 L 1323.06 958.179 L 1329.66 959.045 L 1336.5 959.406 L 1343.34 959.244 L 1349.94 958.543 L 1356.09 957.285 L 1361.56 955.453 L 1366.1 953.03 L 1369.5 950 L 1371.81 945.872 L 1373.32 940.351 L 1374.14 933.718 L 1374.39 926.25 L 1374.18 918.225 L 1373.62 909.922 L 1372.84 901.618 L 1371.94 893.593 L 1371.05 886.125 L 1370.26 879.492 L 1369.71 873.972 L 1369.5 869.843" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1369.5,869.843 1376.1,881.523 1364.12,882.133" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 602.75 704.843 L 602.53 708.972 L 601.951 714.492 L 601.133 721.125 L 600.194 728.593 L 599.256 736.618 L 598.438 744.922 L 597.859 753.225 L 597.639 761.25 L 597.898 768.718 L 598.757 775.351 L 600.334 780.872 L 602.75 785 L 606.304 788.03 L 611.056 790.453 L 616.766 792.285 L 623.194 793.543 L 630.102 794.244 L 637.25 794.406 L 644.398 794.045 L 651.306 793.179 L 657.734 791.824 L 663.444 789.998 L 668.196 787.718 L 671.75 785 L 674.166 781.377 L 675.743 776.533 L 676.602 770.712 L 676.861 764.159 L 676.641 757.117 L 676.062 749.83 L 675.244 742.544 L 674.306 735.502 L 673.367 728.948 L 672.549 723.127 L 671.97 718.283 L 671.75 714.661" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="671.75,714.661 678.465,726.276 666.487,727.002" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>
+<figcaption>Editable source: <a href="i3c_fsm_thdr.drawio">Target HDR engine.drawio</a> | <a href="i3c_fsm_thdr.json">Target HDR engine.json</a></figcaption></figure>
+  <section><h2>Global Next-State Control</h2><ul>
+    <li><code>G1: ANY STATE -&gt; ENUM_ST_THDR_IDLE</code>; guard <code>w_exit_seen</code> <span>The exit pattern ends every state.</span></li>
+  </ul></section>
+  <section><h2>Transition and Global State Control Mapping</h2><table><thead><tr><th>Kind</th><th>Label / effect</th><th>Boolean expression</th></tr></thead><tbody>
+    <tr><td>Transition</td><td>HDR entered</td><td><code>w_hdr_mode_on</code></td></tr>
+    <tr><td>Transition</td><td>own header</td><td><code>w_word_last &amp;&amp; w_addr_match &amp;&amp; !w_par_err &amp;&amp; w_can_answer</code></td></tr>
+    <tr><td>Transition</td><td>other or error</td><td><code>w_word_last &amp;&amp; !(w_addr_match &amp;&amp; !w_par_err &amp;&amp; w_can_answer)</code></td></tr>
+    <tr><td>Transition</td><td>write</td><td><code>!reg_rnw</code></td></tr>
+    <tr><td>Transition</td><td>read</td><td><code>reg_rnw</code></td></tr>
+    <tr><td>Transition</td><td>checksum next</td><td><code>w_word_last &amp;&amp; w_crc_next</code></td></tr>
+    <tr><td>Transition</td><td>parity error</td><td><code>w_word_last &amp;&amp; w_par_err</code></td></tr>
+    <tr><td>Transition</td><td>last word</td><td><code>w_word_last &amp;&amp; (w_last_word || w_ctrl_abort)</code></td></tr>
+    <tr><td>Transition</td><td>checksum done</td><td><code>w_word_last</code></td></tr>
+    <tr><td>Transition</td><td>restart pattern</td><td><code>w_restart_seen</code></td></tr>
+    <tr><td>Global control</td><td>G1: ANY STATE -&gt; ENUM_ST_THDR_IDLE</td><td><code>w_exit_seen</code></td></tr>
+  </tbody></table></section>
+</body>
+</html>

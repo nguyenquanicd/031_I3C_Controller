@@ -1,0 +1,16 @@
+FSM: Controller role
+STATES: 7, TRANSITIONS: 17
+GLOBAL CONTROLS: 1 (notation panel; exact guards in CONDITION_MAPPING)
+RESET ENTRY: 1, CONTINUATION ENTRIES: 0
+LAYOUT: manual
+CROSSINGS: 0
+CONNECTOR CONFLICTS: 0 (minimum clearance 50 px)
+LABEL CONFLICTS: 0
+MAX LABEL DISTANCE: 118.8 px (maximum 120 px)
+NODE HITS: 0
+BENDS: 15
+MINIMUM GAP: 215.0 px (minimum 180 px)
+TEXT FIT: PASS (worst fill ratio 0.72)
+DISTRIBUTION: PASS (3 x-centers, 4 y-centers)
+PAGE: 1165 x 1229 px
+RESULT: PASS

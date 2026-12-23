@@ -1,0 +1,66 @@
+{
+ "signal": [
+  [
+   "Clock",
+   {
+    "name": "i_clk_core",
+    "wave": "p......."
+   }
+  ],
+  [
+   "Write",
+   {
+    "name": "i_wr_en",
+    "wave": "01.0...."
+   },
+   {
+    "name": "i_wr_addr",
+    "wave": "x==x....",
+    "data": [
+     "3",
+     "4"
+    ]
+   },
+   {
+    "name": "i_wr_data",
+    "wave": "x==x....",
+    "data": [
+     "D3",
+     "D4"
+    ]
+   }
+  ],
+  [
+   "Read",
+   {
+    "name": "i_rd_en",
+    "wave": "0..1.0.."
+   },
+   {
+    "name": "i_rd_addr",
+    "wave": "x..==x..",
+    "data": [
+     "3",
+     "4"
+    ]
+   },
+   {
+    "name": "o_rd_data",
+    "wave": "x...==..",
+    "data": [
+     "D3",
+     "D4"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-01: write, then read of the same word"
+ },
+ "foot": {
+  "text": "One cell is one clock cycle. The read word holds until the next read."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

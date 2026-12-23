@@ -1,0 +1,236 @@
+{
+  "page_name": "FSM_BIT",
+  "out_name": "i3c_fsm_bit.drawio",
+  "function": "Bit engine",
+  "initial": "ENUM_ST_BIT_IDLE",
+  "reset": {
+    "signal": "i_rst_n_core",
+    "active_level": "low"
+  },
+  "states": [
+    {
+      "name": "ENUM_ST_BIT_IDLE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_BIT_START",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_BIT_LOW",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_BIT_HIGH",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_BIT_PATT",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_BIT_STOP",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_BIT_FREE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_BIT_IDLE",
+      "dst": "ENUM_ST_BIT_IDLE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_BIT_START",
+      "dst": "ENUM_ST_BIT_START",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_BIT_LOW",
+      "dst": "ENUM_ST_BIT_LOW",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_BIT_HIGH",
+      "dst": "ENUM_ST_BIT_HIGH",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_BIT_PATT",
+      "dst": "ENUM_ST_BIT_PATT",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_BIT_STOP",
+      "dst": "ENUM_ST_BIT_STOP",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_BIT_FREE",
+      "dst": "ENUM_ST_BIT_FREE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_BIT_IDLE",
+      "dst": "ENUM_ST_BIT_START",
+      "label": "START request",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_BIT_START",
+      "dst": "ENUM_ST_BIT_LOW",
+      "label": "hold time over",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_BIT_LOW",
+      "dst": "ENUM_ST_BIT_HIGH",
+      "label": "low time over",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_BIT_LOW",
+      "dst": "ENUM_ST_BIT_PATT",
+      "label": "pattern request",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_BIT_PATT",
+      "dst": "ENUM_ST_BIT_HIGH",
+      "label": "pattern sent",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_BIT_HIGH",
+      "dst": "ENUM_ST_BIT_LOW",
+      "label": "next bit",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_BIT_HIGH",
+      "dst": "ENUM_ST_BIT_START",
+      "label": "repeated START",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_BIT_HIGH",
+      "dst": "ENUM_ST_BIT_STOP",
+      "label": "STOP request",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_BIT_HIGH",
+      "dst": "ENUM_ST_BIT_FREE",
+      "label": "arbitration lost",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_BIT_STOP",
+      "dst": "ENUM_ST_BIT_FREE",
+      "label": "STOP sent",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_BIT_FREE",
+      "dst": "ENUM_ST_BIT_IDLE",
+      "label": "free time over",
+      "route_type": "straight"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "START request",
+      "expression": "w_req_start && w_bus_free"
+    },
+    {
+      "label": "hold time over",
+      "expression": "w_tmr_zero"
+    },
+    {
+      "label": "low time over",
+      "expression": "w_tmr_zero && !w_stall && !w_req_patt"
+    },
+    {
+      "label": "pattern request",
+      "expression": "w_req_patt"
+    },
+    {
+      "label": "pattern sent",
+      "expression": "w_edge_last && w_tmr_zero"
+    },
+    {
+      "label": "next bit",
+      "expression": "w_tmr_zero && w_req_bit"
+    },
+    {
+      "label": "repeated START",
+      "expression": "w_tmr_zero && w_req_start"
+    },
+    {
+      "label": "STOP request",
+      "expression": "w_tmr_zero && w_req_stop"
+    },
+    {
+      "label": "arbitration lost",
+      "expression": "w_arb_lost"
+    },
+    {
+      "label": "STOP sent",
+      "expression": "w_tmr_zero"
+    },
+    {
+      "label": "free time over",
+      "expression": "w_tmr_zero && w_scl_high && w_sda_high"
+    }
+  ],
+  "layout": {
+    "margin": 160,
+    "positions": {
+      "ENUM_ST_BIT_IDLE": [
+        300,
+        300
+      ],
+      "ENUM_ST_BIT_START": [
+        760,
+        300
+      ],
+      "ENUM_ST_BIT_LOW": [
+        1312,
+        300
+      ],
+      "ENUM_ST_BIT_HIGH": [
+        1082,
+        630
+      ],
+      "ENUM_ST_BIT_PATT": [
+        1680,
+        597
+      ],
+      "ENUM_ST_BIT_FREE": [
+        300,
+        630
+      ],
+      "ENUM_ST_BIT_STOP": [
+        714,
+        960
+      ]
+    }
+  }
+}

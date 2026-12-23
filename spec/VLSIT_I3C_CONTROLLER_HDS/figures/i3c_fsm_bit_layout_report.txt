@@ -1,0 +1,16 @@
+FSM: Bit engine
+STATES: 7, TRANSITIONS: 18
+GLOBAL CONTROLS: 0 (notation panel; exact guards in CONDITION_MAPPING)
+RESET ENTRY: 1, CONTINUATION ENTRIES: 0
+LAYOUT: manual
+CROSSINGS: 0
+CONNECTOR CONFLICTS: 0 (minimum clearance 50 px)
+LABEL CONFLICTS: 0
+MAX LABEL DISTANCE: 0.0 px (maximum 120 px)
+NODE HITS: 0
+BENDS: 17
+MINIMUM GAP: 235.0 px (minimum 180 px)
+TEXT FIT: PASS (worst fill ratio 0.71)
+DISTRIBUTION: PASS (6 x-centers, 4 y-centers)
+PAGE: 1684 x 899 px
+RESULT: PASS

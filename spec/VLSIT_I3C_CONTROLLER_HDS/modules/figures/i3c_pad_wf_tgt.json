@@ -1,0 +1,60 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "i_pad_scl",
+    "wave": "01010101"
+   },
+   {
+    "name": "phase",
+    "wave": "=.=.=.=.",
+    "data": [
+     "RnW",
+     "ACK",
+     "D7",
+     "D6"
+    ]
+   }
+  ],
+  [
+   "Request",
+   {
+    "name": "value flops",
+    "wave": "==......",
+    "data": [
+     "1",
+     "0"
+    ]
+   },
+   {
+    "name": "enable flop, falling edge",
+    "wave": "0.1....."
+   },
+   {
+    "name": "enable flop, rising edge",
+    "wave": "0..1...."
+   }
+  ],
+  [
+   "Pad",
+   {
+    "name": "o_pad_sda",
+    "wave": "10......"
+   },
+   {
+    "name": "o_pad_sda_oe",
+    "wave": "0.10...."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-02: acknowledge of a target: driven while SCL is low, released when SCL rises"
+ },
+ "foot": {
+  "text": "One cell is half an SCL period. Each enable flop changes on one edge only; the XOR cell joins them."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

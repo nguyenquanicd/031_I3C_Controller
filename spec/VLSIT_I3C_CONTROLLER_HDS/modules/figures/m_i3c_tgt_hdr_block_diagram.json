@@ -1,0 +1,265 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_tgt_hdr_block_diagram.drawio",
+  "table_suffix": "M_I3C_TGT_HDR",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 130,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_tgt_hdr",
+      "(m_i3c_tgt_hdr)"
+    ],
+    "block_label": [
+      "u_tgt_hdr",
+      "(m_i3c_tgt_hdr)"
+    ],
+    "block_row": [
+      "m_i3c_tgt_hdr",
+      "Receives and sends HDR-DDR words and HDR-BT blocks on both SCL edges.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_tgt_hdr frame",
+    "Receives and sends HDR-DDR words and HDR-BT blocks on both SCL edges.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "HIN",
+    "HOUT",
+    "HBYTE",
+    "HERR",
+    "CFGH"
+  ],
+  "blocks": [
+    {
+      "key": "crc",
+      "label": [
+        "Checksum unit",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 0,
+      "col": 1,
+      "row_name": "Checksum unit (function)",
+      "function": "Computes the checksum over two bits for each SCL period.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "inp",
+      "label": [
+        "Pair sampler",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 0,
+      "row_name": "Pair sampler (function)",
+      "function": "Samples SDA on each edge and joins two bits in the falling-edge domain.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "fsm",
+      "label": [
+        "HDR engine",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 1,
+      "row_name": "HDR engine (function)",
+      "function": "State machine of the frame (section 7).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "out",
+      "label": [
+        "Output former",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 1,
+      "col": 2,
+      "row_name": "Output former (function)",
+      "function": "One value flop and one enable flop for each edge, joined by library XOR cells in the pad stage (PAD-03).",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "byt",
+      "label": [
+        "Byte packer",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 2,
+      "col": 1,
+      "row_name": "Byte packer (function)",
+      "function": "Moves bytes between the 20-bit word or block and the byte crossing.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "CRCV",
+      "src": "crc",
+      "src_side": "B",
+      "dst": "fsm",
+      "dst_side": "T"
+    },
+    {
+      "id": "PAIR",
+      "src": "inp",
+      "src_side": "R",
+      "dst": "fsm",
+      "dst_side": "L"
+    },
+    {
+      "id": "ODRV",
+      "src": "fsm",
+      "src_side": "R",
+      "dst": "out",
+      "dst_side": "L"
+    },
+    {
+      "id": "WORD",
+      "src": "fsm",
+      "src_side": "B",
+      "dst": "byt",
+      "dst_side": "T"
+    }
+  ],
+  "externals": [
+    {
+      "id": "HIN",
+      "block": "inp",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "HIN",
+        "Mode and pin"
+      ]
+    },
+    {
+      "id": "HOUT",
+      "block": "out",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "HOUT",
+        "SDA request"
+      ]
+    },
+    {
+      "id": "HBYTE",
+      "block": "byt",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "HBYTE",
+        "Bytes"
+      ]
+    },
+    {
+      "id": "HERR",
+      "block": "crc",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "HERR",
+        "Error"
+      ]
+    },
+    {
+      "id": "CFGH",
+      "block": "byt",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CFGH",
+        "Settings"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "CRCV",
+      "name": "Checksum",
+      "category": "Internal",
+      "active": "Checksum unit starts",
+      "signals": "Checksum unit -> HDR engine: w_crc_ok; HDR engine -> Checksum unit: w_crc_en, w_crc_clr"
+    },
+    {
+      "id": "PAIR",
+      "name": "Bit pairs",
+      "category": "Internal",
+      "active": "Pair sampler starts",
+      "signals": "Pair sampler -> HDR engine: reg_pair"
+    },
+    {
+      "id": "ODRV",
+      "name": "Output bits",
+      "category": "Internal",
+      "active": "HDR engine starts",
+      "signals": "HDR engine -> Output former: w_pair_out, w_pair_en"
+    },
+    {
+      "id": "WORD",
+      "name": "Words",
+      "category": "Internal",
+      "active": "HDR engine starts",
+      "signals": "HDR engine -> Byte packer: w_word_last, w_word_data; Byte packer -> HDR engine: w_tx_word"
+    },
+    {
+      "id": "HIN",
+      "name": "Mode and pin",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_hdr_active, i_hdr_mode_sel, i_hdr_sda_in, i_hdr_restart, i_clk_scl, i_rst_n_scl"
+    },
+    {
+      "id": "HOUT",
+      "name": "SDA request",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_hdr_sda_pair, o_hdr_oe"
+    },
+    {
+      "id": "HBYTE",
+      "name": "Bytes",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_hdr_tx_byte; out: o_hdr_rx_push, o_hdr_rx_byte, o_hdr_tx_pop"
+    },
+    {
+      "id": "HERR",
+      "name": "Error",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_hdr_crc_err"
+    },
+    {
+      "id": "CFGH",
+      "name": "Settings",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_cfg_hdr"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

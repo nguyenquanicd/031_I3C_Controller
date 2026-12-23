@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="614" height="358" viewBox="0 0 614 358" font-family="Helvetica,Arial,sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="12" y="20" font-size="14" font-weight="bold">MWF-02: acknowledge of a target: driven while SCL is low, released when SCL rises</text>
+<line x1="174" y1="30" x2="174" y2="330" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="226" y1="30" x2="226" y2="330" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="278" y1="30" x2="278" y2="330" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="330" y1="30" x2="330" y2="330" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="382" y1="30" x2="382" y2="330" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="434" y1="30" x2="434" y2="330" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="486" y1="30" x2="486" y2="330" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="538" y1="30" x2="538" y2="330" stroke="#ccc" stroke-dasharray="2,3"/>
+<line x1="590" y1="30" x2="590" y2="330" stroke="#ccc" stroke-dasharray="2,3"/>
+<text x="12" y="49" font-size="12" font-weight="bold" fill="#225">Bus</text>
+<text x="166" y="79" font-size="12" text-anchor="end">i_pad_scl</text>
+<polyline points="174.0,81.0 226.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="226.0,81.0 226.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="226.0,63.0 278.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="278.0,63.0 278.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="278.0,81.0 330.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="330.0,81.0 330.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="330.0,63.0 382.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="382.0,63.0 382.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="382.0,81.0 434.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="434.0,81.0 434.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="434.0,63.0 486.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="486.0,63.0 486.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="486.0,81.0 538.0,81.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,81.0 538.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,63.0 590.0,63.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="166" y="109" font-size="12" text-anchor="end">phase</text>
+<polygon points="178.0,93.0 274.0,93.0 278.0,102.0 274.0,111.0 178.0,111.0 174.0,102.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="226.0" y="106.0" text-anchor="middle" font-size="11">RnW</text>
+<polygon points="282.0,93.0 378.0,93.0 382.0,102.0 378.0,111.0 282.0,111.0 278.0,102.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="330.0" y="106.0" text-anchor="middle" font-size="11">ACK</text>
+<polygon points="386.0,93.0 482.0,93.0 486.0,102.0 482.0,111.0 386.0,111.0 382.0,102.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="434.0" y="106.0" text-anchor="middle" font-size="11">D7</text>
+<polygon points="490.0,93.0 586.0,93.0 590.0,102.0 586.0,111.0 490.0,111.0 486.0,102.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="538.0" y="106.0" text-anchor="middle" font-size="11">D6</text>
+<text x="12" y="139" font-size="12" font-weight="bold" fill="#225">Request</text>
+<text x="166" y="169" font-size="12" text-anchor="end">value flops</text>
+<polygon points="178.0,153.0 222.0,153.0 226.0,162.0 222.0,171.0 178.0,171.0 174.0,162.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="200.0" y="166.0" text-anchor="middle" font-size="11">1</text>
+<polygon points="230.0,153.0 586.0,153.0 590.0,162.0 586.0,171.0 230.0,171.0 226.0,162.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="408.0" y="166.0" text-anchor="middle" font-size="11">0</text>
+<text x="166" y="199" font-size="12" text-anchor="end">enable flop, falling edge</text>
+<polyline points="174.0,201.0 226.0,201.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="226.0,201.0 278.0,201.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="278.0,201.0 278.0,183.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="278.0,183.0 330.0,183.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="330.0,183.0 382.0,183.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="382.0,183.0 434.0,183.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="434.0,183.0 486.0,183.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="486.0,183.0 538.0,183.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,183.0 590.0,183.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="166" y="229" font-size="12" text-anchor="end">enable flop, rising edge</text>
+<polyline points="174.0,231.0 226.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="226.0,231.0 278.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="278.0,231.0 330.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="330.0,231.0 330.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="330.0,213.0 382.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="382.0,213.0 434.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="434.0,213.0 486.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="486.0,213.0 538.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,213.0 590.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="12" y="259" font-size="12" font-weight="bold" fill="#225">Pad</text>
+<text x="166" y="289" font-size="12" text-anchor="end">o_pad_sda</text>
+<polyline points="174.0,273.0 226.0,273.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="226.0,273.0 226.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="226.0,291.0 278.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="278.0,291.0 330.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="330.0,291.0 382.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="382.0,291.0 434.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="434.0,291.0 486.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="486.0,291.0 538.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,291.0 590.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="166" y="319" font-size="12" text-anchor="end">o_pad_sda_oe</text>
+<polyline points="174.0,321.0 226.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="226.0,321.0 278.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="278.0,321.0 278.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="278.0,303.0 330.0,303.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="330.0,303.0 330.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="330.0,321.0 382.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="382.0,321.0 434.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="434.0,321.0 486.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="486.0,321.0 538.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="538.0,321.0 590.0,321.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<text x="12" y="350" font-size="11" fill="#444">One cell is half an SCL period. Each enable flop changes on one edge only; the XOR cell joins them.</text>
+</svg>

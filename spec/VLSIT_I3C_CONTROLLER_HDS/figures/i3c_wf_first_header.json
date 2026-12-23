@@ -1,0 +1,71 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "==.=...=|=...=...=..",
+    "data": [
+     "free",
+     "START",
+     "A6 = 1",
+     "...",
+     "RnW = 0",
+     "ACK",
+     "next bit"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "1..0.1.0|..1.0.1.0.."
+   },
+   {
+    "name": "SDA",
+    "wave": "10.1....|0.........."
+   }
+  ],
+  [
+   "Controller",
+   {
+    "name": "o_pad_sda_oe",
+    "wave": "01.0....|1...0..1..."
+   },
+   {
+    "name": "o_pad_sda_pu_en",
+    "wave": "1.......|..........."
+   },
+   {
+    "name": "SCL timing",
+    "wave": "=.......|.........=.",
+    "data": [
+     "Fm+",
+     "I3C"
+    ]
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "filtered SCL",
+    "wave": "1...0.1.|0..1.0.1.0."
+   },
+   {
+    "name": "o_pad_sda_oe (tgt)",
+    "wave": "0.......|.....1.0..."
+   },
+   {
+    "name": "o_pad_flt_dis (tgt)",
+    "wave": "0.......|.........1."
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-004: first 7'h7E header with slow SCL, then the target filter goes off"
+ },
+ "foot": {
+  "text": "Cells show order, not time. SCL uses Fm or Fm+ times in this header only (REQ-FUNC-010, REQ-IF-008)."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

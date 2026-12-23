@@ -1,0 +1,64 @@
+{
+ "signal": [
+  [
+   "Clock",
+   {
+    "name": "i_clk_core",
+    "wave": "p....|..."
+   }
+  ],
+  [
+   "Crossing",
+   {
+    "name": "w_rd_valid",
+    "wave": "010..|..."
+   }
+  ],
+  [
+   "Packer",
+   {
+    "name": "byte index",
+    "wave": "=.=..|...",
+    "data": [
+     "3",
+     "0"
+    ]
+   }
+  ],
+  [
+   "Queue",
+   {
+    "name": "o_tgt_rx_valid",
+    "wave": "1....|.0."
+   },
+   {
+    "name": "i_tgt_rx_ready",
+    "wave": "0....|1.."
+   }
+  ],
+  [
+   "Event",
+   {
+    "name": "o_tgt_event (ovf)",
+    "wave": "0..10|..."
+   },
+   {
+    "name": "message error",
+    "wave": "=..=.|...",
+    "data": [
+     "0x0",
+     "0x3"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-02: a word completes while the receive queue is full"
+ },
+ "foot": {
+  "text": "One cell is one clock cycle. The bytes are dropped and the message keeps its error."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

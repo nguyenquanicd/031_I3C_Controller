@@ -1,0 +1,170 @@
+{
+  "page_name": "FSM_REQ",
+  "out_name": "i3c_fsm_req.drawio",
+  "function": "Target request logic",
+  "initial": "ENUM_ST_REQ_IDLE",
+  "reset": {
+    "signal": "i_rst_n_core",
+    "active_level": "low"
+  },
+  "states": [
+    {
+      "name": "ENUM_ST_REQ_IDLE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_REQ_COND",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_REQ_PULL",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_REQ_SENT",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_REQ_DONE",
+      "conditional_exit": false,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_REQ_IDLE",
+      "dst": "ENUM_ST_REQ_IDLE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_REQ_COND",
+      "dst": "ENUM_ST_REQ_COND",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_REQ_PULL",
+      "dst": "ENUM_ST_REQ_PULL",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_REQ_SENT",
+      "dst": "ENUM_ST_REQ_SENT",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_REQ_IDLE",
+      "dst": "ENUM_ST_REQ_COND",
+      "label": "request",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_REQ_COND",
+      "dst": "ENUM_ST_REQ_PULL",
+      "label": "bus condition",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_REQ_COND",
+      "dst": "ENUM_ST_REQ_SENT",
+      "label": "header started",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_REQ_COND",
+      "dst": "ENUM_ST_REQ_DONE",
+      "label": "cancel or disabled",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_REQ_PULL",
+      "dst": "ENUM_ST_REQ_SENT",
+      "label": "SCL falling",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_REQ_SENT",
+      "dst": "ENUM_ST_REQ_COND",
+      "label": "arbitration lost",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_REQ_SENT",
+      "dst": "ENUM_ST_REQ_DONE",
+      "label": "answered",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_REQ_DONE",
+      "dst": "ENUM_ST_REQ_IDLE",
+      "label": "stored",
+      "route_type": "straight"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "request",
+      "expression": "w_req_start && w_req_allowed"
+    },
+    {
+      "label": "bus condition",
+      "expression": "w_cond_ok && w_scl_high && w_sda_high"
+    },
+    {
+      "label": "header started",
+      "expression": "w_start_seen"
+    },
+    {
+      "label": "cancel or disabled",
+      "expression": "w_req_cancel || !w_req_allowed"
+    },
+    {
+      "label": "SCL falling",
+      "expression": "w_scl_fall_seen"
+    },
+    {
+      "label": "arbitration lost",
+      "expression": "w_req_lost"
+    },
+    {
+      "label": "answered",
+      "expression": "w_req_ack || w_req_nack"
+    },
+    {
+      "label": "stored",
+      "expression": "1'b1"
+    }
+  ],
+  "layout": {
+    "margin": 160,
+    "positions": {
+      "ENUM_ST_REQ_IDLE": [
+        300,
+        300
+      ],
+      "ENUM_ST_REQ_COND": [
+        806,
+        300
+      ],
+      "ENUM_ST_REQ_PULL": [
+        1312,
+        300
+      ],
+      "ENUM_ST_REQ_SENT": [
+        1312,
+        696
+      ],
+      "ENUM_ST_REQ_DONE": [
+        530,
+        696
+      ]
+    }
+  }
+}

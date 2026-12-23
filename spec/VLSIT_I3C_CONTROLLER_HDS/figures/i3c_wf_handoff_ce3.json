@@ -1,0 +1,70 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "phase",
+    "wave": "=..=.=.|..=|.=.=.",
+    "data": [
+     "STOP",
+     "overlap",
+     "no START seen",
+     "test",
+     "take back",
+     "7'h7E, W"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "1......|...|...0."
+   },
+   {
+    "name": "SDA",
+    "wave": "01.....|..0|....."
+   }
+  ],
+  [
+   "Old controller",
+   {
+    "name": "role state",
+    "wave": "=..=.=.|..=|.=...",
+    "data": [
+     "ACTIVE",
+     "OVLP",
+     "WATCH",
+     "TEST",
+     "ACTIVE"
+    ]
+   },
+   {
+    "name": "o_pad_scl_oe",
+    "wave": "1....0.|...|.1..."
+   },
+   {
+    "name": "o_pad_scl_hk_en",
+    "wave": "1......|...|....."
+   },
+   {
+    "name": "o_pad_sda_pu_en",
+    "wave": "1....0.|...|.1..."
+   },
+   {
+    "name": "o_pad_sda_oe",
+    "wave": "1.0....|..1|....."
+   },
+   {
+    "name": "i3c_sc_int.ho_ce3",
+    "wave": "0......|...|..1.."
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-020: the new controller stays silent, the old one takes the role back"
+ },
+ "foot": {
+  "text": "The High-Keeper of the old controller holds SCL. It pulls SDA low first and drives SCL only after a second wait (error type CE3)."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

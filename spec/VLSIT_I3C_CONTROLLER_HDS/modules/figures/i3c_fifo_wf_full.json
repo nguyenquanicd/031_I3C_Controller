@@ -1,0 +1,79 @@
+{
+ "signal": [
+  [
+   "Clock",
+   {
+    "name": "i_clk_core",
+    "wave": "p........"
+   }
+  ],
+  [
+   "Push",
+   {
+    "name": "i_push",
+    "wave": "01..0...."
+   },
+   {
+    "name": "i_push_data",
+    "wave": "x===x....",
+    "data": [
+     "D15",
+     "D16",
+     "D17"
+    ]
+   },
+   {
+    "name": "o_full",
+    "wave": "0.1.0...."
+   }
+  ],
+  [
+   "Level",
+   {
+    "name": "o_level",
+    "wave": "=.=.=..=.",
+    "data": [
+     "15",
+     "16",
+     "15",
+     "0"
+    ]
+   }
+  ],
+  [
+   "Pop",
+   {
+    "name": "i_pop",
+    "wave": "0..10...."
+   },
+   {
+    "name": "o_valid",
+    "wave": "1......0."
+   },
+   {
+    "name": "o_pop_data",
+    "wave": "=...=..x.",
+    "data": [
+     "D0",
+     "D1"
+    ]
+   }
+  ],
+  [
+   "Control",
+   {
+    "name": "i_clr",
+    "wave": "0.....10."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-02: blocked push, push with pop at full, clear"
+ },
+ "foot": {
+  "text": "One cell is one clock cycle. PARA_DEPTH = 16."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

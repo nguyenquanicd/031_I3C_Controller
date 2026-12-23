@@ -1,0 +1,65 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "i_clk_scl",
+    "wave": "010101|010101"
+   },
+   {
+    "name": "bit on SDA",
+    "wave": "=.=.=.|=.=.=.",
+    "data": [
+     "RnW",
+     "ACK",
+     "B7",
+     "B0",
+     "T = 0",
+     "Sr"
+    ]
+   }
+  ],
+  [
+   "Input",
+   {
+    "name": "i_ccc_start",
+    "wave": "01.0..|......"
+   }
+  ],
+  [
+   "State",
+   {
+    "name": "CCC engine",
+    "wave": "=.=...|....=.",
+    "data": [
+     "DIR",
+     "REPLY",
+     "DIR"
+    ]
+   }
+  ],
+  [
+   "Output",
+   {
+    "name": "o_ccc_ack",
+    "wave": "01..0.|......"
+   },
+   {
+    "name": "o_ccc_tx_byte",
+    "wave": "x.=...|....x.",
+    "data": [
+     "BCR, last"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-03: answer to a direct GETBCR"
+ },
+ "foot": {
+  "text": "One cell is half an SCL period. The reply byte is ready before the first falling edge that uses it."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

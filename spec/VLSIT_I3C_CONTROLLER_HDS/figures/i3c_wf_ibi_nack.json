@@ -1,0 +1,88 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "frame",
+    "wave": "==.=====.==.==.=.",
+    "data": [
+     "S",
+     "IBI address, R",
+     "NACK",
+     "Sr",
+     "7E W",
+     "ACK",
+     "DISEC 0x81, T",
+     "Sr",
+     "address, W",
+     "ACK",
+     "0x01, T",
+     "P"
+    ]
+   },
+   {
+    "name": "SDA driver",
+    "wave": "=..==.==....==...",
+    "data": [
+     "target",
+     "pull-up",
+     "ctrl",
+     "target",
+     "ctrl",
+     "target",
+     "ctrl"
+    ]
+   }
+  ],
+  [
+   "Core",
+   {
+    "name": "command engine state",
+    "wave": "=...............=",
+    "data": [
+     "SERVE",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "IBI queue push",
+    "wave": "0...10..........."
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "request state",
+    "wave": "==..==...........",
+    "data": [
+     "PULL",
+     "SENT",
+     "DONE",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "i3c_t_req_sts.result",
+    "wave": "=....=.........=.",
+    "data": [
+     "0x0",
+     "0x2",
+     "0x3"
+    ]
+   },
+   {
+    "name": "i3c_t_sts.ibi_on",
+    "wave": "1..............0."
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-010: in-band interrupt refused, then disabled with DISEC"
+ },
+ "foot": {
+  "text": "Each cell is one byte or one bus event. The device table entry has ibi_rej = 1."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

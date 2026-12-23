@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1508.68" height="1364.91" viewBox="-25.6814 50.5 1508.68 1364.91" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="-25.6814" y="50.5" width="1508.68" height="1364.91" fill="#FFFFFF"/>
+<ellipse cx="275" cy="586" rx="115" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="275" y="593" text-anchor="middle">ENUM_ST_TSDR_WAIT</text>
+<ellipse cx="597" cy="190" rx="115" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="597" y="197" text-anchor="middle">ENUM_ST_TSDR_ADDR</text>
+<ellipse cx="1195" cy="190" rx="110" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1195" y="197" text-anchor="middle">ENUM_ST_TSDR_ACK</text>
+<ellipse cx="1333" cy="916" rx="120" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1333" y="923" text-anchor="middle">ENUM_ST_TSDR_WRITE</text>
+<ellipse cx="919" cy="586" rx="115" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="919" y="593" text-anchor="middle">ENUM_ST_TSDR_READ</text>
+<ellipse cx="597" cy="1048" rx="110" ry="30" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="597" y="1055" text-anchor="middle">ENUM_ST_TSDR_HDR</text>
+<rect x="40" y="1207.41" width="748" height="178" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="44" y="1259.41" text-anchor="start">GLOBAL NEXT-STATE CONTROL</text>
+<text x="44" y="1281.41" text-anchor="start">G1  ANY STATE -&gt; ENUM_ST_TSDR_ADDR</text>
+<text x="44" y="1303.41" text-anchor="start">G2  ANY STATE -&gt; ENUM_ST_TSDR_WAIT</text>
+<text x="44" y="1325.41" text-anchor="start">A START has priority over every other exit.</text>
+<text x="44" y="1347.41" text-anchor="start">STOP and START are both seen on the next SCL falling edge; START wins.</text>
+<path d="M 60 586 L 62.4102 585.983 L 65.4183 585.938 L 68.9408 585.874 L 72.8941 585.801 L 77.1947 585.728 L 81.7589 585.664 L 86.5031 585.619 L 91.3439 585.602 L 96.1975 585.622 L 100.98 585.689 L 105.609 585.812 L 110 586 L 114.422 586.277 L 119.136 586.646 L 124.049 587.091 L 129.069 587.591 L 134.102 588.129 L 139.054 588.685 L 143.833 589.242 L 148.345 589.78 L 152.496 590.28 L 156.195 590.724 L 159.346 591.094 L 161.858 591.371" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="161.858,591.371 149.273,596.021 150.587,584.093" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="4.31862" y="631.95" width="206" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="107.319" y="652.95" text-anchor="middle">i_rst_n_core == 1'b0</text>
+<path d="M 1266.67 891 L 343.356 610.125" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="343.356,610.125 356.583,607.877 353.091,619.358" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="741.613" y="736.562" width="126.8" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="805.013" y="757.562" text-anchor="middle">parity error</text>
+<path d="M 1242.18 935.607 L 688.908 1031.52" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="688.908,1031.52 699.707,1023.56 701.756,1035.38" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="907.092" y="969.562" width="116.9" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="965.542" y="990.562" text-anchor="middle">HDR entered</text>
+<path d="M 1213.8 219.558 L 1327.3 886.034" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1327.3,886.034 1319.37,875.211 1331.2,873.197" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="1241.8" y="538.796" width="57.5" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="1270.55" y="559.796" text-anchor="middle">write</text>
+<path d="M 804 586 L 389.948 585.1" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="389.948,585.1 401.961,579.126 401.935,591.126" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="543.474" y="571.55" width="107" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="596.974" y="592.55" text-anchor="middle">read ended</text>
+<path d="M 712 190 L 1085 190" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1085,190 1073,196 1073,184" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="830.15" y="176" width="136.7" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="898.5" y="197" text-anchor="middle">address match</text>
+<path d="M 576.459 1018.53 L 288.75 615.785" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="288.75,615.785 300.608,622.061 290.843,629.037" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="369.204" y="803.156" width="126.8" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="432.604" y="824.156" text-anchor="middle">exit pattern</text>
+<path d="M 490.045 201.023 L 482.232 207.559 L 472.004 215.41 L 459.808 224.462 L 446.089 234.601 L 431.294 245.713 L 415.87 257.686 L 400.261 270.404 L 384.916 283.755 L 370.28 297.624 L 356.8 311.898 L 344.921 326.463 L 335.09 341.205 L 326.943 357.179 L 319.763 375.18 L 313.462 394.704 L 307.957 415.249 L 303.16 436.314 L 298.987 457.394 L 295.352 477.987 L 292.17 497.591 L 289.355 515.703 L 286.82 531.82 L 284.482 545.44 L 282.254 556.06" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="282.254,556.06 278.846,543.083 290.59,545.547" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="288.733" y="332.611" width="87.2" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="332.333" y="353.611" text-anchor="middle">no match</text>
+<path d="M 335.431 560.476 L 343.673 554.068 L 354.328 546.341 L 366.974 537.419 L 381.19 527.423 L 396.556 516.475 L 412.65 504.699 L 429.051 492.216 L 445.339 479.148 L 461.093 465.618 L 475.89 451.748 L 489.312 437.661 L 500.936 423.479 L 511.291 408.199 L 521.171 391.05 L 530.557 372.502 L 539.429 353.022 L 547.766 333.08 L 555.548 313.145 L 562.756 293.686 L 569.369 275.171 L 575.367 258.07 L 580.731 242.851 L 585.439 229.983 L 589.472 219.936" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="589.472,219.936 590.57,233.307 579.434,228.837" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="474.165" y="406.559" width="57.5" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="502.915" y="427.559" text-anchor="middle">START</text>
+<path d="M 1161.67 218.59 L 939.572 556.484" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="939.572,556.484 941.149,543.161 951.177,549.752" fill="#000000" stroke="#000000" stroke-width="1"/>
+<rect x="1026.82" y="373.537" width="47.6" height="28" fill="#FFFFFF" stroke="none"/>
+<text x="1050.62" y="394.537" text-anchor="middle">read</text>
+<path d="M 203.761 562.449 L 202.769 558.512 L 201.156 553.247 L 199.095 546.921 L 196.758 539.798 L 194.317 532.144 L 191.943 524.225 L 189.809 516.305 L 188.087 508.652 L 186.948 501.529 L 186.564 495.202 L 187.107 489.937 L 188.75 486 L 191.863 483.093 L 196.494 480.74 L 202.332 478.931 L 209.065 477.661 L 216.382 476.921 L 223.97 476.706 L 231.518 477.006 L 238.715 477.816 L 245.248 479.127 L 250.806 480.934 L 255.077 483.227 L 257.75 486 L 258.799 489.722 L 258.549 494.698 L 257.212 500.678 L 255 507.41 L 252.124 514.644 L 248.796 522.13 L 245.229 529.615 L 241.635 536.849 L 238.224 543.582 L 235.21 549.561 L 232.804 554.538 L 231.218 558.259" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="231.218,558.259 230.403,544.868 241.442,549.572" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 562.5 166 L 562.28 162.086 L 561.701 156.852 L 560.883 150.562 L 559.944 143.481 L 559.006 135.873 L 558.188 128 L 557.609 120.127 L 557.389 112.519 L 557.648 105.438 L 558.507 99.1481 L 560.084 93.9144 L 562.5 90 L 566.054 87.0972 L 570.806 84.7222 L 576.516 82.875 L 582.944 81.5556 L 589.852 80.7639 L 597 80.5 L 604.148 80.7639 L 611.056 81.5556 L 617.484 82.875 L 623.194 84.7222 L 627.946 87.0972 L 631.5 90 L 633.916 93.9144 L 635.493 99.1481 L 636.352 105.438 L 636.611 112.519 L 636.391 120.127 L 635.812 128 L 634.994 135.873 L 634.056 143.481 L 633.117 150.562 L 632.299 156.852 L 631.72 162.086 L 631.5 166" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="631.5,166 626.182,153.683 638.163,154.355" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1351 945.661 L 1350.77 949.283 L 1350.17 954.127 L 1349.31 959.948 L 1348.33 966.502 L 1347.35 973.544 L 1346.5 980.83 L 1345.9 988.117 L 1345.67 995.159 L 1345.94 1001.71 L 1346.83 1007.53 L 1348.48 1012.38 L 1351 1016 L 1354.71 1018.72 L 1359.67 1021 L 1365.62 1022.82 L 1372.33 1024.18 L 1379.54 1025.05 L 1387 1025.41 L 1394.46 1025.24 L 1401.67 1024.54 L 1408.38 1023.28 L 1414.33 1021.45 L 1419.29 1019.03 L 1423 1016 L 1425.52 1011.87 L 1427.17 1006.35 L 1428.06 999.718 L 1428.33 992.25 L 1428.1 984.225 L 1427.5 975.922 L 1426.65 967.618 L 1425.67 959.593 L 1424.69 952.125 L 1423.83 945.492 L 1423.23 939.972 L 1423 935.843" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1423,935.843 1429.66,947.492 1417.67,948.157" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 936.25 615.661 L 936.03 619.283 L 935.451 624.127 L 934.633 629.948 L 933.694 636.502 L 932.756 643.544 L 931.938 650.83 L 931.359 658.117 L 931.139 665.159 L 931.398 671.712 L 932.257 677.533 L 933.834 682.377 L 936.25 686 L 939.804 688.718 L 944.556 690.998 L 950.266 692.824 L 956.694 694.179 L 963.602 695.045 L 970.75 695.406 L 977.898 695.244 L 984.806 694.543 L 991.234 693.285 L 996.944 691.453 L 1001.7 689.03 L 1005.25 686 L 1007.67 681.872 L 1009.24 676.351 L 1010.1 669.718 L 1010.36 662.25 L 1010.14 654.225 L 1009.56 645.922 L 1008.74 637.618 L 1007.81 629.593 L 1006.87 622.125 L 1006.05 615.492 L 1005.47 609.972 L 1005.25 605.843" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1005.25,605.843 1011.88,617.507 999.896,618.145" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 514.5 1067.84 L 514.29 1071.97 L 513.736 1077.49 L 512.953 1084.13 L 512.056 1091.59 L 511.158 1099.62 L 510.375 1107.92 L 509.821 1116.22 L 509.611 1124.25 L 509.859 1131.72 L 510.681 1138.35 L 512.189 1143.87 L 514.5 1148 L 517.899 1151.03 L 522.444 1153.45 L 527.906 1155.28 L 534.056 1156.54 L 540.663 1157.24 L 547.5 1157.41 L 554.337 1157.05 L 560.944 1156.18 L 567.094 1154.82 L 572.556 1153 L 577.101 1150.72 L 580.5 1148 L 582.811 1144.38 L 584.319 1139.53 L 585.141 1133.71 L 585.389 1127.16 L 585.179 1120.12 L 584.625 1112.83 L 583.842 1105.54 L 582.944 1098.5 L 582.047 1091.95 L 581.264 1086.13 L 580.71 1081.28 L 580.5 1077.66" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="580.5,1077.66 587.185,1089.29 575.205,1089.99" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

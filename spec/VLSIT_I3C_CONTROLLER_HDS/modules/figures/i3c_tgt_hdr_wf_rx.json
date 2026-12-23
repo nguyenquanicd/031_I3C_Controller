@@ -1,0 +1,65 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "i_clk_scl",
+    "wave": "1010101010"
+   },
+   {
+    "name": "bit on SDA",
+    "wave": "==========",
+    "data": [
+     "D1",
+     "D0",
+     "P1",
+     "P0",
+     "1",
+     "1 ",
+     "D15",
+     "D14",
+     "D13",
+     "D12"
+    ]
+   }
+  ],
+  [
+   "State",
+   {
+    "name": "HDR engine",
+    "wave": "=.........",
+    "data": [
+     "WRITE"
+    ]
+   }
+  ],
+  [
+   "Output",
+   {
+    "name": "o_hdr_rx_push",
+    "wave": "0...1...0."
+   },
+   {
+    "name": "o_hdr_rx_byte",
+    "wave": "x...=.=.x.",
+    "data": [
+     "byte 0",
+     "byte 1"
+    ]
+   },
+   {
+    "name": "o_hdr_crc_err",
+    "wave": "0........."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-01: end of an HDR-DDR data word"
+ },
+ "foot": {
+  "text": "One cell is half an SCL period. Bits change on both edges."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

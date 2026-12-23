@@ -1,0 +1,72 @@
+{
+ "signal": [
+  [
+   "Clock",
+   {
+    "name": "i_clk_core",
+    "wave": "p........."
+   }
+  ],
+  [
+   "Push",
+   {
+    "name": "i_push",
+    "wave": "01.0......"
+   },
+   {
+    "name": "i_push_data",
+    "wave": "x==x......",
+    "data": [
+     "D0",
+     "D1"
+    ]
+   },
+   {
+    "name": "o_full",
+    "wave": "0........."
+   }
+  ],
+  [
+   "Level",
+   {
+    "name": "o_level",
+    "wave": "=.==...==.",
+    "data": [
+     "0",
+     "1",
+     "2",
+     "1",
+     "0"
+    ]
+   }
+  ],
+  [
+   "Pop",
+   {
+    "name": "i_pop",
+    "wave": "0.....1.0."
+   },
+   {
+    "name": "o_valid",
+    "wave": "0...1...0."
+   },
+   {
+    "name": "o_pop_data",
+    "wave": "x...=..=x.",
+    "data": [
+     "D0",
+     "D1"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-01: two pushes into an empty queue, then two pops"
+ },
+ "foot": {
+  "text": "One cell is one clock cycle. The first word appears 3 cycles after its push."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

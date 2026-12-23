@@ -1,0 +1,81 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "pattern",
+    "wave": "=.......=.|==.=..............=.=...",
+    "data": [
+     "HDR exit pattern",
+     "STOP",
+     "S",
+     "RSTACT",
+     "target reset pattern",
+     "Sr",
+     "STOP"
+    ]
+   },
+   {
+    "name": "SCL",
+    "wave": "0.......1.|.x.0..............1.01.."
+   },
+   {
+    "name": "SDA",
+    "wave": "10101010.1|0x.101010101010101.0..1."
+   }
+  ],
+  [
+   "Target",
+   {
+    "name": "SDA edges",
+    "wave": "========.=|....==============......",
+    "data": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14"
+    ]
+   },
+   {
+    "name": "exit seen",
+    "wave": "0......1.0|........................"
+   },
+   {
+    "name": "reset pattern seen",
+    "wave": "0.........|...................1...."
+   },
+   {
+    "name": "o_ctrl_rst_per_req",
+    "wave": "0.........|.......................1"
+   }
+  ]
+ ],
+ "head": {
+  "text": "WF-016: HDR exit pattern and target reset pattern"
+ },
+ "foot": {
+  "text": "SCL stays low during both patterns. The exit pattern has 4 SDA falling edges, the reset pattern 14 SDA edges."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

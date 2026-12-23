@@ -1,0 +1,66 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "SCL",
+    "wave": "1..|...0.|.."
+   },
+   {
+    "name": "SDA",
+    "wave": "1..|..0..|.."
+   }
+  ],
+  [
+   "Request",
+   {
+    "name": "start bit of i_tgt_req",
+    "wave": "01.|.....|.0"
+   },
+   {
+    "name": "request state",
+    "wave": "=.=|.=..=|==",
+    "data": [
+     "IDLE",
+     "COND",
+     "PULL",
+     "SENT",
+     "DONE",
+     "IDLE"
+    ]
+   },
+   {
+    "name": "o_start_toggle",
+    "wave": "0..|.1...|.."
+   },
+   {
+    "name": "w_cond_ok",
+    "wave": "0..|1....|.."
+   }
+  ],
+  [
+   "Result",
+   {
+    "name": "o_tgt_event (req)",
+    "wave": "0..|.....|10"
+   },
+   {
+    "name": "i3c_t_req_sts.result",
+    "wave": "=..|.....|=.",
+    "data": [
+     "0x0",
+     "0x1"
+    ]
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-03: interrupt request accepted"
+ },
+ "foot": {
+  "text": "Cells show order, not time."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "signal": [
+  [
+   "Bus",
+   {
+    "name": "i_clk_scl",
+    "wave": "01010101|010"
+   },
+   {
+    "name": "bit on SDA",
+    "wave": "=.=.=.=.|=.=",
+    "data": [
+     "D1",
+     "D0",
+     "T",
+     "D7",
+     "T",
+     "D7"
+    ]
+   }
+  ],
+  [
+   "State",
+   {
+    "name": "SDR engine",
+    "wave": "=.....=.|...",
+    "data": [
+     "WRITE",
+     "WAIT"
+    ]
+   }
+  ],
+  [
+   "Output",
+   {
+    "name": "o_rx_push",
+    "wave": "0....1.0|..."
+   },
+   {
+    "name": "o_rx_byte",
+    "wave": "x....=.x|...",
+    "data": [
+     "0x5A"
+    ]
+   },
+   {
+    "name": "parity error mark",
+    "wave": "0....1.0|..."
+   }
+  ]
+ ],
+ "head": {
+  "text": "MWF-02: written byte with wrong parity"
+ },
+ "foot": {
+  "text": "One cell is half an SCL period. The byte is pushed with its error mark; the rest of the message is dropped."
+ },
+ "config": {
+  "hscale": 1
+ }
+}
