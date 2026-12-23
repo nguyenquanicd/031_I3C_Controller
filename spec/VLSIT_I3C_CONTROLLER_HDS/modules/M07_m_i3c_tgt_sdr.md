@@ -834,7 +834,7 @@ Area and power estimate: about 100 flops, at the default parameters. Flops hold 
 - All flops keep their reset value while the target is disabled, so a reset release near a pin edge is harmless.
 - START wins over STOP when both are seen on the same SCL falling edge.
 - START and STOP are ignored in HDR modes, because data may change while SCL is high.
-- If no byte is ready, the address is not acknowledged. Inside a read the end mark is sent.
+- If no byte is ready, the address is not acknowledged. Inside an I3C read the end mark is sent. Inside an I2C read SDA is released, so the controller reads 0xFF; the underflow is reported (DEC-005).
 - SCL is never driven.
 
 ## 12. Verification notes

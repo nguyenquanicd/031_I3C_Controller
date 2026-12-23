@@ -5614,7 +5614,7 @@ The high time of 40.0 ns is inside the 32 ns to 45 ns window of PAD-09 only if t
 | Transmit | Full at an APB write | The word is dropped without an error; the DMA threshold prevents this |
 | Transmit | Empty in a transfer | SCL stall, then error 0x6 |
 | Receive | Full in a transfer | SCL stall, then error 0x6 |
-| Target transmit | Empty in a read | The target ends the read with T = 0 and reports an underflow |
+| Target transmit | Empty in a read | I3C: the target ends the read with T = 0. I2C: there is no T bit, so the target releases SDA and the controller reads 0xFF until it ends the read. Both report an underflow |
 | Target receive | Full in a write | Bytes are dropped and an overflow is reported, because a target cannot delay the controller |
 
 **Outstanding work.** One command is on the bus. The IP holds one more command in the load state, so the time between two commands is the bus free time and not the software latency.
@@ -5982,7 +5982,7 @@ The IP has the register bus as its only software interface. Every table uses the
 
 **Scope and prerequisites:** `PARA_EN_TGT` = 1, target enabled by the initialization.
 
-**Limitations:** The target cannot delay the controller. Data that is not ready in time ends the read or refuses the address (DEC-005). One read message is armed at a time. Received bytes beyond the free queue space are lost and reported.
+**Limitations:** The target cannot delay the controller. Data that is not ready in time refuses the address, ends an I3C read, or returns 0xFF in an I2C read (DEC-005). One read message is armed at a time. Received bytes beyond the free queue space are lost and reported.
 
 | No. | Step | Option (M/O) | Interface | CSR | Description |
 |---|---|---|---|---|---|
@@ -6108,7 +6108,7 @@ In one cycle a software write to an `rwi` field wins over a hardware load; the I
 | ERR-018 | Target: parity error in a data byte (TE2) | `i3c_t_msg.err` = 0x1; the rest of the message is dropped | `i3c_t_irq_raw.par` | Next START, repeated START or STOP | Status 0 |
 | ERR-019 | Target: errors in address assignment (TE3, TE4), or an illegal command format (TE5) | Not acknowledged; no change of the address | None | Next header or STOP | No address |
 | ERR-020 | Target: HDR checksum error | `i3c_t_msg.err` = 0x2 | `i3c_t_irq_raw.crc` | Next HDR restart or exit pattern | Status 0 |
-| ERR-021 | Target: receive queue full / transmit data missing | `i3c_t_msg.err` = 0x3 / 0x4 | `i3c_t_irq_raw.ovf` / `unf` | Bytes are dropped / the read ends early | Queues empty |
+| ERR-021 | Target: receive queue full / transmit data missing | `i3c_t_msg.err` = 0x3 / 0x4 | `i3c_t_irq_raw.ovf` / `unf` | Bytes are dropped / an I3C read ends early, an I2C read returns 0xFF | Queues empty |
 | ERR-022 | Target request refused or cancelled | `i3c_t_req_sts.result` = 0x2, 0x3 or 0x5 | `i3c_t_irq_raw.req` | Software sends the request again when it is allowed | Status 0 |
 
 - **Controller:** the first error of a transfer decides the error code. Later errors of the same transfer are ignored. If two errors are found in the same cycle, the order of precedence is abort, stretch time-out, arbitration loss, checksum, parity, then all others.
@@ -6236,7 +6236,7 @@ The bus model resolves drive strength: push-pull, pull-up, keeper and no driver 
 | TEST-001 | REQ-FUNC-001 | Private writes and reads of 1, 2, 8, 255 and 4096 bytes; broadcast and direct commands with and without defining byte | Bus traffic matches the reference model; one response for each command | Directed, random | CFG-FULL, CFG-CTRL |
 | TEST-002 | REQ-FUNC-002 | IBI, Hot-Join and role request on a free bus and in the header of a command; accept and refuse | Correct queue entry; the lost command is repeated once | Directed, random | CFG-FULL |
 | TEST-003 | REQ-FUNC-003 | I2C at 100 kHz, 400 kHz, 1 MHz; 7-bit and 10-bit address; stretching; second controller | Timing inside REF-004 table 10; no data loss; both lines released at a loss | Directed, random | CFG-I2C, CFG-FULL |
-| TEST-004 | REQ-FUNC-004 | Target write and read with the core clock at 200 MHz, 600 MHz and stopped during a frame | Every byte is received; the last byte arrives without another SCL edge | Directed, random | CFG-TGT, CFG-FULL |
+| TEST-004 | REQ-FUNC-004 | Target write and read with the core clock at 200 MHz, 600 MHz and stopped during a frame; I2C read past the last ready byte | Every byte is received; the last byte arrives without another SCL edge; the I2C read returns 0xFF and reports an underflow | Directed, random | CFG-TGT, CFG-FULL |
 | TEST-005 | REQ-FUNC-005 | Handoff in both directions between two IPs with random clock ratio | SCL never floats and never has two different drivers | Directed | CFG-FULL |
 | TEST-006 | REQ-FUNC-005 | The new controller is silent, or answers only after SDA goes low | CE3 and role back, or no takeover | Directed | CFG-FULL |
 | TEST-007 | REQ-FUNC-006 | HDR-DDR in both roles; errors in parity and checksum; early end; restart pattern | Data correct; error codes 0x1 and 0x2 | Directed, random | CFG-FULL, CFG-CTRL |
@@ -6421,15 +6421,15 @@ All entries are planned. Results are added when the RTL exists.
 | DEP-004 | Dependency | Read path of the generated register block may exceed 15 gates with 32 devices (DP-009). | Needs a read pipeline option in APB-CSR-Generator, or `PARA_DEV_NUM` at most 16 at 600 MHz | Open: check in synthesis |
 | DEC-001 | Decision | HDR-BT uses dedicated VLSIT command registers. | HCI drivers are not affected | Decided by the user 2026-12-23 |
 | DEC-002 | Decision | HCI PIO mode only, with DMA request and acknowledge. | No system memory access | Follows from the APB4 choice 2026-12-23 |
-| DEC-003 | Decision | The target registers form a separate block at 0x1800 inside the HCI range, with a vendor capability header (ID 0xC0 to 0xCF). | Found by HCI software and also usable without the controller role | Proposed; the user has not confirmed it |
-| DEC-004 | Decision | HDR-BT reads clocked by the target are not supported. REF-003 makes them optional (PDF p313, p346). | SCL has one driver at all times except handoff | Proposed: user to confirm |
-| DEC-005 | Decision | The IP does not stretch SCL as an I2C target. | A byte that is not ready is not acknowledged | Proposed: user to confirm |
+| DEC-003 | Decision | The target registers form a separate block at 0x1800 inside the HCI range, with a vendor capability header (ID 0xC0 to 0xCF). | Found by HCI software and also usable without the controller role | Decided by the user 2026-12-23 |
+| DEC-004 | Decision | HDR-BT reads clocked by the target are not supported. REF-003 makes them optional (PDF p313, p346). | SCL has one driver at all times except handoff | Decided by the user 2026-12-23 |
+| DEC-005 | Decision | The IP does not stretch SCL as an I2C target. | A read is not acknowledged when no byte is ready. When data runs out inside an I2C read, SDA is released, so the I2C controller reads 0xFF, and the IP reports an underflow | Decided by the user 2026-12-23 |
 | DEC-007 | Decision | 12 modules: the bus event detector is a function block of m_i3c_tgt_sdr, and the pad stage stays a separate module. | Hierarchy of section 14.2; 11 module specifications | Decided by the user 2026-12-23 |
 | DEC-008 | Decision | HCI registers keep the HCI interrupt model (status enable, signal enable, force). The VLSIT events use the raw, enable, injection and status set in two groups, one for the controller and one for the target. | Two interrupt models in one IP; the two drivers share no enable register | Decided by the user 2026-12-23 |
 | DEC-009 | Decision | Standby settings are sampled when the standby role is enabled, in place of a write lock. The deep-sleep bit is not set-only. | Small difference from REF-005 section 7.7.11; the generator cannot express these access types | Decided by the user 2026-12-23 |
 | DEC-010 | Decision | Combo commands, automatic IBI read commands, IBI timestamps, scheduled commands and IBI credits of HCI are not supported. | All are optional; the capability bits read 0 | Decided by the user 2026-12-23 |
 | DEC-006 | Decision | Waveform plan: 22 figures, WF-001 to WF-022. | Section 10.3 | Decided by the user 2026-12-23 |
-| DEC-011 | Decision | The module specifications add 25 waveforms, MWF-01 to MWF-03 in each file. | They cover module functions that WF-001 to WF-022 do not show | Proposed; the user has not confirmed it |
+| DEC-011 | Decision | The module specifications add 25 waveforms, MWF-01 to MWF-03 in each file. | They cover module functions that WF-001 to WF-022 do not show | Decided by the user 2026-12-23 |
 
 ## 21. Glossary
 
