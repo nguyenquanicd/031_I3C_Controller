@@ -47,7 +47,7 @@ Latency counts cycles of the clock domain of the function.
 | Descriptor decoder | function | Splits the two command words, checks type, mode, length and version, and keeps the fields during the transfer. | Command fields (64), legal flag | `w_load` (Command engine); port group CMDI; port group BTI | `w_cmd_legal`, `w_cmd_type` (Command engine); port group CMDI; port group BTI |
 | Command engine | function | State machine that runs one command or one request at a time (section 7). | State (3), command hold flag | `w_cmd_legal`, `w_cmd_type` (Descriptor decoder); `w_seq_done`, `w_hdr_lost` (Transfer sequencer); port group CFG | `w_load` (Descriptor decoder); `w_resp_push`, `w_resp_clr` (Response builder); `w_seq_start` (Transfer sequencer) |
 | Response builder | function | Keeps the first error and the moved length and writes the response word. | Error (4), length (16) | `w_resp_push`, `w_resp_clr` (Command engine); `w_byte_count`, `w_data_err` (Byte data path) | port group RESPO |
-| Request server | function | Compares a received address with 7'h02 and the device table and decides on acknowledge, payload and DISEC. | Address (7), decision flags, payload count (3) | `w_addr_byte` (Transfer sequencer); port group ROLE | `w_srv_ack`, `w_srv_payload` (Transfer sequencer); port group IBIO; port group ROLE |
+| Request server | function | Compares a received address with 7'h02 and the device table and decides on acknowledge, payload and DISEC. It writes the data words of a segment and then its status word, and closes a segment at the end of the payload, at `i_cfg_ibi_seg` words, or when the queue has no space for data (DEC-029). | Address (7), decision flags, payload count (3) | `w_addr_byte` (Transfer sequencer); port group ROLE | `w_srv_ack`, `w_srv_payload` (Transfer sequencer); port group IBIO; port group ROLE |
 | Transfer sequencer | function | State machine that splits a transfer into bus operations (section 7). | State (4), bit count (4), byte count (16) | `w_seq_start` (Command engine); `w_srv_ack`, `w_srv_payload` (Request server); `w_stall`, `w_stall_end` (Byte data path); port group BITRQ | `w_seq_done`, `w_hdr_lost` (Command engine); `w_addr_byte` (Request server); `w_shift`, `w_load_byte`, `w_stall_run` (Byte data path); port group BITRQ |
 | Byte data path | function | Shifts bytes, makes and checks parity, packs bytes into words and runs the stall timer. | Shift register (8), word (32), stall timer (14) | `w_shift`, `w_load_byte`, `w_stall_run` (Transfer sequencer); port group DATA; port group CHDR | `w_stall`, `w_stall_end` (Transfer sequencer); `w_byte_count`, `w_data_err` (Response builder); port group DATA; port group CHDR |
 
@@ -535,6 +535,8 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_rx_start_lvl` | input | [8:0] | Data queues | u_host `o_rx_start_lvl` |
 | `i_resp_full` | input | 1 bit | Response queue and in-band interrupt queue (bit 32 marks a status word) | u_host `o_resp_full` |
 | `i_ibi_full` | input | 1 bit | Response queue and in-band interrupt queue (bit 32 marks a status word) | u_host `o_ibi_full` |
+| `i_ibi_dat_full` | input | 1 bit | Response queue and in-band interrupt queue (bit 32 marks a status word) | u_host `o_ibi_dat_full` |
+| `i_ibi_clr` | input | 1 bit | Response queue and in-band interrupt queue (bit 32 marks a status word) | u_csr `o_i3c_hc_rst_ibi`, u_host `i_cfg_hc_rst` |
 | `i_bus_en` | input | 1 bit | Control, busy flag and events | u_host `o_bus_en`, u_ctrl_bit `i_cfg_bus_en` |
 | `i_ver_eff` | input | [1:0] | Control, busy flag and events | u_csr `i_i3c_config_ver_eff`, u_host `o_ver_eff`, u_tgt_ccc `i_cfg_ver_eff` |
 | `o_ctrl_busy` | output | 1 bit | Control, busy flag and events | u_host `i_ctrl_busy` |
@@ -562,6 +564,8 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `o_we_halted` | output | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `i_hw_we_i3c_hc_ctrl_resume` |
 | `i_cfg_ntf` | input | [2:0] | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_ibi_ntf_ibi_rej`, u_csr `o_i3c_ibi_ntf_crr_rej`, u_csr `o_i3c_ibi_ntf_hj_rej` |
 | `i_cfg_bus_type` | input | [1:0] | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_config_bus_type`, u_ctrl_bit `i_cfg_bus_type`, u_pad `i_cfg_bus_type` |
+| `i_cfg_i2c_dev` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_hc_ctrl_i2c_dev` |
+| `i_cfg_ibi_seg` | input | [7:0] | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_que_thr_ibi_seg` |
 | `i_cfg_stall_limit` | input | [13:0] | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_tm_stall_limit` |
 | `i_cfg_acr_op` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_sc_ctrl_acr_op`, u_tgt_core `i_cfg_sc_acr_op` |
 | `i_cfg_prime` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_sc_ctrl_prime` |
@@ -1420,6 +1424,7 @@ Area and power estimate: about 250 flops, at the default parameters. Flops hold 
 - A request of a target in the same cycle as a new command is served first.
 - A length of 0 sends the header only.
 - The first error of a transfer is kept, as in TOP section 12.
+- A reset of the in-band interrupt queue (`i_ibi_clr`) or a soft reset during a payload drops the waiting words and clears the word and byte counts of the open segment. The payload goes on, and the next status word counts only the later bytes.
 
 ## 12. Verification notes
 
@@ -1431,7 +1436,7 @@ Area and power estimate: about 250 flops, at the default parameters. Flops hold 
 | MFN-04 | Simulation: TEST-012 | Queue empty or full in the ninth bit: SCL stays low |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |
 
-The test IDs are in TOP section 15.2. No test has been run.
+The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.
 
 ## 13. Open items
 

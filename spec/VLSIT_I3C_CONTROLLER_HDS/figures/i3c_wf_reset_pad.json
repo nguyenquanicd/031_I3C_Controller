@@ -31,7 +31,7 @@
    "Pads",
    {
     "name": "o_pad_drv_sel",
-    "wave": "=......=...|..",
+    "wave": "=....=.....|..",
     "data": [
      "0x0",
      "0x2"
@@ -51,7 +51,7 @@
    },
    {
     "name": "o_pad_sda",
-    "wave": "0.......1..|.."
+    "wave": "0..........|.."
    },
    {
     "name": "o_pad_sda_oe",
@@ -59,11 +59,11 @@
    },
    {
     "name": "o_pad_sda_pu_en",
-    "wave": "0........1.|.."
+    "wave": "0......1...|.."
    },
    {
     "name": "o_pad_sda_hk_en",
-    "wave": "0........1.|.."
+    "wave": "0......1...|.."
    }
   ]
  ],
@@ -71,7 +71,7 @@
   "text": "WF-001: reset, then I3C bus enable"
  },
  "foot": {
-  "text": "Cells show order, not time. Settings are written before bus_en."
+  "text": "Cells show order, not time. Settings are written before bus_en. o_pad_sda stays 0 while o_pad_sda_oe is 0."
  },
  "config": {
   "hscale": 1

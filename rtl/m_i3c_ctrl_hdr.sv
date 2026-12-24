@@ -141,6 +141,8 @@ module m_i3c_ctrl_hdr #(
   logic        w_rnw;
   logic        w_bc_addr;
   logic        w_begin;
+  logic        w_wait_en;
+  logic        w_head_leave;
   logic        reg_run;
   logic        reg_ccc;
   logic [1:0]  reg_hdr_par;
@@ -539,16 +541,30 @@ module m_i3c_ctrl_hdr #(
     endcase
   end
 
-  // Next element
+  // Next element. It follows the next state, but it is written with the current state, so the late
+  // end conditions only select between two elements that are ready (depth)
   always_comb begin : p_com_el
-    w_el_nxt = reg_el;
-    case (w_fsm_chdr_nxt_state)
-      ENUM_ST_CHDR_HEAD:                     w_el_nxt = ENUM_EL_HEAD;
-      ENUM_ST_CHDR_TURN:                     w_el_nxt = ENUM_EL_TURN;
-      ENUM_ST_CHDR_RSTRT, ENUM_ST_CHDR_EXIT: w_el_nxt = ENUM_EL_PAT;
-      ENUM_ST_CHDR_DATA:                     w_el_nxt = w_el_data;
-      ENUM_ST_CHDR_CRC:                      w_el_nxt = w_el_crc;
-      default:                               w_el_nxt = ENUM_EL_HEAD;
+    w_el_nxt = ENUM_EL_HEAD;
+    case (reg_fsm_chdr_current_state)
+      ENUM_ST_CHDR_HEAD: begin
+        case ({reg_done_head & w_idx_last, i_hdr_leave & ~reg_run})
+          2'b10, 2'b11: w_el_nxt = ENUM_EL_TURN;
+          2'b01:        w_el_nxt = ENUM_EL_PAT;
+          default:      w_el_nxt = ENUM_EL_HEAD;
+        endcase
+      end
+      ENUM_ST_CHDR_TURN: begin
+        casez ({reg_done_turn, w_accept & w_has_data})
+          2'b0?:   w_el_nxt = ENUM_EL_TURN;
+          2'b11:   w_el_nxt = w_el_data;
+          default: w_el_nxt = ENUM_EL_PAT;
+        endcase
+      end
+      ENUM_ST_CHDR_DATA:  w_el_nxt = w_to_crc ? w_el_crc : w_el_data;
+      ENUM_ST_CHDR_CRC:   w_el_nxt = w_crc_leave ? ENUM_EL_PAT : w_el_crc;
+      ENUM_ST_CHDR_RSTRT: w_el_nxt = reg_done_pat ? ENUM_EL_HEAD : ENUM_EL_PAT;
+      ENUM_ST_CHDR_EXIT:  w_el_nxt = reg_done_pat ? ENUM_EL_HEAD : ENUM_EL_PAT;
+      default:            w_el_nxt = ENUM_EL_HEAD;
     endcase
   end
 
@@ -593,8 +609,35 @@ module m_i3c_ctrl_hdr #(
   end
 
   // An element waits for its load after a start, after each finished element and after a change
-  // of state without one
-  assign w_change = (w_fsm_chdr_nxt_state != reg_fsm_chdr_current_state);
+  // of state without one. Both signals are written per state, so the next state is not in their
+  // path (depth): w_change is the condition to leave the state; w_wait_en is 0 when the next state
+  // is IDLE, or HEAD without a run. The end of a pattern is left to the use below.
+  always_comb begin : p_com_wait
+    w_change  = 1'b1;
+    w_wait_en = 1'b1;
+    case (reg_fsm_chdr_current_state)
+      ENUM_ST_CHDR_IDLE: begin
+        w_change  = i_hdr_start;
+        w_wait_en = i_hdr_start & (reg_run | w_begin);
+      end
+      ENUM_ST_CHDR_HEAD: begin
+        w_change  = w_head_leave;
+        w_wait_en = w_head_leave | reg_run | w_begin;
+      end
+      ENUM_ST_CHDR_TURN:  w_change = reg_done_turn;
+      ENUM_ST_CHDR_DATA:  w_change = w_to_crc;
+      ENUM_ST_CHDR_CRC:   w_change = w_crc_leave;
+      ENUM_ST_CHDR_RSTRT: w_change = reg_done_pat;
+      ENUM_ST_CHDR_EXIT:  w_change = reg_done_pat;
+      default: begin
+        w_change  = 1'b1;
+        w_wait_en = 1'b0;
+      end
+    endcase
+  end
+
+  // The header ends, or the bus leaves HDR before a run
+  assign w_head_leave = (reg_done_head & w_idx_last) | (i_hdr_leave & ~reg_run);
 
   // Element register and its wait flag
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_el
@@ -606,8 +649,7 @@ module m_i3c_ctrl_hdr #(
       reg_el   <= w_el_nxt;
       reg_pend <= ((reg_pend & ~w_load) | w_begin | w_change
                    | (reg_word_done & ~reg_done_pat & ~w_drn_end)) & ~i_soft_rst
-                & (w_fsm_chdr_nxt_state != ENUM_ST_CHDR_IDLE)
-                & ((w_fsm_chdr_nxt_state != ENUM_ST_CHDR_HEAD) | reg_run | w_begin) & ~reg_done_pat;
+                & w_wait_en & ~reg_done_pat;
       reg_skip <= w_skip & w_to_crc;
     end
   end

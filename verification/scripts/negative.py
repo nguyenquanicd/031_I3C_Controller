@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 # An expression between two @ is replaced inside its context, so the context makes the place unique.
-# test: (file, original expression, faulty expression, fault in words, check expected to detect it)
+# test, or 100 + test for a second fault: (file, original expression, faulty expression, fault in words, check expected to detect it)
 FAULTS = {
     1: ('m_i3c_ctrl_cmd.sv', "~(^w_tx_byte)", "(^w_tx_byte)", 'even parity in place of odd parity of write data', 'write frame, target message'),
     2: ('m_i3c_tgt_ccc.sv', "reg_mwl_vld ? reg_mwl : i_cfg_mwl", "i_cfg_mwl", 'SETMWL accepted but not stored', 'register t_max'),
@@ -31,8 +31,18 @@ FAULTS = {
     18: ('m_i3c_ctrl_cmd.sv', "(i_ver_eff == 2'd0) & ~reg_bt", "1'b0", 'version 1.0 setting does not refuse new commands', 'HDR-DDR refused in version 1.0'),
     19: ('m_i3c_ctrl_hdr.sv', "reg_word_done & w_rnw & ~reg_crc_ok", "1'b0", 'checksum error of a read is ignored', 'DDR read, wrong checksum bit'),
     20: ('m_i3c_ctrl_bit.sv', "w_low_sel  = @i_cfg_sm_low@;", "i_cfg_fm_low", 'Standard-mode uses the SCL low time of Fast-mode', 'Sm low time and period'),
-    21: ('m_i3c_ctrl_cmd.sv', "w_go_cmd ? @reg_len@ : (reg_left", "{4'h0, reg_len[11:0]}", 'length counter with 12 bits', '4096 byte write'),
+    21: ('m_i3c_ctrl_cmd.sv', "w_go_cmd ? @reg_len@ : (w_eat", "{4'h0, reg_len[11:0]}", 'length counter with 12 bits', '4096 byte write'),
+    22: ('m_i3c_tgt_sdr.sv', "w_oe_now & ~w_rise_oe & w_val_now", "1'b0", 'enable does not wait for a value that is still 1', 'assertion I3C24'),
+    23: ('m_i3c_tgt_hdr.sv', "{reg_err_par, LPARA_MARK_LAST[1:0], reg_q[7:0]}", "{1'b0, LPARA_MARK_END[1:0], w_sts}", 'second byte of the last good DDR word dropped', 'entry and data after a framing error'),
+    24: ('m_i3c_ctrl_cmd.sv', "({1'b0, reg_seg_cnt} + 7'd1) >= {1'b0, reg_seg_max}", "1'b1", 'one status word for each data word', 'length of the segments'),
+    107: ('m_i3c_tgt_sdr.sv', "(w_oe_now & ~w_rise_oe) ? ~reg_one_fall : reg_one_rise", "reg_one_rise", 'first-bit mark survives the release of SDA', 'assertion X8'),
+    110: ('m_i3c_ctrl_bit.sv', "(reg_mode == ENUM_MODE_RX) & reg_data[1] & w_sda_smp & ~reg_patt_high", "(reg_mode == ENUM_MODE_RX) & (&reg_data) & w_sda_smp & ~reg_patt_high", 'recovery pulse does not make a START', 'START in the high phase that reads the 1'),
+    224: ('m_i3c_ctrl_cmd.sv', "i_soft_rst | i_ibi_clr", "i_soft_rst", 'queue reset keeps the count of the open segment', 'length after a queue reset'),
+    324: ('m_i3c_ctrl_cmd.sv', "(w_in_nin & reg_new & w_prep) ? ~w_rx_free : reg_byte_lost", "w_ibi_busy", 'lost byte judged when the bit ends', 'bytes after a time-out'),
+    124: ('m_i3c_ctrl_cmd.sv', "i_cfg_i2c_dev | (i_cfg_bus_type != LPARA_BUS_I3C[1:0])", "1'b1", 'I2C transfer accepted without i2c_dev', 'refusal 0xA'),
 }
+# The build uses the library cells with a delay, and this test runs with one slow cell (order of value and enable)
+EXTRA = {22: ['+SLOW_CELL=u_dont_touch_val']}
 
 
 def main():
@@ -49,7 +59,7 @@ def main():
         if t.count(old) != 1:
             print('fault %d: expression found %d times in %s' % (n, t.count(old), f)); return 2
         p.write_text(t.replace(old, pre + "((tb_i3c_top.mut == %d) ? (%s) : (%s))" % (n, new, mid) + post), encoding='utf-8', newline='\n')
-    env = dict(os.environ, RTL_DIR=str((work / 'rtl').resolve()).replace('\\', '/'))
+    env = dict(os.environ, RTL_DIR=str((work / 'rtl').resolve()).replace('\\', '/'), CELLS_DIR=str(here.parent / 'tb' / 'cells_dly').replace('\\', '/'))
     bash = shutil.which('bash')
     subprocess.run([bash, str(here / 'build.sh').replace('\\', '/'), str((work / 'build').resolve()).replace('\\', '/')], env=env)
     exe = (work / 'build' / 'sim.exe').resolve()
@@ -59,7 +69,7 @@ def main():
 
     def run(n, mut):
         try:
-            o = subprocess.run([str(exe), '+TEST=%d' % n, '+SEED=' + a.seed, '+MUT=%d' % mut], env=env, capture_output=True, text=True, timeout=900).stdout
+            o = subprocess.run([str(exe), '+TEST=%d' % (n % 100), '+SEED=' + a.seed, '+MUT=%d' % mut, *EXTRA.get(n, [])], env=env, capture_output=True, text=True, timeout=900).stdout
         except subprocess.TimeoutExpired as e:
             o = (e.stdout or b'').decode(errors='replace') + '\nRESULT FAIL time-out'
         (work / ('t%02d_%s.log' % (n, 'fault' if mut else 'base'))).write_text(o, encoding='utf-8')
@@ -68,14 +78,15 @@ def main():
         jobs = {(n, m): ex.submit(run, n, m) for n in FAULTS for m in (0, n)}
     rows, bad = [], 0
     for n, (f, _, _, words, exp) in FAULTS.items():
+        name = '%02d' % (n % 100) + ('', 'b', 'c', 'd')[n // 100]
         base, flt = jobs[n, 0].result(), jobs[n, n].result()
         ok0 = 'RESULT PASS' in base; det = 'RESULT PASS' not in flt
         first = re.search(r'^(?:FAIL|  ASSERT) .*$', flt, re.M); first = first.group(0).strip()[:110] if first else '-'
         bad += not (ok0 and det)
-        print('T%02d baseline %s, fault %s: %s | %s' % (n, 'PASS' if ok0 else 'FAIL', 'DETECTED' if det else 'SURVIVED', words, first))
-        rows.append('| T%02d | `%s` | %s | %s | %s | %s | `%s` |' % (n, f, words, exp, 'PASS' if ok0 else 'FAIL', 'DETECTED' if det else 'SURVIVED', first.replace('|', '/')))
+        print('T%s baseline %s, fault %s: %s | %s' % (name, 'PASS' if ok0 else 'FAIL', 'DETECTED' if det else 'SURVIVED', words, first))
+        rows.append('| T%s | `%s` | %s | %s | %s | %s | `%s` |' % (name, f, words, exp, 'PASS' if ok0 else 'FAIL', 'DETECTED' if det else 'SURVIVED', first.replace('|', '/')))
     (work / 'negative.md').write_text('| Test | File | Fault | Check expected to detect it | Baseline | Fault run | First message of the fault run |\n|---|---|---|---|---|---|---|\n' + '\n'.join(rows) + '\n', encoding='utf-8')
-    print('RESULT: %d of %d tests qualified' % (len(FAULTS) - bad, len(FAULTS)))
+    print('RESULT: %d of %d faults qualified' % (len(FAULTS) - bad, len(FAULTS)))
     return 1 if bad else 0
 
 

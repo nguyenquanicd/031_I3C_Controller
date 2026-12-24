@@ -193,7 +193,7 @@ S = {1: ('i3c_wf_reset_pad', 1, s01, 0), 2: ('i3c_wf_i2c_stretch', 5, s02, 0), 3
 
 # Result of the review of every simulated waveform against its figure: WF, result, note
 NOTES = {
- 1: ('DIFFERENT', '`o_pad_sda` stays 0 after the enable, the figure shows 1. `o_pad_sda_oe` is 0 at this time, so the value has no effect: the pad flop loads a value only one clock before its enable (PAD-01). All other lanes agree. Proposed: figure note (specification).'),
+ 1: ('MATCH', '`o_pad_sda` stays 0, because `o_pad_sda_oe` is 0 in this window (PAD-01). The figure was corrected on 2026-12-24 (BUG-017).'),
  2: ('MATCH', 'The stretch timer also shows short pulses in every bit, because the bench models the resistor rise time.'),
  3: ('MATCH', 'The loss is in A6 of the simulated frame, not A5. The bench holds SDA low as the other controller and sends no further clocks.'),
  4: ('MATCH', 'SCL timing code 6 and 7 are the slow header times, 1 is the I3C time.'),
@@ -204,8 +204,8 @@ NOTES = {
  13: ('MATCH', 'One data word pair of 4 bytes gives one queue word; the figure shows two queue words.'),
  14: ('MATCH', 'The simulated transfer has 34 bytes, so two data blocks are seen.'),
  15: ('MATCH', 'Four words are written. The refused address is 0x0002. The DMA request rises again because the queue is still below its threshold.'),
- 16: ('DIFFERENT', '`exit seen` also pulses in the target reset pattern, because its first edges are an exit pattern. In SDR mode this has no effect (test T11 checks the events). Proposed: figure note (specification).'),
- 17: ('DIFFERENT', '`o_pad_sda_oe` is 1 with value 0 at the end of each SCL high phase in which SDA was read as 0. The IP holds the level until SCL falls, so a late release of SDA is not seen as a STOP. No contention. Proposed: figure note (specification).'),
+ 16: ('MATCH', '`exit seen` is also set in the target reset pattern, because its first edges are an exit pattern. In SDR mode this has no effect (test T11 checks the events). The figure was corrected on 2026-12-24 (BUG-017).'),
+ 17: ('DIFFERENT', '`o_pad_sda_oe` is 1 with value 0 at the end of each SCL high phase in which SDA was read as 0. The IP holds the level until SCL falls, so a late release of SDA is not seen as a STOP. SCL, SDA and the order of START, STOP and response are those of the figure: the START is in the high phase that reads the 1 (DEC-033, BUG-021).'),
  18: ('MATCH', ''), 19: ('MATCH', 'Queue push is shown as the valid level of a valid/ready pair: it waits while the queue is full. Software reads several words.'),
  20: ('MATCH', ''), 21: ('MATCH', 'The refused header is shown with the bits on the bus, 0x31 R.'), 22: ('MATCH', '')}
 
@@ -295,8 +295,9 @@ def main():
             js['config']['hscale'] = h; (out / (stem + '.json')).write_text(json.dumps(js, indent=1), encoding='utf-8')
             r = subprocess.run([sys.executable, str(SVG), 'check', str(out / (stem + '.json'))], capture_output=True, text=True)
             if r.returncode == 0: break
-        r = subprocess.run([sys.executable, str(SVG), 'render', str(out / (stem + '.json')), '--out', str(out / (stem + '.svg'))], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(SVG), 'render', str(out / (stem + '.json')), '--out', str(out / (stem + '.svg')), '--force'], capture_output=True, text=True)
         cutvcd(out / (stem + '.vcd'), d, segs, lanes, 'WF-%03d window of test T%02d, synthesis branch' % (k, t))
+        bad += r.returncode != 0
         print('WF-%03d %-22s cells %3d hscale %d %s' % (k, stem, ncell, h, (r.stdout + r.stderr).strip()[:90] if r.returncode else 'ok'), flush=True)
         rep += ['== WF-%03d %s (T%02d)' % (k, stem, t)] + ['  %-38s spec %s\n  %-38s sim  %s' % (n, seqof(x['wave'], x.get('data')), '', seqof(w[n], data[n])) for (g, x), (n, s) in zip(names, lanes)]
     if len(todo) == len(S):

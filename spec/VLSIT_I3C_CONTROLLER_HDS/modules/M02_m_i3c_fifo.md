@@ -43,7 +43,7 @@ Latency counts cycles of the clock domain of the function.
 
 | Block | Type | Function | State elements | Inputs (from) | Outputs (to) |
 |---|---|---|---|---|---|
-| Write control | function | Blocks a push when the queue is full and advances the write pointer. | Write pointer (log2 depth) | `reg_full` (Level counter); port group PUSH | `w_wr_en`, `w_wr_addr`, `w_wr_data` (u_mem); `w_push_ok` (Level counter); port group PUSH |
+| Write control | function | Blocks a push when the queue is full and advances the write pointer. With `PARA_GROUP` = 1 it keeps the slot at the write pointer free for a head word, puts data words behind it, and makes the group visible when the head word is written (`i_push_head`). | Write pointer (log2 depth) | `reg_full` (Level counter); port group PUSH | `w_wr_en`, `w_wr_addr`, `w_wr_data` (u_mem); `w_push_ok` (Level counter); port group PUSH |
 | u_mem | instance (`m_i3c_mem`) | Stores the words. | See M03 | `w_wr_en`, `w_wr_addr`, `w_wr_data` (Write control); `w_rd_en`, `w_rd_addr` (Prefetch register) | `w_rd_data` (Prefetch register) |
 | Prefetch register | function | Reads ahead so that the first word is always at the output. It keeps one more word in reserve while a read runs. | Read pointer, 2 output words, 2 valid flags | `w_rd_data` (u_mem); `reg_empty` (Level counter); port group POP | `w_rd_en`, `w_rd_addr` (u_mem); `w_pop_ok` (Level counter); port group POP |
 | Level counter | function | Counts up at a push and down at a pop. Both together leave it unchanged. Full and empty are registered. | Level (log2 depth + 1), full, empty | `w_push_ok` (Write control); `w_pop_ok` (Prefetch register); port group LVL | `reg_full` (Write control); `reg_empty` (Prefetch register); port group LVL |
@@ -281,7 +281,9 @@ The port groups are listed in section 5.2.
 | `i_rst_n_core` | input | 1 | reset | CLK-CORE | 0 in reset | Core reset, active low | Parent `i_rst_n_core` |
 | `i_push` | input | 1 | pulse, 1 cycle | CLK-CORE | 0 | Stores `i_push_data` | Parent |
 | `i_push_data` | input | PARA_WIDTH | data, valid with i_push | CLK-CORE | 0 | Word to store | Parent |
+| `i_push_head` | input | 1 | level, valid with i_push | CLK-CORE | 0 | The word is the head word of a group; used only with `PARA_GROUP` = 1 | Parent |
 | `o_full` | output | 1 | level | CLK-CORE | 0 | No space | Parent |
+| `o_dat_full` | output | 1 | level | CLK-CORE | 0 | No space for a data word of a group; the slot of the head word is kept free | Parent |
 | `i_pop` | input | 1 | pulse, 1 cycle | CLK-CORE | 0 | Removes the first word | Parent |
 | `o_valid` | output | 1 | level | CLK-CORE | 0 | `o_pop_data` is valid | Parent |
 | `o_pop_data` | output | PARA_WIDTH | data, valid with o_valid | CLK-CORE | 0 | First word | Parent |
@@ -303,6 +305,7 @@ The port groups are listed in section 5.2.
 | `PARA_DEPTH` | 16 | 4 to 256, power of two | Number of words and pointer width |
 | `PARA_WIDTH` | 32 | 8 to 64 | Word width |
 | `PARA_MEM_TYPE` | 0 | 0, 1 | Passed to u_mem; the latency at the ports does not change |
+| `PARA_GROUP` | 0 | 0, 1 | 1: data words stay hidden until the head word of their group is written in front of them (IBI queue) |
 
 The port list does not change with a parameter. Ports of a removed function are tied to 0.
 
@@ -510,7 +513,7 @@ Area and power estimate: depth x width storage flops plus about 100 flops for ea
 | MFN-04 | Simulation: TEST-001, TEST-021 | `i_clr` = 1: level 0, output not valid |
 | Corner cases of section 11 | Formal | Each statement holds |
 
-The test IDs are in TOP section 15.2. No test has been run.
+The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.
 
 ## 13. Open items
 

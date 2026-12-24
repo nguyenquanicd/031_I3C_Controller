@@ -349,7 +349,8 @@ module m_i3c_tgt_ccc #(
   logic [6:0]  reg_daa_cnt;
   logic [1:0]  w_daa_vt;
   logic [3:0]  w_daa_1h;
-  logic [63:0] w_daa_id;
+  logic [LPARA_VT_MAX-1:0][63:0] w_daa_word;
+  logic [LPARA_VT_MAX-1:0] w_daa_wbit;
   logic        w_daa_bit;
   logic        reg_daa_bit;
   logic        reg_daa_sent1;
@@ -376,7 +377,6 @@ module m_i3c_tgt_ccc #(
   logic        w_rst_get_ok;
   logic [47:0] w_caps_vec;
   logic [2:0]  w_caps_last;
-  logic [47:0] w_vec;
   logic [2:0]  w_last;
   logic [7:0]  w_byte;
   logic [8:0]  reg_byte;
@@ -957,9 +957,16 @@ module m_i3c_tgt_ccc #(
   end
 
   // Identification word, sent from its top bit. The counter is the number of finished steps:
-  // 0 to 63 select a bit, 64 to 71 receive address and parity, 72 is the acknowledge.
-  assign w_daa_id    = {i_cfg_pid[w_daa_vt], i_cfg_bcr[w_daa_vt], i_cfg_dcr[w_daa_vt]};
-  assign w_daa_bit   = w_daa_id[~reg_daa_cnt[5:0]];
+  // 0 to 63 select a bit, 64 to 71 receive address and parity, 72 is the acknowledge. The counter
+  // selects in the word of every target, and the late target number selects last (depth)
+  for (genvar v = 0; v < LPARA_VT_MAX; v++) begin : gen_daa_id
+    // Word of this target and its running bit
+    assign w_daa_word[v] = {i_cfg_pid[v], i_cfg_bcr[v], i_cfg_dcr[v]};
+    assign w_daa_wbit[v] = w_daa_word[v][~reg_daa_cnt[5:0]];
+  end
+
+  // Bit of the target that takes part, and the checks of the received address
+  assign w_daa_bit   = w_daa_wbit[w_daa_vt];
   assign w_da_par_ok = (reg_daa_sh[0] == ~(^reg_daa_sh[7:1]));
   assign w_daa_take  = i_daa_step & w_in_daa & (reg_daa_cnt == LPARA_DAA_TAKE[6:0]) & w_da_par_ok
                        & ~reg_daa_lost;
@@ -1055,66 +1062,67 @@ module m_i3c_tgt_ccc #(
     endcase
   end
 
-  // Answer of the running read command, left aligned, with the number of its last byte
+  // Function: one byte of a left aligned answer.
+  // Inputs: answer of six bytes, byte index from 0; an index above 5 gives the last byte.
+  function automatic logic [7:0] f_pick(input logic [47:0] ans, input logic [2:0] idx);
+    case (idx)
+      LPARA_LAST_B0[2:0]: return ans[47:40];
+      LPARA_LAST_B1[2:0]: return ans[39:32];
+      LPARA_LAST_B2[2:0]: return ans[31:24];
+      LPARA_LAST_B3[2:0]: return ans[23:16];
+      LPARA_LAST_B4[2:0]: return ans[15:8];
+      default:            return ans[7:0];
+    endcase
+  endfunction
+
+  // Byte of the running read command, one byte ahead of the line, and the number of the last byte.
+  // The index selects first and the command code last, because the code path is longer (depth)
   always_comb begin : p_com_reply
-    w_vec  = {w_bcr, 40'd0};
+    w_byte = f_pick({w_bcr, 40'd0}, reg_idx);
     w_last = LPARA_LAST_B0[2:0];
     case (reg_code)
       ENUM_CCC_D_GETMWL: begin
-        w_vec  = {w_mwl, 32'd0};
+        w_byte = f_pick({w_mwl, 32'd0}, reg_idx);
         w_last = LPARA_LAST_B1[2:0];
       end
       ENUM_CCC_D_GETMRL: begin
-        w_vec  = {w_mrl, w_ibi_len, 24'd0};
+        w_byte = f_pick({w_mrl, w_ibi_len, 24'd0}, reg_idx);
         w_last = w_bcr[2] ? LPARA_LAST_B2[2:0] : LPARA_LAST_B1[2:0];
       end
       ENUM_CCC_D_GETPID: begin
-        w_vec  = w_pid;
+        w_byte = f_pick(w_pid, reg_idx);
         w_last = LPARA_LAST_B5[2:0];
       end
       ENUM_CCC_D_GETDCR: begin
-        w_vec = {w_dcr, 40'd0};
+        w_byte = f_pick({w_dcr, 40'd0}, reg_idx);
       end
       ENUM_CCC_D_GETSTAT: begin
-        w_vec  = w_defb_std ? {i_sts_vendor, i_sts_act_mode, reg_perr, 1'b0, i_sts_pend, 32'd0}
-                            : {14'd0, i_sts_dly_nak, i_sts_slept, 32'd0};
+        w_byte = f_pick(w_defb_std ? {i_sts_vendor, i_sts_act_mode, reg_perr, 1'b0, i_sts_pend, 32'd0}
+                            : {14'd0, i_sts_dly_nak, i_sts_slept, 32'd0}, reg_idx);
         w_last = LPARA_LAST_B1[2:0];
       end
       ENUM_CCC_D_GETACCR: begin
-        w_vec = {w_own_da, ~(^w_own_da), 40'd0};
+        w_byte = f_pick({w_own_da, ~(^w_own_da), 40'd0}, reg_idx);
       end
       ENUM_CCC_D_ENDXFER: begin
-        w_vec = {(w_defb == ENUM_DEFB_SETUP) ? reg_endx_new : reg_endx, 40'd0};
+        w_byte = f_pick({(w_defb == ENUM_DEFB_SETUP) ? reg_endx_new : reg_endx, 40'd0}, reg_idx);
       end
       ENUM_CCC_D_GETMXDS: begin
-        w_vec  = w_defb_std ? {4'd0, w_v11, i_cfg_wr_max, 5'd0, i_cfg_rd_max, i_cfg_turn[7:0],
-                               i_cfg_turn[15:8], 16'd0} : 48'd0;
+        w_byte = f_pick(w_defb_std ? {4'd0, w_v11, i_cfg_wr_max, 5'd0, i_cfg_rd_max, i_cfg_turn[7:0],
+                               i_cfg_turn[15:8], 16'd0} : 48'd0, reg_idx);
         w_last = (w_defb_std & (|i_cfg_turn)) ? LPARA_LAST_B4[2:0]
                                               : (w_defb_std ? LPARA_LAST_B1[2:0] : LPARA_LAST_B0[2:0]);
       end
       ENUM_CCC_D_GETCAPS: begin
-        w_vec  = w_caps_vec;
+        w_byte = f_pick(w_caps_vec, reg_idx);
         w_last = w_caps_last;
       end
       ENUM_CCC_D_RSTACT: begin
-        w_vec = {w_rst_reply, 40'd0};
+        w_byte = f_pick({w_rst_reply, 40'd0}, reg_idx);
       end
       default: begin
-        w_vec = {w_bcr, 40'd0};
+        w_byte = f_pick({w_bcr, 40'd0}, reg_idx);
       end
-    endcase
-  end
-
-  // Byte of the answer, one byte ahead of the line
-  always_comb begin : p_com_byte
-    w_byte = w_vec[7:0];
-    case (reg_idx)
-      LPARA_LAST_B0[2:0]: w_byte = w_vec[47:40];
-      LPARA_LAST_B1[2:0]: w_byte = w_vec[39:32];
-      LPARA_LAST_B2[2:0]: w_byte = w_vec[31:24];
-      LPARA_LAST_B3[2:0]: w_byte = w_vec[23:16];
-      LPARA_LAST_B4[2:0]: w_byte = w_vec[15:8];
-      default:            w_byte = w_vec[7:0];
     endcase
   end
 

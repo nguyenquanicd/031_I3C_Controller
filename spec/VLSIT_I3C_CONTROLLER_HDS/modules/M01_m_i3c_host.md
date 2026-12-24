@@ -508,7 +508,7 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `o_ld_bus_en` | output | 1 bit | Enables, queue resets and their hardware loads | u_csr `i_hw_wdata_i3c_hc_ctrl_bus_en` |
 | `i_cfg_tgt_en` | input | 1 bit | Enables, queue resets and their hardware loads | u_csr `o_i3c_t_ctrl_en`, u_tgt_core `i_cfg_en` |
 | `i_cfg_sc_en` | input | [1:0] | Enables, queue resets and their hardware loads | u_tgt_core `i_cfg_sc_en` |
-| `i_cfg_hc_rst` | input | [5:0] | Enables, queue resets and their hardware loads | u_csr `o_i3c_hc_rst_ibi`, u_csr `o_i3c_hc_rst_rx`, u_csr `o_i3c_hc_rst_tx` and others |
+| `i_cfg_hc_rst` | input | [5:0] | Enables, queue resets and their hardware loads | u_csr `o_i3c_hc_rst_ibi`, u_ctrl_cmd `i_ibi_clr`, u_csr `o_i3c_hc_rst_rx` and others |
 | `o_we_hc_rst` | output | [5:0] | Enables, queue resets and their hardware loads | u_csr `i_hw_we_i3c_hc_rst_ibi`, u_csr `i_hw_we_i3c_hc_rst_rx`, u_csr `i_hw_we_i3c_hc_rst_tx` and others |
 | `i_cfg_tgt_rx_rst` | input | 1 bit | Enables, queue resets and their hardware loads | u_csr `o_i3c_t_ctrl_rx_rst`, u_tgt_core `i_cfg_rx_rst` |
 | `i_cfg_tgt_tx_rst` | input | 1 bit | Enables, queue resets and their hardware loads | u_csr `o_i3c_t_ctrl_tx_rst`, u_tgt_core `i_cfg_tx_rst` |
@@ -581,6 +581,7 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `o_rx_start_lvl` | output | [8:0] | Command engine: queues | u_ctrl_cmd `i_rx_start_lvl` |
 | `o_resp_full` | output | 1 bit | Command engine: queues | u_ctrl_cmd `i_resp_full` |
 | `o_ibi_full` | output | 1 bit | Command engine: queues | u_ctrl_cmd `i_ibi_full` |
+| `o_ibi_dat_full` | output | 1 bit | Command engine: queues | u_ctrl_cmd `i_ibi_dat_full` |
 | `o_bus_en` | output | 1 bit | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `i_bus_en`, u_ctrl_bit `i_cfg_bus_en` |
 | `o_soft_rst` | output | 1 bit | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `i_soft_rst`, u_ctrl_bit `i_soft_rst`, u_ctrl_hdr `i_soft_rst` |
 | `i_ctrl_busy` | input | 1 bit | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `o_ctrl_busy` |
@@ -877,7 +878,7 @@ Area and power estimate: about 400 flops without the queues and tables; the queu
 | MFN-05 | Simulation: TEST-002 | Address of a target request: entry and found flag |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |
 
-The test IDs are in TOP section 15.2. No test has been run.
+The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.
 
 ## 13. Open items
 

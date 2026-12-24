@@ -19,5 +19,13 @@
 | T17 | `m_i3c_tgt_sdr.sv` | static address never answered in I2C use | static address acknowledged | PASS | DETECTED | `FAIL T17 static address acknowledged @272218500` |
 | T18 | `m_i3c_ctrl_cmd.sv` | version 1.0 setting does not refuse new commands | HDR-DDR refused in version 1.0 | PASS | DETECTED | `FAIL T18 HDR-DDR refused in version 1.0 @767787600 resp 00000000 exp err a tid 7 len 0` |
 | T19 | `m_i3c_ctrl_hdr.sv` | checksum error of a read is ignored | DDR read, wrong checksum bit | PASS | DETECTED | `FAIL T19 error raises o_int_hci @165392600` |
-| T20 | `m_i3c_ctrl_bit.sv` | Standard-mode uses the SCL low time of Fast-mode | Sm low time and period | PASS | DETECTED | `FAIL T20 Sm low time at least 4.7 us @34271226 1551 ns` |
+| T20 | `m_i3c_ctrl_bit.sv` | Standard-mode uses the SCL low time of Fast-mode | Sm low time and period | PASS | DETECTED | `FAIL T20 Sm low time at least 4.7 us @34271326 1551 ns` |
 | T21 | `m_i3c_ctrl_cmd.sv` | length counter with 12 bits | 4096 byte write | PASS | DETECTED | `FAIL T21 4096 byte write @3290227600 resp 62001000 exp err 0 tid 2 len 4096` |
+| T22 | `m_i3c_tgt_sdr.sv` | enable does not wait for a value that is still 1 | assertion I3C24 | PASS | DETECTED | `ASSERT tb_i3c_top.cb.ord[1] I3C24 SDA value changed 0.70 ns after the enable rose (REQ-IF-004) @41821126` |
+| T23 | `m_i3c_tgt_hdr.sv` | second byte of the last good DDR word dropped | entry and data after a framing error | PASS | DETECTED | `FAIL T23 framing error after 4 bytes: entry @44192600 got 94000003 expected 94000004` |
+| T24 | `m_i3c_ctrl_cmd.sv` | one status word for each data word | length of the segments | PASS | DETECTED | `FAIL T24 one segment is below the threshold of 2 @58587600 0000000d` |
+| T07b | `m_i3c_tgt_sdr.sv` | first-bit mark survives the release of SDA | assertion X8 | PASS | DETECTED | `ASSERT tb_i3c_top.d[1].cx X8 wait gate closed before the SCL falling edge @74582882` |
+| T10b | `m_i3c_ctrl_bit.sv` | recovery pulse does not make a START | START in the high phase that reads the 1 | PASS | DETECTED | `FAIL T10 START in the high phase that reads the 1 @616677600 5 bits` |
+| T24c | `m_i3c_ctrl_cmd.sv` | queue reset keeps the count of the open segment | length after a queue reset | PASS | DETECTED | `FAIL T24 queue reset: only the later bytes are counted @267607600 48` |
+| T24d | `m_i3c_ctrl_cmd.sv` | lost byte judged when the bit ends | bytes after a time-out | PASS | DETECTED | `FAIL T24 time-out: no stored byte is lost or repeated @399327600 40 bytes, 4 wrong` |
+| T24b | `m_i3c_ctrl_cmd.sv` | I2C transfer accepted without i2c_dev | refusal 0xA | PASS | DETECTED | `FAIL T24 I2C command without i2c_dev refused @477692600 resp 01000002 exp err a tid 1 len 0` |

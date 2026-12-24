@@ -745,7 +745,7 @@ Area and power estimate: about 150 flops, at the default parameters. Flops hold 
 | MFN-03 | Simulation: TEST-007 | Parity or checksum wrong: error code with the done pulse |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |
 
-The test IDs are in TOP section 15.2. No test has been run.
+The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.
 
 ## 13. Open items
 

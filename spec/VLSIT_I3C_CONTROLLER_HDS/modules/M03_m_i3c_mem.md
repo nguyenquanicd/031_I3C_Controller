@@ -318,7 +318,7 @@ Area and power estimate: depth x width flops, or one macro, at the default param
 | MFN-02 | Simulation: TEST-018 | `i_rd_en` = 1: word at `o_rd_data` |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |
 
-The test IDs are in TOP section 15.2. No test has been run.
+The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.
 
 ## 13. Open items
 

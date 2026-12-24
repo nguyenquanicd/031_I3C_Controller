@@ -31,7 +31,7 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 | Function ID | Function | Trigger | Observable result | Latency (cycles) | Requirement |
 |---|---|---|---|---|---|
 | MFN-01 | Drive as controller | Request of the bit engine | Pad value and enable in order | 1 | REQ-IF-004 |
-| MFN-02 | Drive as target | SCL edge or start request | SDA through one XOR cell | 2 gates after the flop | REQ-IF-002 |
+| MFN-02 | Drive as target | SCL edge or start request | SDA value through one XOR cell; enable through two XOR cells and the wait gate (PAD-10); the first-bit mark reaches the wait gate through one XOR cell | 6 gates after the flop | REQ-IF-002 |
 | MFN-03 | Change the role | Role select | Multiplexer switches while both enables are 0 | 2 | REQ-IF-003 |
 | MFN-04 | Release in reset | Reset | Enables 0 without a clock | 0 | REQ-RESET-001 |
 
@@ -506,6 +506,8 @@ The table is read from the port list of the RTL. Direction and range are those o
 
 | Port | Direction | Range | Port group | Connected to |
 |---|---|---|---|---|
+| `i_tgt_oe_wait` | input | 1 bit | Target request; vectors are {falling edge flop, rising edge flop} | u_tgt_sdr `o_tgt_oe_wait` |
+| `i_tgt_one_n` | input | [1:0] | Target request; vectors are {falling edge flop, rising edge flop} | u_tgt_sdr `o_tgt_one_n` |
 | `i_cfg_bus_type` | input | [1:0] | Settings, quasi-static | u_csr `o_i3c_config_bus_type`, u_ctrl_cmd `i_cfg_bus_type`, u_ctrl_bit `i_cfg_bus_type` |
 | `i_cfg_flt_keep` | input | 1 bit | Settings, quasi-static | u_csr `o_i3c_pad_ctrl_flt_keep`, u_tgt_sdr `i_cfg_flt_keep` |
 | `i_cfg_hk_off` | input | 1 bit | Settings, quasi-static | u_csr `o_i3c_pad_ctrl_hk_off` |
@@ -729,7 +731,7 @@ Figures with a WF number belong to the TOP specification.
 
 | Clock domain | Target frequency | Depth target (TOP 13.1) | Deepest path of this module (estimate and method) | Decision |
 |---|---|---|---|---|
-| CLK-SCL | 12.9 MHz, 24 ns shortest half period | 15 gates | SCL domain flop to pad port: 3 gates: XOR, role multiplexer, scan gate, counted from the structure | Part of the 12 ns budget of DP-005 |
+| CLK-SCL | 12.9 MHz, 24 ns shortest half period | 15 gates | SCL domain flop to pad port, enable after an end-of-data bit of 1: value XOR, value multiplexer, NAND3, AND2, role multiplexer, scan gate; all other cases are shorter; counted from the structure | Part of the 12 ns budget of DP-005 |
 
 Area and power estimate: about 25 flops and 10 library cells, at the default parameters. Flops hold their value when their block is idle. Nothing has been synthesized.
 
@@ -740,6 +742,8 @@ Area and power estimate: about 25 flops and 10 library cells, at the default par
 - A role change that arrives while an enable is 1 waits until both enables are 0.
 - Before oe falls, the open-drain pull-up is already on (PAD-05).
 - In scan mode the pads are released.
+- The first-bit mark ends at the SCL rising edge that releases SDA, so the wait gate is closed before the next falling edge (PAD-10).
+- At an SCL rising edge the wait flag may fall while the value rises. The flag must reach the wait gate first (TOP EXC-008). Two buffers in the value input of the gate add margin; they are not in the path to the pad.
 
 ## 12. Verification notes
 
@@ -751,7 +755,7 @@ Area and power estimate: about 25 flops and 10 library cells, at the default par
 | MFN-04 | Simulation: TEST-014 | Reset: enables 0 without a clock |
 | Corner cases of section 11 | Formal | Each statement holds |
 
-The test IDs are in TOP section 15.2. No test has been run.
+The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.
 
 ## 13. Open items
 

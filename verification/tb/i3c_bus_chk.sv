@@ -1,7 +1,7 @@
-// Checker of the two wires and of the pad controls. I3C set: 23 assertions, limits of specification 6.5.3, 6.5.4 and 13.
+// Checker of the two wires and of the pad controls. I3C set: 24 assertions, limits of specification 6.5.3, 6.5.4 and 13.
 `timescale 1ns/1ps
 `include "i3c_chk.svh"
-module i3c_bus_chk #(parameter string PRE = "I3C", parameter int N = 24) (
+module i3c_bus_chk #(parameter string PRE = "I3C", parameter int N = 25) (
   input logic clk, en, i3c, mixed, scl, sda, input logic [1:0] scl_o, scl_oe, scl_pu, scl_hk, sda_o, sda_oe, sda_pu, sda_hk, flt, input logic [1:0][1:0] drv, input logic hdr, ho);   // ho: a role handoff runs (6.5.6)
   int hit[N], bad[N]; initial foreach (hit[i]) begin hit[i] = 0; bad[i] = 0; end
   realtime t_sr = 0, t_sf = 0, t_sf_l = 0, t_d = 0, t_start = 0, t_stop = 0; int bits = 99, frames = 0; logic od = 0, busy = 0, hdr_l = 0, patt = 0; int lowchg = 0;
@@ -50,6 +50,18 @@ module i3c_bus_chk #(parameter string PRE = "I3C", parameter int N = 24) (
       `CK(21, "old SDA value equals the line when it changes with the enable (REQ-IF-004)", |(sda_oe & ~l_oe), ((sda_o ^ l_o) & sda_oe & ~l_oe & (l_o ^ {2{l_sda}})) == 0)
       `CK(22, "SDA value stable when the enable falls (REQ-IF-004)", |(l_oe & ~sda_oe), ((sda_o ^ l_o) & l_oe & ~sda_oe) == 0)
       `CK(23, "SCL value stable at an enable change", |(scl_oe ^ l_coe), ((scl_o ^ l_co) & (scl_oe ^ l_coe)) == 0)
+    end
+  end
+  // Order of value and enable at each pad. A build without cell delays sees both at one time and cannot judge the order.
+  for (genvar g = 0; g < 2; g++) begin : ord
+    realtime t_on = 0, t_val = 0;
+    always @(posedge sda_oe[g]) if (en) begin t_on = $realtime; hit[24]++; end
+    always @(negedge sda_oe[g]) if (en && $realtime > t_val && $realtime - t_val < 1.2) begin
+      bad[24]++; if (bad[24] < 4) $display("  ASSERT %m %s24 SDA value changed %0.2f ns before the enable fell (REQ-IF-004) @%0t", PRE, $realtime - t_val, $realtime); end
+    always @(sda_o[g]) begin
+      if (en && sda_oe[g] && $realtime > t_on && $realtime - t_on < 1.2) begin
+        bad[24]++; if (bad[24] < 4) $display("  ASSERT %m %s24 SDA value changed %0.2f ns after the enable rose (REQ-IF-004) @%0t", PRE, $realtime - t_on, $realtime); end
+      t_val = $realtime;
     end
   end
 endmodule

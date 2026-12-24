@@ -46,7 +46,7 @@ Latency counts cycles of the clock domain of the function.
 | Pair sampler | function | Samples SDA on each edge and joins two bits in the falling-edge domain. | Edge flops (2), pair (2) | port group HIN | `reg_pair` (HDR engine) |
 | HDR engine | function | State machine of the frame (section 7). | State (3), bit count (5) | `w_crc_ok` (Checksum unit); `reg_pair` (Pair sampler); `w_tx_word` (Byte packer) | `w_crc_en`, `w_crc_clr` (Checksum unit); `w_pair_out`, `w_pair_en` (Output former); `w_word_last`, `w_word_data` (Byte packer) |
 | Output former | function | One value flop and one enable flop for each edge, joined by library XOR cells in the pad stage (PAD-03). | Value (2), enable (2) | `w_pair_out`, `w_pair_en` (HDR engine) | port group HOUT |
-| Byte packer | function | Moves bytes between the 20-bit word or block and the byte crossing. | Word (20), byte count (6) | `w_word_last`, `w_word_data` (HDR engine); port group HBYTE; port group CFGH | `w_tx_word` (HDR engine); port group HBYTE |
+| Byte packer | function | Moves bytes between the 20-bit word or block and the byte crossing. Mark 3 of an entry is a data byte that also ends the message; bit 10 then tells a framing error from an early end (DEC-031). | Word (20), byte count (6) | `w_word_last`, `w_word_data` (HDR engine); port group HBYTE; port group CFGH | `w_tx_word` (HDR engine); port group HBYTE |
 
 The port groups are listed in section 5.2.
 
@@ -821,7 +821,7 @@ Area and power estimate: about 120 flops, at the default parameters. Flops hold 
 | MFN-03 | Simulation: TEST-007 | Parity or checksum wrong: `o_hdr_crc_err`, engine waits for a pattern |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |
 
-The test IDs are in TOP section 15.2. No test has been run.
+The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.
 
 ## 13. Open items
 

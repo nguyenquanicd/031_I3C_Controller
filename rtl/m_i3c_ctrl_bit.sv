@@ -9,10 +9,13 @@
  *                and owns the controller role.
  *                Bit operations (i_bit_op): 0 START, 1 bit, 2 STOP, 3 pattern, 4 open a frame
  *                without a START (bus recovery).
- *                Modes (i_bit_mode): 0 open drain, 1 push-pull, 2 receive.
+ *                Modes (i_bit_mode): 0 open drain, 1 push-pull, 2 receive. A START or STOP in
+ *                receive mode releases a high SDA to the pull-up (bus recovery).
  *                Data (i_bit_data): bit 0 is the value; in open drain bit 1 takes SDA over when
  *                a 0 is sampled; in receive bit 0 takes over a 0 and bit 1 turns a sampled 1 into
- *                a repeated START. For a pattern: 0 HDR restart, 1 HDR exit, 2 target reset.
+ *                a repeated START; 10 is a recovery pulse: pull-up on, a 0 is taken over and a 1
+ *                becomes a START in the same SCL high phase.
+ *                For a pattern: 0 HDR restart, 1 HDR exit, 2 target reset.
  *                Timing (i_bit_timing): 0 open drain, 1 to 5 SDR0 to SDR4, 6 Fm, 7 Fm+, 8 Sm.
  *                DP-001: 1 us tick and long counters. DP-002: registered end flag of a phase.
  *                DEC-018: a phase counter counts up, because the low time belongs to an operation
@@ -299,6 +302,7 @@ module m_i3c_ctrl_bit #(
   logic        reg_sda_oe;
   logic        reg_rel_1;
   logic        w_rel_now;
+  logic        w_high_pu;
   logic        reg_sda_pu;
   logic        w_sda_nxt;
   logic        w_sda_oe_nxt;
@@ -364,7 +368,7 @@ module m_i3c_ctrl_bit #(
   assign w_take_over = ~w_i2c & (reg_fsm_bit_current_state == ENUM_ST_BIT_HIGH)
                      & (reg_op == ENUM_OP_BIT) & reg_scl_was_high & ~i_sda_sync
                      & (((reg_mode == ENUM_MODE_OD) & reg_data[1])
-                      | ((reg_mode == ENUM_MODE_RX) & reg_data[0]));
+                      | ((reg_mode == ENUM_MODE_RX) & (|reg_data)));
 
   // Another I2C controller owns the bus from its START, or a lost arbitration, to its STOP
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_other
@@ -653,8 +657,10 @@ module m_i3c_ctrl_bit #(
   // The high phase of a normal bit ends
   assign w_phase_new = w_high_end & ~reg_patt_high;
 
-  // Early end of a read: the high level becomes a repeated START
-  assign w_abort = (reg_mode == ENUM_MODE_RX) & reg_data[1] & w_sda_smp & ~reg_patt_high;
+  // Early end of a read: the high level becomes a repeated START, but not when another device has
+  // already pulled SCL low
+  assign w_abort = (reg_mode == ENUM_MODE_RX) & reg_data[1] & w_sda_smp & ~reg_patt_high
+                 & ~w_scl_cut;
 
   // ---------------------------------------------------------------------------------------------
   // Pattern: SDA starts at 1 and toggles while SCL is low
@@ -1002,16 +1008,14 @@ module m_i3c_ctrl_bit #(
   assign w_rel_now = reg_rel_1 & (w_fsm_bit_nxt_state == ENUM_ST_BIT_LOW)
                    & (reg_fsm_bit_current_state == ENUM_ST_BIT_HIGH);
 
-  // SDA request of the bit engine: value, enable and pull-up for the next cycle
+  // SDA request of the bit engine: value and enable for the next cycle
   always_comb begin : p_com_sda
     w_sda_nxt    = reg_sda;
     w_sda_oe_nxt = reg_sda_oe;
-    w_sda_pu_nxt = reg_sda_pu;
     case (w_fsm_bit_nxt_state)
       ENUM_ST_BIT_IDLE: begin
         w_sda_nxt    = 1'b1;
         w_sda_oe_nxt = 1'b0;
-        w_sda_pu_nxt = ~i_cfg_idle_pu_off;
       end
       ENUM_ST_BIT_START: begin
         w_sda_nxt    = 1'b0;
@@ -1019,20 +1023,17 @@ module m_i3c_ctrl_bit #(
       end
       ENUM_ST_BIT_STOP: begin
         w_sda_nxt    = 1'b1;
-        w_sda_oe_nxt = ~w_i2c;
-        w_sda_pu_nxt = 1'b1;
+        w_sda_oe_nxt = ~w_i2c & (reg_mode != ENUM_MODE_RX);
       end
       ENUM_ST_BIT_FREE: begin
         w_sda_nxt    = 1'b1;
         w_sda_oe_nxt = 1'b0;
-        w_sda_pu_nxt = 1'b1;
       end
       default: begin
         case ({w_sda_upd, w_half_upd, w_take_over, w_edge_step})
           4'b1000: begin
             w_sda_nxt    = w_upd_val;
             w_sda_oe_nxt = w_upd_oe;
-            w_sda_pu_nxt = w_upd_pu;
           end
           4'b0100: begin
             w_sda_nxt    = reg_data[0];
@@ -1041,7 +1042,6 @@ module m_i3c_ctrl_bit #(
           4'b0010: begin
             w_sda_nxt    = 1'b0;
             w_sda_oe_nxt = 1'b1;
-            w_sda_pu_nxt = 1'b0;
           end
           4'b0001: begin
             w_sda_nxt    = ~reg_sda;
@@ -1052,18 +1052,48 @@ module m_i3c_ctrl_bit #(
             // the pull-up keeps the level, so it never meets the answer of the target (REQ-IF-003)
             w_sda_nxt    = reg_sda;
             w_sda_oe_nxt = reg_sda_oe & ~w_rel_now;
-            w_sda_pu_nxt = reg_sda_pu | w_rel_now;
           end
         endcase
       end
     endcase
   end
 
+  // Pull-up request for the next cycle. It is written with the current state, so the late take of a
+  // request is a select at the end and not an input of the next state decoder (depth)
+  always_comb begin : p_com_sda_pu
+    w_sda_pu_nxt = reg_sda_pu;
+    case (reg_fsm_bit_current_state)
+      ENUM_ST_BIT_IDLE: w_sda_pu_nxt = w_take ? reg_sda_pu : ~i_cfg_idle_pu_off;
+      ENUM_ST_BIT_FREE: w_sda_pu_nxt = w_take ? reg_sda_pu
+                                              : (~(reg_long_flag & w_lines_high) | ~i_cfg_idle_pu_off);
+      ENUM_ST_BIT_STOP: w_sda_pu_nxt = 1'b1;
+      ENUM_ST_BIT_LOW:  w_sda_pu_nxt = w_sda_upd ? w_upd_pu : reg_sda_pu;
+      ENUM_ST_BIT_HIGH: begin
+        case ({w_arb_lost | w_str_to, w_high_end})
+          2'b10, 2'b11: w_sda_pu_nxt = 1'b1;
+          2'b01: begin
+            case (reg_op)
+              ENUM_OP_START: w_sda_pu_nxt = reg_sda_pu;
+              ENUM_OP_STOP:  w_sda_pu_nxt = 1'b1;
+              ENUM_OP_BIT:   w_sda_pu_nxt = w_abort ? reg_sda_pu : w_high_pu;
+              default:       w_sda_pu_nxt = w_high_pu;
+            endcase
+          end
+          default:      w_sda_pu_nxt = ~w_take_over & reg_sda_pu;
+        endcase
+      end
+      default: w_sda_pu_nxt = reg_sda_pu;
+    endcase
+  end
+
+  // Pull-up in the low phase after a high phase
+  assign w_high_pu = ~w_take_over & (reg_sda_pu | reg_rel_1);
+
   // SDA for the waiting operation in the low phase
   always_comb begin : p_com_upd
     w_upd_val = 1'b1;
-    w_upd_oe  = ~w_i2c;
-    w_upd_pu  = 1'b0;
+    w_upd_oe  = ~w_i2c & ((reg_op != ENUM_OP_START) | (reg_mode != ENUM_MODE_RX));
+    w_upd_pu  = (reg_op == ENUM_OP_START) & (reg_mode == ENUM_MODE_RX);
     case (reg_op)
       ENUM_OP_STOP: begin
         w_upd_val = 1'b0;
@@ -1077,7 +1107,8 @@ module m_i3c_ctrl_bit #(
       end
       ENUM_OP_BIT: begin
         w_upd_val = reg_data[0] | (reg_mode == ENUM_MODE_RX);
-        w_upd_pu  = (reg_mode == ENUM_MODE_OD);
+        w_upd_pu  = (reg_mode == ENUM_MODE_OD)
+                  | ((reg_mode == ENUM_MODE_RX) & (reg_data == 2'b10));
         case (reg_mode)
           ENUM_MODE_OD: w_upd_oe = ~reg_data[0];
           ENUM_MODE_PP: w_upd_oe = ~w_i2c | ~reg_data[0];

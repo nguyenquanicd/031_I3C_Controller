@@ -23,8 +23,13 @@ module m_i3c_fifo #(
   // Parameter values: 0 or 1; default is 0.
   // Parameter unit: none
   parameter logic [31:0] PARA_MEM_TYPE = 32'd0,
+  // Parameter Description: 1 hides the data words of a group until its head word is written.
+  // Parameter values: 0 or 1; default is 0.
+  // Parameter unit: none
+  parameter logic [31:0] PARA_GROUP = 32'd0,
   localparam logic [31:0] LPARA_AW   = $clog2(PARA_DEPTH),
-  localparam logic [31:0] LPARA_LAST = PARA_DEPTH - 32'd1
+  localparam logic [31:0] LPARA_LAST = PARA_DEPTH - 32'd1,
+  localparam logic [31:0] LPARA_PREV = PARA_DEPTH - 32'd2
 ) (
   // Clock and reset
   input  wire                   i_clk_core,
@@ -33,7 +38,9 @@ module m_i3c_fifo #(
   // Push port
   input  wire                   i_push,
   input  wire  [PARA_WIDTH-1:0] i_push_data,
+  input  wire                   i_push_head,
   output logic                  o_full,
+  output logic                  o_dat_full,
 
   // Pop port
   input  wire                   i_pop,
@@ -54,6 +61,9 @@ module m_i3c_fifo #(
   logic [PARA_WIDTH-1:0] reg_word0;
   logic [PARA_WIDTH-1:0] reg_word1;
   logic                  w_push_ok;
+  logic                  w_dat_block;
+  logic [LPARA_AW:0]     w_wr_ptr_nxt;
+  logic [LPARA_AW-1:0]   w_wr_addr;
   logic                  w_pop_ok;
   logic                  w_rd_en;
   logic                  w_mem_has;
@@ -70,7 +80,7 @@ module m_i3c_fifo #(
   logic [PARA_WIDTH-1:0] w_word_keep;
 
   // Write control: a push at full is dropped, also when a pop comes in the same cycle
-  assign w_push_ok = i_push & ~reg_full & ~i_clr;
+  assign w_push_ok = i_push & ~reg_full & ~w_dat_block & ~i_clr;
   assign w_pop_ok  = i_pop & reg_vld[0] & ~i_clr;
 
   // Prefetch: read ahead while the memory holds a word and an output word will be free
@@ -87,9 +97,68 @@ module m_i3c_fifo #(
       reg_wr_ptr <= '0;
       reg_rd_ptr <= '0;
     end else begin
-      reg_wr_ptr <= w_push_ok ? (reg_wr_ptr + 1'b1) : reg_wr_ptr;
+      reg_wr_ptr <= w_wr_ptr_nxt;
       reg_rd_ptr <= w_pop_ok ? w_rd_ptr_pop : w_rd_ptr_keep;
     end
+  end
+
+  if (PARA_GROUP != 32'd0) begin : gen_group
+    // Grouped writes: the slot at the write pointer stays free for the head word. Data words go
+    // behind it and become visible when the head word is written, because only then the write
+    // pointer moves.
+    logic [LPARA_AW:0] reg_dat_ptr;
+    logic [LPARA_AW:0] reg_hidden;
+    logic [LPARA_AW:0] reg_vis;
+    logic              reg_dat_full;
+    logic              w_dat_full_nxt;
+
+    // One slot must stay free for the head word: data stops one word before the queue is full
+    always_comb begin : p_com_dat_full
+      w_dat_full_nxt = reg_dat_full;
+      case ({w_push_ok, w_pop_ok})
+        2'b10:   w_dat_full_nxt = reg_dat_full | (reg_level == LPARA_PREV[LPARA_AW:0]);
+        2'b01:   w_dat_full_nxt = reg_full;
+        default: w_dat_full_nxt = reg_dat_full;
+      endcase
+    end
+
+    // Data pointer, number of hidden words, visible level and the full flag for data
+    always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_group
+      if (!i_rst_n_core) begin
+        reg_dat_ptr  <= {{LPARA_AW{1'b0}}, 1'b1};
+        reg_hidden   <= '0;
+        reg_vis      <= '0;
+        reg_dat_full <= 1'b0;
+      end else if (i_clr) begin
+        reg_dat_ptr  <= {{LPARA_AW{1'b0}}, 1'b1};
+        reg_hidden   <= '0;
+        reg_vis      <= '0;
+        reg_dat_full <= 1'b0;
+      end else begin
+        reg_dat_ptr  <= w_push_ok ? (reg_dat_ptr + 1'b1) : reg_dat_ptr;
+        reg_hidden   <= w_push_ok ? (i_push_head ? '0 : (reg_hidden + 1'b1)) : reg_hidden;
+        reg_vis      <= reg_level - reg_hidden;
+        reg_dat_full <= w_dat_full_nxt;
+      end
+    end
+
+    // Write slot, next write pointer, and the outputs of the group logic
+    assign w_dat_block  = ~i_push_head & reg_dat_full;
+    assign w_wr_addr    = i_push_head ? reg_wr_ptr[LPARA_AW-1:0] : reg_dat_ptr[LPARA_AW-1:0];
+    assign w_wr_ptr_nxt = (w_push_ok & i_push_head) ? reg_dat_ptr : reg_wr_ptr;
+    assign o_dat_full   = reg_dat_full;
+    assign o_level      = reg_vis;
+  end else begin : gen_plain
+    // Every word is visible at once
+    assign w_dat_block  = 1'b0;
+    assign w_wr_addr    = reg_wr_ptr[LPARA_AW-1:0];
+    assign w_wr_ptr_nxt = w_push_ok ? (reg_wr_ptr + 1'b1) : reg_wr_ptr;
+    assign o_dat_full   = reg_full;
+    assign o_level      = reg_level;
+
+    // The head mark has no meaning here
+    logic w_unused_head;
+    assign w_unused_head = &{1'b0, i_push_head};
   end
 
   // Level counter: up at a push, down at a pop, unchanged when both happen (DP-007). Both results
@@ -173,7 +242,7 @@ module m_i3c_fifo #(
   ) u_i3c_mem (
     .i_clk_core (i_clk_core),
     .i_wr_en    (w_push_ok),
-    .i_wr_addr  (reg_wr_ptr[LPARA_AW-1:0]),
+    .i_wr_addr  (w_wr_addr),
     .i_wr_data  (i_push_data),
     .i_rd_en    (w_rd_en),
     .i_rd_addr  (reg_rd_ptr[LPARA_AW-1:0]),
@@ -184,6 +253,5 @@ module m_i3c_fifo #(
   assign o_full     = reg_full;
   assign o_valid    = reg_vld[0];
   assign o_pop_data = reg_word0;
-  assign o_level    = reg_level;
 
 endmodule

@@ -20,7 +20,10 @@
 `include "t19_hdr_errors.svh"
 `include "t20_i2c_10bit.svh"
 `include "t21_long.svh"
-localparam int N_TESTS = 21;
+`include "t22_pad_order.svh"
+`include "t23_ddr_end.svh"
+`include "t24_ibi_segment.svh"
+localparam int N_TESTS = 24;
 task run_test(input int t);
   case (t)
     1: t01_daa_sdr();
@@ -44,6 +47,9 @@ task run_test(input int t);
     19: t19_hdr_errors();
     20: t20_i2c_10bit();
     21: t21_long();
+    22: t22_pad_order();
+    23: t23_ddr_end();
+    24: t24_ibi_segment();
     default: chk("unknown test number", 1'b0);
   endcase
 endtask

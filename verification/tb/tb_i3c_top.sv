@@ -14,7 +14,7 @@ module tb_i3c_top;
   logic [1:0] p_scl, p_scl_oe, p_scl_pu, p_scl_hk, p_sda, p_sda_oe, p_sda_pu, p_sda_hk, flt;
   logic [1:0] l_scl, l_scl_oe, l_sda, l_sda_oe, in_scl, in_sda, int_hci, int_tgt, rst_per, rst_chip;
   logic [1:0][1:0] drv;
-  logic dv_sda_low, dv_scl_low, tb_sda_low = 0, tb_scl_low = 0, tb_flip = 0;
+  logic dv_sda_low, dv_scl_low, tb_sda_low = 0, tb_scl_low = 0, tb_flip = 0, tb_sda_high = 0;   // tb_sda_high: push-pull high of the bench target (T24)
   int   n_fight = 0, n_float = 0; logic lines_on = 0;
   function automatic logic line(input logic [1:0] oe, input logic [1:0] v, input logic low, input logic pu, input logic k);
     if (low || (oe[0] && !v[0]) || (oe[1] && !v[1])) return 1'b0;
@@ -30,7 +30,7 @@ module tb_i3c_top;
   end
   assign scl_up = scl_z && u_scl == PU_NS; assign sda_up = sda_z && u_sda == PU_NS;
   assign scl = line(l_scl_oe, l_scl, dv_scl_low | tb_scl_low, scl_up, scl_k);
-  assign sda = line(l_sda_oe, l_sda, dv_sda_low | tb_sda_low, sda_up, sda_k) ^ tb_flip;   // tb_flip: one disturbed bit (T19)
+  assign sda = line(l_sda_oe, l_sda, dv_sda_low | tb_sda_low, sda_up | tb_sda_high, sda_k) ^ tb_flip;   // tb_flip: one disturbed bit (T19)
   always @(scl) scl_k <= scl;
   always @(sda) sda_k <= sda;
   // Contention: two enabled drivers with different levels; float: no driver, no pull-up, no keeper
@@ -43,7 +43,7 @@ module tb_i3c_top;
       c_fight <= c_fight + 1; if (c_fight == 0) begin n_fight++; if (n_fight < 6) $display("  CONTENTION @%0t scl %b/%b sda %b/%b", $realtime, l_scl_oe,l_scl,l_sda_oe,l_sda); end
     end else c_fight <= 0;
     if ((!(|l_scl_oe) && !(|p_scl_pu) && !(|p_scl_hk) && !ext_pu && !dv_scl_low && !tb_scl_low) ||
-        (!(|l_sda_oe) && !(|p_sda_pu) && !(|p_sda_hk) && !ext_pu && !dv_sda_low && !tb_sda_low)) begin
+        (!(|l_sda_oe) && !(|p_sda_pu) && !(|p_sda_hk) && !ext_pu && !dv_sda_low && !tb_sda_low && !tb_sda_high)) begin
       c_float <= c_float + 1; if (c_float == 2) begin n_float++; if (n_float < 6) $display("  FLOAT @%0t", $realtime); end
     end else c_float <= 0;
   end
@@ -66,7 +66,8 @@ module tb_i3c_top;
     i3c_pad_model pscl (.i_out(p_scl[g]), .i_oe(p_scl_oe[g]), .i_line(scl), .i_flt_dis(flt[g]), .o_out(l_scl[g]), .o_oe(l_scl_oe[g]), .o_in(in_scl[g]));
     i3c_pad_model psda (.i_out(p_sda[g]), .i_oe(p_sda_oe[g]), .i_line(sda), .i_flt_dis(flt[g]), .o_out(l_sda[g]), .o_oe(l_sda_oe[g]), .o_in(in_sda[g]));
     i3c_apb_chk #(.PRE("APB")) ca (.clk(pclk), .rst_n, .core_on(g == 0 || clkb_on), .psel, .penable, .pwrite, .pready, .pslverr, .paddr, .pwdata, .prdata, .pstrb, .pprot);
-    i3c_x_chk cx (.pclk, .clk(clk_a), .rst_n, .done(psel & penable & pready), .wr(pwrite), .a(paddr), .rdata(prdata),
+    i3c_x_chk cx (.pclk, .clk(clk_a), .clk_core(g == 0 ? clk_a : clk_b), .rd_en(dut.u_csr.w_rd_en | dut.u_csr.w_wr_en), .ra(16'(dut.u_csr.reg_addr)), .rst_n, .done(psel & penable & pready), .wr(pwrite), .a(paddr), .rdata(prdata),
+      .clk_tgt(dut.u_pad.o_clk_scl), .gate_wait(dut.u_pad.gen_tgt.u_dont_touch_oe_wait.A), .gate_one_n(dut.u_pad.gen_tgt.u_dont_touch_oe_wait.C),
       .req({dma_trx_req[g], dma_ttx_req[g], dma_rx_req[g], dma_tx_req[g]}), .ack({dma_trx_ack[g], dma_ttx_ack[g], dma_rx_ack[g], dma_tx_ack[g]}),
       .int_hci(int_hci[g]), .int_tgt(int_tgt[g]), .oe({p_scl_oe[g], p_sda_oe[g]}), .busy(1'b0), .sda, .scl);
     i3c_fcov fc (.pclk, .rst_n, .done(psel & penable & pready), .wr(pwrite), .a(paddr), .wd(pwdata), .rd(prdata));
@@ -152,9 +153,9 @@ module tb_i3c_top;
   task a_line(input string p, input int id, input int h, input int b); $display("ASSERTION %s%0d hits %0d fails %0d", p, id, h, b); a_bad += b; endtask
   task chk_report;
     for (int i = 1; i < 23; i++) a_line("APB", i, d[0].ca.hit[i] + d[1].ca.hit[i], d[0].ca.bad[i] + d[1].ca.bad[i]);
-    for (int i = 1; i < 24; i++) a_line("I3C", i, cb.hit[i], cb.bad[i]);
+    for (int i = 1; i < 25; i++) a_line("I3C", i, cb.hit[i], cb.bad[i]);
     for (int i = 1; i < 22; i++) a_line("I2C", i, ci.hit[i], ci.bad[i]);
-    for (int i = 1; i < 7; i++)  a_line("X", i, d[0].cx.hit[i] + d[1].cx.hit[i], d[0].cx.bad[i] + d[1].cx.bad[i]);
+    for (int i = 1; i < 9; i++)  a_line("X", i, d[0].cx.hit[i] + d[1].cx.hit[i], d[0].cx.bad[i] + d[1].cx.bad[i]);
     d[0].fc.report(); d[1].fc.report(); chk("ASSERTIONS no failure", a_bad == 0, $sformatf("%0d", a_bad));
   endtask
   initial begin

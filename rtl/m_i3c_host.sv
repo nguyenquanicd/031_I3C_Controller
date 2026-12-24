@@ -76,6 +76,7 @@ module m_i3c_host #(
   localparam logic [31:0] LPARA_CMD_AW       = $clog2(PARA_CMD_DEPTH),
   localparam logic [31:0] LPARA_RESP_AW      = $clog2(PARA_RESP_DEPTH),
   localparam logic [31:0] LPARA_IBI_AW       = $clog2(PARA_IBI_DEPTH),
+  localparam logic [31:0] LPARA_IBI_GROUP    = 32'd1,
   localparam logic [31:0] LPARA_TX_AW        = $clog2(PARA_TX_DEPTH),
   localparam logic [31:0] LPARA_RX_AW        = $clog2(PARA_RX_DEPTH),
   localparam logic [31:0] LPARA_TTX_AW       = $clog2(PARA_TGT_TX_DEPTH),
@@ -223,6 +224,7 @@ module m_i3c_host #(
   input  wire                           i_ibi_valid,
   input  wire  [32:0]                   i_ibi_data,
   output logic                          o_ibi_full,
+  output logic                          o_ibi_dat_full,
 
   // Command engine: control, device entry, address assignment result and events
   output logic                          o_bus_en,
@@ -517,6 +519,7 @@ module m_i3c_host #(
       logic                   w_cmd_full;
       logic                   w_tx_full;
       logic                   w_unused_full;
+      logic [3:0]             w_unused_dat;
 
       // Command queue, one entry holds both words
       m_i3c_fifo #(
@@ -528,7 +531,9 @@ module m_i3c_host #(
         .i_rst_n_core (i_rst_n_core),
         .i_push       (w_cmd_push),
         .i_push_data  ({i_cfg_cmd_port, reg_cmd_word0}),
+        .i_push_head  (1'b1),
         .o_full       (w_cmd_full),
+        .o_dat_full   (w_unused_dat[0]),
         .i_pop        (i_cmd_ready),
         .o_valid      (o_cmd_valid),
         .o_pop_data   (o_cmd_data),
@@ -546,7 +551,9 @@ module m_i3c_host #(
         .i_rst_n_core (i_rst_n_core),
         .i_push       (i_resp_valid),
         .i_push_data  (i_resp_data),
+        .i_push_head  (1'b1),
         .o_full       (o_resp_full),
+        .o_dat_full   (w_unused_dat[1]),
         .i_pop        (reg_rd_resp),
         .o_valid      (w_resp_vld),
         .o_pop_data   (w_resp_word),
@@ -554,17 +561,21 @@ module m_i3c_host #(
         .i_clr        (w_clr_resp)
       );
 
-      // In-band interrupt queue, bit 32 marks a status word
+      // In-band interrupt queue. Bit 32 marks a status word, which is the head of its data words: a
+      // segment is visible when its status word has been written.
       m_i3c_fifo #(
         .PARA_DEPTH    (PARA_IBI_DEPTH),
         .PARA_WIDTH    (LPARA_W_IBI),
-        .PARA_MEM_TYPE (PARA_MEM_TYPE)
+        .PARA_MEM_TYPE (PARA_MEM_TYPE),
+        .PARA_GROUP    (LPARA_IBI_GROUP)
       ) u_i3c_fifo_ibi (
         .i_clk_core   (i_clk_core),
         .i_rst_n_core (i_rst_n_core),
         .i_push       (i_ibi_valid),
         .i_push_data  (i_ibi_data),
+        .i_push_head  (i_ibi_data[32]),
         .o_full       (o_ibi_full),
+        .o_dat_full   (o_ibi_dat_full),
         .i_pop        (reg_rd_ibi),
         .o_valid      (w_ibi_vld),
         .o_pop_data   (w_ibi_word),
@@ -582,7 +593,9 @@ module m_i3c_host #(
         .i_rst_n_core (i_rst_n_core),
         .i_push       (reg_wr_data),
         .i_push_data  (i_cfg_data_port),
+        .i_push_head  (1'b1),
         .o_full       (w_tx_full),
+        .o_dat_full   (w_unused_dat[2]),
         .i_pop        (i_tx_ready),
         .o_valid      (o_tx_valid),
         .o_pop_data   (o_tx_data),
@@ -600,7 +613,9 @@ module m_i3c_host #(
         .i_rst_n_core (i_rst_n_core),
         .i_push       (i_rx_valid),
         .i_push_data  (i_rx_data),
+        .i_push_head  (1'b1),
         .o_full       (w_rx_full),
+        .o_dat_full   (w_unused_dat[3]),
         .i_pop        (reg_rd_data),
         .o_valid      (w_rx_vld),
         .o_pop_data   (w_rx_word),
@@ -632,6 +647,7 @@ module m_i3c_host #(
       assign o_tx_data   = 32'h0;
       assign o_resp_full = 1'b0;
       assign o_ibi_full  = 1'b0;
+      assign o_ibi_dat_full = 1'b0;
       assign w_rx_full   = 1'b1;
       assign w_rx_vld    = 1'b0;
       assign w_rx_word   = 32'h0;
@@ -660,6 +676,7 @@ module m_i3c_host #(
       logic                  w_ttx_full;
       logic                  w_msg_full;
       logic                  w_unused_full;
+      logic [2:0]            w_unused_dat;
 
       // Target transmit queue
       m_i3c_fifo #(
@@ -671,7 +688,9 @@ module m_i3c_host #(
         .i_rst_n_core (i_rst_n_core),
         .i_push       (reg_wr_tgt_tx),
         .i_push_data  (i_cfg_tgt_tx_port),
+        .i_push_head  (1'b1),
         .o_full       (w_ttx_full),
+        .o_dat_full   (w_unused_dat[0]),
         .i_pop        (i_tgt_tx_ready),
         .o_valid      (o_tgt_tx_valid),
         .o_pop_data   (o_tgt_tx_data),
@@ -689,7 +708,9 @@ module m_i3c_host #(
         .i_rst_n_core (i_rst_n_core),
         .i_push       (i_tgt_rx_valid),
         .i_push_data  (i_tgt_rx_data),
+        .i_push_head  (1'b1),
         .o_full       (w_trx_full),
+        .o_dat_full   (w_unused_dat[1]),
         .i_pop        (reg_rd_tgt_rx),
         .o_valid      (w_trx_vld),
         .o_pop_data   (w_trx_word),
@@ -707,7 +728,9 @@ module m_i3c_host #(
         .i_rst_n_core (i_rst_n_core),
         .i_push       (i_tgt_event[0]),
         .i_push_data  (i_tgt_msg),
+        .i_push_head  (1'b1),
         .o_full       (w_msg_full),
+        .o_dat_full   (w_unused_dat[2]),
         .i_pop        (reg_rd_tgt_msg),
         .o_valid      (w_msg_vld),
         .o_pop_data   (w_msg_word),

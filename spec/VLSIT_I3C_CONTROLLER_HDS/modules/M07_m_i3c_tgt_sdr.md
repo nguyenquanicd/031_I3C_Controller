@@ -47,7 +47,7 @@ Latency counts cycles of the clock domain of the function.
 | Shift register | function | Shifts received bits in on the rising edge and sent bits out on the falling edge. The next byte is loaded one bit early (DP-005). | Shift in (8), shift out (9), bit count (4) | `w_load`, `w_dir` (SDR engine); port group TBYTE | `w_bit_last`, `w_byte_last`, `w_par_err` (SDR engine); port group TBYTE |
 | Bus event detector | function | Finds START, STOP, HDR restart, HDR exit and target reset patterns from SDA edges, as in TOP section 7.2. | Toggles (5), edge count (4), SCL copy (1) | port group PINS; port group TEVT | `w_start_seen`, `w_stop_seen`, `w_exit_seen` (SDR engine); port group TEVT |
 | SDR engine | function | State machine of the frame (section 7). | State (3), direction, match index | `w_start_seen`, `w_stop_seen`, `w_exit_seen` (Bus event detector); `w_bit_last`, `w_byte_last`, `w_par_err` (Shift register); `w_addr_match`, `w_match_idx`, `w_hdr_7e` (Address match) | `w_load`, `w_dir` (Shift register); `w_ack_en`, `w_read_en`, `w_src_sel` (Output select); `w_cmp_en` (Address match) |
-| Output select | function | Selects SDA value and enable from the SDR engine, the command code engine or the HDR engine, one flop for each SCL edge. | Value flops (2), enable flops (2) | `w_ack_en`, `w_read_en`, `w_src_sel` (SDR engine); port group THDR | port group TPAD; port group THDR |
+| Output select | function | Selects SDA value and enable from the SDR engine, the command code engine or the HDR engine, one flop for each SCL edge. | Value flops (2), enable flops (2), wait flag (1), first-bit mark (2) | `w_ack_en`, `w_read_en`, `w_src_sel` (SDR engine); port group THDR | port group TPAD; port group THDR |
 | Address match | function | Compares the shifted address with all enabled addresses in the half period before the acknowledge (DP-006). | Match flags (21) | `w_cmp_en` (SDR engine); port group TCCC; port group CFGT | `w_addr_match`, `w_match_idx`, `w_hdr_7e` (SDR engine); port group TCCC |
 
 The port groups are listed in section 5.2.
@@ -443,6 +443,8 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_req_mdb` | input | [7:0] | Requests of the core: enable, start request, and the request for the next header | u_tgt_core `o_req_mdb` |
 | `i_req_plen` | input | [2:0] | Requests of the core: enable, start request, and the request for the next header | u_tgt_core `o_req_plen` |
 | `i_req_data` | input | [31:0] | Requests of the core: enable, start request, and the request for the next header | u_tgt_core `o_req_data` |
+| `o_tgt_oe_wait` | output | 1 bit | Pad request: bit 1 = falling-edge flop, bit 0 = rising-edge flop | u_pad `i_tgt_oe_wait` |
+| `o_tgt_one_n` | output | [1:0] | Pad request: bit 1 = falling-edge flop, bit 0 = rising-edge flop | u_pad `i_tgt_one_n` |
 | `o_ccc_dyn_hit` | output | [3:0] | Command code engine | u_tgt_ccc `i_ccc_dyn_hit` |
 | `o_ccc_sa_hit` | output | [3:0] | Command code engine | u_tgt_ccc `i_ccc_sa_hit` |
 | `o_ccc_grp_hit` | output | [15:0] | Command code engine | u_tgt_ccc `i_ccc_grp_hit` |
@@ -888,6 +890,7 @@ Area and power estimate: about 100 flops, at the default parameters. Flops hold 
 - START and STOP are ignored in HDR modes, because data may change while SCL is high.
 - If no byte is ready, the address is not acknowledged. Inside an I3C read the end mark is sent. Inside an I2C read SDA is released, so the controller reads 0xFF; the underflow is reported (DEC-005).
 - SCL is never driven.
+- The first-bit mark `o_tgt_one_n` is set when a transmission starts with a 1 and ends when SDA is released on the SCL rising edge (PAD-10). This also holds when only one half period is driven, as in an HDR-BT control byte.
 
 ## 12. Verification notes
 
@@ -900,7 +903,7 @@ Area and power estimate: about 100 flops, at the default parameters. Flops hold 
 | MFN-05 | Simulation: TEST-011 | First 7'h7E header acknowledged: filter bypass request |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |
 
-The test IDs are in TOP section 15.2. No test has been run.
+The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.
 
 ## 13. Open items
 

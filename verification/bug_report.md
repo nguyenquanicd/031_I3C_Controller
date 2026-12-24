@@ -3,14 +3,14 @@
 | Item | Value |
 |---|---|
 | Document | `verification/bug_report.md` |
-| IP | I3C controller and target, `m_i3c_top`, first RTL (not committed at the time of writing) |
-| Version | 0.1 |
+| IP | I3C controller and target, `m_i3c_top`, RTL of commit 88b800a and the fixes of 2026-12-24 (not committed at the time of writing) |
+| Version | 0.2 |
 | Date | 2026-12-24 |
 | Status | Analysis for engineering decision. No row is decided until an engineer fills the Engineer Confirmation column. |
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | `verification/dv_spec.md`, `verification/logs/` |
 
-**How to read this report.** This is the only list of defects of the IP. It covers the first RTL version, which had no earlier delivery. The defects with status "Fixed - awaiting regression" were found and corrected by the author while the RTL was being written, before any engineer decision; the correction still needs the confirmation of an engineer. The last four rows of a table are filled only by the engineer.
+**How to read this report.** This is the only list of defects of the IP. BUG-001 to BUG-013 were found and corrected by the author while the first RTL version was being written. BUG-014 to BUG-023 were handled on 2026-12-24 under the user instruction "Fix all issues and bugs by change the RTL". BUG-019, BUG-020 and BUG-022 came with these fixes and were found by review before any release. The status "Fixed - regression passed, awaiting engineer" means that the correction is made and all 24 tests pass with it; the confirmation of an engineer is still missing. Logs named as work folder are not kept in the repository. The last four rows of a table are filled only by the engineer.
 
 Errors of the tests themselves (for example a missing register setting) were corrected in the tests and are not listed.
 
@@ -20,35 +20,40 @@ Errors of the tests themselves (for example a missing register setting) were cor
 
 | Bug ID | Title | Severity | Classification | Proposed action | Engineer Confirmation | Status |
 |---|---|---|---|---|---|---|
-| BUG-001 | Identity bytes of ENTDAA stored in the wrong bit order | High | RTL defect | Fix RTL | Pending | Fixed - awaiting regression |
-| BUG-002 | Controller and target drive SDA together in the acknowledge bit | High | RTL defect | Fix RTL | Pending | Fixed - awaiting regression |
-| BUG-003 | Short HDR-DDR read reported as error 0x7 without request | Medium | RTL defect | Fix RTL | Pending | Fixed - awaiting regression |
-| BUG-004 | Register i3c_t_cmd reads 0 after i3c_t_msg | High | RTL defect | Fix RTL | Pending | Fixed - awaiting regression |
-| BUG-005 | Target reset pattern not detected | High | RTL defect | Fix RTL | Pending | Fixed - awaiting regression |
-| BUG-006 | New controller never takes the role | Critical | RTL defect | Fix RTL | Pending | Fixed - awaiting regression |
-| BUG-007 | Old controller has no address after a handoff | High | RTL defect | Fix RTL | Pending | Fixed - awaiting regression |
-| BUG-008 | Status still shows an HDR mode after the exit pattern | Low | RTL defect | Fix RTL | Pending | Fixed - awaiting regression |
-| BUG-009 | SDA value changes with the falling output enable | High | RTL defect | Fix RTL | Pending | Fixed - awaiting regression |
-| BUG-010 | SDA value changes with the rising enable at the start of an HDR-BT read | Medium | RTL defect | Fix RTL | Pending | Fixed - awaiting regression |
-| BUG-011 | Active controller without bus_en: role lost, or toggling every clock | Critical | RTL defect | Fix RTL | Pending | Fixed - awaiting regression |
-| BUG-012 | Spike filter returns after a handoff | High | RTL defect | Fix RTL | Pending | Fixed - awaiting regression |
-| BUG-013 | SCL domain paths deeper than 15 gates | High | RTL defect | Fix RTL | Pending | Fixed - awaiting regression |
-| BUG-014 | REQ-IF-004 cannot be met after an end-of-data bit of 1 | Medium | Specification defect | Update document | Pending | Open |
-| BUG-015 | Two register fields have no effect | Low | Specification ambiguity | Update document | Pending | Open |
-| BUG-016 | Last partial word of a target write reaches the queue only at the end of the message | Low | Specification ambiguity | Update document | Pending | Open |
-| BUG-017 | Three specification figures differ from the simulation | Low | Specification defect | Update document | Pending | Open |
-| BUG-018 | Last byte of an HDR-DDR write is lost after a framing error | Low | RTL defect | Update document | Pending | Open |
+| BUG-001 | Identity bytes of ENTDAA stored in the wrong bit order | High | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-002 | Controller and target drive SDA together in the acknowledge bit | High | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-003 | Short HDR-DDR read reported as error 0x7 without request | Medium | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-004 | Register i3c_t_cmd reads 0 after i3c_t_msg | High | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-005 | Target reset pattern not detected | High | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-006 | New controller never takes the role | Critical | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-007 | Old controller has no address after a handoff | High | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-008 | Status still shows an HDR mode after the exit pattern | Low | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-009 | SDA value changes with the falling output enable | High | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-010 | SDA value changes with the rising enable at the start of an HDR-BT read | Medium | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-011 | Active controller without bus_en: role lost, or toggling every clock | Critical | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-012 | Spike filter returns after a handoff | High | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-013 | SCL domain paths deeper than 15 gates | High | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-014 | SDA value and output enable of the target change at one SCL edge after an end-of-data bit of 1 | Medium | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-015 | Two register fields have no effect | Low | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-016 | Last partial word of a target write reaches the queue only at the end of the message | Low | Specification ambiguity | Update document | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-017 | Three specification figures differ from the simulation | Low | Specification defect | Update document | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-018 | Last byte of an HDR-DDR write is lost after a framing error | Low | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-019 | Wait gate of the target enable can open and close at one SCL edge | Medium | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-020 | Reset of the IBI queue inside an IBI breaks the word alignment | Medium | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-021 | Recovery drives SDA high before the START although a target may still send | Medium | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-022 | Wait flag and SDA value race at an SCL rising edge | Medium | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-023 | Bytes of the last word come twice after a stall time-out in an IBI | Medium | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
 
 ## 2. Summary
 
 | Item | Count |
 |---|---|
-| Bugs | 18 |
+| Bugs | 23 |
 | Critical | 2 |
 | High | 8 |
-| Medium | 3 |
+| Medium | 8 |
 | Low | 5 |
-| Pending confirmation | 18 |
+| Pending confirmation | 23 |
 | Engineer confirmed | 0 |
 | Closed | 0 |
 
@@ -70,7 +75,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 1 --seeds 1` shows the present, corrected behaviour |
 | Symptom | The device characteristics table (DCT) returned the received address byte with reversed bit order. |
 | Expected | HDS section 11: DCT entry holds PID, BCR, DCR and dynamic address in the HCI layout. |
-| Root-cause analysis | The command sequencer packed the received bits of the assignment in the wrong order: `rtl/m_i3c_ctrl_cmd.sv:1802`. |
+| Root-cause analysis | The command sequencer packed the received bits of the assignment in the wrong order: `rtl/m_i3c_ctrl_cmd.sv:1866`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -81,7 +86,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Fixed - awaiting regression |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-002 Controller and target drive SDA together in the acknowledge bit
 
@@ -108,7 +113,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Fixed - awaiting regression |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-003 Short HDR-DDR read reported as error 0x7 without request
 
@@ -124,7 +129,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 6 --seeds 1` shows the present, corrected behaviour |
 | Symptom | A read ended early by the target gave response error 0x7 although the command did not ask for it. |
 | Expected | HDS OP-004: a short read is an error only when the command sets the short-read option. |
-| Root-cause analysis | The result of the HDR engine was used without the option bit: `rtl/m_i3c_ctrl_cmd.sv:1946`. |
+| Root-cause analysis | The result of the HDR engine was used without the option bit: `rtl/m_i3c_ctrl_cmd.sv:2052`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -135,7 +140,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Fixed - awaiting regression |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-004 Register i3c_t_cmd reads 0 after i3c_t_msg
 
@@ -151,7 +156,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 6,7 --seeds 1` shows the present, corrected behaviour |
 | Symptom | Software that reads the message entry first gets command byte 0. |
 | Expected | HDS sequences MD04 and MD05 read i3c_t_msg and then i3c_t_cmd. |
-| Root-cause analysis | The read of i3c_t_msg removes the entry, and i3c_t_cmd showed the next entry: `rtl/m_i3c_host.sv:727`. |
+| Root-cause analysis | The read of i3c_t_msg removes the entry, and i3c_t_cmd showed the next entry: `rtl/m_i3c_host.sv:750`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -162,7 +167,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Fixed - awaiting regression |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-005 Target reset pattern not detected
 
@@ -178,7 +183,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 11 --seeds 1` shows the present, corrected behaviour |
 | Symptom | No reset event after 14 SDA edges, repeated START and STOP. |
 | Expected | WF-016: SCL pulses between the repeated START and the STOP. |
-| Root-cause analysis | The detector cleared its state at that SCL pulse: `rtl/m_i3c_tgt_sdr.sv:416`. |
+| Root-cause analysis | The detector cleared its state at that SCL pulse: `rtl/m_i3c_tgt_sdr.sv:429`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -189,7 +194,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Fixed - awaiting regression |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-006 New controller never takes the role
 
@@ -205,7 +210,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 9 --seeds 1` shows the present, corrected behaviour |
 | Symptom | After an accepted handoff the second IP stays a target. |
 | Expected | HDS section 6.5.6 and sequence 11.2.9. |
-| Root-cause analysis | The request to take the role came after the STOP that the role state machine waits for: `rtl/m_i3c_tgt_core.sv:1418`. |
+| Root-cause analysis | The request to take the role came after the STOP that the role state machine waits for: `rtl/m_i3c_tgt_core.sv:1426`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -216,7 +221,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Fixed - awaiting regression |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-007 Old controller has no address after a handoff
 
@@ -232,7 +237,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 9 --seeds 1` shows the present, corrected behaviour |
 | Symptom | The old controller does not answer its own address as a target. |
 | Expected | HDS section 6.5.6: the old controller becomes a target with the address in i3c_hc_addr. |
-| Root-cause analysis | The address preset depended on a pulse that arrived after the target was enabled: `rtl/m_i3c_tgt_core.sv:972`. |
+| Root-cause analysis | The address preset depended on a pulse that arrived after the target was enabled: `rtl/m_i3c_tgt_core.sv:980`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -243,7 +248,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Fixed - awaiting regression |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-008 Status still shows an HDR mode after the exit pattern
 
@@ -259,7 +264,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 6 --seeds 1` shows the present, corrected behaviour |
 | Symptom | The mode field of the target shows HDR until the next SCL edge. |
 | Expected | HDS OP-009: after the exit pattern the bus is in SDR. |
-| Root-cause analysis | The status followed a register of the SCL domain, and SCL stops after the pattern: `rtl/m_i3c_tgt_core.sv:1228`. |
+| Root-cause analysis | The status followed a register of the SCL domain, and SCL stops after the pattern: `rtl/m_i3c_tgt_core.sv:1236`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -270,7 +275,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Fixed - awaiting regression |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-009 SDA value changes with the falling output enable
 
@@ -286,7 +291,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 1 --seeds 1` shows the present, corrected behaviour |
 | Symptom | Assertion I3C22 failed in the target. |
 | Expected | REQ-IF-004: the value does not change until the enable is cleared. |
-| Root-cause analysis | The edge that cleared the enable also loaded the next value: `rtl/m_i3c_tgt_sdr.sv:943`. |
+| Root-cause analysis | The edge that cleared the enable also loaded the next value: `rtl/m_i3c_tgt_sdr.sv:961`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -297,7 +302,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Fixed - awaiting regression |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-010 SDA value changes with the rising enable at the start of an HDR-BT read
 
@@ -324,7 +329,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Fixed - awaiting regression |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-011 Active controller without bus_en: role lost, or toggling every clock
 
@@ -340,7 +345,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 9 --seeds 1` shows the present, corrected behaviour |
 | Symptom | The device that took the role by handoff dropped to OFF, because its bus_en is 0. A device with the standby setting and bus_en = 0 toggled between OFF and ACTIVE. |
 | Expected | HDS section 11.2.9 never sets bus_en in the standby device. |
-| Root-cause analysis | The role enable had no memory of a taken role: `rtl/m_i3c_ctrl_bit.sv:897`. |
+| Root-cause analysis | The role enable had no memory of a taken role: `rtl/m_i3c_ctrl_bit.sv:903`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -351,7 +356,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Fixed - awaiting regression |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-012 Spike filter returns after a handoff
 
@@ -367,7 +372,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 9 --seeds 1` shows the present, corrected behaviour |
 | Symptom | The old controller misses SCL pulses of 40 ns until it acknowledges a 7E header; the filter also switches while SCL is high. |
 | Expected | REQ-IF-008: the filter changes only while SCL is low. |
-| Root-cause analysis | The bypass followed the role multiplexer: `rtl/m_i3c_pad.sv:337`. |
+| Root-cause analysis | The bypass followed the role multiplexer: `rtl/m_i3c_pad.sv:380`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -378,7 +383,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Fixed - awaiting regression |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-013 SCL domain paths deeper than 15 gates
 
@@ -394,45 +399,45 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `vlsit_logic_depth.py measure rtl/filelist.f --top m_i3c_top --max-depth 15` (its fixed recipe reports more levels, see the conclusion) shows the present, corrected behaviour |
 | Symptom | The first depth report of the complete top showed 45 levels in the SCL domain and 21 in the core clock domain. |
 | Expected | REQ-CLK-002: at most 15 gates between flops. |
-| Root-cause analysis | Next-state and output logic of the target engines, mainly `rtl/m_i3c_tgt_hdr.sv:362`; the core path started at the register address and is cut at `rtl/m_i3c_host.sv:415`. |
+| Root-cause analysis | Next-state and output logic of the target engines, mainly `rtl/m_i3c_tgt_hdr.sv:362`; the core path started at the register address and is cut at `rtl/m_i3c_host.sv:417`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
 | Severity | High |
 | Proposed action | Fix RTL: Corrected before delivery: registered decode in the target engines, early increments and late selects in the controller, the queues and the host logic. The bus timing did not change. |
-| Conclusion | Depth limit not met by the first version. After the correction one mapping recipe brings every path of the complete top to 15 gates or fewer at the default parameters; at the largest parameters 20 register inputs stay at 16 gates (HDS section 13.2, DEP-004). |
+| Conclusion | Depth limit not met by the first version. On 2026-12-24 late signals were moved to a select at the end of the logic. The equivalence logs of the session show every compare point proven for m_i3c_ctrl_bit, m_i3c_ctrl_cmd, m_i3c_ctrl_hdr, m_i3c_tgt_ccc and m_i3c_tgt_sdr at the time of the rewrite. The read multiplexer of the register block now has two core periods (DEC-032, assertion X7). The final measurement of 2026-12-24 on the present RTL shows no path above 15 gates with one recipe (r3) at the default and at the largest parameters; other recipes leave paths at 16 or 17. After the equivalence runs m_i3c_ctrl_hdr was changed and proven again (507 points). m_i3c_ctrl_cmd got two flag flops that repeat existing decodes; they are checked by reasoning and by the regression, not by an equivalence run. |
 | Engineer Confirmation | Pending |
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Fixed - awaiting regression |
+| Status | Fixed - regression passed, awaiting engineer |
 
-### BUG-014 REQ-IF-004 cannot be met after an end-of-data bit of 1
+### BUG-014 SDA value and output enable of the target change at one SCL edge after an end-of-data bit of 1
 
 | Field | Value |
 |---|---|
 | ID | BUG-014 |
-| Title | REQ-IF-004 cannot be met after an end-of-data bit of 1 |
-| Level | review |
-| Found by | Analysis of the target engine |
-| Testcase | T01 |
+| Title | SDA value and output enable of the target change at one SCL edge after an end-of-data bit of 1 |
+| Level | system |
+| Found by | Analysis of the target engine, then runs with one slow cell |
+| Testcase | T22 |
 | Seed | 1 |
-| Log | No failing log: found by analysis or by a report |
-| Reproduction | `python scripts/regress.py build_ms out --tests 1 --seeds 1` |
-| Symptom | After the last read byte no SCL edge is left on which the target could load a value before its next enable. |
-| Expected | REQ-IF-004 asks for a stable value before every enable. |
-| Root-cause analysis | Requirement `spec/VLSIT_I3C_CONTROLLER_HDS/VLSIT_I3C_CONTROLLER_HDS.md:154` has no exception for this bit, while section 6.5.4 releases the line at the same edge. |
-| Evidence | Analysis of section 6.5.4; I3C21 did not fail in the regression |
-| Classification | Specification defect |
-| Confidence | INFERENCE |
+| Log | work folder of the session, `data/sim/sl_o4_u_dont_touch_val/t22_s1/sim.log:85` |
+| Reproduction | `CELLS_DIR=tb/cells_dly bash scripts/build.sh build_dly`, then `python scripts/regress.py build_dly out --tests 22 --seeds 1 --args "+SLOW_CELL=u_dont_touch_val"`; add `RTL_DIR=old_rtl` (RTL of commit 88b800a) to the build for the failing run |
+| Symptom | With one slow cell in the value path, SDA changes 0.80 ns after the enable has risen, 14 times in T22. The target then drives the old 1 for a short time. |
+| Expected | REQ-IF-004: the value is stable before every enable. |
+| Root-cause analysis | After an end-of-data bit of 1 no SCL edge is left on which the target could load a 0 before its next enable, so both flops changed at one falling edge. The enable now waits for the value at the pad: wait flag `rtl/m_i3c_tgt_sdr.sv:1026`, gate `rtl/m_i3c_pad.sv:242`. |
+| Evidence | Old RTL, nine runs of T22 with no or one slow cell: 14 failures of I3C24 when `u_dont_touch_val` or `u_dont_touch_role_dval` is slow, 0 in the other seven. RTL with the wait gate: 0 failures in all nine (`data/sim/sl_g3_*` in the work folder). The final RTL, with the changes of BUG-019 and BUG-022, passes twelve such runs, one for each cell of the path and one without a slow cell (`data/sim/sl_g8_*`) |
+| Classification | RTL defect |
+| Confidence | FACT |
 | Severity | Medium |
-| Proposed action | Update document: Update the requirement: name the exception, or accept a delay of the enable. No RTL change is proposed. |
-| Conclusion | The requirement and the bit table contradict each other. A decision is needed. |
+| Proposed action | Fix RTL: Fixed: a wait gate in the pad module holds the enable until the value at the pad is 0 (PAD-10, DEC-028). The user instruction of 2026-12-24, "Fix all issues and bugs by change the RTL", asks for an RTL fix. |
+| Conclusion | The order of value and enable came from cell delays only. REQ-IF-004 has no exception now, and ASM-007 is closed. Keep the fix. |
 | Engineer Confirmation | Pending |
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Open |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-015 Two register fields have no effect
 
@@ -440,26 +445,26 @@ Errors of the tests themselves (for example a missing register setting) were cor
 |---|---|
 | ID | BUG-015 |
 | Title | Two register fields have no effect |
-| Level | review |
+| Level | system |
 | Found by | Port review of the top |
-| Testcase | none |
-| Seed | not random |
-| Log | No failing log: found by analysis or by a report |
-| Reproduction | Read the locations named below |
-| Symptom | Fields i2c_dev of i3c_hc_ctrl and ibi_seg of i3c_que_thr can be written but change nothing. |
-| Expected | HDS section 11 lists both fields without a behaviour in the module specifications. |
-| Root-cause analysis | The outputs of the register block are not used: `rtl/m_i3c_top.sv:1185`. |
-| Evidence | Open port connections in the top |
-| Classification | Specification ambiguity |
+| Testcase | T24 |
+| Seed | 1 |
+| Log | work folder of the session, `data/sim/rms_o2/t24_s1/sim.log:84` |
+| Reproduction | `RTL_DIR=old_rtl bash scripts/build.sh build_old`, then `python scripts/regress.py build_old out_old --tests 24 --seeds 1`; the folder old_rtl holds the RTL of commit 88b800a. The same test with the present RTL must pass |
+| Symptom | Fields i2c_dev of i3c_hc_ctrl and ibi_seg of i3c_que_thr could be written but changed nothing. Every IBI data word had its own status word. |
+| Expected | HDS section 11 lists both fields; DEC-029 and DEC-030 now define them. |
+| Root-cause analysis | The outputs of the register block were not used. They now reach the command engine: `rtl/m_i3c_top.sv:1190`, `rtl/m_i3c_ctrl_cmd.sv:688`. |
+| Evidence | T24 fails with the old RTL (wrong segments, then the watchdog ends the run) and passes with the fix, 41 checks (`data/sim/rq_g2/t24_s1/sim.log` in the work folder) |
+| Classification | RTL defect |
 | Confidence | FACT |
 | Severity | Low |
-| Proposed action | Update document: Define the behaviour, or mark both fields as stored only. |
-| Conclusion | Open point of the HDS. |
+| Proposed action | Fix RTL: Fixed: ibi_seg sets the segment size of an IBI payload, and i2c_dev = 0 on a bus declared as pure I3C refuses I2C transfers with 0xA. The user instruction of 2026-12-24, "Fix all issues and bugs by change the RTL", asks for an RTL fix. |
+| Conclusion | The HDS had no behaviour for the two fields; ASM-008 is closed. Keep the fix. |
 | Engineer Confirmation | Pending |
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Open |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-016 Last partial word of a target write reaches the queue only at the end of the message
 
@@ -471,22 +476,22 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Found by | Review of the T14 result |
 | Testcase | T14 |
 | Seed | 1 |
-| Log | No failing log: found by analysis or by a report |
+| Log | No failing log: found by a review |
 | Reproduction | `python scripts/regress.py build_ms out --tests 14 --seeds 1` |
 | Symptom | Up to three last bytes and the message entry appear with the next repeated START or STOP. |
-| Expected | HDS OP-011 says that the last byte needs no later SCL edge. |
-| Root-cause analysis | Text of `spec/VLSIT_I3C_CONTROLLER_HDS/VLSIT_I3C_CONTROLLER_HDS.md:3676` does not separate the crossing of a byte from the word of the receive queue. |
-| Evidence | `logs/regression_summary.txt` |
+| Expected | HDS OP-011 said that the last byte needs no later SCL edge. |
+| Root-cause analysis | The text of `spec/VLSIT_I3C_CONTROLLER_HDS/VLSIT_I3C_CONTROLLER_HDS.md:3678` did not separate the crossing of a byte from the word of the receive queue. |
+| Evidence | Present text of OP-011; T14 passes with this behaviour (`logs/regression_summary.txt`) |
 | Classification | Specification ambiguity |
 | Confidence | FACT |
 | Severity | Low |
-| Proposed action | Update document: Update OP-011: the byte crosses without another edge; the queue word closes with the message. |
-| Conclusion | Wording only; the behaviour is needed to pack four bytes in a word. |
+| Proposed action | Update document: Done: OP-011 now states that the byte crosses without another edge and that the last word closes with the message. The RTL is not changed, because only the end of the message tells the target that no byte follows. |
+| Conclusion | The behaviour is needed to pack four bytes in a word. The specification was not clear. |
 | Engineer Confirmation | Pending |
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Open |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-017 Three specification figures differ from the simulation
 
@@ -498,22 +503,22 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Found by | Waveform comparison |
 | Testcase | T12, T11, T10 |
 | Seed | 1 |
-| Log | No failing log: found by analysis or by a report |
+| Log | The first failing log was in the work folder of the development session and is not kept in the repository. |
 | Reproduction | `python scripts/regress.py build_ms out --tests 12,11,10 --seeds 1` |
-| Symptom | WF-001: SDA value stays 0 while the enable is 0. WF-016: the exit event also pulses inside the target reset pattern. WF-017: the SDA enable is 1 with value 0 at the end of an SCL high phase. |
-| Expected | Figures of HDS section 10.3. |
-| Root-cause analysis | Figures `spec/VLSIT_I3C_CONTROLLER_HDS/VLSIT_I3C_CONTROLLER_HDS.md:3691`, `spec/VLSIT_I3C_CONTROLLER_HDS/VLSIT_I3C_CONTROLLER_HDS.md:3706` and `spec/VLSIT_I3C_CONTROLLER_HDS/VLSIT_I3C_CONTROLLER_HDS.md:3707` show a simplified behaviour. No bus rule is broken. |
-| Evidence | waveforms_sim/waveform_compare.md |
+| Symptom | WF-001: SDA value stays 0 while the enable is 0. WF-016: the exit event is also set inside the target reset pattern, and the reset pattern is seen at the STOP. WF-017: the SDA enable is 1 with value 0 at the end of an SCL high phase, and one more SCL low phase comes before the START. |
+| Expected | Figures of HDS section 10.3 show the behaviour of the RTL. |
+| Root-cause analysis | Figures `spec/VLSIT_I3C_CONTROLLER_HDS/VLSIT_I3C_CONTROLLER_HDS.md:3693`, `spec/VLSIT_I3C_CONTROLLER_HDS/VLSIT_I3C_CONTROLLER_HDS.md:3708` and `spec/VLSIT_I3C_CONTROLLER_HDS/VLSIT_I3C_CONTROLLER_HDS.md:3709` were drawn before the RTL. |
+| Evidence | `waveforms_sim/waveform_compare.md` and the `.vcd` files beside it, still compared with the figures before the correction |
 | Classification | Specification defect |
 | Confidence | FACT |
 | Severity | Low |
-| Proposed action | Update document: Update the three figures or add a note. |
-| Conclusion | Harmless differences of the drawings. |
+| Proposed action | Update document: WF-001 and WF-016 are corrected: the RTL agrees with PAD-01, section 6.5.3 and OP-015, so the drawings were wrong. WF-017 stays as it is: the extra SCL low phase was an RTL defect (BUG-021, fixed), and the held 0 at the end of a high phase is in the as-built note of the waveform comparison. |
+| Conclusion | Two figures were wrong and are corrected; WF-017 was right about the START. |
 | Engineer Confirmation | Pending |
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Open |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ### BUG-018 Last byte of an HDR-DDR write is lost after a framing error
 
@@ -521,26 +526,161 @@ Errors of the tests themselves (for example a missing register setting) were cor
 |---|---|
 | ID | BUG-018 |
 | Title | Last byte of an HDR-DDR write is lost after a framing error |
-| Level | review |
+| Level | system |
 | Found by | Review by the author of the HDR target engine |
-| Testcase | none |
-| Seed | not random |
-| Log | No failing log: found by analysis or by a report |
-| Reproduction | Read the locations named below |
-| Symptom | When an HDR-DDR write ends with a framing error, or early without the agreed checksum, the second byte of the last good word does not reach the receive queue. The message entry reports the error. |
+| Testcase | T23 |
+| Seed | 1 |
+| Log | work folder of the session, `data/sim/rms_o2/t23_s1/sim.log:84` |
+| Reproduction | `RTL_DIR=old_rtl bash scripts/build.sh build_old`, then `python scripts/regress.py build_old out_old --tests 23 --seeds 1`; the folder old_rtl holds the RTL of commit 88b800a. The same test with the present RTL must pass |
+| Symptom | When an HDR-DDR write ended with a framing error, or early without the agreed checksum, the second byte of the last good word did not reach the receive queue. The entry length was one too small. |
 | Expected | HDS module M09: the bytes of every good word are given to the target core. |
-| Root-cause analysis | The two bytes of a word leave on two SCL periods, and only one rising edge follows before the exit pattern: `rtl/m_i3c_tgt_hdr.sv:914` drops it. |
-| Evidence | Analysis of the crossing; no testcase covers it |
+| Root-cause analysis | The two bytes of a word leave on two SCL periods, and only one rising edge follows before the exit pattern. The second byte was dropped. It now shares one crossing entry with the end of the message: `rtl/m_i3c_tgt_hdr.sv:957`. |
+| Evidence | T23 fails with the old RTL (10 wrong checks) and passes with the fix, 53 checks (`data/sim/rq_g2/t23_s1/sim.log` in the work folder) |
 | Classification | RTL defect |
 | Confidence | FACT |
 | Severity | Low |
-| Proposed action | Update document: Give both bytes of a word in one period, which widens the receive crossing, or state in the HDS that the data of a message with an error is not complete. |
-| Conclusion | The message is already marked as bad, so software discards it. Decide between the RTL change and a line in the HDS. |
+| Proposed action | Fix RTL: Fixed: new entry mark for a last byte with the end of the message, with and without a framing error (DEC-031). The user instruction of 2026-12-24, "Fix all issues and bugs by change the RTL", asks for an RTL fix. |
+| Conclusion | The parity of the lost byte was good. Length and data are now complete. Keep the fix. |
 | Engineer Confirmation | Pending |
 | Engineer |  |
 | Date |  |
 | Resolution |  |
-| Status | Open |
+| Status | Fixed - regression passed, awaiting engineer |
+
+### BUG-019 Wait gate of the target enable can open and close at one SCL edge
+
+| Field | Value |
+|---|---|
+| ID | BUG-019 |
+| Title | Wait gate of the target enable can open and close at one SCL edge |
+| Level | system |
+| Found by | Review of the fix of BUG-014 |
+| Testcase | T22 |
+| Seed | 1 |
+| Log | work folder of the session, `data/sim/r_g3x/t22_s1/sim.log:100` |
+| Reproduction | `python scripts/regress.py build_ms out --tests 22 --seeds 1` shows the present, corrected behaviour |
+| Symptom | When the target drives a 1 for only one half period and the next bit is 0, as in the first bit pair of an HDR-BT control byte of a read, the order at the pad depends on cell delays. |
+| Expected | PAD-10 and REQ-IF-002: the inputs of the wait gate do not open and close it on one edge. |
+| Root-cause analysis | The first-bit mark of the first version of the BUG-014 fix was one falling edge flop, so mark, value and enable changed at one SCL falling edge. The mark is now a flop pair that ends at the release of SDA: `rtl/m_i3c_tgt_sdr.sv:1029`, joined at `rtl/m_i3c_pad.sv:223`. |
+| Evidence | First version of the wait gate: X8 fails once in T07 and once in T22 (`data/sim/r_g3x` in the work folder). Present RTL: X8 is hit and never fails; a unit bench with random cell delays finds no open gate at a falling edge in 40 runs |
+| Classification | RTL defect |
+| Confidence | FACT |
+| Severity | Medium |
+| Proposed action | Fix RTL: Fixed: the gate is closed before the falling edge at which it is used; assertion X8 checks it. The user instruction of 2026-12-24, "Fix all issues and bugs by change the RTL", asks for an RTL fix. |
+| Conclusion | The defect was in the first version of the fix of BUG-014 only, and never in a released version. Keep the fix. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Fixed - regression passed, awaiting engineer |
+
+### BUG-020 Reset of the IBI queue inside an IBI breaks the word alignment
+
+| Field | Value |
+|---|---|
+| ID | BUG-020 |
+| Title | Reset of the IBI queue inside an IBI breaks the word alignment |
+| Level | system |
+| Found by | Review of the fix of BUG-015 |
+| Testcase | T24 |
+| Seed | 1 |
+| Log | work folder of the session, `data/sim/r_g3x/t24_s1/sim.log:112` |
+| Reproduction | `python scripts/regress.py build_ms out --tests 24 --seeds 1` shows the present, corrected behaviour |
+| Symptom | After `i3c_hc_rst.ibi` in the middle of an IBI, the next status word counted bytes that were no longer in the queue, so software lost the word alignment. |
+| Expected | DEC-029: a status word gives the number of bytes that follow it. |
+| Root-cause analysis | The queue was cleared, but the word and byte counts of the open segment were cleared only by the soft reset. Both are now cleared: `rtl/m_i3c_ctrl_cmd.sv:1949`. |
+| Evidence | Before the fix T24 reads length 48 instead of 32, and 16 bytes are wrong (`data/sim/r_g3x/t24_s1/sim.log`). With the fix the length is 32 and all bytes are right |
+| Classification | RTL defect |
+| Confidence | FACT |
+| Severity | Medium |
+| Proposed action | Fix RTL: Fixed: input `i_ibi_clr` drops the waiting words and the counts of the open segment. The user instruction of 2026-12-24, "Fix all issues and bugs by change the RTL", asks for an RTL fix. |
+| Conclusion | The defect came with the segment logic of BUG-015 and never was in a released version. Keep the fix. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Fixed - regression passed, awaiting engineer |
+
+### BUG-021 Recovery drives SDA high before the START although a target may still send
+
+| Field | Value |
+|---|---|
+| ID | BUG-021 |
+| Title | Recovery drives SDA high before the START although a target may still send |
+| Level | system |
+| Found by | Review of figure WF-017; the part about START and STOP was found by the review of this fix |
+| Testcase | T10 |
+| Seed | 1 |
+| Log | work folder of the session, `data/sim/r_g4y/t10_s1/sim.log:117` |
+| Reproduction | `python scripts/regress.py build_ms out --tests 10 --seeds 1` shows the present, corrected behaviour |
+| Symptom | After a recovery pulse that reads SDA = 1, SCL fell once more and the IP drove SDA high while it prepared the START. A target that was stopped in the middle of a byte could send a 0 in this bit: two drivers against each other, and no START on the bus. |
+| Expected | REQ-IF-003: no high level is driven while another device may drive SDA. OP-016 and figure WF-017 form the START in the same SCL high phase in which SDA is read as 1. |
+| Root-cause analysis | A pulse was one complete bit, so its end let SCL fall. The pulse now uses the receive mode and becomes a START in the same high phase: `rtl/m_i3c_ctrl_bit.sv:662`, `rtl/m_i3c_ctrl_cmd.sv:1557`. START and STOP of a recovery also drove a high SDA push-pull; they now leave it to the pull-up. |
+| Evidence | Before the fix T10 shows the START after 6 bits with 2 contentions, 3 failed checks. With the fix: START after 4 bits, no contention, T10 passes. The release of SDA in START and STOP, and the case of a second device that pulls SCL low, were found by reading and have no test that failed first |
+| Classification | RTL defect |
+| Confidence | FACT |
+| Severity | Medium |
+| Proposed action | Fix RTL: Fixed: START in the high phase that reads the 1; START and STOP of a recovery release a high SDA (DEC-033). If another device pulls SCL low first, no START is made from that pulse. The user instruction of 2026-12-24, "Fix all issues and bugs by change the RTL", asks for an RTL fix. |
+| Conclusion | The order of the recovery did not protect a target in the middle of a byte. The HDR exit pattern still drives SDA high, by its definition. Keep the fix. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Fixed - regression passed, awaiting engineer |
+
+### BUG-022 Wait flag and SDA value race at an SCL rising edge
+
+| Field | Value |
+|---|---|
+| ID | BUG-022 |
+| Title | Wait flag and SDA value race at an SCL rising edge |
+| Level | unit |
+| Found by | Independent review of the fix of BUG-014, with a unit bench of the target engines and the pad module |
+| Testcase | none |
+| Seed | not random |
+| Log | work folder of the session, `data/review3/logs/r4/cor_g4_1.log` |
+| Reproduction | Unit bench `data/review3/tb/tb_pad.sv` in the work folder, script `r4_cor.sh`: 1.0 ns on every cell input, 2.9 ns on the wait flag input; not part of the repository |
+| Symptom | In an HDR-DDR or HDR-BT read, when the target released SDA from 1 and then sends 0 and 1 in one bit pair, the wait flag falls at the same rising edge at which the value rises. If the value reaches the wait gate first, the output enable drops for a short time while the target drives. |
+| Expected | REQ-IF-002: the enable has no pulse. PAD-10. |
+| Root-cause analysis | The flag and the value reached the gate with no defined order. The value now passes two more library buffers in front of the gate: `rtl/m_i3c_pad.sv:232`. They are not in the path to the pad. |
+| Evidence | With these delays the RTL before the fix gives 186 to 228 short pulses in each of 4 runs, the present RTL 0 in the same 4 runs. This shows the added margin; it does not replace the timing check |
+| Classification | RTL defect |
+| Confidence | FACT |
+| Severity | Medium |
+| Proposed action | Fix RTL: Fixed: the flag has no cell in its path, the value has four, and the timing check EXC-008 is required in the constraints. The user instruction of 2026-12-24, "Fix all issues and bugs by change the RTL", asks for an RTL fix. |
+| Conclusion | The defect came with the fix of BUG-014 and was never in a released version. This is the only place where the order depends on a timing check. Keep the fix. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Fixed - regression passed, awaiting engineer |
+
+### BUG-023 Bytes of the last word come twice after a stall time-out in an IBI
+
+| Field | Value |
+|---|---|
+| ID | BUG-023 |
+| Title | Bytes of the last word come twice after a stall time-out in an IBI |
+| Level | system |
+| Found by | Independent review with a unit bench of the command engine and the IBI queue |
+| Testcase | T24 |
+| Seed | 1 |
+| Log | work folder of the session, `data/sim/r_hg5/t24_s1/sim.log:118` |
+| Reproduction | `python scripts/regress.py build_ms out --tests 24 --seeds 1` shows the present, corrected behaviour |
+| Symptom | The IBI queue is full until the stall limit ends the IBI. If software then reads the queue before the current SCL bit ends, the last word is queued a second time with the error and last flags, so 4 old bytes are read twice. |
+| Expected | DEC-023 and OP-007: a byte that is lost at the time-out is not counted. |
+| Root-cause analysis | The decision that the byte was not stored used the live busy flag at the end of the ninth bit, not the state in which the byte was refused. It is now a flag of its own: `rtl/m_i3c_ctrl_cmd.sv:1924`. |
+| Evidence | T24 before the fix: 40 bytes, 4 of them wrong; with the fix 36 bytes, 0 wrong (`data/sim/r_hg6/t24_s1/sim.log:118`). Unit bench (`data/review3/logs/r4/c_m3_*.log`): before the fix 4 old bytes for every forced end, now 0 in 62 forced ends |
+| Classification | RTL defect |
+| Confidence | FACT |
+| Severity | Medium |
+| Proposed action | Fix RTL: Fixed: the flag is set when the ninth bit is prepared. The user instruction of 2026-12-24, "Fix all issues and bugs by change the RTL", asks for an RTL fix. |
+| Conclusion | By reading, the defect is also in commit 88b800a. Keep the fix. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Fixed - regression passed, awaiting engineer |
 
 ---
 

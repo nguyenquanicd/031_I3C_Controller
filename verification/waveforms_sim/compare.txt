@@ -17,7 +17,7 @@
                                          sim  0 1
   Pads/o_pad_scl_oe                      spec 0 1
                                          sim  0 1
-  Pads/o_pad_sda                         spec 0 1
+  Pads/o_pad_sda                         spec 0
                                          sim  0
   Pads/o_pad_sda_oe                      spec 0
                                          sim  0
@@ -237,9 +237,9 @@
                                          sim  0 1
 == WF-017 i3c_wf_bus_recovery (T10)
   Bus/phase                              spec [SDA stuck] [pulses] [START] [STOP] [free]
-                                         sim  [D7] [D6] [D5] [D4] [D3] [setup] [repeated START] [setup] [STOP]
+                                         sim  [D7] [D6] [D5] [D4] [setup] [repeated START] [setup] [STOP] [free]
   Bus/SCL                                spec 1 0 1 0 1 0 1 0 1 0 1
-                                         sim  1 0 1 0 1 0 1 0 1 0 1 0 1
+                                         sim  1 0 1 0 1 0 1 0 1 0 1
   Bus/SDA                                spec 0 1 0 1
                                          sim  0 1 0 1
   Pads of this IP/o_pad_sda_oe           spec 0 1 0
@@ -247,7 +247,7 @@
   Core/command engine state              spec [RUN] [RESP] [IDLE]
                                          sim  [WAIT] [RUN] [RESP] [IDLE]
   Core/pulses sent                       spec [0] [1] [2] [7] [8]
-                                         sim  [3199] [3200] [3201] [3202] [3203] [3204] [3205]
+                                         sim  [3214] [3215] [3216] [3217] [3218] [3219]
   Core/response push                     spec 0 1 0
                                          sim  0 1 0
 == WF-018 i3c_wf_tx_underrun (T10)
@@ -295,7 +295,7 @@
                                          sim  1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
   Target/SDA edges                       spec [0] [1] [2] [3] [4] [5] [6] [7] [0] [1] [2] [3] [4] [5] [6] [7] [8] [9] [10] [11] [12] [13] [14]
                                          sim  [0] [1] [0] [1] [0] [1] [2] [3] [4] [5] [6] [7] [0] [1] [2] [3] [4] [5] [6] [7] [8] [9] [10] [11] [12] [13] [14] [15] [0]
-  Target/exit seen                       spec 0 1 0
+  Target/exit seen                       spec 0 1 0 1 0
                                          sim  0 1 0 1 0
   Target/reset pattern seen              spec 0 1
                                          sim  0 1

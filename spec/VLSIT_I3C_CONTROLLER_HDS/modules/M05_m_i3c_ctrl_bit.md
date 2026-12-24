@@ -385,8 +385,8 @@ The port groups are listed in section 5.2.
 | `i_rst_n_core` | input | 1 | reset | CLK-CORE | 0 in reset | Core reset, active low | Parent `i_rst_n_core` |
 | `i_bit_valid` | input | 1 | level | CLK-CORE | 0 | A bit operation is requested | u_ctrl_cmd `o_bit_valid` |
 | `i_bit_op` | input | 3 | data, valid with bit_valid | CLK-CORE | 0 | START, bit, STOP, pattern or release | u_ctrl_cmd `o_bit_op` |
-| `i_bit_data` | input | 2 | data, valid with bit_valid | CLK-CORE | 0 | Value and drive of SDA | u_ctrl_cmd `o_bit_data` |
-| `i_bit_mode` | input | 2 | data, valid with bit_valid | CLK-CORE | 0 | Open drain, push-pull or receive | u_ctrl_cmd `o_bit_mode` |
+| `i_bit_data` | input | 2 | data, valid with bit_valid | CLK-CORE | 0 | Value and drive of SDA. In receive mode 10 is a recovery pulse: pull-up on, a 0 is held, a 1 becomes a START in the same high phase (TOP DEC-033) | u_ctrl_cmd `o_bit_data` |
+| `i_bit_mode` | input | 2 | data, valid with bit_valid | CLK-CORE | 0 | Open drain, push-pull or receive. A START or STOP in receive mode leaves a high SDA to the pull-up (recovery, TOP DEC-033) | u_ctrl_cmd `o_bit_mode` |
 | `i_bit_timing` | input | 4 | data, valid with bit_valid | CLK-CORE | 0 | Selects the timing register set | u_ctrl_cmd `o_bit_timing` |
 | `i_role_op` | input | 2 | pulse, 1 cycle each | CLK-CORE | 0 | Take or give the controller role | u_ctrl_cmd `o_role_op` |
 | `o_bit_ready` | output | 1 | level | CLK-CORE | 0 | The operation is accepted | u_ctrl_cmd `i_bit_ready` |
@@ -1226,7 +1226,7 @@ Area and power estimate: about 120 flops, at the default parameters. Flops hold 
 | MFN-05 | Simulation: TEST-005, TEST-006 | Role operation: role select, overlap, test |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |
 
-The test IDs are in TOP section 15.2. No test has been run.
+The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.
 
 ## 13. Open items
 

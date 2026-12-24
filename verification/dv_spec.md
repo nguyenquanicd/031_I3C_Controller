@@ -4,7 +4,7 @@
 |---|---|
 | Document | dv_spec.md |
 | IP | I3C controller and target, top `m_i3c_top`, folder 031_I3C_Controller |
-| Version | 0.2 |
+| Version | 0.3 |
 | Issue | as-built |
 | Date | 2026-12-24 |
 | Status | Draft for engineering review. No part of this document is a sign-off. |
@@ -12,7 +12,7 @@
 | Companion documents | bug_report.md, review_ledger.md, waveforms_sim/waveform_compare.md, logs/ |
 | Diagram source | figures/dv_env.drawio, figures/dv_tb.drawio |
 
-**How to read this document.** Every number was read from a file in `logs/` on 2026-12-24. Paths are relative to the folder `verification`. Where no file shows a fact, the text says "not measured" or "not implemented". Sections 2 to 8 describe the method, sections 9 to 11 the inventory and the results, section 12 the gaps. The tests were written from the specification, not from the RTL.
+**How to read this document.** Every result was read from a file in `logs/` on 2026-12-24, except the pad order runs of section 10.1. Paths are relative to the folder `verification`. Where no file shows a fact, the text says "not measured" or "not implemented". Sections 2 to 8 describe the method, sections 9 to 11 the inventory and the results, section 12 the gaps. The tests were written from the specification, not from the RTL.
 
 ---
 
@@ -27,7 +27,7 @@ This document lets a verification engineer review the environment, the tests, th
 In scope:
 
 - The RTL of `../rtl/filelist.f` with top `m_i3c_top` and default parameters (CFG-FULL).
-- The bench, its checkers and 21 integrated testcases.
+- The bench, its checkers and 24 integrated testcases.
 - Results of 2026-12-24.
 
 Out of scope:
@@ -102,14 +102,15 @@ Out of scope:
 
 | Feature group (specification) | Unit level | Block / system level | Reference model | Monitor or assertion checks | Status of the method |
 |---|---|---|---|---|---|
-| SDR and CCC | - | T01, T02, T14, T18 | Scoreboard in T14 | Monitor, I3C1 to I3C23 | Measured |
-| Requests and Hot-Join | - | T03, T04 | - | Monitor | Measured |
-| I2C | - | T05, T13, T17 | I2C device | I2C1 to I2C21 | Measured |
-| HDR-DDR and HDR-BT | - | T06, T07, T19 | - | Entry frame only | Measured; both ends are the same IP |
+| SDR and CCC | - | T01, T02, T14, T18 | Scoreboard in T14 | Monitor, I3C1 to I3C24 | Measured |
+| Requests and Hot-Join | - | T03, T04, T24 | - | Monitor | Measured |
+| I2C | - | T05, T13, T17, T20, T24 | I2C device | I2C1 to I2C21 | Measured |
+| Order of value and enable at the pad | - | T22 with one slow cell | - | I3C24, X8 | Measured outside `logs/`, section 10.1 |
+| HDR-DDR and HDR-BT | - | T06, T07, T19, T23 | - | Entry frame only | Measured; both ends are the same IP |
 | Groups, virtual targets | - | T08 | - | Monitor | Measured |
 | Role handoff | - | T09, T16 | - | I3C14 to I3C18 | Measured |
 | Errors, recovery, patterns | - | T10, T11, T18, T19 | - | Monitor | Measured |
-| Registers, DMA, interrupts | - | T12 | - | APB1 to APB22, X1 to X6 | Measured |
+| Registers, DMA, interrupts | - | T12 | - | APB1 to APB22, X1 to X7 | Measured |
 | Clocks and reset | - | T14, T15 | - | X3, X4 | Measured |
 
 ### 2.5 Goals that drive the environment
@@ -121,7 +122,7 @@ Out of scope:
 | Vertical reuse | Checkers and monitor are passive and can be bound in a SoC bench | - |
 | Horizontal reuse | APB BFM, APB checker and I2C device do not depend on this IP | - |
 | Configurations to cover | CFG-FULL in simulation; all sets by elaboration | HDS section 8 |
-| Expected number of testcases | 21 | Section 9 |
+| Expected number of testcases | 24 | Section 9 |
 | Tools and licenses available | Verilator, yosys, g++ (all open source) | - |
 | Schedule and team skill | Not given | - |
 
@@ -130,26 +131,26 @@ Out of scope:
 This bench has no `vplan.csv`. The table is written from the headers in `tests/` and from the logs with:
 
 ```powershell
-python scripts/regress.py build_ms logs/run --tests 1-21 --seeds 1,2,3
+python scripts/regress.py build_ms logs/run --tests 1-24 --seeds 1,2,3
 ```
 
 | Requirement | Testcases | Checks (assertion IDs, scoreboard, check calls) | Coverage bins | Latest result |
 |---|---|---|---|---|
 | REQ-FUNC-001 | T01, T02, T14, T21 | tk, resp, get_rx; X1, X2 | reg_len_, ccc_ | pass, logs/regression_summary.txt |
-| REQ-FUNC-002 | T03, T04 | tk, ibi_id | req_result_ | pass, logs/regression_summary.txt |
-| REQ-FUNC-003 | T05, T13, T20 | I2C1 to I2C21; device memory | reg_mode | pass, logs/regression_summary.txt |
+| REQ-FUNC-002 | T03, T04, T24 | tk, ibi_id, segs, ibi_drain, ibi_after_rst | req_result_ | pass, logs/regression_summary.txt |
+| REQ-FUNC-003 | T05, T13, T20, T24 | I2C1 to I2C21; device memory; refusal 0xA | reg_mode | pass, logs/regression_summary.txt |
 | REQ-FUNC-004 | T01, T02, T11, T15, T17, T21 | tmsg, get_rx | msg_type | pass, logs/regression_summary.txt |
 | REQ-FUNC-005 | T09, T16 | I3C14, I3C16 to I3C18; SCL drivers | role_own_ | pass, logs/regression_summary.txt |
-| REQ-FUNC-006 | T06, T19 | tmsg, get_rx, resp | resp_err_1, resp_err_2, msg_type4, msg_type5 | pass, logs/regression_summary.txt |
+| REQ-FUNC-006 | T06, T19, T23 | tmsg, get_rx, resp | resp_err_1, resp_err_2, msg_type4, msg_type5 | pass, logs/regression_summary.txt |
 | REQ-FUNC-007 | T07, T19, T21 | status word, get_rx | bt_ | pass, logs/regression_summary.txt |
 | REQ-FUNC-008 | T08 | tmsg, group registers | msg_type2 | pass, logs/regression_summary.txt |
 | REQ-FUNC-009 | T12, T18 | config register | resp_err_a | pass, logs/regression_summary.txt |
 | REQ-FUNC-010 | T04, T13 | I3C2, filter pin | - | pass, logs/regression_summary.txt |
 | REQ-FUNC-011 | T10 | stall time, response 6 | resp_err_6 | pass, logs/regression_summary.txt |
 | REQ-IF-001 | T05 | I2C15, I2C16 | - | pass, logs/regression_summary.txt |
-| REQ-IF-002 | Inspection of the RTL | I3C21 to I3C23 | - | not a simulation item |
+| REQ-IF-002 | T22 with one slow cell, inspection of the RTL | I3C21 to I3C24, X8 | - | pass, logs/regression_summary.txt |
 | REQ-IF-003 | All | PAD no contention | - | pass, logs/regression_summary.txt |
-| REQ-IF-004 | All | I3C21, I3C22, I3C23 | - | pass, logs/regression_summary.txt |
+| REQ-IF-004 | All; order at the pad: T22 with one slow cell | I3C21 to I3C24, X8 | - | pass, logs/regression_summary.txt |
 | REQ-IF-005 | All I3C tests | I3C14, I3C15 | - | pass, logs/regression_summary.txt |
 | REQ-IF-006 | All | I3C14, I3C15, I3C17, I3C18, I2C17 | - | pass, logs/regression_summary.txt |
 | REQ-IF-007 | T12, T15 | X3 | - | pass, logs/regression_summary.txt |
@@ -158,12 +159,24 @@ python scripts/regress.py build_ms logs/run --tests 1-21 --seeds 1,2,3
 | REQ-IF-010 | none (timing analysis) | static timing analysis, not run | - | not a simulation item |
 | REQ-IF-011 | T12 | X5, X6 | - | pass, logs/regression_summary.txt |
 | REQ-CLK-001 | T14, T15, both CDC branches | X1, X2 | - | pass, logs/regression_summary.txt |
-| REQ-CLK-002 | none (logic depth report) | logic depth tool | - | not a simulation item |
+| REQ-CLK-002 | none (logic depth report) | logic depth tool; X7 for the read path with two core periods | - | not a simulation item |
 | REQ-RESET-001 | T12, T15 | X3, X4 | - | pass, logs/regression_summary.txt |
 | REQ-PARAM-001 | none (elaboration runs) | elaboration of the illegal sets | - | not a simulation item |
 | REQ-RTL-001 | none (lint, synthesis log) | lint and rule check | - | not a simulation item |
 
-Requirements without a test in this bench: REQ-IF-010 (needs timing data), REQ-CLK-002, REQ-PARAM-001 and REQ-RTL-001 (static checks), REQ-IF-002 (inspection).
+Decisions of 2026-12-24 (HDS section 20) and their checks:
+
+| Decision | Behaviour | Testcases | Checks |
+|---|---|---|---|
+| DEC-028, PAD-10 | Target enable waits for the value at the pad | T22 with one slow cell | I3C24, X8 |
+| DEC-029 | Segments of an IBI payload; reset of the IBI queue inside an IBI | T24 | segs, ibi_drain, ibi_after_rst |
+| DEC-030 | I2C transfer refused without i2c_dev on a pure I3C bus | T24 | resp 0xA, no traffic, device memory |
+| DEC-031, OP-011 | Last good word of an HDR-DDR write is complete | T23 | tmsg, get_rx |
+| DEC-032 | Register read and write paths with two core periods | All | X7 |
+| DEC-033 | Recovery makes the START in the high phase that reads SDA = 1 | T10 | number of bits before the START, no contention |
+| DEC-023 | A byte lost at the stall time-out is not counted | T24 | ibi_after_to |
+
+Requirements without a test in this bench: REQ-IF-010 (needs timing data), REQ-CLK-002, REQ-PARAM-001 and REQ-RTL-001 (static checks). REQ-IF-002 also needs the inspection of the RTL.
 
 ---
 
@@ -250,29 +263,33 @@ A test starts from reset, writes the settings of sections 11.2.1 to 11.2.8 of th
 
 | File | Lines | Role |
 |---|---|---|
-| tb/tb_i3c_top.sv | 179 | Top of the bench: clocks, line model, two DUT instances, check and register tasks, verdict |
+| tb/tb_i3c_top.sv | 180 | Top of the bench: clocks, line model, two DUT instances, check and register tasks, verdict |
 | tb/i3c_apb_bfm.sv | 33 | APB4 manager |
 | tb/i3c_pad_model.sv | 29 | Pad delay and spike filter |
 | tb/i3c_i2c_dev.sv | 32 | I2C memory device |
 | tb/i3c_bus_mon.sv | 38 | Bus monitor |
 | tb/i3c_apb_chk.sv | 37 | APB4 assertions |
-| tb/i3c_x_chk.sv | 23 | Assertions across interfaces |
-| tb/i3c_bus_chk.sv | 55 | I3C bus assertions |
+| tb/i3c_x_chk.sv | 34 | Assertions across interfaces |
+| tb/i3c_bus_chk.sv | 67 | I3C bus assertions |
 | tb/i3c_i2c_chk.sv | 55 | I2C bus assertions |
+| tb/cells_dly/VLSIT_CELL_AND2.sv | 14 | Library cell with a delay, for the pad order build |
+| tb/cells_dly/VLSIT_CELL_MUX2.sv | 14 | Same |
+| tb/cells_dly/VLSIT_CELL_NAND3.sv | 14 | Same |
+| tb/cells_dly/VLSIT_CELL_XOR2.sv | 14 | Same |
 | tb/i3c_chk.svh | 3 | Macro of a counted assertion |
 | tb/i3c_fcov.sv | 35 | Functional coverage |
 | tb/i3c_wave.sv | 32 | Probes of the waveform evidence |
 | tb/i3c_wave.vlt | 5 | Limits the trace to the probes |
 | tb/i3c_regs.svh | 117 | Register addresses, generated from the CSR workbook |
 | tests/common.svh | 32 | Shared sequences |
-| tests/tests.svh | 49 | List and selection of the tests |
-| scripts/build.sh | 16 | Build of the simulator |
+| tests/tests.svh | 55 | List and selection of the tests |
+| scripts/build.sh | 17 | Build of the simulator |
 | scripts/regress.py | 47 | Regression, merge of counters, merged logs |
-| scripts/negative.py | 83 | Fault runs |
-| scripts/waves.py | 307 | Waveforms of the specification figures |
+| scripts/negative.py | 94 | Fault runs |
+| scripts/waves.py | 308 | Waveforms of the specification figures |
 | scripts/testwave.py | 48 | One bus waveform for each testcase |
 | scripts/coverage.py | 36 | Line and toggle coverage |
-| scripts/ledger.py | 15 | Review ledger |
+| scripts/ledger.py | 17 | Review ledger |
 | scripts/gen_regs.py | 6 | Writes tb/i3c_regs.svh |
 
 ### 4.4 Configuration
@@ -282,9 +299,11 @@ A test starts from reset, writes the settings of sections 11.2.1 to 11.2.8 of th
 | VLSIT_SYNTHESIS | define | off | build command | Library cells in place of the random synchronizer model |
 | I3C_WAVE | define | off | build command | Adds the probes |
 | RTL_DIR | path | `../rtl` | environment | RTL folder of the build |
-| TEST | 1 to 21 | 1 | plusarg | Testcase |
+| TEST | 1 to 24 | 1 | plusarg | Testcase |
 | SEED | integer | 1 | plusarg | Random values and synchronizer delays |
-| MUT | 0 to 21 | 0 | plusarg | Fault number in a fault build |
+| MUT | 0 to 24, 107, 110, 124, 224, 324 | 0 | plusarg | Fault number in a fault build; the last two digits are the test, the first digit counts its further faults |
+| CELLS_DIR | path | none | environment | Folder with library cells that replace those of the shared library; `tb/cells_dly` adds a delay of 0.1 ns to each cell |
+| SLOW_CELL | instance name | none | plusarg | This cell gets a delay of 1.0 ns; needs the build with `tb/cells_dly` |
 | VCD, WAVE, WCLK, LINES, MON | flag | off | plusarg | Dumps and traces |
 
 ### 4.5 Directory layout
@@ -316,6 +335,7 @@ The build reads only this repository and the shared library in `000_Common`. Ver
 | Metastability model | search folders in `scripts/build.sh` | Verilator 5.055 | `bash scripts/build.sh build_ms` | build_ms |
 | Synthesis branch | same | Verilator 5.055 | `bash scripts/build.sh build_syn -DVLSIT_SYNTHESIS` | build_syn |
 | Waveforms | same, and `tb/i3c_wave.vlt` | Verilator 5.055 | `bash scripts/build.sh build_wv --trace -DVLSIT_SYNTHESIS -DI3C_WAVE $PWD/tb/i3c_wave.vlt` | build_wv |
+| Pad order | same, with the cells of `tb/cells_dly` | Verilator 5.055 | `CELLS_DIR=tb/cells_dly bash scripts/build.sh build_dly` | build_dly |
 | Code coverage | same | Verilator 5.055 | `bash scripts/build.sh build_cov --coverage-line --coverage-toggle` | build_cov |
 
 Prerequisites: OSS CAD Suite (variable OSS_CAD) and g++ with C++20 (variable GXX_BIN), Python 3.11.
@@ -408,9 +428,9 @@ Prerequisites: OSS CAD Suite (variable OSS_CAD) and g++ with C++20 (variable GXX
 
 `tb/i3c_apb_chk.sv, tb/i3c_x_chk.sv`
 
-**Purpose.** 22 APB4 assertions and 6 assertions that relate APB, queues, DMA, interrupts and pads.
+**Purpose.** 22 APB4 assertions and 8 assertions that relate APB, queues, DMA, interrupts and pads. X7: the stored address of the register block is stable for two core periods before the capture. X8: the wait gate of the target enable is closed before the SCL falling edge at which it is used.
 
-**Ports or interface.** Observed APB, DMA, interrupt and pad enable signals.
+**Ports or interface.** Observed APB, DMA, interrupt and pad enable signals. X7 and X8 read signals inside the DUT by their hierarchical names.
 
 **Behaviour.** Counted assertions (macro `CK`): a hit when the condition holds, a failure when the expression is false.
 
@@ -418,13 +438,13 @@ Prerequisites: OSS CAD Suite (variable OSS_CAD) and g++ with C++20 (variable GXX
 
 **Internal diagram.** Not needed: one process per function.
 
-**Limitations.** No check of DMA burst size.
+**Limitations.** No check of DMA burst size. X7 and X8 must follow a rename in the RTL.
 
 ### 5.7 i3c_bus_chk and i3c_i2c_chk: bus assertions
 
 `tb/i3c_bus_chk.sv, tb/i3c_i2c_chk.sv`
 
-**Purpose.** 23 assertions of I3C timing and pad rules, 21 of I2C.
+**Purpose.** 24 assertions of I3C timing and pad rules, 21 of I2C. I3C24 measures the order of SDA value and enable at the pad.
 
 **Ports or interface.** Lines and pad controls of both IPs; mode flags `ext_pu`, `mixed_bus`, `fmp`, `ho`, `chk_off`.
 
@@ -434,7 +454,7 @@ Prerequisites: OSS CAD Suite (variable OSS_CAD) and g++ with C++20 (variable GXX
 
 **Internal diagram.** Not needed: one process per function.
 
-**Limitations.** Timing inside HDR frames is limited to the common SCL and pattern rules.
+**Limitations.** Timing inside HDR frames is limited to the common SCL and pattern rules. I3C24 can judge the order only in the build with cell delays; without delays value and enable change at the same time.
 
 ### 5.8 i3c_fcov: functional coverage
 
@@ -475,7 +495,7 @@ Prerequisites: OSS CAD Suite (variable OSS_CAD) and g++ with C++20 (variable GXX
 ### 6.1 Methodology
 
 - Stimulus layering: register access, command and queue tasks, sequence of a testcase.
-- Mix: 20 directed tests, 1 random test (T14); random synchronizer delay in every test of the metastability branch.
+- Mix: 23 directed tests, 1 random test (T14); random synchronizer delay in every test of the metastability branch.
 - Reference model coupling: none; the scoreboard of T14 keeps the written data.
 - Formal share: none.
 - Clocks and resets: independent periods, stopped clock in T15 and T16, reset inside a frame in T15.
@@ -497,7 +517,9 @@ Reuse targets: a new testcase changes only the test layer, with 30 lines or fewe
 
 | Test | Environment change needed | Reason | Moved into |
 |---|---|---|---|
-| T19 | Signal `tb_flip` | A wrong bit on the line | tb_i3c_top |
+| T19, T23 | Signal `tb_flip` | A wrong bit on the line | tb_i3c_top |
+| T22 | Library cells with a delay, assertion I3C24 | The order of value and enable is not visible without delays | tb/cells_dly, i3c_bus_chk |
+| T24 | Signal `tb_sda_high` | A bench target that drives SDA high | tb_i3c_top |
 
 ### 6.3 Coverage strategy (R-303)
 
@@ -517,7 +539,7 @@ Reuse targets: a new testcase changes only the test layer, with 30 lines or fewe
 | Tier | Tests | Seeds per test | Time budget | When it runs |
 |---|---|---|---|---|
 | Smoke | T01, T05, T06, T07 | 1 | 2 minutes | every change |
-| Full | T01 to T21 | 3 | 15 minutes | before a delivery |
+| Full | T01 to T24 | 3 | 15 minutes | before a delivery |
 
 | Branch | Applies? | Command | Seeds | Defects it can expose |
 |---|---|---|---|---|
@@ -595,8 +617,15 @@ python scripts/regress.py build_ms out_one --tests 6 --seeds 1
 ```
 
 ```powershell
-python scripts/regress.py build_ms out_all --tests 1-21 --seeds 1,2,3 --logs logs
+python scripts/regress.py build_ms out_all --tests 1-24 --seeds 1,2,3 --logs logs
 ```
+
+```powershell
+$env:CELLS_DIR = 'tb/cells_dly'; bash scripts/build.sh build_dly; Remove-Item Env:CELLS_DIR
+python scripts/regress.py build_dly out_dly --tests 22 --seeds 1 --args "+SLOW_CELL=u_dont_touch_val"
+```
+
+The second pair of commands checks the order of value and enable with one slow cell. Repeat the run for each `u_dont_touch_*` cell of the target path in `../rtl/m_i3c_pad.sv`. A run with one test returns an error code, because it does not reach every assertion; the line of the test and the count of I3C24 give the result.
 
 The runner prints one line for each run, then the assertion and functional totals, and returns 0 only when everything passed.
 
@@ -638,13 +667,13 @@ The runner prints one line for each run, then the assertion and functional total
 
 | Oracle part | Qualification (without the DUT where possible) | Result and date |
 |---|---|---|
-| Testcases | One deliberate RTL fault for each test | 21 of 21 faults detected, `logs/negative.md`, 2026-12-24 |
-| Assertions | Hit count over the regression | Assertions: 72, never fired: none, failed: none |
+| Testcases | One deliberate RTL fault for each test, further ones for T07, T10 and T24; the build uses the cells with a delay | 29 of 29 faults detected, `logs/negative.md`, 2026-12-24 |
+| Assertions | Hit count over the regression | Assertions: 75, never fired: none, failed: none |
 | Assertions, single faults | Known-bad stimulus for each assertion | not run |
 
 ### 8.3 Allowance rule
 
-`chk_off` disables the bus assertions while the bench breaks the protocol (T05, T10, T11, T17, T19). Contention during the recovery of a stuck line in T10 is not counted, because the stuck device breaks the protocol. Both are visible in the test files.
+`chk_off` disables the bus assertions while the bench breaks the protocol (T05, T10, T11, T17, T19, T23). Contention during the recovery of a stuck line in T10 is not counted, because the stuck device breaks the protocol. A second recovery with a target in the middle of a byte is judged (BUG-021). Both are visible in the test files.
 
 ### 8.4 Pass rule
 
@@ -669,8 +698,8 @@ A run passes when the log has `RESULT PASS`, which needs zero failed checks, zer
 | Checker (file) | Protocol or interface | Bind target | Parameters | Assertion IDs | Requirements | Reset and disable | Hit count method |
 |---|---|---|---|---|---|---|---|
 | tb/i3c_apb_chk.sv | APB4 | instance `d[n].ca` on the APB ports | PRE | APB1 to APB22 | REQ-CLK-001 | inactive in reset | counter for each assertion, printed at the end |
-| tb/i3c_x_chk.sv | APB, queues, DMA, interrupts, pads | instance `d[n].cx` | none | X1 to X6 | REQ-IF-007, REQ-IF-011, REQ-RESET-001 | X3 and X4 only in reset | same |
-| tb/i3c_bus_chk.sv | I3C bus and pads | instance `cb` | PRE | I3C1 to I3C23 | REQ-IF-003 to REQ-IF-009, REQ-FUNC-005 | `en` with `chk_off` | same |
+| tb/i3c_x_chk.sv | APB, queues, DMA, interrupts, pads | instance `d[n].cx` | none | X1 to X8 | REQ-IF-002, REQ-IF-004, REQ-IF-007, REQ-IF-011, REQ-RESET-001, REQ-CLK-002 | X3 and X4 only in reset; X7 and X8 only out of reset | same |
+| tb/i3c_bus_chk.sv | I3C bus and pads | instance `cb` | PRE | I3C1 to I3C24 | REQ-IF-003 to REQ-IF-009, REQ-FUNC-005 | `en` with `chk_off` | same |
 | tb/i3c_i2c_chk.sv | I2C bus and pads | instance `ci` | PRE | I2C1 to I2C21 | REQ-FUNC-003, REQ-IF-001 | `en` with `chk_off` | same |
 
 Unexercised checkers: an assertion with zero hits over the regression makes `scripts/regress.py` return an error.
@@ -697,7 +726,7 @@ Unexercised checkers: an assertion with zero hits over the regression makes `scr
 | T07 (`tests/t07_bt.svh`) | TEST-008, OP-010, WF-014 | HDR-BT transfers through the VLSIT registers, both checksums | done event, status word, message type 6 and 7, header bytes, data, refused start with error 0x9 | REQ-FUNC-007 | two DUTs, all checkers | none | waveforms_sim/tests/t07_bus.vcd | seed 1 PASS (21 checks), seed 2 PASS (21 checks), seed 3 PASS (21 checks), 2026-12-24 |
 | T08 (`tests/t08_addr.svh`) | TEST-009 | virtual targets and group addresses | both addresses, target number of the entry, group registers, one entry with type 2, refusal after the reset, read data | REQ-FUNC-008 | two DUTs, all checkers | none | waveforms_sim/tests/t08_bus.vcd | seed 1 PASS (28 checks), seed 2 PASS (28 checks), seed 3 PASS (28 checks), 2026-12-24 |
 | T09 (`tests/t09_handoff.svh`) | TEST-005, WF-012 | controller role handoff to the second IP and back | role request in the IBI queue, device list, refused handoff, one owner at every time, transfer by the new controller, return | REQ-FUNC-005 | two DUTs, all checkers | none | waveforms_sim/tests/t09_bus.vcd | seed 1 PASS (33 checks), seed 2 PASS (33 checks), seed 3 PASS (33 checks), 2026-12-24 |
-| T10 (`tests/t10_errors.svh`) | TEST-012, TEST-021, WF-018, WF-019 | error reports and recovery of the controller | 0x5 after 3 tries, stall then 0x6, back pressure without loss, 0x0 or 0x7 length, abort 0x8, recovery pulses, clean restart | REQ-FUNC-011 | two DUTs, all checkers | bench drives the lines | waveforms_sim/tests/t10_bus.vcd | seed 1 PASS (37 checks), seed 2 PASS (37 checks), seed 3 PASS (37 checks), 2026-12-24 |
+| T10 (`tests/t10_errors.svh`) | TEST-012, TEST-021, WF-018, WF-019 | error reports and recovery of the controller | 0x5 after 3 tries, stall then 0x6, back pressure without loss, 0x0 or 0x7 length, abort 0x8, recovery pulses, START in the high phase that reads the 1, no contention, clean restart | REQ-FUNC-011 | two DUTs, all checkers | bench drives the lines | waveforms_sim/tests/t10_bus.vcd | seed 1 PASS (40 checks), seed 2 PASS (40 checks), seed 3 PASS (40 checks), 2026-12-24 |
 | T11 (`tests/t11_patterns.svh`) | TEST-022, WF-016 | target reset pattern and reset actions; near misses are ignored | armed action (peripheral by default, whole target and no reset only by RSTACT in the same frame), 14 edges, peripheral request, acknowledge by software, no action after 13 edges, action after 14 edges | REQ-FUNC-004 | two DUTs, all checkers | bench drives the lines | waveforms_sim/tests/t11_bus.vcd | seed 1 PASS (27 checks), seed 2 PASS (27 checks), seed 3 PASS (27 checks), 2026-12-24 |
 | T12 (`tests/t12_dma_irq.svh`) | TEST-010, TEST-014, TEST-016, WF-015 | register map, error response, DMA requests of the four queues, interrupt pins | reset values, PSLVERR, request level and fall, data of both directions, effective version, interrupt pins and clear | REQ-IF-011, REQ-RESET-001, REQ-FUNC-009 | two DUTs, all checkers | none | waveforms_sim/tests/t12_bus.vcd | seed 1 PASS (31 checks), seed 2 PASS (31 checks), seed 3 PASS (31 checks), 2026-12-24 |
 | T13 (`tests/t13_mixed.svh`) | TEST-003, TEST-011, WF-004, WF-022 | mixed bus with an I2C device and an I3C target | high time below 45 ns in I3C frames, I2C data, filter switched off after the first header, both devices served | REQ-FUNC-003, REQ-FUNC-010 | two DUTs, all checkers | none | waveforms_sim/tests/t13_bus.vcd | seed 1 PASS (26 checks), seed 2 PASS (26 checks), seed 3 PASS (26 checks), 2026-12-24 |
@@ -706,9 +735,12 @@ Unexercised checkers: an assertion with zero hits over the regression makes `scr
 | T16 (`tests/t16_silent.svh`) | TEST-006, WF-020 | the new controller stays silent; the old one takes the role back | handoff response, SDA low test with SCL high, ho_ce3 event, role back, SCL never floating, transfer afterwards | REQ-FUNC-005 | two DUTs, all checkers | core clock stopped | waveforms_sim/tests/t16_bus.vcd | seed 1 PASS (10 checks), seed 2 PASS (10 checks), seed 3 PASS (10 checks), 2026-12-24 |
 | T17 (`tests/t17_target_ext.svh`) | TEST-004, TEST-012, WF-006 | target under an independent open-drain controller made by the bench; parity error; I2C use | acknowledge, message types 8 and 9, data, no answer to a foreign address, address by SETDASA, parity error entry with err 1 | REQ-FUNC-003, REQ-FUNC-004 | two DUTs, all checkers | bench drives the lines | waveforms_sim/tests/t17_bus.vcd | seed 1 PASS (24 checks), seed 2 PASS (24 checks), seed 3 PASS (24 checks), 2026-12-24 |
 | T18 (`tests/t18_limits.svh`) | TEST-012, TEST-013, OP-003, OP-004 | queue limits of the target and refused commands, also by the selected version | overflow err 3 with the first 256 bytes kept, underflow err 4, early end err 5, refusal 0xA without traffic, normal use afterwards | REQ-FUNC-009, REQ-FUNC-011, REQ-PARAM-001 | two DUTs, all checkers | none | waveforms_sim/tests/t18_bus.vcd | seed 1 PASS (37 checks), seed 2 PASS (37 checks), seed 3 PASS (37 checks), 2026-12-24 |
-| T19 (`tests/t19_hdr_errors.svh`) | OP-009, OP-010, WF-013 | one wrong bit on the line in HDR-DDR and HDR-BT frames, in both directions | response 0x2 and 0x1, HALT and resume, target entries err 1 and err 2, BT status 0x1, exit and STOP, correct transfers after every error | REQ-FUNC-006, REQ-FUNC-007 | two DUTs, all checkers | SDA inverted for one bit | waveforms_sim/tests/t19_bus.vcd | seed 1 PASS (61 checks), seed 2 PASS (61 checks), seed 3 PASS (61 checks), 2026-12-24 |
+| T19 (`tests/t19_hdr_errors.svh`) | OP-009, OP-010, WF-013 | one wrong bit on the line in HDR-DDR and HDR-BT frames, in both directions | response 0x2 and 0x1, HALT and resume, target entries err 1 and err 2, BT status 0x1, exit and STOP, correct transfers after every error | REQ-FUNC-006, REQ-FUNC-007 | two DUTs, all checkers | SDA inverted for one or two bits | waveforms_sim/tests/t19_bus.vcd | seed 1 PASS (61 checks), seed 2 PASS (61 checks), seed 3 PASS (61 checks), 2026-12-24 |
 | T20 (`tests/t20_i2c_10bit.svh`) | TEST-003 | I2C Standard-mode timing and 10-bit addresses | Sm low, high and period limits, two-byte address frames, stored and read data, refusal of a foreign second address byte, normal use afterwards | REQ-FUNC-003, REQ-IF-001 | two DUTs, all checkers | none | waveforms_sim/tests/t20_bus.vcd | seed 1 PASS (22 checks), seed 2 PASS (22 checks), seed 3 PASS (22 checks), 2026-12-24 |
 | T21 (`tests/t21_long.svh`) | TEST-001, TEST-008 | long transfers that pass through the queues many times, in SDR and HDR-BT | response, message entry and data of each transfer, no overflow or underflow event, queues empty at the end | REQ-FUNC-001, REQ-FUNC-004, REQ-FUNC-007 | two DUTs, all checkers | none | waveforms_sim/tests/t21_bus.vcd | seed 1 PASS (25 checks), seed 2 PASS (25 checks), seed 3 PASS (25 checks), 2026-12-24 |
+| T22 (`tests/t22_pad_order.svh`) | TEST-010 | SDA value is settled at the pad before the target enable rises, in every kind of target transmission | all read data, end-of-data tokens, IBI payload, GETPID data, both HDR reads, and more than 20 enable events seen by the assertion | REQ-IF-002, REQ-IF-004 | two DUTs, all checkers | one slow library cell (pad order build) | waveforms_sim/tests/t22_bus.vcd | seed 1 PASS (27 checks), seed 2 PASS (27 checks), seed 3 PASS (27 checks), 2026-12-24 |
+| T23 (`tests/t23_ddr_end.svh`) | OP-009, OP-011, TEST-008 | an HDR-DDR write that ends with a framing error, or early without a checksum, keeps every good byte | entry length and error number, last byte of the last good word, no byte after the end, correct transfers after every case | REQ-FUNC-006 | two DUTs, all checkers | SDA inverted for one or two bits | waveforms_sim/tests/t23_bus.vcd | seed 1 PASS (53 checks), seed 2 PASS (53 checks), seed 3 PASS (53 checks), 2026-12-24 |
+| T24 (`tests/t24_ibi_segment.svh`) | OP-007, TEST-002 | IBI payload segments of i3c_que_thr.ibi_seg, and the effect of i3c_hc_ctrl.i2c_dev | number and length of the segments, last flag only in the last one, all bytes, threshold counts status words, no loss and no lock when the queue fills, only the bytes after a queue reset are counted, no byte twice after a time-out, refusal 0xA without traffic, I2C write with i2c_dev = 1 | REQ-FUNC-002, REQ-FUNC-003 | two DUTs, all checkers | bench drives the lines | waveforms_sim/tests/t24_bus.vcd | seed 1 PASS (49 checks), seed 2 PASS (49 checks), seed 3 PASS (49 checks), 2026-12-24 |
 
 ---
 
@@ -718,9 +750,13 @@ Unexercised checkers: an assertion with zero hits over the regression makes `scr
 
 | Campaign | Date | Tests or rows | Pass | Fail | Not evidenced |
 |---|---|---|---|---|---|
-| Metastability branch, 3 seeds (`logs/regression_summary.txt`) | 2026-12-24 | 63 runs | 63 | 0 | 0 |
-| Synthesis branch (`logs/regression_synthesis.txt`) | 2026-12-24 | 21 runs | 21 | 0 | 0 |
-| Fault runs (`logs/negative.md`) | 2026-12-24 | 21 tests | 21 | 0 | 0 |
+| Metastability branch, 3 seeds (`logs/regression_summary.txt`) | 2026-12-24 | 72 runs | 72 | 0 | 0 |
+| Synthesis branch (`logs/regression_synthesis.txt`) | 2026-12-24 | 24 runs | 24 | 0 | 0 |
+| Fault runs (`logs/negative.md`) | 2026-12-24 | 29 faults | 29 | 0 | 0 |
+| Pad order, T22 with no or one slow cell, RTL of commit 88b800a (work folder of the session, `data/sim/sl_o4_*`) | 2026-12-24 | 9 runs | 7 | 2, expected: `u_dont_touch_val` and `u_dont_touch_role_dval` | 0 |
+| Pad order, the same runs with the wait gate (work folder, `data/sim/sl_g3_*`) | 2026-12-24 | 9 runs | 9 | 0 | 0 |
+
+Six of the eight slow cells exist in both versions. In the RTL of commit 88b800a the cells `u_dont_touch_oe_wait` and `u_dont_touch_oe_gate` do not exist, so these two runs equal the run without a slow cell. The pad order runs with the wait gate were made before the fix of BUG-019, which adds the cell `u_dont_touch_one`. They must be repeated with the final RTL, also with this cell slow.
 
 ### 10.2 Failing tests
 
@@ -734,10 +770,10 @@ Unexercised checkers: an assertion with zero hits over the regression makes `scr
 
 | Kind | Status | Evidence |
 |---|---|---|
-| Code coverage | line 74.4 % (1964 of 2641), toggle 40.2 % (24437 of 60768); 21 of 21 tests passed, seed 1, the two IPs of the bench merged, toggle counts both directions | logs/code_coverage.txt |
+| Code coverage | line 74.6 % (2016 of 2704), toggle 41.6 % (25574 of 61476); 24 of 24 tests passed, seed 1, the two IPs of the bench merged, toggle counts both directions | logs/code_coverage.txt |
 | Functional coverage | 78 of 78 hit (100.0 %) | logs/regression_summary.txt |
-| Assertions | Assertions: 72, never fired: none, failed: none | logs/regression_summary.txt |
-| Requirement coverage | 27 requirements, 5 without a simulation test (section 2.6) | tests/tests.svh |
+| Assertions | Assertions: 75, never fired: none, failed: none | logs/regression_summary.txt |
+| Requirement coverage | 27 requirements, 4 without a simulation test (section 2.6) | tests/tests.svh |
 
 The functional points are a list chosen by the author; they are not a proof of completeness.
 
@@ -747,8 +783,8 @@ The functional points are a list chosen by the author; they are not a proof of c
 
 ### 12.1 Inconsistencies between files
 
-1. Three simulated waveforms differ from the specification figures (WF-001, WF-016, WF-017): see `waveforms_sim/waveform_compare.md`.
-2. The HDS lists separate tests TEST-001 to TEST-022. The bench has 21 combined tests; the scenario IDs in section 9 give the relation.
+1. WF-017 differs from the simulation and is not corrected, because the difference may be an RTL defect (BUG-021). WF-001 and WF-016 are corrected in the specification; `waveforms_sim/waveform_compare.md` shows this after the next run of `scripts/waves.py`.
+2. The HDS lists separate tests TEST-001 to TEST-022. The bench has 24 combined tests; the scenario IDs in section 9 give the relation.
 
 ### 12.2 Gaps of the method
 
@@ -760,6 +796,8 @@ The functional points are a list chosen by the author; they are not a proof of c
 | G4 | No formal proof of the items that the HDS marks FORMAL | They rest on simulation assertions |
 | G5 | No timing data | REQ-IF-010 and REQ-CLK-002 rest on the gate count |
 | G6 | No review by a named engineer yet | `review_ledger.md` is pending |
+| G7 | The logs of the pad order runs are in the work folder of the session, not in `logs/` | A reader of the repository must run them again (section 7.6) |
+| G8 | No test of a recovery with a target that sends on after the first 1 | BUG-021 is an analysis only |
 
 ---
 
@@ -778,7 +816,7 @@ The functional points are a list chosen by the author; they are not a proof of c
 
 | Issue | Version | Reviewer (name, role) | Date | Disposition | Comments |
 |---|---|---|---|---|---|
-| as-built | 0.2 | pending | pending | pending | No engineer has reviewed this document |
+| as-built | 0.3 | pending | pending | pending | No engineer has reviewed this document |
 
 ---
 
@@ -787,9 +825,11 @@ The functional points are a list chosen by the author; they are not a proof of c
 ```powershell
 bash scripts/build.sh build_ms
 bash scripts/build.sh build_syn -DVLSIT_SYNTHESIS
-python scripts/regress.py build_ms out_ms --tests 1-21 --seeds 1,2,3 --logs logs
-python scripts/regress.py build_syn out_syn --tests 1-21 --seeds 1 --logs logs
+python scripts/regress.py build_ms out_ms --tests 1-24 --seeds 1,2,3 --logs logs
+python scripts/regress.py build_syn out_syn --tests 1-24 --seeds 1 --logs logs
 python scripts/negative.py ../rtl out_neg
+$env:CELLS_DIR = 'tb/cells_dly'; bash scripts/build.sh build_dly; Remove-Item Env:CELLS_DIR
+python scripts/regress.py build_dly out_dly --tests 22 --seeds 1 --args "+SLOW_CELL=u_dont_touch_val"
 python scripts/waves.py build_wv waveforms_sim
 python scripts/testwave.py build_wv waveforms_sim/tests
 python scripts/coverage.py build_cov out_cov

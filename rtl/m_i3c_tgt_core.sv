@@ -273,7 +273,9 @@ module m_i3c_tgt_core #(
     ENUM_TAG_OPEN = 4'd1,
     ENUM_TAG_CMD  = 4'd2,
     ENUM_TAG_END  = 4'd3,
-    ENUM_TAG_REQ  = 4'd5
+    ENUM_TAG_REQ  = 4'd5,
+    ENUM_TAG_LAST = 4'd6,
+    ENUM_TAG_LERR = 4'd7
   } rx_tag_type_def;
 
   // Request types
@@ -332,6 +334,8 @@ module m_i3c_tgt_core #(
   logic             w_pop_data;
   logic             w_pop_cmd;
   logic             w_pop_end;
+  logic             w_rx_last;
+  logic [4:0]       w_end_flags;
   logic             w_pop_req;
   logic [31:0]      reg_word;
   logic [1:0]       reg_idx;
@@ -587,11 +591,12 @@ module m_i3c_tgt_core #(
       reg_rx_rptr <= reg_rx_rptr + {2'b00, w_rx_pop};
   end
 
-  // Kind of the entry
+  // Kind of the entry. The last byte of a cut HDR-DDR write carries the end of its message.
+  assign w_rx_last  = (w_rx_tag == ENUM_TAG_LAST) | (w_rx_tag == ENUM_TAG_LERR);
   assign w_pop_open = w_rx_pop & (w_rx_tag == ENUM_TAG_OPEN);
-  assign w_pop_data = w_rx_pop & (w_rx_tag == ENUM_TAG_DATA) & reg_open & ~reg_ovf;
+  assign w_pop_data = w_rx_pop & ((w_rx_tag == ENUM_TAG_DATA) | w_rx_last) & reg_open & ~reg_ovf;
   assign w_pop_cmd  = w_rx_pop & (w_rx_tag == ENUM_TAG_CMD);
-  assign w_pop_end  = w_rx_pop & (w_rx_tag == ENUM_TAG_END) & reg_open;
+  assign w_pop_end  = w_rx_pop & ((w_rx_tag == ENUM_TAG_END) | w_rx_last) & reg_open;
   assign w_pop_req  = w_rx_pop & (w_rx_tag == ENUM_TAG_REQ);
 
   // ---------------------------------------------------------------------------------------------
@@ -685,6 +690,9 @@ module m_i3c_tgt_core #(
   assign w_is_rd  = reg_type[0] & (reg_type != LPARA_MSG_CCC[3:0]);
   assign w_is_hdr = reg_type[2];
 
+  // Status flags of an end entry; a last byte has only the framing error
+  assign w_end_flags = w_rx_last ? {3'b000, w_rx_tag == ENUM_TAG_LERR, 1'b0} : w_rx_entry[4:0];
+
   // Message registers. Closing takes four cycles: last word, its result, length, entry.
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_msg
     if (!i_rst_n_core) begin
@@ -705,7 +713,7 @@ module m_i3c_tgt_core #(
       reg_type      <= w_pop_open ? w_rx_entry[3:0] : reg_type;
       reg_vt        <= w_pop_open ? w_rx_entry[5:4] : reg_vt;
       reg_cmd_idx   <= w_pop_open ? 2'd0 : (reg_cmd_idx + {1'b0, w_pop_cmd});
-      reg_flags     <= w_pop_open ? 5'd0 : (w_pop_end ? w_rx_entry[4:0] : reg_flags);
+      reg_flags     <= w_pop_open ? 5'd0 : (w_pop_end ? w_end_flags : reg_flags);
       reg_end_seen  <= ~w_pop_open & (reg_end_seen | w_pop_end);
       reg_close     <= {reg_close[2:0], w_close_go};
       if (w_pop_open)

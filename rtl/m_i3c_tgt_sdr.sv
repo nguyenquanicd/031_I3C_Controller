@@ -17,7 +17,7 @@
  *                CDC-008: SCL and the count base are sampled by SDA edges. CDC-009: start request.
  *                Tags of o_rx_byte[11:8]: 0 data, 1 message start {0, vt, type}, 2 command byte,
  *                3 message end {read, 0, 0, loaded, early, underflow, parity, checksum}, 5 result
- *                of a request.
+ *                of a request, 6 last data byte and message end, 7 the same with a framing error.
  */
 `timescale 1ns/1ps
 
@@ -96,6 +96,8 @@ module m_i3c_tgt_sdr #(
   // Pad request: bit 1 = falling-edge flop, bit 0 = rising-edge flop
   output logic [1:0]       o_tgt_sda,
   output logic [1:0]       o_tgt_sda_oe,
+  output logic             o_tgt_oe_wait,
+  output logic [1:0]       o_tgt_one_n,
   output logic             o_tgt_flt_dis,
   output logic             o_start_set,
   output logic             o_start_clr,
@@ -143,7 +145,7 @@ module m_i3c_tgt_sdr #(
   input  wire  [1:0]       i_hdr_sda_pair,
   input  wire  [1:0]       i_hdr_oe,
   input  wire              i_hdr_rx_push,
-  input  wire  [9:0]       i_hdr_rx_byte,
+  input  wire  [10:0]      i_hdr_rx_byte,
   input  wire              i_hdr_tx_pop,
   input  wire              i_hdr_crc_err,
 
@@ -174,7 +176,9 @@ module m_i3c_tgt_sdr #(
     ENUM_TAG_OPEN = 4'd1,
     ENUM_TAG_CMD  = 4'd2,
     ENUM_TAG_END  = 4'd3,
-    ENUM_TAG_REQ  = 4'd5
+    ENUM_TAG_REQ  = 4'd5,
+    ENUM_TAG_LAST = 4'd6,
+    ENUM_TAG_LERR = 4'd7
   } rx_tag_type_def;
 
   // Message types of i3c_t_msg.type
@@ -284,7 +288,7 @@ module m_i3c_tgt_sdr #(
   logic        reg_hit_7e;
   logic        reg_near;
   logic        w_any_da;
-  logic [3:0]  w_vt_src;
+  logic [3:0]  w_hit_own;
   logic [1:0]  w_vt;
   logic        w_new_own;
   logic        w_new_sta;
@@ -365,14 +369,23 @@ module m_i3c_tgt_sdr #(
   logic        w_val_now;
   logic        w_data_oe;
   logic        w_data_val;
-  logic        w_fall_oe;
+  logic        w_fall_req;
   logic        w_fall_val;
+  logic        w_fall_oe;
+  logic        w_ans_now;
+  logic        w_hdr_now;
+  logic        w_frm_req;
+  logic        w_frm_val;
+  logic        w_val_fall_nxt;
   logic        w_rise_oe;
   logic        w_rise_val;
   logic        reg_oe_fall;
   logic        reg_oe_rise;
   logic        reg_val_fall;
   logic        reg_val_rise;
+  logic        reg_oe_wait;
+  logic        reg_one_fall;
+  logic        reg_one_rise;
   logic        reg_start_clr;
 
   // HDR receive path
@@ -654,24 +667,30 @@ module m_i3c_tgt_sdr #(
   assign w_new_own = |w_hit_dyn;
   assign w_new_sta = (|w_hit_sa) & i_cfg_i2c_en & ~w_in_hdr;
 
-  // Virtual target of the match: own address first, then the lowest member of the group
+  // Function: number of the lowest set bit.
+  // Inputs: one flag of each virtual target; no flag gives 0.
+  function automatic logic [1:0] f_first(input logic [3:0] hit);
+    casez (hit)
+      4'b???1: return 2'd0;
+      4'b??10: return 2'd1;
+      4'b?100: return LPARA_VT2[1:0];
+      4'b1000: return LPARA_VT3[1:0];
+      default: return 2'd0;
+    endcase
+  endfunction
+
+  // A dynamic address exists
   assign w_any_da = |{i_dyn_addr[3][7], i_dyn_addr[2][7], i_dyn_addr[1][7], i_dyn_addr[0][7]};
-  assign w_vt_src = (|(w_hit_dyn | w_hit_sa_on)) ? (w_hit_dyn | w_hit_sa_on) : w_hit_grp_vt;
 
   // Static addresses do not count in HDR modes
   assign w_hit_sa_on = w_hit_sa & {LPARA_VT_MAX{~w_in_hdr}};
 
-  // Number of that target
-  always_comb begin : p_com_vt
-    w_vt = 2'd0;
-    casez (w_vt_src)
-      4'b???1: w_vt = 2'd0;
-      4'b??10: w_vt = 2'd1;
-      4'b?100: w_vt = LPARA_VT2[1:0];
-      4'b1000: w_vt = LPARA_VT3[1:0];
-      default: w_vt = 2'd0;
-    endcase
-  end
+  // Own address of a target, dynamic or static
+  assign w_hit_own = w_hit_dyn | w_hit_sa_on;
+
+  // Virtual target of the match: own address first, then the lowest member of the group. Both
+  // numbers are ready before the own address selects one of them (depth)
+  assign w_vt = (|w_hit_own) ? f_first(w_hit_own) : f_first(w_hit_grp_vt);
 
   // ---------------------------------------------------------------------------------------------
   // Header decision, valid between the eighth rising edge and the next falling edge
@@ -888,49 +907,68 @@ module m_i3c_tgt_sdr #(
   assign w_data_oe  = reg_is_daa ? i_daa_low : (~reg_is_i2c | ~reg_tx[7]);
   assign w_data_val = ~reg_is_daa & ~reg_is_i2c & reg_tx[7];
 
-  // Wanted SDA after the next falling edge. The value is 0 whenever the target does not drive.
+  // The falling edge that starts the acknowledge of the address
+  assign w_ans_now = w_run & w_in_addr & reg_cnt_last;
+
+  // Wanted SDA after the next falling edge. The value is 0 whenever the target does not drive. The
+  // acknowledge and the bit of an HDR mode are added at the flops, because they come late (depth)
   always_comb begin : p_com_fall
-    w_fall_oe  = 1'b0;
-    w_fall_val = 1'b0;
+    w_frm_req  = 1'b0;
+    w_frm_val = 1'b0;
     casez ({w_run, reg_fsm_tsdr_current_state})
       {1'b0, 3'b???}: begin
-        w_fall_oe = w_req_join & ~w_req_byte[7];
+        w_frm_req = w_req_join & ~w_req_byte[7];
       end
       {1'b1, ENUM_ST_TSDR_ADDR}: begin
-        w_fall_oe = reg_cnt_last ? w_accept : (w_req_won & ~w_req_nxt);
+        w_frm_req = ~reg_cnt_last & w_req_won & ~w_req_nxt;
       end
       {1'b1, ENUM_ST_TSDR_ACK}: begin
-        w_fall_oe  = w_ack_rd & w_data_oe;
-        w_fall_val = w_ack_rd & w_data_val;
+        w_frm_req  = w_ack_rd & w_data_oe;
+        w_frm_val = w_ack_rd & w_data_val;
       end
       {1'b1, ENUM_ST_TSDR_WR}: begin
         // Acknowledge of a byte on an I2C bus
-        w_fall_oe = reg_is_i2c & reg_cnt_last;
+        w_frm_req = reg_is_i2c & reg_cnt_last;
       end
       {1'b1, ENUM_ST_TSDR_RD}: begin
         // The ninth bit is the end-of-data bit, or the acknowledge of an I2C controller
-        w_fall_oe  = (reg_cnt_last & ~reg_is_daa) ? ~reg_is_i2c : (w_data_oe & ~(w_byte_last & w_tx_end));
-        w_fall_val = (reg_cnt_last & ~reg_is_daa) ? (~reg_is_i2c & w_more)
+        w_frm_req  = (reg_cnt_last & ~reg_is_daa) ? ~reg_is_i2c : (w_data_oe & ~(w_byte_last & w_tx_end));
+        w_frm_val = (reg_cnt_last & ~reg_is_daa) ? (~reg_is_i2c & w_more)
                                                 : (w_data_val & ~(w_byte_last & w_tx_end));
       end
-      {1'b1, ENUM_ST_TSDR_HDR}: begin
-        // The enable of u_tgt_hdr is 0 when o_hdr_active is 0
-        w_fall_oe  = i_hdr_oe[1];
-        w_fall_val = w_hdr_run & i_hdr_sda_pair[1];
-      end
       default: begin
-        w_fall_oe = 1'b0;
+        w_frm_req = 1'b0;
       end
     endcase
   end
+
+  // HDR modes: the enable of u_tgt_hdr is 0 when o_hdr_active is 0
+  assign w_hdr_now  = w_run & w_in_hdr;
+  assign w_fall_req = w_hdr_now ? i_hdr_oe[1] : w_frm_req;
+  assign w_fall_val = w_hdr_now ? (w_hdr_run & i_hdr_sda_pair[1]) : w_frm_val;
 
   // Falling edge flops. While the start request holds SDA low, the enable flop does not move: a 0
   // needs no change, and the first 1 ends the request with its own toggle (PAD-04, CDC-009).
   assign w_pair_on = i_start_toggle ^ reg_start_clr;
 
+  // Enable after the falling edge, with the acknowledge
+  assign w_fall_oe = w_ans_now ? w_accept : w_fall_req;
+
   // Level and enable on the pad now
   assign w_oe_now  = reg_oe_fall ^ reg_oe_rise;
   assign w_val_now = reg_val_fall ^ reg_val_rise;
+
+  // Next value flop. The edge that clears the enable keeps the value (REQ-IF-004). Each source has
+  // its own result, and the kind of the falling edge selects one of them at the end (depth)
+  always_comb begin : p_com_val_fall
+    w_val_fall_nxt = reg_val_fall;
+    case ({w_hdr_now, w_ans_now})
+      2'b10:   w_val_fall_nxt = (w_oe_now & ~i_hdr_oe[1]) ? reg_val_fall
+                              : ((w_hdr_run & i_hdr_sda_pair[1]) ^ reg_val_rise);
+      2'b01:   w_val_fall_nxt = (w_oe_now & ~w_accept) ? reg_val_fall : reg_val_rise;
+      default: w_val_fall_nxt = (w_oe_now & ~w_frm_req) ? reg_val_fall : (w_frm_val ^ reg_val_rise);
+    endcase
+  end
 
   // Value, enable and the toggle that ends the start request
   always_ff @(negedge i_clk_scl, negedge i_rst_n_scl) begin : p_ff_out_fall
@@ -938,11 +976,14 @@ module m_i3c_tgt_sdr #(
       reg_oe_fall   <= 1'b0;
       reg_val_fall  <= 1'b0;
       reg_start_clr <= 1'b0;
+      reg_one_fall  <= 1'b1;
     end else begin
       reg_oe_fall   <= w_pair_on ? reg_oe_fall : (w_fall_oe ^ reg_oe_rise);
-      // The edge that clears the enable keeps the value (REQ-IF-004)
-      reg_val_fall  <= (w_oe_now & ~w_fall_oe) ? reg_val_fall : (w_fall_val ^ reg_val_rise);
+      reg_val_fall  <= w_val_fall_nxt;
       reg_start_clr <= (w_pair_on & ~w_fall_oe) ? i_start_toggle : reg_start_clr;
+      // The XOR of the pair is 0 when a transmission starts with a 1: the enable has no value
+      // change to wait for
+      reg_one_fall  <= ~(w_fall_val & ~w_oe_now) ^ reg_one_rise;
     end
   end
 
@@ -970,20 +1011,30 @@ module m_i3c_tgt_sdr #(
     endcase
   end
 
-  // Rising edge flops
+  // Rising edge flops. The value stays 1 when the enable ends after an end-of-data bit of 1. The
+  // wait flag then holds the next enable in the pad stage until the pad value is right (REQ-
+  // IF-004).
   always_ff @(posedge i_clk_scl, negedge i_rst_n_scl) begin : p_ff_out_rise
     if (!i_rst_n_scl) begin
       reg_oe_rise  <= 1'b0;
       reg_val_rise <= 1'b0;
+      reg_oe_wait  <= 1'b0;
+      reg_one_rise <= 1'b0;
     end else begin
       reg_oe_rise  <= w_rise_oe ^ reg_oe_fall;
       reg_val_rise <= w_rise_val ^ reg_val_fall;
+      reg_oe_wait  <= w_oe_now & ~w_rise_oe & w_val_now;
+      // The release of SDA ends the first bit mark. The wait gate is then closed before the next
+      // falling edge, also when only one half period was driven (HDR-BT control byte)
+      reg_one_rise <= (w_oe_now & ~w_rise_oe) ? ~reg_one_fall : reg_one_rise;
     end
   end
 
   // Pad request
   assign o_tgt_sda     = {reg_val_fall, reg_val_rise};
   assign o_tgt_sda_oe  = {reg_oe_fall, reg_oe_rise};
+  assign o_tgt_oe_wait = reg_oe_wait;
+  assign o_tgt_one_n   = {reg_one_fall, reg_one_rise};
   assign o_tgt_flt_dis = reg_flt_dis;
   assign o_start_set   = i_start_toggle;
   assign o_start_clr   = reg_start_clr;
@@ -1132,9 +1183,12 @@ module m_i3c_tgt_sdr #(
       ENUM_ST_TSDR_HDR: begin
         // Marks of u_tgt_hdr: 0 data, 1 header, 2 end
         o_rx_push = w_hdr_on & i_hdr_rx_push;
-        w_rx_tag  = i_hdr_rx_byte[9] ? ENUM_TAG_END
-                                     : (w_hdr_head ? ENUM_TAG_OPEN
-                                                   : (i_hdr_rx_byte[8] ? ENUM_TAG_CMD : ENUM_TAG_DATA));
+        case (i_hdr_rx_byte[9:8])
+          2'b01:   w_rx_tag = w_hdr_head ? ENUM_TAG_OPEN : ENUM_TAG_CMD;
+          2'b10:   w_rx_tag = ENUM_TAG_END;
+          2'b11:   w_rx_tag = i_hdr_rx_byte[10] ? ENUM_TAG_LERR : ENUM_TAG_LAST;
+          default: w_rx_tag = ENUM_TAG_DATA;
+        endcase
         w_rx_data = w_hdr_head ? {2'b00, reg_vt, w_hdr_type} : i_hdr_rx_byte[7:0];
       end
       default: begin

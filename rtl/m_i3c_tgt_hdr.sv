@@ -63,7 +63,8 @@ module m_i3c_tgt_hdr #(
   localparam logic [31:0] LPARA_EL_CBY     = 32'd9,
   localparam logic [31:0] LPARA_EL_VFY     = 32'd10,
   localparam logic [31:0] LPARA_EL_NUM     = 32'd11,
-  localparam logic [31:0] LPARA_MARK_END   = 32'd2
+  localparam logic [31:0] LPARA_MARK_END   = 32'd2,
+  localparam logic [31:0] LPARA_MARK_LAST  = 32'd3
 ) (
   // Clock and reset
   input  wire         i_clk_scl,
@@ -90,7 +91,7 @@ module m_i3c_tgt_hdr #(
 
   // Received bytes and marks
   output logic        o_hdr_rx_push,
-  output logic [9:0]  o_hdr_rx_byte,
+  output logic [10:0] o_hdr_rx_byte,
   output logic        o_hdr_crc_err,
 
   // SDA request
@@ -252,7 +253,6 @@ module m_i3c_tgt_hdr #(
   logic [39:0] reg_q;
   logic [2:0]  reg_q_num;
   logic        reg_q_head;
-  logic        w_q_clr;
   logic        reg_q_end;
   logic        w_push_data;
   logic        w_push_end;
@@ -909,11 +909,6 @@ module m_i3c_tgt_hdr #(
   assign w_push_end = w_go & w_end & ((w_st_wr & (w_bad | w_early_stop)) | (w_st_rd & w_rd_stop)
                                       | reg_el[LPARA_EL_CR5] | reg_el[LPARA_EL_VFY]);
 
-  // A wrong or early end at a DDR preamble drops the second byte of the word before; at all other
-  // ends the queue is empty
-  assign w_q_clr = w_go & w_end & w_st_wr & reg_el[LPARA_EL_PRE]
-                   & ((w_pair == 2'b00) | ((w_pair == 2'b10) & ~i_cfg_end_crc));
-
   // Status byte of the end entry; the flags change with the edge that makes the entry
   assign w_sts = {reg_rnw, 3'b000, reg_early, reg_unf, reg_err_par, reg_err_crc};
 
@@ -943,19 +938,29 @@ module m_i3c_tgt_hdr #(
       reg_q_end  <= 1'b0;
     end else begin
       reg_q_end <= w_push_end;
-      case ({w_go & w_accept, w_push_data, w_q_clr})
-        3'b100:  reg_q_num <= w_bt ? LPARA_LAST_HEAD[2:0] : LPARA_IDX_2[2:0];
-        3'b010:  reg_q_num <= w_bt ? 3'h1 : LPARA_IDX_2[2:0];
-        3'b001:  reg_q_num <= 3'h0;
+      case ({w_go & w_accept, w_push_data})
+        2'b10:   reg_q_num <= w_bt ? LPARA_LAST_HEAD[2:0] : LPARA_IDX_2[2:0];
+        2'b01:   reg_q_num <= w_bt ? 3'h1 : LPARA_IDX_2[2:0];
         default: reg_q_num <= reg_q_num - {2'b00, reg_q_num != 3'h0};
       endcase
       reg_q_head <= w_end ? (reg_el[LPARA_EL_HEAD] | (reg_q_head & ~reg_el[LPARA_EL_PAY])) : reg_q_head;
     end
   end
 
-  // Outputs to the crossing and the error level
+  // A wrong or early end at a DDR preamble finds the second byte of the word before still here.
+  // Only one SCL rising edge may follow, so that byte and the end of the message share one entry.
+  // No other status flag can be set then: bit 10 tells a framing error from an early end.
+  always_comb begin : p_com_entry
+    o_hdr_rx_byte = {2'b00, reg_q_head, reg_q[7:0]};
+    case ({reg_q_end, reg_q_num != 3'h0})
+      2'b10:   o_hdr_rx_byte = {1'b0, LPARA_MARK_END[1:0], w_sts};
+      2'b11:   o_hdr_rx_byte = {reg_err_par, LPARA_MARK_LAST[1:0], reg_q[7:0]};
+      default: o_hdr_rx_byte = {2'b00, reg_q_head, reg_q[7:0]};
+    endcase
+  end
+
+  // Entry strobe and the error level
   assign o_hdr_rx_push = (reg_q_num != 3'h0) | reg_q_end;
-  assign o_hdr_rx_byte = reg_q_end ? {LPARA_MARK_END[1:0], w_sts} : {1'b0, reg_q_head, reg_q[7:0]};
   assign o_hdr_crc_err = reg_err_level;
 
 endmodule

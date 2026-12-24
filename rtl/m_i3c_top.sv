@@ -269,6 +269,7 @@ module m_i3c_top #(
   logic                                  w_hc_ctrl_abort;
   logic                                  w_hc_ctrl_halt_to;
   logic                                  w_hc_ctrl_hj_nack;
+  logic                                  w_hc_ctrl_i2c_dev;
   logic                                  w_hc_ctrl_iba_inc;
   logic                                  w_hc_addr_valid;
   logic [6:0]                            w_hc_addr_addr;
@@ -301,6 +302,7 @@ module m_i3c_top #(
   logic [31:0]                           w_cmd_port_data;
   logic [31:0]                           w_data_port_data;
   logic [7:0]                            w_que_thr_ibi_sts;
+  logic [7:0]                            w_que_thr_ibi_seg;
   logic [7:0]                            w_que_thr_resp;
   logic [7:0]                            w_que_thr_cmd;
   logic [2:0]                            w_buf_thr_rx_start;
@@ -533,6 +535,7 @@ module m_i3c_top #(
   logic [8:0]                            w_rx_start_lvl;
   logic                                  w_resp_full;
   logic                                  w_ibi_full;
+  logic                                  w_ibi_dat_full;
   logic                                  w_bus_en;
   logic                                  w_soft_rst;
   logic [37:0]                           w_dev_entry;
@@ -637,6 +640,8 @@ module m_i3c_top #(
   logic                                  w_tgt_busy;
   logic [1:0]                            w_tgt_sda;
   logic [1:0]                            w_tgt_sda_oe;
+  logic                                  w_tgt_oe_wait;
+  logic [1:0]                            w_tgt_one_n;
   logic                                  w_tgt_flt_dis;
   logic                                  w_start_set;
   logic                                  w_start_clr;
@@ -691,7 +696,7 @@ module m_i3c_top #(
   logic                                  w_hdr_rnw;
   logic                                  w_hdr_tx_pop;
   logic                                  w_hdr_rx_push;
-  logic [9:0]                            w_hdr_rx_byte;
+  logic [10:0]                           w_hdr_rx_byte;
   logic                                  w_hdr_crc_err;
   logic [1:0]                            w_hdr_sda_pair;
   logic [1:0]                            w_hdr_oe;
@@ -1097,7 +1102,7 @@ module m_i3c_top #(
     .o_i3c_hc_ctrl_abort            (w_hc_ctrl_abort),
     .o_i3c_hc_ctrl_halt_to          (w_hc_ctrl_halt_to),
     .o_i3c_hc_ctrl_hj_nack          (w_hc_ctrl_hj_nack),
-    .o_i3c_hc_ctrl_i2c_dev          (),
+    .o_i3c_hc_ctrl_i2c_dev          (w_hc_ctrl_i2c_dev),
     .i_i3c_hc_ctrl_mode_sel         (PARA_EN_CTRL[0]),
     .i_i3c_hc_ctrl_big_end          (1'b0),
     .o_i3c_hc_ctrl_iba_inc          (w_hc_ctrl_iba_inc),
@@ -1182,7 +1187,7 @@ module m_i3c_top #(
     .i_hw_we_i3c_data_port_data     (w_we_data_port),
     .i_i3c_ibi_port_data            (w_sts_ibi_port),
     .o_i3c_que_thr_ibi_sts          (w_que_thr_ibi_sts),
-    .o_i3c_que_thr_ibi_seg          (),
+    .o_i3c_que_thr_ibi_seg          (w_que_thr_ibi_seg),
     .o_i3c_que_thr_resp             (w_que_thr_resp),
     .o_i3c_que_thr_cmd              (w_que_thr_cmd),
     .o_i3c_buf_thr_rx_start         (w_buf_thr_rx_start),
@@ -1697,6 +1702,7 @@ module m_i3c_top #(
     .i_ibi_valid       (w_ibi_valid),
     .i_ibi_data        (w_ibi_data),
     .o_ibi_full        (w_ibi_full),
+    .o_ibi_dat_full    (w_ibi_dat_full),
     .o_bus_en          (w_bus_en),
     .o_soft_rst        (w_soft_rst),
     .i_ctrl_busy       (w_ctrl_busy),
@@ -1780,6 +1786,8 @@ module m_i3c_top #(
       .o_ibi_valid       (w_ibi_valid),
       .o_ibi_data        (w_ibi_data),
       .i_ibi_full        (w_ibi_full),
+      .i_ibi_dat_full    (w_ibi_dat_full),
+      .i_ibi_clr         (w_hc_rst_ibi),
       .i_bt_start        (w_bt_start),
       .i_bt_cmd          (w_bt_cmd),
       .o_bt_result       (w_bt_result),
@@ -1837,6 +1845,8 @@ module m_i3c_top #(
       .o_we_halted       (w_we_halted),
       .i_cfg_ntf         ({w_ibi_ntf_ibi_rej, w_ibi_ntf_crr_rej, w_ibi_ntf_hj_rej}),
       .i_cfg_bus_type    (w_config_bus_type),
+      .i_cfg_i2c_dev     (w_hc_ctrl_i2c_dev),
+      .i_cfg_ibi_seg     (w_que_thr_ibi_seg),
       .i_cfg_stall_limit (w_tm_stall_limit),
       .i_cfg_acr_op      (w_sc_ctrl_acr_op),
       .i_cfg_prime       (w_sc_ctrl_prime),
@@ -2081,6 +2091,8 @@ module m_i3c_top #(
       .i_req_data      (w_req_data),
       .o_tgt_sda       (w_tgt_sda),
       .o_tgt_sda_oe    (w_tgt_sda_oe),
+      .o_tgt_oe_wait   (w_tgt_oe_wait),
+      .o_tgt_one_n     (w_tgt_one_n),
       .o_tgt_flt_dis   (w_tgt_flt_dis),
       .o_start_set     (w_start_set),
       .o_start_clr     (w_start_clr),
@@ -2401,6 +2413,8 @@ module m_i3c_top #(
     assign w_tgt_busy          = 1'b0;
     assign w_tgt_sda           = 2'h0;
     assign w_tgt_sda_oe        = 2'h0;
+    assign w_tgt_oe_wait       = 1'b0;
+    assign w_tgt_one_n         = 2'b10;
     assign w_tgt_flt_dis       = 1'b0;
     assign w_start_set         = 1'b0;
     assign w_start_clr         = 1'b0;
@@ -2560,7 +2574,7 @@ module m_i3c_top #(
     assign w_hdr_rnw      = 1'b0;
     assign w_hdr_tx_pop   = 1'b0;
     assign w_hdr_rx_push  = 1'b0;
-    assign w_hdr_rx_byte  = 10'h0;
+    assign w_hdr_rx_byte  = 11'h0;
     assign w_hdr_crc_err  = 1'b0;
     assign w_hdr_sda_pair = 2'h0;
     assign w_hdr_oe       = 2'h0;
@@ -2588,6 +2602,8 @@ module m_i3c_top #(
     .o_sda_sync       (w_sda_sync),
     .i_tgt_sda        (w_tgt_sda),
     .i_tgt_sda_oe     (w_tgt_sda_oe),
+    .i_tgt_oe_wait    (w_tgt_oe_wait),
+    .i_tgt_one_n      (w_tgt_one_n),
     .i_tgt_flt_dis    (w_tgt_flt_dis),
     .i_start_set      (w_start_set),
     .i_start_clr      (w_start_clr),

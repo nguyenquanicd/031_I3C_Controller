@@ -32,6 +32,8 @@ module m_i3c_ctrl_cmd #(
   // Parameter unit: entry
   parameter logic [31:0] PARA_DEV_NUM = 32'd16,
   localparam logic [31:0] LPARA_BUS_I2C    = 32'd0,
+  localparam logic [31:0] LPARA_BUS_I3C    = 32'd1,
+  localparam logic [31:0] LPARA_SEG_MAX    = 32'd63,
   localparam logic [31:0] LPARA_ATTR_REG   = 32'd0,
   localparam logic [31:0] LPARA_ATTR_IMM   = 32'd1,
   localparam logic [31:0] LPARA_ATTR_ASG   = 32'd2,
@@ -112,6 +114,8 @@ module m_i3c_ctrl_cmd #(
   output logic        o_ibi_valid,
   output logic [32:0] o_ibi_data,
   input  wire         i_ibi_full,
+  input  wire         i_ibi_dat_full,
+  input  wire         i_ibi_clr,
 
   // HDR-BT start: abort, length, bytes 3 to 0, address, rate, options; result: done, error, length
   input  wire         i_bt_start,
@@ -181,6 +185,8 @@ module m_i3c_ctrl_cmd #(
   output logic        o_we_halted,
   input  wire  [2:0]  i_cfg_ntf,
   input  wire  [1:0]  i_cfg_bus_type,
+  input  wire         i_cfg_i2c_dev,
+  input  wire  [7:0]  i_cfg_ibi_seg,
   input  wire  [13:0] i_cfg_stall_limit,
   input  wire         i_cfg_acr_op,
   input  wire         i_cfg_prime,
@@ -324,7 +330,6 @@ module m_i3c_ctrl_cmd #(
   logic [3:0]   reg_rate;
   logic         reg_rec_pulse;
   logic         reg_rec_exit;
-  logic         reg_rec_start;
   logic [2:0]   reg_end_cfg;
 
   // Device table access
@@ -459,6 +464,7 @@ module m_i3c_ctrl_cmd #(
   logic         w_tx_pop;
   logic         w_tx_eat;
   logic         w_eat;
+  logic [15:0]  w_left_dec;
   logic         w_rx_put;
   logic [7:0]   w_rx_in;
   logic         w_rx_flush;
@@ -573,7 +579,28 @@ module m_i3c_ctrl_cmd #(
   logic         w_srv_late;
   logic         w_srv_tail;
   logic         reg_ibi_tail;
-  logic [2:0]   w_ibi_len;
+  logic         reg_ibi_busy;
+  logic         reg_ibi_fin;
+  logic         reg_ibi_frc;
+  logic [2:0]   reg_ibi_add;
+  logic [5:0]   reg_seg_max;
+  logic [5:0]   reg_seg_cnt;
+  logic [7:0]   reg_seg_len;
+  logic         reg_i2c_ok;
+  logic         w_ibi_put;
+  logic         w_ibi_cap;
+  logic         w_ibi_drop;
+  logic         reg_byte_lost;
+  logic         reg_daa_ack;
+  logic         reg_hand_pg;
+  logic         w_ibi_new;
+  logic         w_seg_full;
+  logic         w_seg_end;
+  logic         w_seg_cut;
+  logic         w_ibi_sts_nxt;
+  logic         w_ibi_dat_nxt;
+  logic         w_ibi_tail_nxt;
+  logic [7:0]   w_seg_len_nxt;
   logic [31:0]  w_ibi_word;
   logic [7:0]   reg_rxs_adr;
   logic         w_frc_end;
@@ -650,6 +677,19 @@ module m_i3c_ctrl_cmd #(
   assign w_idx_end = {1'b0, reg_cmd[20:16]} + {2'b00, reg_cmd[29:26]};
   assign w_idx_ok  = (w_idx_end <= PARA_DEV_NUM[5:0]) & (reg_cmd[29:26] != 4'h0);
 
+  // Settings of the bus. A bus declared as pure I3C has no I2C device, so an I2C transfer is
+  // refused unless i2c_dev reports one. A segment has 1 to 63 words, so its length fits in the
+  // status word.
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_setup
+    if (!i_rst_n_core) begin
+      reg_i2c_ok  <= 1'b0;
+      reg_seg_max <= 6'd1;
+    end else begin
+      reg_i2c_ok  <= i_cfg_i2c_dev | (i_cfg_bus_type != LPARA_BUS_I3C[1:0]);
+      reg_seg_max <= (|i_cfg_ibi_seg[7:6]) ? LPARA_SEG_MAX[5:0] : i_cfg_ibi_seg[5:0];
+    end
+  end
+
   // Transfer descriptors: program and legality
   always_comb begin : p_com_xfr
     w_xfr_prog  = ENUM_PG_PRIV;
@@ -667,7 +707,7 @@ module m_i3c_ctrl_cmd #(
         w_xfr_prog  = ENUM_PG_HDR;
         w_xfr_ok    = ~w_bus_i2c & w_da_ok & w_rd_ok & ~w_len_in[0] & PARA_EN_HDR_DDR[0];
       end
-      4'b0?01: w_xfr_ok    = w_sa_ok & w_rd_ok & w_mode_ok & ~reg_cmd[15];
+      4'b0?01: w_xfr_ok    = reg_i2c_ok & w_sa_ok & w_rd_ok & w_mode_ok & ~reg_cmd[15];
       default: w_xfr_ok    = ~w_bus_i2c & w_da_ok & w_rd_ok & w_mode_ok & ~reg_cmd[15];
     endcase
   end
@@ -767,7 +807,6 @@ module m_i3c_ctrl_cmd #(
       reg_rate      <= LPARA_TM_SDR0[3:0];
       reg_rec_pulse <= 1'b0;
       reg_rec_exit  <= 1'b0;
-      reg_rec_start <= 1'b0;
     end else if (reg_fsm_cmd_current_state == ENUM_ST_CMD_LOAD) begin
       reg_cprog     <= w_dec_prog;
       reg_legal     <= w_dec_legal;
@@ -784,7 +823,6 @@ module m_i3c_ctrl_cmd #(
       reg_rec_pulse <= (reg_cmd[15:12] != 4'h4) & (reg_cmd[15:12] != 4'h5);
       reg_rec_exit  <= (reg_cmd[15:12] == 4'h2) | (reg_cmd[15:12] == 4'h5)
                      | (reg_cmd[15:12] == 4'h7);
-      reg_rec_start <= (reg_cmd[15:13] == 3'b000);
     end
   end
 
@@ -865,7 +903,7 @@ module m_i3c_ctrl_cmd #(
 
   // Nothing of the last frame is left
   assign w_seq_idle = (reg_fsm_seq_current_state == ENUM_ST_SEQ_IDLE);
-  assign w_ibi_busy = reg_ibi_sts | reg_ibi_dat | reg_ibi_tail;
+  assign w_ibi_busy = reg_ibi_busy;
   assign w_quiet    = w_seq_idle & ~reg_rx_pend & ~w_ibi_busy;
   assign w_any_open = reg_open | reg_hdr_open;
 
@@ -1061,10 +1099,10 @@ module m_i3c_ctrl_cmd #(
   assign w_i2c_ph  = reg_i2c & ~w_pg_srv & (reg_kind == ENUM_KD_DEV);
   // Direction of the data phase
   assign w_rx      = (reg_phs == ENUM_PH_DATA)
-                   & (w_pg_req | (reg_prog == ENUM_PG_HAND) | (w_word_pg & reg_rnw));
+                   & (w_pg_req | reg_hand_pg | (w_word_pg & reg_rnw));
   // Direction of the header
   assign w_hdr_rd  = (reg_kind == ENUM_KD_DAA) | ((reg_kind == ENUM_KD_DEV)
-                   & ((reg_prog == ENUM_PG_HAND) | (w_word_pg & reg_rnw)));
+                   & (reg_hand_pg | (w_word_pg & reg_rnw)));
 
   // Ends of an operation, a byte and a bit with a wrong read-back
   assign w_done     = i_bit_done & reg_act;
@@ -1094,8 +1132,9 @@ module m_i3c_ctrl_cmd #(
   // State after the end
   assign w_end_st   = w_stop_pol ? ENUM_ST_SEQ_STOP : ENUM_ST_SEQ_IDLE;
 
-  // Recovery: what follows the clock pulses
-  assign w_aft_st   = (reg_rec_exit | reg_rec_start) ? ENUM_ST_SEQ_START : ENUM_ST_SEQ_STOP;
+  // Recovery: what follows the clock pulses. The last pulse has already made the START: SCL must
+  // not fall again while SDA is only released, because the target may send a 0 next (REQ-IF-003)
+  assign w_aft_st   = reg_rec_exit ? ENUM_ST_SEQ_START : ENUM_ST_SEQ_STOP;
   assign w_aft_step = reg_rec_exit ? ENUM_SB_PATT : ENUM_SB_START;
   // Pulses end when SDA is high, or after the last pulse
   assign w_rec_done = w_done & w_in_start & (reg_step == ENUM_SB_PULSE) & i_bit_rdata;
@@ -1208,7 +1247,7 @@ module m_i3c_ctrl_cmd #(
 
   // One more device got its address
   assign w_daa_more = (w_nin_done & (reg_prog == ENUM_PG_DASA) & (reg_phs == ENUM_PH_DATA) & ~w_fail)
-                    | (w_done & w_in_daa & (reg_bcnt == LPARA_DAA_ACK[6:0]) & ~i_bit_rdata);
+                    | (w_done & w_in_daa & reg_daa_ack & ~i_bit_rdata);
 
   // After a ninth bit
   always_comb begin : p_com_nin_nxt
@@ -1230,7 +1269,7 @@ module m_i3c_ctrl_cmd #(
   // After each bit of the address assignment
   always_comb begin : p_com_daa_nxt
     w_daa_nxt = ENUM_ST_SEQ_DAA;
-    casez ({w_daa_full, reg_bcnt == LPARA_DAA_ACK[6:0], i_bit_rdata ? reg_daa_try : reg_force})
+    casez ({w_daa_full, reg_daa_ack, i_bit_rdata ? reg_daa_try : reg_force})
       3'b1??:  w_daa_nxt = ENUM_ST_SEQ_STOP;
       3'b011:  w_daa_nxt = ENUM_ST_SEQ_STOP;
       3'b010:  w_daa_nxt = ENUM_ST_SEQ_START;
@@ -1372,8 +1411,24 @@ module m_i3c_ctrl_cmd #(
     endcase
   end
 
-  // A new state or a new step begins
-  assign w_enter = (w_fsm_seq_nxt_state != reg_fsm_seq_current_state) | (w_nxt_step != reg_step);
+  // A new state or a new step begins: the next state or the next step differs from the present one.
+  // It is written with the exit condition of each state, so no path passes the next state decoder
+  // and a compare after it (depth)
+  always_comb begin : p_com_enter
+    w_enter = 1'b1;
+    case (reg_fsm_seq_current_state)
+      ENUM_ST_SEQ_IDLE:                    w_enter = w_go_cmd | w_go_srv | w_close;
+      ENUM_ST_SEQ_START:                   w_enter = w_done & ((w_start_nxt != ENUM_ST_SEQ_START)
+                                                             | (w_start_step != reg_step));
+      ENUM_ST_SEQ_ADDR, ENUM_ST_SEQ_DATA:  w_enter = w_mis | w_byte_end;
+      ENUM_ST_SEQ_ACK, ENUM_ST_SEQ_NINTH:  w_enter = w_done;
+      ENUM_ST_SEQ_DAA:                     w_enter = (w_done & (w_daa_nxt != ENUM_ST_SEQ_DAA))
+                                                   | (reg_step != ENUM_SB_START);
+      ENUM_ST_SEQ_HDR:                     w_enter = i_hdr_done;
+      ENUM_ST_SEQ_STOP:                    w_enter = w_stop_end;
+      default:                             w_enter = 1'b1;
+    endcase
+  end
 
   // The first cycles of a state prepare its operation
   always_comb begin : p_com_prep
@@ -1393,17 +1448,20 @@ module m_i3c_ctrl_cmd #(
       reg_pg_srv  <= 1'b0;
       reg_word_pg <= 1'b0;
       reg_one_pg  <= 1'b0;
+      reg_hand_pg <= 1'b0;
       reg_kind <= ENUM_KD_BC;
       reg_phs  <= ENUM_PH_CODE;
       reg_step <= ENUM_SB_START;
       reg_new  <= 1'b0;
       reg_bcnt <= 7'h0;
+      reg_daa_ack <= 1'b0;
     end else begin
       reg_prog <= w_nxt_prog;
       reg_pg_req  <= (w_nxt_prog == ENUM_PG_SRV);
       reg_pg_srv  <= (w_nxt_prog == ENUM_PG_SRV)
                      | (w_nxt_prog == ENUM_PG_DISB)
                      | (w_nxt_prog == ENUM_PG_DISD);
+      reg_hand_pg <= (w_nxt_prog == ENUM_PG_HAND);
       reg_word_pg <= (w_nxt_prog == ENUM_PG_PRIV)
                      | (w_nxt_prog == ENUM_PG_BCCC)
                      | (w_nxt_prog == ENUM_PG_DCCC)
@@ -1417,6 +1475,7 @@ module m_i3c_ctrl_cmd #(
       reg_step <= w_nxt_step;
       reg_new  <= w_enter | (reg_new & ~w_prep);
       reg_bcnt <= w_enter ? 7'h0 : (w_done ? (reg_bcnt + 7'h1) : reg_bcnt);
+      reg_daa_ack <= ~w_enter & (w_done ? (reg_bcnt == (LPARA_DAA_ACK[6:0] - 7'h1)) : reg_daa_ack);
     end
   end
 
@@ -1465,7 +1524,7 @@ module m_i3c_ctrl_cmd #(
       reg_retry   <= (w_done & w_in_ack & (reg_kind == ENUM_KD_DEV) & i_bit_rdata)
                    ? (reg_retry + 2'b01) : ((w_seq_idle | w_daa_more) ? 2'b00 : reg_retry);
       reg_count   <= w_load ? i_cmd_data[29:26] : (reg_count - {3'h0, w_daa_more});
-      reg_daa_try <= (reg_daa_try | (w_done & w_in_daa & (reg_bcnt == LPARA_DAA_ACK[6:0])))
+      reg_daa_try <= (reg_daa_try | (w_done & w_in_daa & reg_daa_ack))
                    & ~w_daa_more & ~w_seq_idle;
       reg_daa_ext <= (reg_daa_ext | (w_done & w_daa_full)) & ~w_load;
     end
@@ -1494,8 +1553,9 @@ module m_i3c_ctrl_cmd #(
   always_comb begin : p_com_req
     w_op     = ENUM_OP_BIT;
     w_data   = 2'b01;
-    w_bmode  = ENUM_MODE_OD;
-    w_timing = w_tm_hdr;
+    // START and STOP of a recovery release a high SDA to the pull-up (receive mode, Fm times)
+    w_bmode  = (reg_prog == ENUM_PG_REC) ? ENUM_MODE_RX : ENUM_MODE_OD;
+    w_timing = (reg_prog == ENUM_PG_REC) ? LPARA_TM_FM[3:0] : w_tm_hdr;
     case (reg_fsm_seq_current_state)
       ENUM_ST_SEQ_START: begin
         case (reg_step)
@@ -1504,7 +1564,8 @@ module m_i3c_ctrl_cmd #(
             w_timing = LPARA_TM_FM[3:0];
           end
           ENUM_SB_PULSE: begin
-            w_data   = 2'b11;
+            w_data   = 2'b10;
+            w_bmode  = ENUM_MODE_RX;
             w_timing = LPARA_TM_FM[3:0];
           end
           ENUM_SB_PATT: begin
@@ -1710,7 +1771,7 @@ module m_i3c_ctrl_cmd #(
 
   // A received byte goes into the word when the last word has left
   assign w_rx_free = ~reg_rx_pend & ~w_ibi_busy;
-  assign w_rx_put  = (w_in_nin & reg_new & w_rx & w_rx_free & (reg_prog != ENUM_PG_HAND))
+  assign w_rx_put  = (w_in_nin & reg_new & w_rx & w_rx_free & ~reg_hand_pg)
                    | (o_hdr_rx_ready & i_hdr_rx_valid);
   // Source of the byte, and all bytes that count
   assign w_rx_in   = w_in_hdr ? i_hdr_rx_data : reg_rxs;
@@ -1747,6 +1808,9 @@ module m_i3c_ctrl_cmd #(
   assign w_wcnt_clr = w_load | w_load_bt | w_go_cmd | w_go_srv | w_srv_ans | w_srv_chunk
                     | w_rx_flush;
 
+  // The decremented length is ready before the late byte condition selects it (depth)
+  assign w_left_dec = reg_left - 16'h1;
+
   // Word, byte position and byte counters. The end of the length is a flag of its own, so the byte
   // counter is not in the path of the next state; the length is stable long before the start.
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_word
@@ -1762,7 +1826,7 @@ module m_i3c_ctrl_cmd #(
       reg_word    <= w_word_nxt;
       reg_wvld    <= w_go_cmd ? reg_imm : (w_tx_pop | (reg_wvld & ~(w_tx_eat & (&reg_wcnt))));
       reg_wcnt    <= w_wcnt_clr ? 2'd0 : (reg_wcnt + {1'b0, w_tx_eat | w_rx_put});
-      reg_left      <= w_go_cmd ? reg_len : (reg_left - {15'h0, w_eat});
+      reg_left      <= w_go_cmd ? reg_len : (w_eat ? w_left_dec : reg_left);
       reg_none_left <= w_go_cmd ? reg_len0 : (w_eat ? (reg_left == 16'h1) : reg_none_left);
       reg_len0      <= (reg_len == 16'h0);
       reg_rx_pend <= (w_word_done | w_rx_flush | (reg_rx_pend & ~i_rx_ready)) & ~i_soft_rst;
@@ -1845,46 +1909,88 @@ module m_i3c_ctrl_cmd #(
 
   // Status after the acknowledge: every request without payload, and reported refusals
   assign w_srv_note  = w_done & w_in_ack & w_pg_req & (reg_acc ? ~reg_pay : reg_rpt);
-  // Status and data word after the last byte of a word, or after the last byte of the message
+  // Data word after the last byte of a word, or after the last byte of the message
   assign w_srv_chunk = w_nin_done & w_pg_req & (w_ended | reg_forced_l | (reg_wcnt == 2'd0));
   // A byte without space at a forced end: the status waits until the words before it have left
-  assign w_srv_late  = w_srv_chunk & w_ibi_busy;
+  assign w_srv_late  = w_srv_chunk & reg_byte_lost;
+  assign w_ibi_cap   = w_srv_chunk & ~reg_byte_lost;
+
+  // The last received byte was not stored. This is known when its ninth bit is prepared; the
+  // queue may get space before that bit ends
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_byte_lost
+    if (!i_rst_n_core)
+      reg_byte_lost <= 1'b0;
+    else
+      reg_byte_lost <= (w_in_nin & reg_new & w_prep) ? ~w_rx_free : reg_byte_lost;
+  end
   // End status after them
   assign w_srv_tail  = reg_ibi_tail & ~reg_ibi_sts & ~reg_ibi_dat;
 
-  // Status word: refused, error, last part, address with direction, length
-  always_comb begin : p_com_ibi_word
-    w_ibi_len  = 3'd0;
-    w_ibi_word = 32'h0;
-    if (w_srv_chunk)
-      w_ibi_len = {reg_wcnt == 2'd0, reg_wcnt};
-    w_ibi_word = {~reg_acc, w_srv_tail | (w_srv_chunk & reg_forced_l), 5'h0,
-                  reg_info & (~w_srv_chunk | w_ended | reg_forced_l), 8'h0, reg_rxs_adr,
-                  5'h0, w_ibi_len};
-  end
+  // The data words of a segment go to the queue first. Its status word follows, because the
+  // length is known only then; the queue puts it in front of them. A segment ends with the
+  // message or with its last allowed word. A queue without space also ends it, so that software
+  // can read what is there.
+  assign w_ibi_put     = reg_ibi_dat & ~reg_ibi_sts & ~i_ibi_dat_full;
+  assign w_seg_full    = (({1'b0, reg_seg_cnt} + 7'd1) >= {1'b0, reg_seg_max});
+  assign w_seg_end     = w_ibi_put & (reg_ibi_fin | w_seg_full);
+  assign w_seg_cut     = reg_ibi_dat & ~reg_ibi_sts & i_ibi_dat_full & (reg_seg_cnt != 6'd0);
+  assign w_seg_len_nxt = reg_seg_len + (w_ibi_put ? {5'h0, reg_ibi_add} : 8'h0);
 
-  // Words that wait for the queue: status first, then data
+  // A new status word: request without payload, late end, end of a segment, queue without space
+  assign w_ibi_new = w_srv_note | w_srv_tail | w_seg_end | w_seg_cut;
+
+  // Status word: refused, error, last part, address with direction, length
+  assign w_ibi_word = {~reg_acc, w_srv_tail | (w_seg_end & reg_ibi_frc), 5'h0,
+                       reg_info & ~w_seg_cut & ~(w_seg_end & ~reg_ibi_fin), 8'h0, reg_rxs_adr,
+                       w_seg_len_nxt};
+
+  // A reset of the queue also drops the words that wait here and the counts of the open segment.
+  // The next status word then counts only the bytes that follow it in the queue
+  assign w_ibi_drop = i_soft_rst | i_ibi_clr;
+
+  // Next state of the waiting words
+  assign w_ibi_sts_nxt  = (w_ibi_new | (reg_ibi_sts & i_ibi_full)) & ~w_ibi_drop;
+  assign w_ibi_dat_nxt  = (w_ibi_cap | (reg_ibi_dat & ~w_ibi_put)) & ~w_ibi_drop;
+  assign w_ibi_tail_nxt = (w_srv_late | (reg_ibi_tail & ~w_srv_tail)) & ~w_ibi_drop;
+
+  // Words that wait for the queue, and one flag for all of them (depth)
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_ibi
     if (!i_rst_n_core) begin
       reg_ibi_sts  <= 1'b0;
       reg_ibi_dat  <= 1'b0;
       reg_ibi_tail <= 1'b0;
+      reg_ibi_busy <= 1'b0;
       reg_ibi_word <= 32'h0;
       reg_rxs_adr  <= 8'h0;
     end else begin
-      reg_ibi_sts  <= (w_srv_note | w_srv_tail | (w_srv_chunk & ~w_srv_late)
-                       | (reg_ibi_sts & i_ibi_full)) & ~i_soft_rst;
-      reg_ibi_dat  <= ((w_srv_chunk & ~w_srv_late) | (reg_ibi_dat & (reg_ibi_sts | i_ibi_full)))
-                    & ~i_soft_rst;
-      reg_ibi_tail <= (w_srv_late | (reg_ibi_tail & ~w_srv_tail)) & ~i_soft_rst;
-      reg_ibi_word <= (w_srv_note | w_srv_tail | (w_srv_chunk & ~w_srv_late)) ? w_ibi_word
-                                                                             : reg_ibi_word;
+      reg_ibi_sts  <= w_ibi_sts_nxt;
+      reg_ibi_dat  <= w_ibi_dat_nxt;
+      reg_ibi_tail <= w_ibi_tail_nxt;
+      reg_ibi_busy <= w_ibi_sts_nxt | w_ibi_dat_nxt | w_ibi_tail_nxt;
+      reg_ibi_word <= w_ibi_new ? w_ibi_word : reg_ibi_word;
       reg_rxs_adr  <= w_decide ? reg_rxs : reg_rxs_adr;
     end
   end
 
+  // Bytes of the waiting data word with its end marks, and the open segment: words and bytes
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_seg
+    if (!i_rst_n_core) begin
+      reg_ibi_fin <= 1'b0;
+      reg_ibi_frc <= 1'b0;
+      reg_ibi_add <= 3'd0;
+      reg_seg_cnt <= 6'd0;
+      reg_seg_len <= 8'h0;
+    end else begin
+      reg_ibi_fin <= w_ibi_cap ? (w_ended | reg_forced_l) : reg_ibi_fin;
+      reg_ibi_frc <= w_ibi_cap ? reg_forced_l : reg_ibi_frc;
+      reg_ibi_add <= w_ibi_cap ? {reg_wcnt == 2'd0, reg_wcnt} : reg_ibi_add;
+      reg_seg_cnt <= (w_ibi_new | w_ibi_drop) ? 6'd0 : (reg_seg_cnt + {5'd0, w_ibi_put});
+      reg_seg_len <= (w_ibi_new | w_ibi_drop) ? 8'h0 : w_seg_len_nxt;
+    end
+  end
+
   // Queue port; bit 32 marks a status word
-  assign o_ibi_valid = (reg_ibi_sts | reg_ibi_dat) & ~i_ibi_full;
+  assign o_ibi_valid = reg_ibi_sts ? ~i_ibi_full : (reg_ibi_dat & ~i_ibi_dat_full);
   assign o_ibi_data  = reg_ibi_sts ? {1'b1, reg_ibi_word} : {1'b0, reg_word};
 
   // ---------------------------------------------------------------------------------------------
@@ -1930,7 +2036,7 @@ module m_i3c_ctrl_cmd #(
       ENUM_ST_SEQ_IDLE:  w_frc_end = w_wait_end & reg_force;
       ENUM_ST_SEQ_ACK:   w_frc_end = w_done & reg_force & ~w_hdr_rd;
       ENUM_ST_SEQ_NINTH: w_frc_end = w_done & reg_forced_l;
-      ENUM_ST_SEQ_DAA:   w_frc_end = w_done & (reg_bcnt == LPARA_DAA_ACK[6:0]) & reg_force;
+      ENUM_ST_SEQ_DAA:   w_frc_end = w_done & reg_daa_ack & reg_force;
       ENUM_ST_SEQ_HDR:   w_frc_end = i_hdr_done & reg_force & ~reg_leave
                                    & (i_hdr_err == LPARA_ERR_ABORT[3:0]);
       default:           w_frc_end = 1'b0;
@@ -1939,7 +2045,7 @@ module m_i3c_ctrl_cmd #(
 
   // Address without acknowledge after the last retry, or a new address refused twice
   assign w_nack_dev = (w_done & w_in_ack & (reg_kind == ENUM_KD_DEV) & i_bit_rdata & ~w_retry_ok)
-                    | (w_done & w_in_daa & (reg_bcnt == LPARA_DAA_ACK[6:0]) & i_bit_rdata
+                    | (w_done & w_in_daa & reg_daa_ack & i_bit_rdata
                        & reg_daa_try);
   // Error of the HDR engine. A short HDR-DDR read is an error only when the command asks for it
   // (OP-004); an HDR-BT read has no such option and always reports it.
@@ -1949,7 +2055,7 @@ module m_i3c_ctrl_cmd #(
   assign w_refuse   = (reg_fsm_cmd_current_state == ENUM_ST_CMD_LOAD) & reg_age[2] & ~reg_legal;
 
   // The handoff is confirmed by the address of the new controller with odd parity
-  assign w_hand_end = w_dat_end & (reg_prog == ENUM_PG_HAND) & ~w_fail;
+  assign w_hand_end = w_dat_end & reg_hand_pg & ~w_fail;
   assign w_hand_ok  = w_hand_end & (reg_rxs[7:1] == i_dev_entry[22:16]) & (^reg_rxs);
 
   // Error code of this event, most important first
@@ -2068,7 +2174,7 @@ module m_i3c_ctrl_cmd #(
       reg_take     <= i_role_take_req & PARA_EN_HANDOFF[0];
       reg_given    <= w_given;
       reg_ho_err   <= reg_ho_pre & (reg_err != 4'h0);
-      reg_ho_pre   <= w_err_set & (reg_prog == ENUM_PG_HAND) & ~w_seq_idle;
+      reg_ho_pre   <= w_err_set & reg_hand_pg & ~w_seq_idle;
       reg_ho_ce3   <= i_role_ce3;
       reg_acc_ok   <= w_act & (reg_role_dly == LPARA_ROLE_LOCK[2:0]);
     end

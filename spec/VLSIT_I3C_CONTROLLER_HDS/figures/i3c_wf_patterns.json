@@ -57,11 +57,11 @@
    },
    {
     "name": "exit seen",
-    "wave": "0......1.0|........................"
+    "wave": "0......1..|.0........1.........0..."
    },
    {
     "name": "reset pattern seen",
-    "wave": "0.........|...................1...."
+    "wave": "0.........|......................1."
    },
    {
     "name": "o_ctrl_rst_per_req",
@@ -73,7 +73,7 @@
   "text": "WF-016: HDR exit pattern and target reset pattern"
  },
  "foot": {
-  "text": "SCL stays low during both patterns. The exit pattern has 4 SDA falling edges, the reset pattern 14 SDA edges."
+  "text": "SCL stays low during both patterns. The exit pattern has 4 SDA falling edges, the reset pattern 14 SDA edges. An event stays until SCL falls."
  },
  "config": {
   "hscale": 1

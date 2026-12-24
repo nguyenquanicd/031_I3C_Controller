@@ -46,6 +46,8 @@ module m_i3c_pad #(
   // Target request; vectors are {falling edge flop, rising edge flop}
   input  wire  [1:0] i_tgt_sda,
   input  wire  [1:0] i_tgt_sda_oe,
+  input  wire        i_tgt_oe_wait,
+  input  wire  [1:0] i_tgt_one_n,
   input  wire        i_tgt_flt_dis,
   input  wire        i_start_set,
   input  wire        i_start_clr,
@@ -176,7 +178,11 @@ module m_i3c_pad #(
 
   // ---------------------------------------------------------------------------------------------
   // Target path: XOR cells join the two edge flops and the two start toggles (PAD-03, PAD-04).
-  // The target engine changes only one input of the enable at each SCL edge.
+  // The target engine changes only one input of the enable at each SCL edge. After an end-of-data
+  // bit of 1 the next bit may be 0. The value and the enable then change at one SCL falling edge,
+  // so the enable waits until the value at the pad is 0 or the engine reports a first bit of 1.
+  // Each input of the wait gate changes at most once at an SCL edge. Two of them change together
+  // only at a rising edge, where the wait flag must come before the value (EXC-008).
   // ---------------------------------------------------------------------------------------------
   // Sources of the target enable
   assign w_tgt_oe_src = {i_start_set, i_start_clr, i_tgt_sda_oe};
@@ -184,6 +190,11 @@ module m_i3c_pad #(
   if (PARA_EN_TGT != 32'd0) begin : gen_tgt
     logic w_oe_edge;
     logic w_oe_start;
+    logic w_oe_req;
+    logic w_oe_ready;
+    logic w_one_n;
+    logic w_sns_mid;
+    logic w_sns_val;
 
     VLSIT_CELL_XOR2 u_dont_touch_val (
       .A (i_tgt_sda[1]),
@@ -206,6 +217,38 @@ module m_i3c_pad #(
     VLSIT_CELL_XOR2 u_dont_touch_oe (
       .A (w_oe_edge),
       .B (w_oe_start),
+      .Z (w_oe_req)
+    );
+
+    VLSIT_CELL_XOR2 u_dont_touch_one (
+      .A (i_tgt_one_n[1]),
+      .B (i_tgt_one_n[0]),
+      .Z (w_one_n)
+    );
+
+    // At an SCL rising edge the wait flag falls while the value may rise. The flag must reach the
+    // gate first. It has no cell in its path and the value has four: XOR, multiplexer and these
+    // two buffers. More delay here only opens the gate later, which is the safe direction.
+    VLSIT_CELL_BUF u_dont_touch_sns_mid (
+      .I (w_sda_val),
+      .Z (w_sns_mid)
+    );
+
+    VLSIT_CELL_BUF u_dont_touch_sns_val (
+      .I (w_sns_mid),
+      .Z (w_sns_val)
+    );
+
+    VLSIT_CELL_NAND3 u_dont_touch_oe_wait (
+      .A  (i_tgt_oe_wait),
+      .B  (w_sns_val),
+      .C  (w_one_n),
+      .ZN (w_oe_ready)
+    );
+
+    VLSIT_CELL_AND2 u_dont_touch_oe_gate (
+      .A (w_oe_req),
+      .B (w_oe_ready),
       .Z (w_tgt_oe_pad)
     );
 

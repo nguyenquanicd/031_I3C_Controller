@@ -44,7 +44,7 @@ Latency counts cycles of the clock domain of the function.
 | Block | Type | Function | State elements | Inputs (from) | Outputs (to) |
 |---|---|---|---|---|---|
 | Word packer | function | Joins four bytes into a word and closes the word at the end of a message. | Word (32), byte index (2) | `w_rd_valid`, `w_rd_data` (Receive crossing); port group TGTRX | `w_rd_en` (Receive crossing); `w_byte_cnt`, `w_msg_end`, `w_ovf` (Message builder); port group TGTRX |
-| Receive crossing | function | Crossing of received bytes, CDC-003. | 4 entries | `w_rd_en` (Word packer); port group TRXB | `w_rd_valid`, `w_rd_data` (Word packer) |
+| Receive crossing | function | Crossing of received bytes, CDC-003. An entry is a byte, the start or end of a message, or the last byte together with the end (DEC-031). | 4 entries | `w_rd_en` (Word packer); port group TRXB | `w_rd_valid`, `w_rd_data` (Word packer) |
 | Request logic | function | State machine of target requests (section 7). | State (3), start toggle | `w_req_ack`, `w_req_nack`, `w_req_lost`, `w_start_seen` (Message builder); `w_cond_ok` (Bus timers); port group TREQ; port group ROLE | port group ROLE |
 | Message builder | function | Turns bus events into message entries, interrupt events and reset requests. | Length (16), type (4), error (3), reset flags (2) | `w_byte_cnt`, `w_msg_end`, `w_ovf` (Word packer); `w_evt_sync` (u_sync_evt) | `w_req_ack`, `w_req_nack`, `w_req_lost`, `w_start_seen` (Request logic); `w_msg_arm`, `w_flush` (Word unpacker); port group TEVT; port group RSTRQ |
 | u_sync_evt | instance (`m_vlsit_afifo_cell_sync`) | One synchronizer for each event toggle, CDC-005. | 2 flops for each toggle | port group TEV | `w_evt_sync` (Message builder); port group TEV |
@@ -1169,7 +1169,7 @@ Area and power estimate: about 260 flops, and about 90 in the crossing FIFOs, at
 | MFN-04 | Simulation: TEST-004, TEST-022 | Reset pattern seen: `o_ctrl_rst_per_req` or `o_ctrl_rst_chip_req` |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |
 
-The test IDs are in TOP section 15.2. No test has been run.
+The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.
 
 ## 13. Open items
 
