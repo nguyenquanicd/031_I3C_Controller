@@ -6185,6 +6185,8 @@ The depths in the table are estimates in 2-input gate levels, made from the stru
 | Default parameters | Two recipes bring every path of all clock domains to 15 gates or fewer (17140 register inputs). The other two leave paths at 16 gates. |
 | Largest parameters (32 devices, 4 virtual targets, queues of 64 to 256 words) | One recipe brings every path of all clock domains to 15 gates or fewer (55576 register inputs). The other three leave paths at 16 or 17 gates. |
 
+The table is the measurement of 2026-12-24, before the top became structural (DEC-034). The present RTL is proven equivalent to that RTL at both parameter sets, so these gate networks are valid for it as well. A new run on the present RTL (2026-12-25) starts from another cell order and gives slightly different results: the best recipe leaves 2 of 17140 register inputs at 16 gates at the default parameters and 40 of 55576 at the largest. With the best of the four recipes for each register input, the default build has 15 gates at most, and the largest has two inputs at 16 (one bit of the sent-byte counter in m_i3c_tgt_core and the SDA enable request in m_i3c_ctrl_bit). The limit is met without margin; synthesis with the target library decides.
+
 There is no margin at 15 gates, so synthesis with the target library has to confirm FREQ-001 to FREQ-004.
 
 | Path ID | Block / function | Start register -> end register | Estimated depth (method) | Target | Decision | Latency or interface impact | Requirement |
@@ -6217,11 +6219,11 @@ REF-008 is the mandatory coding rule. No exception to it is planned. The points 
 
 ### 14.2 RTL hierarchy
 
-The hierarchy has 12 modules written for this IP, one generated register block and four library modules (DEC-007). The top holds the parameter checks as a function block. The interrupt outputs are in m_i3c_host, and the scan clock multiplexers are in m_i3c_pad. The last column links the module specifications.
+The hierarchy has 12 modules written for this IP, one generated register block and four library modules (DEC-007). m_i3c_top is a structural top: it has ports, parameters, nets and named instances only (DEC-034, REF-008 HIE-02). The parameter checks are in m_i3c_host. The interrupt outputs are in m_i3c_host, and the scan clock multiplexers are in m_i3c_pad. The last column links the module specifications.
 
 | Module | Responsibility | Parent / instance | Clock/reset domains | Interface | Source | Module specification |
 |---|---|---|---|---|---|---|
-| m_i3c_top | IP top: connections and parameter checks | None | All | Section 6.2 | top | N/A: this file |
+| m_i3c_top | IP top, structural: connections only (DEC-034) | None | All | Section 6.2 | top | N/A: this file |
 | m_vlsit_csr_i3c | Registers and APB to core crossing | m_i3c_top/u_csr | CLK-APB, CLK-CORE | APB4, fields | generated | N/A: CSR workbook |
 | m_i3c_host | HCI queue ports, thresholds, device tables, HDR-BT command, DMA; separate because it serves both roles | m_i3c_top/u_host | CLK-CORE | Fields, queues | new | [M01](modules/M01_m_i3c_host.md) |
 | m_i3c_fifo | Synchronous queue with fill level and prefetch; separate because it is used 8 times | m_i3c_host/u_fifo_* | CLK-CORE | Push and pop | new | [M02](modules/M02_m_i3c_fifo.md) |
@@ -6494,6 +6496,7 @@ All entries are planned. Results are added when the RTL exists.
 | DEC-031 | Decision | An HDR-DDR write that ends with a framing error or early keeps the second byte of its last good word. The byte and the end of the message share one entry of the crossing. | The parity of that word was already good. Length and data are complete | Author choice under the user instruction of 2026-12-24, confirmed by the user 2026-12-25 |
 | DEC-032 | Decision | The read multiplexer and the write address decoder of the generated register block have two core periods from the stored address (DP-009, EXC-001). | The request passes two synchronizer flops after the address is stable; assertion X7 checks it | Author choice under the user instruction of 2026-12-24, confirmed by the user 2026-12-25 |
 | DEC-033 | Decision | The recovery pulse that reads SDA = 1 becomes a START in the same SCL high phase. The START and the STOP of a recovery release a high SDA to the pull-up. Only the HDR exit pattern, which comes after a START, drives SDA high. If another device pulls SCL low first, no START is made from that pulse. | A target in the middle of a byte could send a 0 in the next bit. SCL therefore does not fall again before the START, and the IP never drives a 1 against that target (REQ-IF-003) | Author choice under the user instruction of 2026-12-24, confirmed by the user 2026-12-25 |
+| DEC-034 | Decision | m_i3c_top holds instances only. Combined signals moved to the module that owns the function: abort in m_i3c_ctrl_cmd; standby enable in m_i3c_ctrl_bit, m_i3c_host and m_i3c_tgt_core; standby events, HDR enables of the target and the parameter checks in m_i3c_host; identity vectors of the virtual targets in m_i3c_tgt_core. Each role and HDR module is always instantiated and builds its logic or its idle outputs from `PARA_EN_CTRL` or `PARA_EN_TGT`. | Rule HIE-02 of REF-008; the behavior of the IP does not change | Decided by the user 2026-12-25 |
 | ASM-007 | Assumption | REQ-IF-004 had one exception after an end-of-data bit of 1. | None | Closed 2026-12-24 by DEC-028: no exception |
 | ASM-008 | Assumption | `i3c_hc_ctrl.i2c_dev` and `i3c_que_thr.ibi_seg` had no effect. | None | Closed 2026-12-24 by DEC-029 and DEC-030 |
 

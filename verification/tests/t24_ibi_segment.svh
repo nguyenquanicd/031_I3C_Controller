@@ -18,9 +18,9 @@ task t24_ibi_segment;
   #2us; ibi_after_rst(48);
   // The queue stays full until the stall limit ends the IBI; software reads it before the last bit ends
   wr(0, A_QUE_THR, 32'h0101_0101);
-  fork begin : e ext_ibi(100, 8'h00); end begin @(posedge d[0].dut.gen_ctrl.u_ctrl_cmd.reg_force); ibi_after_to(); end
+  fork begin : e ext_ibi(100, 8'h00); end begin @(posedge d[0].dut.u_ctrl_cmd.gen_ctrl.reg_force); ibi_after_to(); end
     // the target leaves the bus when it sees the repeated START, as the protocol asks
-    begin @(posedge d[0].dut.gen_ctrl.u_ctrl_cmd.reg_force); forever begin @(negedge sda); if (scl) begin disable e; tb_sda_low = 0; tb_sda_high = 0; break; end end end join
+    begin @(posedge d[0].dut.u_ctrl_cmd.gen_ctrl.reg_force); forever begin @(negedge sda); if (scl) begin disable e; tb_sda_low = 0; tb_sda_high = 0; break; end end end join
   #5us; wr(0, A_HC_RST, 32'h20); #1us; mon.q.delete();
   // I2C command on a bus that is declared as pure I3C: refused, then accepted with i2c_dev
   wr(0, A_DAT+16, dat(0, 7'h50, 0, 1)); mon.q.delete(); put_tx(0, 0, '{8'h60, 8'h7C}); cmd(0, c_reg(1, 0, 0, 2, 0, 0, 1), 32'h0002_0000); resp(0, "I2C command without i2c_dev refused", 1, 10, 0); chk("no traffic", mon.q.size() == 0); resume(0); wr(0, A_HC_RST, 32'h8);

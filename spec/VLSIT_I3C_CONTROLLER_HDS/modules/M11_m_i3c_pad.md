@@ -523,7 +523,6 @@ The table is read from the port list of the RTL. Direction and range are those o
 |---|---|---|---|
 | `PARA_EN_CTRL` | 1 | 0, 1 | Command, bit and HDR engines |
 | `PARA_EN_TGT` | 1 | 0, 1 | Target engines and detector |
-| `PARA_EN_HANDOFF` | 1 | 0, 1 | Handoff states |
 
 The port list does not change with a parameter. Ports of a removed function are tied to 0.
 

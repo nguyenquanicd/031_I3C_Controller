@@ -4,10 +4,11 @@
  * AI Flow      : VLSIT RTL Generator AI Automation Flow
  * AI Flow Page : https://github.com/nguyenquanicd/VLSIT_RTL_Generator_AI_Model
  * Date         : 2026-12-23
- * Description  : Top of the I3C controller and target: connects the register block, the queues, the
- *                controller engines, the target engines and the pad stage, and checks the build
- *                parameters (REQ-PARAM-001). Constants of the capability registers come from the
- *                parameters. ASM-006: APB protection off, error response on.
+ * Description  : Top of the I3C controller and target. Structural top (HIE-02): ports, parameters,
+ *                nets and instances only. Each role and HDR module builds itself from its enable
+ *                parameter; m_i3c_host checks the build parameters (REQ-PARAM-001). The capability
+ *                constants come from the parameters. ASM-006: APB protection off, error response
+ *                on.
  *                DEC-017: a force bit of a queue level keeps its value until software clears it;
  *                the force bit of an event is cleared after one cycle.
  */
@@ -91,8 +92,6 @@ module m_i3c_top #(
   localparam logic [31:0] LPARA_CDC_ON    = 32'd1,
   localparam logic [31:0] LPARA_GRP_ALL   = PARA_GRP_NUM * PARA_VTGT_NUM,
   localparam logic [31:0] LPARA_GRP_CNT   = (LPARA_GRP_ALL == 32'd0) ? 32'd1 : LPARA_GRP_ALL,
-  localparam logic [31:0] LPARA_HDR_ON    = (PARA_EN_HDR_DDR | PARA_EN_HDR_BT) & PARA_EN_CTRL,
-  localparam logic [31:0] LPARA_THDR_ON   = (PARA_EN_HDR_DDR | PARA_EN_HDR_BT) & PARA_EN_TGT,
   localparam logic [31:0] LPARA_CAP_VTGT  = (PARA_EN_TGT != 32'd0) ? PARA_VTGT_NUM : 32'd0,
   localparam logic [31:0] LPARA_CAP_GRP   = (PARA_EN_TGT != 32'd0) ? PARA_GRP_NUM : 32'd0,
   localparam logic [31:0] LPARA_CAP_HJ    = PARA_EN_HOT_JOIN & PARA_EN_TGT,
@@ -783,160 +782,11 @@ module m_i3c_top #(
   logic                                  w_sts_flt_dis;
   logic                                  w_sts_sda_oe;
   logic                                  w_sts_scl_oe;
-  logic [1:0]                            w_pad_drv_sel;
   // Combined signals
   logic [31:0]                           w_version;
-  logic [1:0]                            w_sc_en;
-  logic                                  w_stby_on;
-  logic                                  w_stby_start;
-  logic                                  w_cmd_abort;
-  logic [12:0]                           w_sc_event;
   logic                                  w_tgt_ddr_en;
   logic                                  w_tgt_bt_en;
-  logic [3:0]                            w_vt_en;
-  logic [3:0]                            w_vt_sa_vld;
-  logic [3:0][6:0]                       w_vt_sa;
-  logic [3:0][7:0]                       w_vt_bcr;
-  logic [3:0][7:0]                       w_vt_dcr;
-  logic [3:0][15:0]                      w_vt_pidh;
-  logic [3:0][31:0]                      w_vt_pidl;
   logic                                  w_sc_da_vld;
-
-  // ---------------------------------------------------------------------------------------------
-  // Parameter checks: an illegal value stops the elaboration (REQ-PARAM-001)
-  // ---------------------------------------------------------------------------------------------
-  // The check runs in simulation; the synthesis flow does not compile it (SCP-03)
-`ifndef VLSIT_SYNTHESIS
-  if (PARA_MAX_VER > 32'd2) begin : gen_err_ver
-    $error("PARA_MAX_VER must be 0, 1 or 2");
-  end
-
-  if ((PARA_EN_CTRL > 32'd1)
-   || (PARA_EN_TGT > 32'd1)
-   || (PARA_EN_HANDOFF > 32'd1)) begin : gen_err_en
-    $error("PARA_EN_CTRL, PARA_EN_TGT and PARA_EN_HANDOFF must be 0 or 1");
-  end
-
-  if ((PARA_EN_HOT_JOIN > 32'd1)
-   || (PARA_EN_HDR_DDR > 32'd1)
-   || (PARA_EN_HDR_BT > 32'd1)) begin : gen_err_opt
-    $error("PARA_EN_HOT_JOIN, PARA_EN_HDR_DDR and PARA_EN_HDR_BT must be 0 or 1");
-  end
-
-  if ((PARA_EN_CTRL == 32'd0) && (PARA_EN_TGT == 32'd0)) begin : gen_err_role
-    $error("At least one of PARA_EN_CTRL and PARA_EN_TGT must be 1");
-  end
-
-  if ((PARA_EN_HANDOFF != 32'd0)
-   && ((PARA_EN_CTRL == 32'd0) || (PARA_EN_TGT == 32'd0))) begin : gen_err_hand
-    $error("PARA_EN_HANDOFF needs PARA_EN_CTRL = 1 and PARA_EN_TGT = 1");
-  end
-
-  if ((PARA_MAX_VER == 32'd0)
-   && ((PARA_EN_HDR_DDR != 32'd0) || (PARA_EN_HDR_BT != 32'd0) || (PARA_GRP_NUM != 32'd0))) begin : gen_err_v10
-    $error("PARA_MAX_VER = 0 needs PARA_EN_HDR_DDR, PARA_EN_HDR_BT and PARA_GRP_NUM = 0");
-  end
-
-  if ((PARA_GRP_NUM > 32'd4)
-   || (PARA_VTGT_NUM < 32'd1)
-   || (PARA_VTGT_NUM > 32'd4)) begin : gen_err_addr
-    $error("PARA_GRP_NUM must be 0 to 4 and PARA_VTGT_NUM must be 1 to 4");
-  end
-
-  if ((PARA_DEV_NUM < 32'd4)
-   || (PARA_DEV_NUM > 32'd32)
-   || ((PARA_DEV_NUM & (PARA_DEV_NUM - 32'd1)) != 32'd0)) begin : gen_err_dev
-    $error("PARA_DEV_NUM must be 4, 8, 16 or 32");
-  end
-
-  if ((PARA_CMD_DEPTH < 32'd4)
-   || (PARA_CMD_DEPTH > 32'd128)
-   || ((PARA_CMD_DEPTH & (PARA_CMD_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_cmd
-    $error("PARA_CMD_DEPTH must be a power of two from 4 to 128");
-  end
-
-  if ((PARA_RESP_DEPTH < 32'd4)
-   || (PARA_RESP_DEPTH > 32'd128)
-   || ((PARA_RESP_DEPTH & (PARA_RESP_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_resp
-    $error("PARA_RESP_DEPTH must be a power of two from 4 to 128");
-  end
-
-  if ((PARA_IBI_DEPTH < 32'd4)
-   || (PARA_IBI_DEPTH > 32'd128)
-   || ((PARA_IBI_DEPTH & (PARA_IBI_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_ibi
-    $error("PARA_IBI_DEPTH must be a power of two from 4 to 128");
-  end
-
-  if ((PARA_TX_DEPTH < 32'd8)
-   || (PARA_TX_DEPTH > 32'd256)
-   || ((PARA_TX_DEPTH & (PARA_TX_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_tx
-    $error("PARA_TX_DEPTH must be a power of two from 8 to 256");
-  end
-
-  if ((PARA_RX_DEPTH < 32'd8)
-   || (PARA_RX_DEPTH > 32'd256)
-   || ((PARA_RX_DEPTH & (PARA_RX_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_rx
-    $error("PARA_RX_DEPTH must be a power of two from 8 to 256");
-  end
-
-  if ((PARA_TGT_TX_DEPTH < 32'd8)
-   || (PARA_TGT_TX_DEPTH > 32'd256)
-   || ((PARA_TGT_TX_DEPTH & (PARA_TGT_TX_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_tgt_tx
-    $error("PARA_TGT_TX_DEPTH must be a power of two from 8 to 256");
-  end
-
-  if ((PARA_TGT_RX_DEPTH < 32'd8)
-   || (PARA_TGT_RX_DEPTH > 32'd256)
-   || ((PARA_TGT_RX_DEPTH & (PARA_TGT_RX_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_tgt_rx
-    $error("PARA_TGT_RX_DEPTH must be a power of two from 8 to 256");
-  end
-
-  if (PARA_MEM_TYPE > 32'd1) begin : gen_err_mem
-    $error("PARA_MEM_TYPE must be 0 or 1");
-  end
-`endif
-
-  // ---------------------------------------------------------------------------------------------
-  // Combined signals
-  // ---------------------------------------------------------------------------------------------
-  // The standby role exists only in a build with the role handoff
-  assign w_sc_en      = PARA_EN_HANDOFF[0] ? w_sc_ctrl_en : 2'b00;
-  assign w_stby_on    = |w_sc_en;
-  assign w_stby_start = w_sc_en[1];
-  assign w_sc_da_vld  = w_stby_on & w_csr_da_vld[0];
-
-  // Both abort bits of the host interface end the running transfer
-  assign w_cmd_abort = w_hc_ctrl_abort | w_pio_ctrl_abort;
-
-  // Standby events: the controller engine and the target core drive different bits
-  assign w_sc_event = w_sc_event_ctrl
-                    | {1'b0, w_sc_event_tgt[0], w_sc_event_tgt[1], w_sc_event_tgt[2], 2'b00,
-                       w_sc_event_tgt[3], w_sc_event_tgt[4], w_sc_event_tgt[5], 4'b0000};
-
-  // HDR modes of the target need version 1.1.1 or later
-  assign w_tgt_ddr_en = w_t_ctrl_ddr_en & PARA_EN_HDR_DDR[0] & (|w_ver_eff);
-  assign w_tgt_bt_en  = w_t_ctrl_bt_en & PARA_EN_HDR_BT[0] & (|w_ver_eff);
-
-  // Identity of the virtual targets in fixed vectors, missing entries are 0
-  always_comb begin : p_com_vt
-    w_vt_en     = 4'h0;
-    w_vt_sa_vld = 4'h0;
-    w_vt_sa     = 28'h0;
-    w_vt_bcr    = 32'h0;
-    w_vt_dcr    = 32'h0;
-    w_vt_pidh   = 64'h0;
-    w_vt_pidl   = 128'h0;
-    w_vt_en[PARA_VTGT_NUM-1:0]     = w_t_addr_vt_en;
-    w_vt_sa_vld[PARA_VTGT_NUM-1:0] = w_t_addr_sa_vld;
-    w_vt_sa[PARA_VTGT_NUM-1:0]     = w_t_addr_sa;
-    w_vt_bcr[PARA_VTGT_NUM-1:0]    = w_t_char_bcr;
-    w_vt_dcr[PARA_VTGT_NUM-1:0]    = w_t_char_dcr;
-    w_vt_pidh[PARA_VTGT_NUM-1:0]   = w_t_pidh_pid;
-    w_vt_pidl[PARA_VTGT_NUM-1:0]   = w_t_pidl_pid;
-  end
-
-  // The drive select goes to the pads and to the status register
-  assign o_pad_drv_sel = w_pad_drv_sel;
 
   // Version number, driven by tie cells
   m_vlsit_tie #(
@@ -1006,7 +856,7 @@ module m_i3c_top #(
     .o_i3c_pad_ctrl_i2c_sda_pu      (w_pad_ctrl_i2c_sda_pu),
     .o_i3c_pad_ctrl_i2c_scl_pu      (w_pad_ctrl_i2c_scl_pu),
     .i_i3c_pad_sts_flt_dis          (w_sts_flt_dis),
-    .i_i3c_pad_sts_drv_sel          (w_pad_drv_sel),
+    .i_i3c_pad_sts_drv_sel          (o_pad_drv_sel),
     .i_i3c_pad_sts_sda_oe           (w_sts_sda_oe),
     .i_i3c_pad_sts_scl_oe           (w_sts_scl_oe),
     .i_i3c_pad_sts_sda_in           (w_sda_sync),
@@ -1583,7 +1433,12 @@ module m_i3c_top #(
     .PARA_MAX_VER      (PARA_MAX_VER),
     .PARA_EN_CTRL      (PARA_EN_CTRL),
     .PARA_EN_TGT       (PARA_EN_TGT),
+    .PARA_EN_HANDOFF   (PARA_EN_HANDOFF),
+    .PARA_EN_HOT_JOIN  (PARA_EN_HOT_JOIN),
+    .PARA_EN_HDR_DDR   (PARA_EN_HDR_DDR),
     .PARA_EN_HDR_BT    (PARA_EN_HDR_BT),
+    .PARA_GRP_NUM      (PARA_GRP_NUM),
+    .PARA_VTGT_NUM     (PARA_VTGT_NUM),
     .PARA_DEV_NUM      (PARA_DEV_NUM),
     .PARA_CMD_DEPTH    (PARA_CMD_DEPTH),
     .PARA_RESP_DEPTH   (PARA_RESP_DEPTH),
@@ -1615,7 +1470,7 @@ module m_i3c_top #(
     .o_we_bus_en       (w_we_bus_en),
     .o_ld_bus_en       (w_ld_bus_en),
     .i_cfg_tgt_en      (w_t_ctrl_en),
-    .i_cfg_sc_en       (w_sc_en),
+    .i_cfg_sc_en       (w_sc_ctrl_en),
     .i_cfg_hc_rst      ({w_hc_rst_ibi, w_hc_rst_rx, w_hc_rst_tx, w_hc_rst_resp, w_hc_rst_cmd, w_hc_rst_soft}),
     .o_we_hc_rst       (w_we_hc_rst),
     .i_cfg_tgt_rx_rst  (w_t_ctrl_rx_rst),
@@ -1656,6 +1511,10 @@ module m_i3c_top #(
     .o_sts_tgt_lvl     (w_sts_tgt_lvl),
     .i_cfg_ver_sel     (w_config_ver_sel),
     .o_ver_eff         (w_ver_eff),
+    .i_cfg_tgt_ddr_en  (w_t_ctrl_ddr_en),
+    .i_cfg_tgt_bt_en   (w_t_ctrl_bt_en),
+    .o_tgt_ddr_en      (w_tgt_ddr_en),
+    .o_tgt_bt_en       (w_tgt_bt_en),
     .i_cfg_dat_i2c     (w_dat_i2c),
     .i_cfg_dat_retry   (w_dat_retry),
     .i_cfg_dat_da_par  (w_dat_da_par),
@@ -1713,7 +1572,8 @@ module m_i3c_top #(
     .i_daa_valid       (w_daa_valid),
     .i_daa_data        (w_daa_data),
     .i_cmd_event       (w_cmd_event),
-    .i_sc_event        (w_sc_event),
+    .i_sc_event_ctrl   (w_sc_event_ctrl),
+    .i_sc_event_tgt    (w_sc_event_tgt),
     .i_tgt_max_we      (w_csr_max_we),
     .i_tgt_max         ({w_csr_mrl, w_csr_mwl}),
     .i_own_addr_we     (w_csr_hc_addr_we),
@@ -1750,835 +1610,609 @@ module m_i3c_top #(
   // ---------------------------------------------------------------------------------------------
   // Controller role
   // ---------------------------------------------------------------------------------------------
-  if (PARA_EN_CTRL != 32'd0) begin : gen_ctrl
-    // Command engine
-    m_i3c_ctrl_cmd #(
-      .PARA_EN_HANDOFF (PARA_EN_HANDOFF),
-      .PARA_EN_HDR_DDR (PARA_EN_HDR_DDR),
-      .PARA_EN_HDR_BT  (PARA_EN_HDR_BT),
-      .PARA_DEV_NUM    (PARA_DEV_NUM)
-    ) u_ctrl_cmd (
-      .i_clk_core        (i_clk_core),
-      .i_rst_n_core      (i_rst_n_core),
-      .i_soft_rst        (w_soft_rst),
-      .i_cmd_valid       (w_cmd_valid),
-      .i_cmd_data        (w_cmd_data),
-      .o_cmd_ready       (w_cmd_ready),
-      .o_dev_search      (w_dev_search),
-      .o_dev_idx         (w_dev_idx),
-      .o_dev_addr        (w_dev_addr),
-      .i_dev_entry       (w_dev_entry),
-      .o_daa_valid       (w_daa_valid),
-      .o_daa_data        (w_daa_data),
-      .i_tx_valid        (w_tx_valid),
-      .i_tx_data         (w_tx_data),
-      .o_tx_ready        (w_tx_ready),
-      .i_tx_level        (w_tx_level),
-      .i_tx_start_lvl    (w_tx_start_lvl),
-      .o_rx_valid        (w_rx_valid),
-      .o_rx_data         (w_rx_data),
-      .i_rx_ready        (w_rx_ready),
-      .i_rx_free         (w_rx_free),
-      .i_rx_start_lvl    (w_rx_start_lvl),
-      .o_resp_valid      (w_resp_valid),
-      .o_resp_data       (w_resp_data),
-      .i_resp_full       (w_resp_full),
-      .o_ibi_valid       (w_ibi_valid),
-      .o_ibi_data        (w_ibi_data),
-      .i_ibi_full        (w_ibi_full),
-      .i_ibi_dat_full    (w_ibi_dat_full),
-      .i_ibi_clr         (w_hc_rst_ibi),
-      .i_bt_start        (w_bt_start),
-      .i_bt_cmd          (w_bt_cmd),
-      .o_bt_result       (w_bt_result),
-      .i_bus_en          (w_bus_en),
-      .i_ver_eff         (w_ver_eff),
-      .o_ctrl_busy       (w_ctrl_busy),
-      .o_cmd_event       (w_cmd_event),
-      .o_sc_event        (w_sc_event_ctrl),
-      .o_bit_valid       (w_bit_valid),
-      .o_bit_op          (w_bit_op),
-      .o_bit_data        (w_bit_data),
-      .o_bit_mode        (w_bit_mode),
-      .o_bit_timing      (w_bit_timing),
-      .i_bit_ready       (w_bit_ready),
-      .i_bit_done        (w_bit_done),
-      .i_bit_rdata       (w_bit_rdata),
-      .i_bit_arb_lost    (w_bit_arb_lost),
-      .i_bus_state       (w_bus_state),
-      .o_role_op         (w_role_op),
-      .i_role_state      (w_role_state),
-      .i_role_ce3        (w_role_ce3),
-      .i_tick            (w_tick),
-      .o_hdr_start       (w_hdr_start),
-      .o_hdr_leave       (w_hdr_leave),
-      .o_hdr_mode        (w_hdr_mode),
-      .o_hdr_cmd         (w_hdr_cmd),
-      .o_hdr_len         (w_hdr_len),
-      .o_hdr_keep        (w_hdr_keep),
-      .o_hdr_crc32       (w_hdr_crc32),
-      .o_hdr_dly_off     (w_hdr_dly_off),
-      .o_hdr_old_frm     (w_hdr_old_frm),
-      .o_hdr_end_cfg     (w_hdr_end_cfg),
-      .o_hdr_abort       (w_hdr_abort),
-      .o_hdr_blk_ok      (w_hdr_blk_ok),
-      .o_hdr_tx_valid    (w_hdr_tx_valid),
-      .o_hdr_tx_data     (w_hdr_tx_data),
-      .i_hdr_tx_ready    (w_hdr_tx_ready),
-      .i_hdr_rx_valid    (w_hdr_rx_valid),
-      .i_hdr_rx_data     (w_hdr_rx_data),
-      .o_hdr_rx_ready    (w_hdr_rx_ready),
-      .i_hdr_stall       (w_hdr_stall),
-      .i_hdr_done        (w_hdr_done),
-      .i_hdr_err         (w_hdr_err),
-      .i_hdr_kept        (w_hdr_kept),
-      .i_hdr_cnt         (w_hdr_cnt),
-      .i_role_take_req   (w_role_take_req),
-      .o_role_give_req   (w_role_give_req),
-      .o_role_active     (w_role_active),
-      .i_cfg_run         (w_pio_ctrl_run),
-      .i_cfg_abort       (w_cmd_abort),
-      .i_cfg_halt_to     (w_hc_ctrl_halt_to),
-      .i_cfg_hj_nack     (w_hc_ctrl_hj_nack),
-      .i_cfg_iba_inc     (w_hc_ctrl_iba_inc),
-      .i_cfg_halted      (w_hc_ctrl_resume),
-      .o_we_halted       (w_we_halted),
-      .i_cfg_ntf         ({w_ibi_ntf_ibi_rej, w_ibi_ntf_crr_rej, w_ibi_ntf_hj_rej}),
-      .i_cfg_bus_type    (w_config_bus_type),
-      .i_cfg_i2c_dev     (w_hc_ctrl_i2c_dev),
-      .i_cfg_ibi_seg     (w_que_thr_ibi_seg),
-      .i_cfg_stall_limit (w_tm_stall_limit),
-      .i_cfg_acr_op      (w_sc_ctrl_acr_op),
-      .i_cfg_prime       (w_sc_ctrl_prime),
-      .o_sts_tid         (w_sts_tid),
-      .o_sts_state       (w_sts_state),
-      .o_sts_xfer        (w_sts_xfer),
-      .o_sts_ce2         (w_sts_ce2)
-    );
+  // Command engine
+  m_i3c_ctrl_cmd #(
+    .PARA_EN_CTRL    (PARA_EN_CTRL),
+    .PARA_EN_HANDOFF (PARA_EN_HANDOFF),
+    .PARA_EN_HDR_DDR (PARA_EN_HDR_DDR),
+    .PARA_EN_HDR_BT  (PARA_EN_HDR_BT),
+    .PARA_DEV_NUM    (PARA_DEV_NUM)
+  ) u_ctrl_cmd (
+    .i_clk_core        (i_clk_core),
+    .i_rst_n_core      (i_rst_n_core),
+    .i_soft_rst        (w_soft_rst),
+    .i_cmd_valid       (w_cmd_valid),
+    .i_cmd_data        (w_cmd_data),
+    .o_cmd_ready       (w_cmd_ready),
+    .o_dev_search      (w_dev_search),
+    .o_dev_idx         (w_dev_idx),
+    .o_dev_addr        (w_dev_addr),
+    .i_dev_entry       (w_dev_entry),
+    .o_daa_valid       (w_daa_valid),
+    .o_daa_data        (w_daa_data),
+    .i_tx_valid        (w_tx_valid),
+    .i_tx_data         (w_tx_data),
+    .o_tx_ready        (w_tx_ready),
+    .i_tx_level        (w_tx_level),
+    .i_tx_start_lvl    (w_tx_start_lvl),
+    .o_rx_valid        (w_rx_valid),
+    .o_rx_data         (w_rx_data),
+    .i_rx_ready        (w_rx_ready),
+    .i_rx_free         (w_rx_free),
+    .i_rx_start_lvl    (w_rx_start_lvl),
+    .o_resp_valid      (w_resp_valid),
+    .o_resp_data       (w_resp_data),
+    .i_resp_full       (w_resp_full),
+    .o_ibi_valid       (w_ibi_valid),
+    .o_ibi_data        (w_ibi_data),
+    .i_ibi_full        (w_ibi_full),
+    .i_ibi_dat_full    (w_ibi_dat_full),
+    .i_ibi_clr         (w_hc_rst_ibi),
+    .i_bt_start        (w_bt_start),
+    .i_bt_cmd          (w_bt_cmd),
+    .o_bt_result       (w_bt_result),
+    .i_bus_en          (w_bus_en),
+    .i_ver_eff         (w_ver_eff),
+    .o_ctrl_busy       (w_ctrl_busy),
+    .o_cmd_event       (w_cmd_event),
+    .o_sc_event        (w_sc_event_ctrl),
+    .o_bit_valid       (w_bit_valid),
+    .o_bit_op          (w_bit_op),
+    .o_bit_data        (w_bit_data),
+    .o_bit_mode        (w_bit_mode),
+    .o_bit_timing      (w_bit_timing),
+    .i_bit_ready       (w_bit_ready),
+    .i_bit_done        (w_bit_done),
+    .i_bit_rdata       (w_bit_rdata),
+    .i_bit_arb_lost    (w_bit_arb_lost),
+    .i_bus_state       (w_bus_state),
+    .o_role_op         (w_role_op),
+    .i_role_state      (w_role_state),
+    .i_role_ce3        (w_role_ce3),
+    .i_tick            (w_tick),
+    .o_hdr_start       (w_hdr_start),
+    .o_hdr_leave       (w_hdr_leave),
+    .o_hdr_mode        (w_hdr_mode),
+    .o_hdr_cmd         (w_hdr_cmd),
+    .o_hdr_len         (w_hdr_len),
+    .o_hdr_keep        (w_hdr_keep),
+    .o_hdr_crc32       (w_hdr_crc32),
+    .o_hdr_dly_off     (w_hdr_dly_off),
+    .o_hdr_old_frm     (w_hdr_old_frm),
+    .o_hdr_end_cfg     (w_hdr_end_cfg),
+    .o_hdr_abort       (w_hdr_abort),
+    .o_hdr_blk_ok      (w_hdr_blk_ok),
+    .o_hdr_tx_valid    (w_hdr_tx_valid),
+    .o_hdr_tx_data     (w_hdr_tx_data),
+    .i_hdr_tx_ready    (w_hdr_tx_ready),
+    .i_hdr_rx_valid    (w_hdr_rx_valid),
+    .i_hdr_rx_data     (w_hdr_rx_data),
+    .o_hdr_rx_ready    (w_hdr_rx_ready),
+    .i_hdr_stall       (w_hdr_stall),
+    .i_hdr_done        (w_hdr_done),
+    .i_hdr_err         (w_hdr_err),
+    .i_hdr_kept        (w_hdr_kept),
+    .i_hdr_cnt         (w_hdr_cnt),
+    .i_role_take_req   (w_role_take_req),
+    .o_role_give_req   (w_role_give_req),
+    .o_role_active     (w_role_active),
+    .i_cfg_run         (w_pio_ctrl_run),
+    .i_cfg_hc_abort    (w_hc_ctrl_abort),
+    .i_cfg_pio_abort   (w_pio_ctrl_abort),
+    .i_cfg_halt_to     (w_hc_ctrl_halt_to),
+    .i_cfg_hj_nack     (w_hc_ctrl_hj_nack),
+    .i_cfg_iba_inc     (w_hc_ctrl_iba_inc),
+    .i_cfg_halted      (w_hc_ctrl_resume),
+    .o_we_halted       (w_we_halted),
+    .i_cfg_ntf         ({w_ibi_ntf_ibi_rej, w_ibi_ntf_crr_rej, w_ibi_ntf_hj_rej}),
+    .i_cfg_bus_type    (w_config_bus_type),
+    .i_cfg_i2c_dev     (w_hc_ctrl_i2c_dev),
+    .i_cfg_ibi_seg     (w_que_thr_ibi_seg),
+    .i_cfg_stall_limit (w_tm_stall_limit),
+    .i_cfg_acr_op      (w_sc_ctrl_acr_op),
+    .i_cfg_prime       (w_sc_ctrl_prime),
+    .o_sts_tid         (w_sts_tid),
+    .o_sts_state       (w_sts_state),
+    .o_sts_xfer        (w_sts_xfer),
+    .o_sts_ce2         (w_sts_ce2)
+  );
 
-    // Bit engine
-    m_i3c_ctrl_bit #(
-      .PARA_EN_HANDOFF (PARA_EN_HANDOFF)
-    ) u_ctrl_bit (
-      .i_clk_core        (i_clk_core),
-      .i_rst_n_core      (i_rst_n_core),
-      .i_soft_rst        (w_soft_rst),
-      .i_bit_valid       (w_bit_valid),
-      .i_bit_op          (w_bit_op),
-      .i_bit_data        (w_bit_data),
-      .i_bit_mode        (w_bit_mode),
-      .i_bit_timing      (w_bit_timing),
-      .o_bit_ready       (w_bit_ready),
-      .o_bit_done        (w_bit_done),
-      .o_bit_rdata       (w_bit_rdata),
-      .o_bit_arb_lost    (w_bit_arb_lost),
-      .o_bus_state       (w_bus_state),
-      .i_role_op         (w_role_op),
-      .o_role_state      (w_role_state),
-      .o_role_ce3        (w_role_ce3),
-      .i_pair_valid      (w_pair_valid),
-      .i_pair_patt       (w_pair_patt),
-      .i_pair_data       (w_pair_data),
-      .i_pair_oe         (w_pair_oe),
-      .i_pair_pu         (w_pair_pu),
-      .o_pair_ready      (w_pair_ready),
-      .o_pair_done       (w_pair_done),
-      .o_pair_rdata      (w_pair_rdata),
-      .o_ctrl_scl        (w_ctrl_scl),
-      .o_ctrl_scl_oe     (w_ctrl_scl_oe),
-      .o_ctrl_sda        (w_ctrl_sda),
-      .o_ctrl_sda_oe     (w_ctrl_sda_oe),
-      .o_ctrl_pu_en      (w_ctrl_pu_en),
-      .o_ctrl_hk_en      (w_ctrl_hk_en),
-      .o_drv_sel         (w_drv_sel),
-      .o_role_sel        (w_role_sel),
-      .i_scl_sync        (w_scl_sync),
-      .i_sda_sync        (w_sda_sync),
-      .i_cfg_bus_en      (w_bus_en),
-      .i_cfg_tgt_on      (w_stby_on),
-      .i_cfg_start_stby  (w_stby_start),
-      .i_cfg_bus_type    (w_config_bus_type),
-      .i_cfg_slow_hdr    (w_config_slow_hdr),
-      .i_cfg_fmp_drv     (w_pad_ctrl_fmp_drv),
-      .i_cfg_idle_pu_off (w_pad_ctrl_idle_pu_off),
-      .i_cfg_od_high     (w_tm_od_high),
-      .i_cfg_od_low      (w_tm_od_low),
-      .i_cfg_pp_high     (w_tm_pp_high),
-      .i_cfg_pp_low      (w_tm_pp_low),
-      .i_cfg_sdr1_low    (w_tm_sdr12_sdr1_low),
-      .i_cfg_sdr2_low    (w_tm_sdr12_sdr2_low),
-      .i_cfg_sdr3_low    (w_tm_sdr34_sdr3_low),
-      .i_cfg_sdr4_low    (w_tm_sdr34_sdr4_low),
-      .i_cfg_fm_high     (w_tm_fm_high),
-      .i_cfg_fm_low      (w_tm_fm_low),
-      .i_cfg_fmp_high    (w_tm_fmp_high),
-      .i_cfg_fmp_low     (w_tm_fmp_low),
-      .i_cfg_sm_high     (w_tm_sm_high),
-      .i_cfg_sm_low      (w_tm_sm_low),
-      .i_cfg_cbp         (w_tm_start_cbp),
-      .i_cfg_cas         (w_tm_start_cas),
-      .i_cfg_i2c_hold    (w_tm_data_i2c_hold),
-      .i_cfg_smp_dly     (w_tm_data_smp_dly),
-      .i_cfg_pp_hold     (w_tm_data_pp_hold),
-      .i_cfg_free        (w_tm_free_free),
-      .i_cfg_tick        (w_tm_tick_tick),
-      .i_cfg_str_limit   (w_tm_str_limit),
-      .i_cfg_lock        (w_tm_hand_lock),
-      .i_cfg_ovl         (w_tm_hand_ovl),
-      .i_cfg_test_wait   (w_tm_test_wait),
-      .o_tick            (w_tick)
-    );
-  end else begin : gen_no_ctrl
-    // Without the controller role its signals are 0
-    assign w_cmd_ready     = 1'b0;
-    assign w_dev_search    = 1'b0;
-    assign w_dev_idx       = 5'h0;
-    assign w_dev_addr      = 7'h0;
-    assign w_daa_valid     = 1'b0;
-    assign w_daa_data      = 72'h0;
-    assign w_tx_ready      = 1'b0;
-    assign w_rx_valid      = 1'b0;
-    assign w_rx_data       = 32'h0;
-    assign w_resp_valid    = 1'b0;
-    assign w_resp_data     = 32'h0;
-    assign w_ibi_valid     = 1'b0;
-    assign w_ibi_data      = 33'h0;
-    assign w_bt_result     = 21'h0;
-    assign w_ctrl_busy     = 1'b0;
-    assign w_cmd_event     = 8'h0;
-    assign w_sc_event_ctrl = 13'h0;
-    assign w_bit_valid     = 1'b0;
-    assign w_bit_op        = 3'h0;
-    assign w_bit_data      = 2'h0;
-    assign w_bit_mode      = 2'h0;
-    assign w_bit_timing    = 4'h0;
-    assign w_role_op       = 2'h0;
-    assign w_hdr_start     = 1'b0;
-    assign w_hdr_leave     = 1'b0;
-    assign w_hdr_mode      = 1'b0;
-    assign w_hdr_cmd       = 40'h0;
-    assign w_hdr_len       = 16'h0;
-    assign w_hdr_keep      = 1'b0;
-    assign w_hdr_crc32     = 1'b0;
-    assign w_hdr_dly_off   = 1'b0;
-    assign w_hdr_old_frm   = 1'b0;
-    assign w_hdr_end_cfg   = 3'h0;
-    assign w_hdr_abort     = 1'b0;
-    assign w_hdr_blk_ok    = 1'b0;
-    assign w_hdr_tx_valid  = 1'b0;
-    assign w_hdr_tx_data   = 8'h0;
-    assign w_hdr_rx_ready  = 1'b0;
-    assign w_role_give_req = 1'b0;
-    assign w_role_active   = 1'b0;
-    assign w_we_halted     = 1'b0;
-    assign w_sts_tid       = 4'h0;
-    assign w_sts_state     = 6'h0;
-    assign w_sts_xfer      = 6'h0;
-    assign w_sts_ce2       = 8'h0;
-    assign w_bit_ready     = 1'b0;
-    assign w_bit_done      = 1'b0;
-    assign w_bit_rdata     = 1'b0;
-    assign w_bit_arb_lost  = 1'b0;
-    assign w_bus_state     = 4'h0;
-    assign w_role_state    = 3'h0;
-    assign w_role_ce3      = 1'b0;
-    assign w_pair_ready    = 1'b0;
-    assign w_pair_done     = 1'b0;
-    assign w_pair_rdata    = 2'h0;
-    assign w_ctrl_scl      = 1'b0;
-    assign w_ctrl_scl_oe   = 1'b0;
-    assign w_ctrl_sda      = 1'b0;
-    assign w_ctrl_sda_oe   = 1'b0;
-    assign w_ctrl_pu_en    = 2'h0;
-    assign w_ctrl_hk_en    = 2'h0;
-    assign w_drv_sel       = 2'h0;
-    assign w_role_sel      = 1'b0;
-    assign w_tick          = 1'b0;
-  end
+  // Bit engine
+  m_i3c_ctrl_bit #(
+    .PARA_EN_CTRL    (PARA_EN_CTRL),
+    .PARA_EN_HANDOFF (PARA_EN_HANDOFF)
+  ) u_ctrl_bit (
+    .i_clk_core        (i_clk_core),
+    .i_rst_n_core      (i_rst_n_core),
+    .i_soft_rst        (w_soft_rst),
+    .i_bit_valid       (w_bit_valid),
+    .i_bit_op          (w_bit_op),
+    .i_bit_data        (w_bit_data),
+    .i_bit_mode        (w_bit_mode),
+    .i_bit_timing      (w_bit_timing),
+    .o_bit_ready       (w_bit_ready),
+    .o_bit_done        (w_bit_done),
+    .o_bit_rdata       (w_bit_rdata),
+    .o_bit_arb_lost    (w_bit_arb_lost),
+    .o_bus_state       (w_bus_state),
+    .i_role_op         (w_role_op),
+    .o_role_state      (w_role_state),
+    .o_role_ce3        (w_role_ce3),
+    .i_pair_valid      (w_pair_valid),
+    .i_pair_patt       (w_pair_patt),
+    .i_pair_data       (w_pair_data),
+    .i_pair_oe         (w_pair_oe),
+    .i_pair_pu         (w_pair_pu),
+    .o_pair_ready      (w_pair_ready),
+    .o_pair_done       (w_pair_done),
+    .o_pair_rdata      (w_pair_rdata),
+    .o_ctrl_scl        (w_ctrl_scl),
+    .o_ctrl_scl_oe     (w_ctrl_scl_oe),
+    .o_ctrl_sda        (w_ctrl_sda),
+    .o_ctrl_sda_oe     (w_ctrl_sda_oe),
+    .o_ctrl_pu_en      (w_ctrl_pu_en),
+    .o_ctrl_hk_en      (w_ctrl_hk_en),
+    .o_drv_sel         (w_drv_sel),
+    .o_role_sel        (w_role_sel),
+    .i_scl_sync        (w_scl_sync),
+    .i_sda_sync        (w_sda_sync),
+    .i_cfg_bus_en      (w_bus_en),
+    .i_cfg_sc_en       (w_sc_ctrl_en),
+    .i_cfg_bus_type    (w_config_bus_type),
+    .i_cfg_slow_hdr    (w_config_slow_hdr),
+    .i_cfg_fmp_drv     (w_pad_ctrl_fmp_drv),
+    .i_cfg_idle_pu_off (w_pad_ctrl_idle_pu_off),
+    .i_cfg_od_high     (w_tm_od_high),
+    .i_cfg_od_low      (w_tm_od_low),
+    .i_cfg_pp_high     (w_tm_pp_high),
+    .i_cfg_pp_low      (w_tm_pp_low),
+    .i_cfg_sdr1_low    (w_tm_sdr12_sdr1_low),
+    .i_cfg_sdr2_low    (w_tm_sdr12_sdr2_low),
+    .i_cfg_sdr3_low    (w_tm_sdr34_sdr3_low),
+    .i_cfg_sdr4_low    (w_tm_sdr34_sdr4_low),
+    .i_cfg_fm_high     (w_tm_fm_high),
+    .i_cfg_fm_low      (w_tm_fm_low),
+    .i_cfg_fmp_high    (w_tm_fmp_high),
+    .i_cfg_fmp_low     (w_tm_fmp_low),
+    .i_cfg_sm_high     (w_tm_sm_high),
+    .i_cfg_sm_low      (w_tm_sm_low),
+    .i_cfg_cbp         (w_tm_start_cbp),
+    .i_cfg_cas         (w_tm_start_cas),
+    .i_cfg_i2c_hold    (w_tm_data_i2c_hold),
+    .i_cfg_smp_dly     (w_tm_data_smp_dly),
+    .i_cfg_pp_hold     (w_tm_data_pp_hold),
+    .i_cfg_free        (w_tm_free_free),
+    .i_cfg_tick        (w_tm_tick_tick),
+    .i_cfg_str_limit   (w_tm_str_limit),
+    .i_cfg_lock        (w_tm_hand_lock),
+    .i_cfg_ovl         (w_tm_hand_ovl),
+    .i_cfg_test_wait   (w_tm_test_wait),
+    .o_tick            (w_tick)
+  );
 
-  if (LPARA_HDR_ON != 32'd0) begin : gen_ctrl_hdr
-    // Controller HDR engine
-    m_i3c_ctrl_hdr #(
-      .PARA_EN_HDR_DDR (PARA_EN_HDR_DDR),
-      .PARA_EN_HDR_BT  (PARA_EN_HDR_BT)
-    ) u_ctrl_hdr (
-      .i_clk_core     (i_clk_core),
-      .i_rst_n_core   (i_rst_n_core),
-      .i_soft_rst     (w_soft_rst),
-      .i_hdr_start    (w_hdr_start),
-      .i_hdr_leave    (w_hdr_leave),
-      .i_hdr_mode     (w_hdr_mode),
-      .i_hdr_cmd      (w_hdr_cmd),
-      .i_hdr_len      (w_hdr_len),
-      .i_hdr_keep     (w_hdr_keep),
-      .i_hdr_crc32    (w_hdr_crc32),
-      .i_hdr_dly_off  (w_hdr_dly_off),
-      .i_hdr_old_frm  (w_hdr_old_frm),
-      .i_hdr_end_cfg  (w_hdr_end_cfg),
-      .i_hdr_abort    (w_hdr_abort),
-      .i_hdr_blk_ok   (w_hdr_blk_ok),
-      .i_hdr_tx_valid (w_hdr_tx_valid),
-      .i_hdr_tx_data  (w_hdr_tx_data),
-      .o_hdr_tx_ready (w_hdr_tx_ready),
-      .o_hdr_rx_valid (w_hdr_rx_valid),
-      .o_hdr_rx_data  (w_hdr_rx_data),
-      .i_hdr_rx_ready (w_hdr_rx_ready),
-      .o_hdr_stall    (w_hdr_stall),
-      .o_hdr_done     (w_hdr_done),
-      .o_hdr_err      (w_hdr_err),
-      .o_hdr_kept     (w_hdr_kept),
-      .o_hdr_cnt      (w_hdr_cnt),
-      .o_pair_valid   (w_pair_valid),
-      .o_pair_patt    (w_pair_patt),
-      .o_pair_data    (w_pair_data),
-      .o_pair_oe      (w_pair_oe),
-      .o_pair_pu      (w_pair_pu),
-      .i_pair_ready   (w_pair_ready),
-      .i_pair_done    (w_pair_done),
-      .i_pair_rdata   (w_pair_rdata)
-    );
-  end else begin : gen_no_ctrl_hdr
-    // Without HDR in the controller its signals are 0
-    assign w_hdr_tx_ready = 1'b0;
-    assign w_hdr_rx_valid = 1'b0;
-    assign w_hdr_rx_data  = 8'h0;
-    assign w_hdr_stall    = 1'b0;
-    assign w_hdr_done     = 1'b0;
-    assign w_hdr_err      = 4'h0;
-    assign w_hdr_kept     = 1'b0;
-    assign w_hdr_cnt      = 16'h0;
-    assign w_pair_valid   = 1'b0;
-    assign w_pair_patt    = 1'b0;
-    assign w_pair_data    = 2'h0;
-    assign w_pair_oe      = 2'h0;
-    assign w_pair_pu      = 1'b0;
-  end
+  // Controller HDR engine
+  m_i3c_ctrl_hdr #(
+    .PARA_EN_CTRL    (PARA_EN_CTRL),
+    .PARA_EN_HDR_DDR (PARA_EN_HDR_DDR),
+    .PARA_EN_HDR_BT  (PARA_EN_HDR_BT)
+  ) u_ctrl_hdr (
+    .i_clk_core     (i_clk_core),
+    .i_rst_n_core   (i_rst_n_core),
+    .i_soft_rst     (w_soft_rst),
+    .i_hdr_start    (w_hdr_start),
+    .i_hdr_leave    (w_hdr_leave),
+    .i_hdr_mode     (w_hdr_mode),
+    .i_hdr_cmd      (w_hdr_cmd),
+    .i_hdr_len      (w_hdr_len),
+    .i_hdr_keep     (w_hdr_keep),
+    .i_hdr_crc32    (w_hdr_crc32),
+    .i_hdr_dly_off  (w_hdr_dly_off),
+    .i_hdr_old_frm  (w_hdr_old_frm),
+    .i_hdr_end_cfg  (w_hdr_end_cfg),
+    .i_hdr_abort    (w_hdr_abort),
+    .i_hdr_blk_ok   (w_hdr_blk_ok),
+    .i_hdr_tx_valid (w_hdr_tx_valid),
+    .i_hdr_tx_data  (w_hdr_tx_data),
+    .o_hdr_tx_ready (w_hdr_tx_ready),
+    .o_hdr_rx_valid (w_hdr_rx_valid),
+    .o_hdr_rx_data  (w_hdr_rx_data),
+    .i_hdr_rx_ready (w_hdr_rx_ready),
+    .o_hdr_stall    (w_hdr_stall),
+    .o_hdr_done     (w_hdr_done),
+    .o_hdr_err      (w_hdr_err),
+    .o_hdr_kept     (w_hdr_kept),
+    .o_hdr_cnt      (w_hdr_cnt),
+    .o_pair_valid   (w_pair_valid),
+    .o_pair_patt    (w_pair_patt),
+    .o_pair_data    (w_pair_data),
+    .o_pair_oe      (w_pair_oe),
+    .o_pair_pu      (w_pair_pu),
+    .i_pair_ready   (w_pair_ready),
+    .i_pair_done    (w_pair_done),
+    .i_pair_rdata   (w_pair_rdata)
+  );
 
   // ---------------------------------------------------------------------------------------------
   // Target role
   // ---------------------------------------------------------------------------------------------
-  if (PARA_EN_TGT != 32'd0) begin : gen_tgt
-    // SDR engine on the pin clocks
-    m_i3c_tgt_sdr #(
-      .PARA_GRP_NUM    (PARA_GRP_NUM),
-      .PARA_VTGT_NUM   (PARA_VTGT_NUM),
-      .PARA_EN_HDR_DDR (PARA_EN_HDR_DDR),
-      .PARA_EN_HDR_BT  (PARA_EN_HDR_BT),
-      .PARA_EN_HANDOFF (PARA_EN_HANDOFF)
-    ) u_tgt_sdr (
-      .i_clk_scl       (w_clk_scl),
-      .i_clk_sda       (w_clk_sda),
-      .i_rst_n_scl     (w_rst_n_scl),
-      .i_sda_pin       (w_sda_pin),
-      .o_rx_push       (w_rx_push),
-      .o_rx_byte       (w_rx_byte),
-      .o_tx_pop        (w_tx_pop),
-      .o_tx_load       (w_tx_load),
-      .i_tx_byte       (w_tx_byte),
-      .i_tx_empty      (w_tx_empty),
-      .i_tx_vt         (w_tx_vt),
-      .o_event_toggle  (w_event_toggle),
-      .o_tgt_hdr_mode  (w_tgt_hdr_mode),
-      .o_tgt_busy      (w_tgt_busy),
-      .i_tgt_en        (w_tgt_en),
-      .i_start_toggle  (w_start_toggle),
-      .i_req_pend      (w_req_pend),
-      .i_req_type      (w_req_type),
-      .i_req_vt        (w_req_vt),
-      .i_req_mdb_en    (w_req_mdb_en),
-      .i_req_mdb       (w_req_mdb),
-      .i_req_plen      (w_req_plen),
-      .i_req_data      (w_req_data),
-      .o_tgt_sda       (w_tgt_sda),
-      .o_tgt_sda_oe    (w_tgt_sda_oe),
-      .o_tgt_oe_wait   (w_tgt_oe_wait),
-      .o_tgt_one_n     (w_tgt_one_n),
-      .o_tgt_flt_dis   (w_tgt_flt_dis),
-      .o_start_set     (w_start_set),
-      .o_start_clr     (w_start_clr),
-      .o_ccc_valid     (w_ccc_valid),
-      .o_ccc_byte      (w_ccc_byte),
-      .o_ccc_start     (w_ccc_start),
-      .o_ccc_hdr       (w_ccc_hdr),
-      .o_ccc_dyn_hit   (w_ccc_dyn_hit),
-      .o_ccc_sa_hit    (w_ccc_sa_hit),
-      .o_ccc_grp_hit   (w_ccc_grp_hit),
-      .o_ccc_rstart    (w_ccc_rstart),
-      .o_ccc_fresh     (w_ccc_fresh),
-      .o_ccc_stop      (w_ccc_stop),
-      .o_ccc_hdr_on    (w_ccc_hdr_on),
-      .o_ccc_tx_pop    (w_ccc_tx_pop),
-      .o_ccc_tx_end    (w_ccc_tx_end),
-      .o_ccc_err       (w_ccc_err),
-      .o_ccc_rst_patt  (w_ccc_rst_patt),
-      .o_daa_step      (w_daa_step),
-      .i_ccc_tx_byte   (w_ccc_tx_byte),
-      .i_ccc_ack       (w_ccc_ack),
-      .i_ccc_code_st   (w_ccc_code_st),
-      .i_ccc_dir_st    (w_ccc_dir_st),
-      .i_ccc_sw        (w_ccc_sw),
-      .i_ccc_code      (w_ccc_code),
-      .i_daa_on        (w_daa_on),
-      .i_daa_low       (w_daa_low),
-      .i_ccc_event     (w_ccc_event),
-      .i_dyn_addr      (w_dyn_addr),
-      .i_grp_addr      (w_grp_addr),
-      .o_hdr_active    (w_hdr_active),
-      .o_hdr_mode_sel  (w_hdr_mode_sel),
-      .o_hdr_tx_byte   (w_hdr_tx_byte),
-      .o_hdr_tx_empty  (w_hdr_tx_empty),
-      .o_hdr_sda_in    (w_hdr_sda_in),
-      .o_hdr_restart   (w_hdr_restart),
-      .o_hdr_match     (w_hdr_match),
-      .o_hdr_rd_ok     (w_hdr_rd_ok),
-      .i_hdr_addr      (w_hdr_addr),
-      .i_hdr_rnw       (w_hdr_rnw),
-      .i_hdr_sda_pair  (w_hdr_sda_pair),
-      .i_hdr_oe        (w_hdr_oe),
-      .i_hdr_rx_push   (w_hdr_rx_push),
-      .i_hdr_rx_byte   (w_hdr_rx_byte),
-      .i_hdr_tx_pop    (w_hdr_tx_pop),
-      .i_hdr_crc_err   (w_hdr_crc_err),
-      .i_cfg_ent_on    (w_ent_on),
-      .i_cfg_sa_vld    (w_ent_sa_vld),
-      .i_cfg_sa        (w_ent_sa),
-      .i_cfg_nack_priv (w_ent_nack_priv),
-      .i_cfg_i2c_en    (w_t_ctrl_i2c_en),
-      .i_cfg_ddr_en    (w_tgt_ddr_en),
-      .i_cfg_bt_en     (w_tgt_bt_en),
-      .i_cfg_flt_keep  (w_pad_ctrl_flt_keep)
-    );
+  // SDR engine on the pin clocks
+  m_i3c_tgt_sdr #(
+    .PARA_EN_TGT     (PARA_EN_TGT),
+    .PARA_GRP_NUM    (PARA_GRP_NUM),
+    .PARA_VTGT_NUM   (PARA_VTGT_NUM),
+    .PARA_EN_HDR_DDR (PARA_EN_HDR_DDR),
+    .PARA_EN_HDR_BT  (PARA_EN_HDR_BT),
+    .PARA_EN_HANDOFF (PARA_EN_HANDOFF)
+  ) u_tgt_sdr (
+    .i_clk_scl       (w_clk_scl),
+    .i_clk_sda       (w_clk_sda),
+    .i_rst_n_scl     (w_rst_n_scl),
+    .i_sda_pin       (w_sda_pin),
+    .o_rx_push       (w_rx_push),
+    .o_rx_byte       (w_rx_byte),
+    .o_tx_pop        (w_tx_pop),
+    .o_tx_load       (w_tx_load),
+    .i_tx_byte       (w_tx_byte),
+    .i_tx_empty      (w_tx_empty),
+    .i_tx_vt         (w_tx_vt),
+    .o_event_toggle  (w_event_toggle),
+    .o_tgt_hdr_mode  (w_tgt_hdr_mode),
+    .o_tgt_busy      (w_tgt_busy),
+    .i_tgt_en        (w_tgt_en),
+    .i_start_toggle  (w_start_toggle),
+    .i_req_pend      (w_req_pend),
+    .i_req_type      (w_req_type),
+    .i_req_vt        (w_req_vt),
+    .i_req_mdb_en    (w_req_mdb_en),
+    .i_req_mdb       (w_req_mdb),
+    .i_req_plen      (w_req_plen),
+    .i_req_data      (w_req_data),
+    .o_tgt_sda       (w_tgt_sda),
+    .o_tgt_sda_oe    (w_tgt_sda_oe),
+    .o_tgt_oe_wait   (w_tgt_oe_wait),
+    .o_tgt_one_n     (w_tgt_one_n),
+    .o_tgt_flt_dis   (w_tgt_flt_dis),
+    .o_start_set     (w_start_set),
+    .o_start_clr     (w_start_clr),
+    .o_ccc_valid     (w_ccc_valid),
+    .o_ccc_byte      (w_ccc_byte),
+    .o_ccc_start     (w_ccc_start),
+    .o_ccc_hdr       (w_ccc_hdr),
+    .o_ccc_dyn_hit   (w_ccc_dyn_hit),
+    .o_ccc_sa_hit    (w_ccc_sa_hit),
+    .o_ccc_grp_hit   (w_ccc_grp_hit),
+    .o_ccc_rstart    (w_ccc_rstart),
+    .o_ccc_fresh     (w_ccc_fresh),
+    .o_ccc_stop      (w_ccc_stop),
+    .o_ccc_hdr_on    (w_ccc_hdr_on),
+    .o_ccc_tx_pop    (w_ccc_tx_pop),
+    .o_ccc_tx_end    (w_ccc_tx_end),
+    .o_ccc_err       (w_ccc_err),
+    .o_ccc_rst_patt  (w_ccc_rst_patt),
+    .o_daa_step      (w_daa_step),
+    .i_ccc_tx_byte   (w_ccc_tx_byte),
+    .i_ccc_ack       (w_ccc_ack),
+    .i_ccc_code_st   (w_ccc_code_st),
+    .i_ccc_dir_st    (w_ccc_dir_st),
+    .i_ccc_sw        (w_ccc_sw),
+    .i_ccc_code      (w_ccc_code),
+    .i_daa_on        (w_daa_on),
+    .i_daa_low       (w_daa_low),
+    .i_ccc_event     (w_ccc_event),
+    .i_dyn_addr      (w_dyn_addr),
+    .i_grp_addr      (w_grp_addr),
+    .o_hdr_active    (w_hdr_active),
+    .o_hdr_mode_sel  (w_hdr_mode_sel),
+    .o_hdr_tx_byte   (w_hdr_tx_byte),
+    .o_hdr_tx_empty  (w_hdr_tx_empty),
+    .o_hdr_sda_in    (w_hdr_sda_in),
+    .o_hdr_restart   (w_hdr_restart),
+    .o_hdr_match     (w_hdr_match),
+    .o_hdr_rd_ok     (w_hdr_rd_ok),
+    .i_hdr_addr      (w_hdr_addr),
+    .i_hdr_rnw       (w_hdr_rnw),
+    .i_hdr_sda_pair  (w_hdr_sda_pair),
+    .i_hdr_oe        (w_hdr_oe),
+    .i_hdr_rx_push   (w_hdr_rx_push),
+    .i_hdr_rx_byte   (w_hdr_rx_byte),
+    .i_hdr_tx_pop    (w_hdr_tx_pop),
+    .i_hdr_crc_err   (w_hdr_crc_err),
+    .i_cfg_ent_on    (w_ent_on),
+    .i_cfg_sa_vld    (w_ent_sa_vld),
+    .i_cfg_sa        (w_ent_sa),
+    .i_cfg_nack_priv (w_ent_nack_priv),
+    .i_cfg_i2c_en    (w_t_ctrl_i2c_en),
+    .i_cfg_ddr_en    (w_tgt_ddr_en),
+    .i_cfg_bt_en     (w_tgt_bt_en),
+    .i_cfg_flt_keep  (w_pad_ctrl_flt_keep)
+  );
 
-    // Command codes and address assignment
-    m_i3c_tgt_ccc #(
-      .PARA_MAX_VER    (PARA_MAX_VER),
-      .PARA_GRP_NUM    (PARA_GRP_NUM),
-      .PARA_VTGT_NUM   (PARA_VTGT_NUM),
-      .PARA_EN_HANDOFF (PARA_EN_HANDOFF),
-      .PARA_EN_HDR_DDR (PARA_EN_HDR_DDR),
-      .PARA_EN_HDR_BT  (PARA_EN_HDR_BT)
-    ) u_tgt_ccc (
-      .i_clk_scl       (w_clk_scl),
-      .i_rst_n_scl     (w_rst_n_scl),
-      .i_tgt_clr       (w_tgt_clr),
-      .i_ccc_valid     (w_ccc_valid),
-      .i_ccc_byte      (w_ccc_byte),
-      .i_ccc_start     (w_ccc_start),
-      .i_ccc_hdr       (w_ccc_hdr),
-      .i_ccc_dyn_hit   (w_ccc_dyn_hit),
-      .i_ccc_sa_hit    (w_ccc_sa_hit),
-      .i_ccc_grp_hit   (w_ccc_grp_hit),
-      .i_ccc_rstart    (w_ccc_rstart),
-      .i_ccc_fresh     (w_ccc_fresh),
-      .i_ccc_stop      (w_ccc_stop),
-      .i_ccc_hdr_on    (w_ccc_hdr_on),
-      .i_ccc_tx_pop    (w_ccc_tx_pop),
-      .i_ccc_tx_end    (w_ccc_tx_end),
-      .i_ccc_err       (w_ccc_err),
-      .i_ccc_rst_patt  (w_ccc_rst_patt),
-      .i_daa_step      (w_daa_step),
-      .i_sda_pin       (w_sda_pin),
-      .o_ccc_tx_byte   (w_ccc_tx_byte),
-      .o_ccc_ack       (w_ccc_ack),
-      .o_ccc_code_st   (w_ccc_code_st),
-      .o_ccc_dir_st    (w_ccc_dir_st),
-      .o_ccc_sw        (w_ccc_sw),
-      .o_ccc_code      (w_ccc_code),
-      .o_daa_on        (w_daa_on),
-      .o_daa_low       (w_daa_low),
-      .o_ccc_event     (w_ccc_event),
-      .o_dyn_addr      (w_dyn_addr),
-      .o_grp_addr      (w_grp_addr),
-      .o_ccc_ibi_on    (w_ccc_ibi_on),
-      .o_ccc_crr_on    (w_ccc_crr_on),
-      .o_ccc_hj_on     (w_ccc_hj_on),
-      .o_ccc_act_sts   (w_ccc_act_sts),
-      .o_ccc_rst_act   (w_ccc_rst_act),
-      .o_ccc_escal     (w_ccc_escal),
-      .o_ccc_mrl       (w_ccc_mrl),
-      .o_ccc_mwl       (w_ccc_mwl),
-      .o_ccc_acc_nak   (w_ccc_acc_nak),
-      .o_ccc_end_crc   (w_ccc_end_crc),
-      .i_cfg_ent_on    (w_ent_on),
-      .i_cfg_sa_vld    (w_ent_sa_vld),
-      .i_cfg_sa        (w_ent_sa),
-      .i_cfg_pid       (w_ent_pid),
-      .i_cfg_bcr       (w_ent_bcr),
-      .i_cfg_dcr       (w_ent_dcr),
-      .i_cfg_per_time  (w_ent_per_time),
-      .i_cfg_chip_time (w_ent_chip_time),
-      .i_cfg_gcap1     (w_ent_gcap1),
-      .i_cfg_gcap2     (w_ent_gcap2),
-      .i_cfg_sc_on     (w_ent_sc_on),
-      .i_cfg_daa_ent   (w_ent_daa_ent),
-      .i_cfg_daa_dasa  (w_ent_daa_dasa),
-      .i_cfg_daa_aasa  (w_ent_daa_aasa),
-      .i_cfg_rst_chip  (w_ent_rst_chip),
-      .i_cfg_clr_da    (w_ent_clr_da),
-      .i_daa_ok        (w_daa_ok),
-      .i_da_pre_toggle (w_da_pre_toggle),
-      .i_da_pre_addr   (w_da_pre_addr),
-      .i_cfg_mrl       (w_t_max_mrl),
-      .i_cfg_mwl       (w_t_max_mwl),
-      .i_cfg_ibi_len   (w_t_speed_ibi_len),
-      .i_cfg_turn      (w_t_speed_turn),
-      .i_cfg_rd_max    (w_t_speed_rd_max),
-      .i_cfg_wr_max    (w_t_speed_wr_max),
-      .i_cfg_ddr_en    (w_tgt_ddr_en),
-      .i_cfg_bt_en     (w_tgt_bt_en),
-      .i_cfg_ver_eff   (w_ver_eff),
-      .i_sts_vendor    (w_sts_vendor),
-      .i_sts_act_mode  (w_sts_act_mode),
-      .i_sts_pend      (w_sts_pend),
-      .i_sts_slept     (w_sts_slept),
-      .i_sts_dly_nak   (w_sts_dly_nak),
-      .i_sts_acc_ok    (w_sts_acc_ok)
-    );
+  // Command codes and address assignment
+  m_i3c_tgt_ccc #(
+    .PARA_EN_TGT     (PARA_EN_TGT),
+    .PARA_MAX_VER    (PARA_MAX_VER),
+    .PARA_GRP_NUM    (PARA_GRP_NUM),
+    .PARA_VTGT_NUM   (PARA_VTGT_NUM),
+    .PARA_EN_HANDOFF (PARA_EN_HANDOFF),
+    .PARA_EN_HDR_DDR (PARA_EN_HDR_DDR),
+    .PARA_EN_HDR_BT  (PARA_EN_HDR_BT)
+  ) u_tgt_ccc (
+    .i_clk_scl       (w_clk_scl),
+    .i_rst_n_scl     (w_rst_n_scl),
+    .i_tgt_clr       (w_tgt_clr),
+    .i_ccc_valid     (w_ccc_valid),
+    .i_ccc_byte      (w_ccc_byte),
+    .i_ccc_start     (w_ccc_start),
+    .i_ccc_hdr       (w_ccc_hdr),
+    .i_ccc_dyn_hit   (w_ccc_dyn_hit),
+    .i_ccc_sa_hit    (w_ccc_sa_hit),
+    .i_ccc_grp_hit   (w_ccc_grp_hit),
+    .i_ccc_rstart    (w_ccc_rstart),
+    .i_ccc_fresh     (w_ccc_fresh),
+    .i_ccc_stop      (w_ccc_stop),
+    .i_ccc_hdr_on    (w_ccc_hdr_on),
+    .i_ccc_tx_pop    (w_ccc_tx_pop),
+    .i_ccc_tx_end    (w_ccc_tx_end),
+    .i_ccc_err       (w_ccc_err),
+    .i_ccc_rst_patt  (w_ccc_rst_patt),
+    .i_daa_step      (w_daa_step),
+    .i_sda_pin       (w_sda_pin),
+    .o_ccc_tx_byte   (w_ccc_tx_byte),
+    .o_ccc_ack       (w_ccc_ack),
+    .o_ccc_code_st   (w_ccc_code_st),
+    .o_ccc_dir_st    (w_ccc_dir_st),
+    .o_ccc_sw        (w_ccc_sw),
+    .o_ccc_code      (w_ccc_code),
+    .o_daa_on        (w_daa_on),
+    .o_daa_low       (w_daa_low),
+    .o_ccc_event     (w_ccc_event),
+    .o_dyn_addr      (w_dyn_addr),
+    .o_grp_addr      (w_grp_addr),
+    .o_ccc_ibi_on    (w_ccc_ibi_on),
+    .o_ccc_crr_on    (w_ccc_crr_on),
+    .o_ccc_hj_on     (w_ccc_hj_on),
+    .o_ccc_act_sts   (w_ccc_act_sts),
+    .o_ccc_rst_act   (w_ccc_rst_act),
+    .o_ccc_escal     (w_ccc_escal),
+    .o_ccc_mrl       (w_ccc_mrl),
+    .o_ccc_mwl       (w_ccc_mwl),
+    .o_ccc_acc_nak   (w_ccc_acc_nak),
+    .o_ccc_end_crc   (w_ccc_end_crc),
+    .i_cfg_ent_on    (w_ent_on),
+    .i_cfg_sa_vld    (w_ent_sa_vld),
+    .i_cfg_sa        (w_ent_sa),
+    .i_cfg_pid       (w_ent_pid),
+    .i_cfg_bcr       (w_ent_bcr),
+    .i_cfg_dcr       (w_ent_dcr),
+    .i_cfg_per_time  (w_ent_per_time),
+    .i_cfg_chip_time (w_ent_chip_time),
+    .i_cfg_gcap1     (w_ent_gcap1),
+    .i_cfg_gcap2     (w_ent_gcap2),
+    .i_cfg_sc_on     (w_ent_sc_on),
+    .i_cfg_daa_ent   (w_ent_daa_ent),
+    .i_cfg_daa_dasa  (w_ent_daa_dasa),
+    .i_cfg_daa_aasa  (w_ent_daa_aasa),
+    .i_cfg_rst_chip  (w_ent_rst_chip),
+    .i_cfg_clr_da    (w_ent_clr_da),
+    .i_daa_ok        (w_daa_ok),
+    .i_da_pre_toggle (w_da_pre_toggle),
+    .i_da_pre_addr   (w_da_pre_addr),
+    .i_cfg_mrl       (w_t_max_mrl),
+    .i_cfg_mwl       (w_t_max_mwl),
+    .i_cfg_ibi_len   (w_t_speed_ibi_len),
+    .i_cfg_turn      (w_t_speed_turn),
+    .i_cfg_rd_max    (w_t_speed_rd_max),
+    .i_cfg_wr_max    (w_t_speed_wr_max),
+    .i_cfg_ddr_en    (w_tgt_ddr_en),
+    .i_cfg_bt_en     (w_tgt_bt_en),
+    .i_cfg_ver_eff   (w_ver_eff),
+    .i_sts_vendor    (w_sts_vendor),
+    .i_sts_act_mode  (w_sts_act_mode),
+    .i_sts_pend      (w_sts_pend),
+    .i_sts_slept     (w_sts_slept),
+    .i_sts_dly_nak   (w_sts_dly_nak),
+    .i_sts_acc_ok    (w_sts_acc_ok)
+  );
 
-    // Core clock side
-    m_i3c_tgt_core #(
-      .PARA_EN_HOT_JOIN (PARA_EN_HOT_JOIN),
-      .PARA_EN_HANDOFF  (PARA_EN_HANDOFF),
-      .PARA_VTGT_NUM    (PARA_VTGT_NUM),
-      .PARA_GRP_NUM     (PARA_GRP_NUM)
-    ) u_tgt_core (
-      .i_clk_core          (i_clk_core),
-      .i_rst_n_core        (i_rst_n_core),
-      .i_clk_scl           (w_clk_scl),
-      .i_rst_n_scl         (w_rst_n_scl),
-      .i_tgt_tx_valid      (w_tgt_tx_valid),
-      .i_tgt_tx_data       (w_tgt_tx_data),
-      .o_tgt_tx_ready      (w_tgt_tx_ready),
-      .o_tgt_rx_valid      (w_tgt_rx_valid),
-      .o_tgt_rx_data       (w_tgt_rx_data),
-      .i_tgt_rx_ready      (w_tgt_rx_ready),
-      .i_tgt_arm           (w_tgt_arm),
-      .o_tgt_event         (w_tgt_event),
-      .o_tgt_msg           (w_tgt_msg),
-      .o_role_take_req     (w_role_take_req),
-      .i_role_give_req     (w_role_give_req),
-      .i_role_active       (w_role_active),
-      .i_rx_push           (w_rx_push),
-      .i_rx_byte           (w_rx_byte),
-      .i_tx_pop            (w_tx_pop),
-      .i_tx_load           (w_tx_load),
-      .o_tx_byte           (w_tx_byte),
-      .o_tx_empty          (w_tx_empty),
-      .o_tx_vt             (w_tx_vt),
-      .o_tx_len            (w_tx_len),
-      .i_event_toggle      (w_event_toggle),
-      .i_tgt_hdr_mode      (w_tgt_hdr_mode),
-      .i_tgt_busy          (w_tgt_busy),
-      .i_tgt_sda           (w_tgt_sda),
-      .i_dyn_addr          (w_dyn_addr),
-      .i_grp_addr          (w_grp_addr),
-      .i_ccc_ibi_on        (w_ccc_ibi_on),
-      .i_ccc_crr_on        (w_ccc_crr_on),
-      .i_ccc_hj_on         (w_ccc_hj_on),
-      .i_ccc_act_sts       (w_ccc_act_sts),
-      .i_ccc_rst_act       (w_ccc_rst_act),
-      .i_ccc_escal         (w_ccc_escal),
-      .i_ccc_mrl           (w_ccc_mrl),
-      .i_ccc_mwl           (w_ccc_mwl),
-      .i_ccc_acc_nak       (w_ccc_acc_nak),
-      .o_tgt_en            (w_tgt_en),
-      .o_tgt_clr           (w_tgt_clr),
-      .o_start_toggle      (w_start_toggle),
-      .o_req_pend          (w_req_pend),
-      .o_req_type          (w_req_type),
-      .o_req_vt            (w_req_vt),
-      .o_req_mdb_en        (w_req_mdb_en),
-      .o_req_mdb           (w_req_mdb),
-      .o_req_plen          (w_req_plen),
-      .o_req_data          (w_req_data),
-      .o_daa_ok            (w_daa_ok),
-      .o_da_pre_toggle     (w_da_pre_toggle),
-      .o_da_pre_addr       (w_da_pre_addr),
-      .o_sts_vendor        (w_sts_vendor),
-      .o_sts_act_mode      (w_sts_act_mode),
-      .o_sts_pend          (w_sts_pend),
-      .o_sts_slept         (w_sts_slept),
-      .o_sts_dly_nak       (w_sts_dly_nak),
-      .o_sts_acc_ok        (w_sts_acc_ok),
-      .o_ent_on            (w_ent_on),
-      .o_ent_sa_vld        (w_ent_sa_vld),
-      .o_ent_sa            (w_ent_sa),
-      .o_ent_pid           (w_ent_pid),
-      .o_ent_bcr           (w_ent_bcr),
-      .o_ent_dcr           (w_ent_dcr),
-      .o_ent_per_time      (w_ent_per_time),
-      .o_ent_chip_time     (w_ent_chip_time),
-      .o_ent_gcap1         (w_ent_gcap1),
-      .o_ent_gcap2         (w_ent_gcap2),
-      .o_ent_sc_on         (w_ent_sc_on),
-      .o_ent_daa_ent       (w_ent_daa_ent),
-      .o_ent_daa_dasa      (w_ent_daa_dasa),
-      .o_ent_daa_aasa      (w_ent_daa_aasa),
-      .o_ent_rst_chip      (w_ent_rst_chip),
-      .o_ent_clr_da        (w_ent_clr_da),
-      .o_ent_nack_priv     (w_ent_nack_priv),
-      .i_scl_sync          (w_scl_sync),
-      .i_sda_sync          (w_sda_sync),
-      .i_cfg_en            (w_t_ctrl_en),
-      .i_cfg_hj_en         (w_t_ctrl_hj_en),
-      .i_cfg_nack_all      (w_t_ctrl_nack_all),
-      .i_cfg_sts_max       (w_t_ctrl_sts_max),
-      .i_cfg_tx_rst        (w_t_ctrl_tx_rst),
-      .i_cfg_rx_rst        (w_t_ctrl_rx_rst),
-      .i_cfg_vendor        (w_t_gsts_vendor),
-      .i_cfg_act_mode      (w_t_gsts_act_mode),
-      .i_cfg_pend          (w_t_gsts_pend),
-      .i_cfg_per_req       (w_t_rst_per_req),
-      .i_cfg_per_time      (w_t_rst_per_time),
-      .i_cfg_chip_time     (w_t_rst_chip_time),
-      .i_cfg_vt_en         (w_vt_en),
-      .i_cfg_sa_vld        (w_vt_sa_vld),
-      .i_cfg_sa            (w_vt_sa),
-      .i_cfg_bcr           (w_vt_bcr),
-      .i_cfg_dcr           (w_vt_dcr),
-      .i_cfg_pidh          (w_vt_pidh),
-      .i_cfg_pidl          (w_vt_pidl),
-      .i_cfg_req_start     (w_t_req_start),
-      .i_cfg_req_cancel    (w_t_req_cancel),
-      .i_cfg_req_type      (w_t_req_type),
-      .i_cfg_req_vt        (w_t_req_vt),
-      .i_cfg_req_plen      (w_t_req_plen),
-      .i_cfg_req_mdb       (w_t_req_mdb),
-      .i_cfg_req_dat       (w_t_req_dat_data),
-      .i_cfg_msg_vt        (w_t_tx_msg_vt),
-      .i_cfg_msg_len       (w_t_tx_msg_len),
-      .i_cfg_aval          (w_tm_free_aval),
-      .i_cfg_idle          (w_tm_idle_idle),
-      .i_cfg_tick          (w_tm_tick_tick),
-      .i_cfg_sc_en         (w_sc_en),
-      .i_cfg_sc_rst_chip   (w_sc_ctrl_rst_chip),
-      .i_cfg_sc_daa_ent    (w_sc_ctrl_daa_ent),
-      .i_cfg_sc_daa_dasa   (w_sc_ctrl_daa_dasa),
-      .i_cfg_sc_daa_aasa   (w_sc_ctrl_daa_aasa),
-      .i_cfg_sc_xact_en    (w_sc_ctrl_xact_en),
-      .i_cfg_sc_crr_send   (w_sc_ctrl_crr_send),
-      .i_cfg_sc_slept      (w_sc_ctrl_slept),
-      .i_cfg_sc_acr_op     (w_sc_ctrl_acr_op),
-      .i_cfg_sc_dly_nak    (w_sc_ctrl_dly_nak),
-      .i_cfg_sc_rx_nak     (w_sc_ctrl_rx_nak),
-      .i_cfg_sc_sa_vld     (w_sc_addr_sa_vld),
-      .i_cfg_sc_sa         (w_sc_addr_sa),
-      .i_cfg_sc_bcr_var    (w_sc_char_bcr_var),
-      .i_cfg_sc_dcr        (w_sc_char_dcr),
-      .i_cfg_sc_pid_hi     (w_sc_char_pid_hi),
-      .i_cfg_sc_pid        (w_sc_pid_pid),
-      .i_cfg_sc_gcap1      (w_sc_gcap_byte1),
-      .i_cfg_sc_gcap2      (w_sc_gcap_byte2),
-      .i_cfg_sc_clr_da     (w_sc_rsta_clr_da),
-      .i_cfg_sc_per_time   (w_sc_rsta_per_time),
-      .i_cfg_sc_chip_time  (w_sc_rsta_chip_time),
-      .i_cfg_hc_addr       ({w_hc_addr_valid, w_hc_addr_addr}),
-      .o_csr_da_vld        (w_csr_da_vld),
-      .o_csr_da            (w_csr_da),
-      .o_csr_grp_vld       (w_csr_grp_vld),
-      .o_csr_grp           (w_csr_grp),
-      .o_csr_rst_act       (w_csr_rst_act),
-      .o_csr_act_sts       (w_csr_act_sts),
-      .o_csr_hdr_mode      (w_csr_hdr_mode),
-      .o_csr_hj_on         (w_csr_hj_on),
-      .o_csr_crr_on        (w_csr_crr_on),
-      .o_csr_ibi_on        (w_csr_ibi_on),
-      .o_csr_act           (w_csr_act),
-      .o_csr_busy          (w_csr_busy),
-      .o_csr_req_result    (w_csr_req_result),
-      .o_csr_req_pend      (w_csr_req_pend),
-      .o_csr_max_we        (w_csr_max_we),
-      .o_csr_mrl           (w_csr_mrl),
-      .o_csr_mwl           (w_csr_mwl),
-      .o_csr_per_req_we    (w_csr_per_req_we),
-      .o_csr_sc_hj_done    (w_csr_sc_hj_done),
-      .o_csr_sc_crr        (w_csr_sc_crr),
-      .o_csr_sc_action     (w_csr_sc_action),
-      .o_csr_dly_nak_we    (w_csr_dly_nak_we),
-      .o_csr_rx_nak_we     (w_csr_rx_nak_we),
-      .o_csr_hc_addr_we    (w_csr_hc_addr_we),
-      .o_csr_hc_addr       (w_csr_hc_addr),
-      .o_sc_event          (w_sc_event_tgt),
-      .o_ctrl_rst_per_req  (o_ctrl_rst_per_req),
-      .o_ctrl_rst_chip_req (o_ctrl_rst_chip_req)
-    );
-  end else begin : gen_no_tgt
-    // Without the target role its signals are 0
-    assign w_rx_push           = 1'b0;
-    assign w_rx_byte           = 12'h0;
-    assign w_tx_pop            = 1'b0;
-    assign w_tx_load           = 1'b0;
-    assign w_event_toggle      = 12'h0;
-    assign w_tgt_hdr_mode      = 2'h0;
-    assign w_tgt_busy          = 1'b0;
-    assign w_tgt_sda           = 2'h0;
-    assign w_tgt_sda_oe        = 2'h0;
-    assign w_tgt_oe_wait       = 1'b0;
-    assign w_tgt_one_n         = 2'b10;
-    assign w_tgt_flt_dis       = 1'b0;
-    assign w_start_set         = 1'b0;
-    assign w_start_clr         = 1'b0;
-    assign w_ccc_valid         = 1'b0;
-    assign w_ccc_byte          = 8'h0;
-    assign w_ccc_start         = 1'b0;
-    assign w_ccc_hdr           = 3'h0;
-    assign w_ccc_dyn_hit       = 4'h0;
-    assign w_ccc_sa_hit        = 4'h0;
-    assign w_ccc_grp_hit       = 16'h0;
-    assign w_ccc_rstart        = 1'b0;
-    assign w_ccc_fresh         = 1'b0;
-    assign w_ccc_stop          = 1'b0;
-    assign w_ccc_hdr_on        = 1'b0;
-    assign w_ccc_tx_pop        = 1'b0;
-    assign w_ccc_tx_end        = 1'b0;
-    assign w_ccc_err           = 1'b0;
-    assign w_ccc_rst_patt      = 1'b0;
-    assign w_daa_step          = 1'b0;
-    assign w_hdr_active        = 1'b0;
-    assign w_hdr_mode_sel      = 1'b0;
-    assign w_hdr_tx_byte       = 9'h0;
-    assign w_hdr_tx_empty      = 1'b0;
-    assign w_hdr_sda_in        = 1'b0;
-    assign w_hdr_restart       = 1'b0;
-    assign w_hdr_match         = 1'b0;
-    assign w_hdr_rd_ok         = 1'b0;
-    assign w_ccc_tx_byte       = 9'h0;
-    assign w_ccc_ack           = 1'b0;
-    assign w_ccc_code_st       = 1'b0;
-    assign w_ccc_dir_st        = 1'b0;
-    assign w_ccc_sw            = 1'b0;
-    assign w_ccc_code          = 8'h0;
-    assign w_daa_on            = 1'b0;
-    assign w_daa_low           = 1'b0;
-    assign w_ccc_event         = 6'h0;
-    assign w_dyn_addr          = 32'h0;
-    assign w_grp_addr          = 128'h0;
-    assign w_ccc_ibi_on        = 1'b0;
-    assign w_ccc_crr_on        = 1'b0;
-    assign w_ccc_hj_on         = 1'b0;
-    assign w_ccc_act_sts       = 2'h0;
-    assign w_ccc_rst_act       = 4'h0;
-    assign w_ccc_escal         = 1'b0;
-    assign w_ccc_mrl           = 16'h0;
-    assign w_ccc_mwl           = 16'h0;
-    assign w_ccc_acc_nak       = 1'b0;
-    assign w_ccc_end_crc       = 1'b0;
-    assign w_tgt_tx_ready      = 1'b0;
-    assign w_tgt_rx_valid      = 1'b0;
-    assign w_tgt_rx_data       = 32'h0;
-    assign w_tgt_event         = 12'h0;
-    assign w_tgt_msg           = 64'h0;
-    assign w_role_take_req     = 1'b0;
-    assign w_tx_byte           = 9'h0;
-    assign w_tx_empty          = 1'b0;
-    assign w_tx_vt             = 2'h0;
-    assign w_tx_len            = 16'h0;
-    assign w_tgt_en            = 1'b0;
-    assign w_tgt_clr           = 1'b0;
-    assign w_start_toggle      = 1'b0;
-    assign w_req_pend          = 1'b0;
-    assign w_req_type          = 2'h0;
-    assign w_req_vt            = 2'h0;
-    assign w_req_mdb_en        = 1'b0;
-    assign w_req_mdb           = 8'h0;
-    assign w_req_plen          = 3'h0;
-    assign w_req_data          = 32'h0;
-    assign w_daa_ok            = 1'b0;
-    assign w_da_pre_toggle     = 1'b0;
-    assign w_da_pre_addr       = 7'h0;
-    assign w_sts_vendor        = 8'h0;
-    assign w_sts_act_mode      = 2'h0;
-    assign w_sts_pend          = 4'h0;
-    assign w_sts_slept         = 1'b0;
-    assign w_sts_dly_nak       = 1'b0;
-    assign w_sts_acc_ok        = 1'b0;
-    assign w_ent_on            = 4'h0;
-    assign w_ent_sa_vld        = 4'h0;
-    assign w_ent_sa            = 28'h0;
-    assign w_ent_pid           = 192'h0;
-    assign w_ent_bcr           = 32'h0;
-    assign w_ent_dcr           = 32'h0;
-    assign w_ent_per_time      = 8'h0;
-    assign w_ent_chip_time     = 8'h0;
-    assign w_ent_gcap1         = 3'h0;
-    assign w_ent_gcap2         = 4'h0;
-    assign w_ent_sc_on         = 1'b0;
-    assign w_ent_daa_ent       = 1'b0;
-    assign w_ent_daa_dasa      = 1'b0;
-    assign w_ent_daa_aasa      = 1'b0;
-    assign w_ent_rst_chip      = 1'b0;
-    assign w_ent_clr_da        = 1'b0;
-    assign w_ent_nack_priv     = 1'b0;
-    assign w_csr_da_vld        = 4'h0;
-    assign w_csr_da            = 28'h0;
-    assign w_csr_grp_vld       = 16'h0;
-    assign w_csr_grp           = 112'h0;
-    assign w_csr_rst_act       = 4'h0;
-    assign w_csr_act_sts       = 2'h0;
-    assign w_csr_hdr_mode      = 2'h0;
-    assign w_csr_hj_on         = 1'b0;
-    assign w_csr_crr_on        = 1'b0;
-    assign w_csr_ibi_on        = 1'b0;
-    assign w_csr_act           = 1'b0;
-    assign w_csr_busy          = 1'b0;
-    assign w_csr_req_result    = 3'h0;
-    assign w_csr_req_pend      = 1'b0;
-    assign w_csr_max_we        = 1'b0;
-    assign w_csr_mrl           = 16'h0;
-    assign w_csr_mwl           = 16'h0;
-    assign w_csr_per_req_we    = 1'b0;
-    assign w_csr_sc_hj_done    = 1'b0;
-    assign w_csr_sc_crr        = 3'h0;
-    assign w_csr_sc_action     = 8'h0;
-    assign w_csr_dly_nak_we    = 1'b0;
-    assign w_csr_rx_nak_we     = 1'b0;
-    assign w_csr_hc_addr_we    = 1'b0;
-    assign w_csr_hc_addr       = 8'h0;
-    assign w_sc_event_tgt      = 6'h0;
-    assign o_ctrl_rst_per_req  = 1'b0;
-    assign o_ctrl_rst_chip_req = 1'b0;
-  end
+  // Core clock side
+  m_i3c_tgt_core #(
+    .PARA_EN_TGT      (PARA_EN_TGT),
+    .PARA_EN_HOT_JOIN (PARA_EN_HOT_JOIN),
+    .PARA_EN_HANDOFF  (PARA_EN_HANDOFF),
+    .PARA_VTGT_NUM    (PARA_VTGT_NUM),
+    .PARA_GRP_NUM     (PARA_GRP_NUM)
+  ) u_tgt_core (
+    .i_clk_core          (i_clk_core),
+    .i_rst_n_core        (i_rst_n_core),
+    .i_clk_scl           (w_clk_scl),
+    .i_rst_n_scl         (w_rst_n_scl),
+    .i_tgt_tx_valid      (w_tgt_tx_valid),
+    .i_tgt_tx_data       (w_tgt_tx_data),
+    .o_tgt_tx_ready      (w_tgt_tx_ready),
+    .o_tgt_rx_valid      (w_tgt_rx_valid),
+    .o_tgt_rx_data       (w_tgt_rx_data),
+    .i_tgt_rx_ready      (w_tgt_rx_ready),
+    .i_tgt_arm           (w_tgt_arm),
+    .o_tgt_event         (w_tgt_event),
+    .o_tgt_msg           (w_tgt_msg),
+    .o_role_take_req     (w_role_take_req),
+    .i_role_give_req     (w_role_give_req),
+    .i_role_active       (w_role_active),
+    .i_rx_push           (w_rx_push),
+    .i_rx_byte           (w_rx_byte),
+    .i_tx_pop            (w_tx_pop),
+    .i_tx_load           (w_tx_load),
+    .o_tx_byte           (w_tx_byte),
+    .o_tx_empty          (w_tx_empty),
+    .o_tx_vt             (w_tx_vt),
+    .o_tx_len            (w_tx_len),
+    .i_event_toggle      (w_event_toggle),
+    .i_tgt_hdr_mode      (w_tgt_hdr_mode),
+    .i_tgt_busy          (w_tgt_busy),
+    .i_tgt_sda           (w_tgt_sda),
+    .i_dyn_addr          (w_dyn_addr),
+    .i_grp_addr          (w_grp_addr),
+    .i_ccc_ibi_on        (w_ccc_ibi_on),
+    .i_ccc_crr_on        (w_ccc_crr_on),
+    .i_ccc_hj_on         (w_ccc_hj_on),
+    .i_ccc_act_sts       (w_ccc_act_sts),
+    .i_ccc_rst_act       (w_ccc_rst_act),
+    .i_ccc_escal         (w_ccc_escal),
+    .i_ccc_mrl           (w_ccc_mrl),
+    .i_ccc_mwl           (w_ccc_mwl),
+    .i_ccc_acc_nak       (w_ccc_acc_nak),
+    .o_tgt_en            (w_tgt_en),
+    .o_tgt_clr           (w_tgt_clr),
+    .o_start_toggle      (w_start_toggle),
+    .o_req_pend          (w_req_pend),
+    .o_req_type          (w_req_type),
+    .o_req_vt            (w_req_vt),
+    .o_req_mdb_en        (w_req_mdb_en),
+    .o_req_mdb           (w_req_mdb),
+    .o_req_plen          (w_req_plen),
+    .o_req_data          (w_req_data),
+    .o_daa_ok            (w_daa_ok),
+    .o_da_pre_toggle     (w_da_pre_toggle),
+    .o_da_pre_addr       (w_da_pre_addr),
+    .o_sts_vendor        (w_sts_vendor),
+    .o_sts_act_mode      (w_sts_act_mode),
+    .o_sts_pend          (w_sts_pend),
+    .o_sts_slept         (w_sts_slept),
+    .o_sts_dly_nak       (w_sts_dly_nak),
+    .o_sts_acc_ok        (w_sts_acc_ok),
+    .o_ent_on            (w_ent_on),
+    .o_ent_sa_vld        (w_ent_sa_vld),
+    .o_ent_sa            (w_ent_sa),
+    .o_ent_pid           (w_ent_pid),
+    .o_ent_bcr           (w_ent_bcr),
+    .o_ent_dcr           (w_ent_dcr),
+    .o_ent_per_time      (w_ent_per_time),
+    .o_ent_chip_time     (w_ent_chip_time),
+    .o_ent_gcap1         (w_ent_gcap1),
+    .o_ent_gcap2         (w_ent_gcap2),
+    .o_ent_sc_on         (w_ent_sc_on),
+    .o_ent_daa_ent       (w_ent_daa_ent),
+    .o_ent_daa_dasa      (w_ent_daa_dasa),
+    .o_ent_daa_aasa      (w_ent_daa_aasa),
+    .o_ent_rst_chip      (w_ent_rst_chip),
+    .o_ent_clr_da        (w_ent_clr_da),
+    .o_ent_nack_priv     (w_ent_nack_priv),
+    .i_scl_sync          (w_scl_sync),
+    .i_sda_sync          (w_sda_sync),
+    .i_cfg_en            (w_t_ctrl_en),
+    .i_cfg_hj_en         (w_t_ctrl_hj_en),
+    .i_cfg_nack_all      (w_t_ctrl_nack_all),
+    .i_cfg_sts_max       (w_t_ctrl_sts_max),
+    .i_cfg_tx_rst        (w_t_ctrl_tx_rst),
+    .i_cfg_rx_rst        (w_t_ctrl_rx_rst),
+    .i_cfg_vendor        (w_t_gsts_vendor),
+    .i_cfg_act_mode      (w_t_gsts_act_mode),
+    .i_cfg_pend          (w_t_gsts_pend),
+    .i_cfg_per_req       (w_t_rst_per_req),
+    .i_cfg_per_time      (w_t_rst_per_time),
+    .i_cfg_chip_time     (w_t_rst_chip_time),
+    .i_cfg_vt_en         (w_t_addr_vt_en),
+    .i_cfg_sa_vld        (w_t_addr_sa_vld),
+    .i_cfg_sa            (w_t_addr_sa),
+    .i_cfg_bcr           (w_t_char_bcr),
+    .i_cfg_dcr           (w_t_char_dcr),
+    .i_cfg_pidh          (w_t_pidh_pid),
+    .i_cfg_pidl          (w_t_pidl_pid),
+    .i_cfg_req_start     (w_t_req_start),
+    .i_cfg_req_cancel    (w_t_req_cancel),
+    .i_cfg_req_type      (w_t_req_type),
+    .i_cfg_req_vt        (w_t_req_vt),
+    .i_cfg_req_plen      (w_t_req_plen),
+    .i_cfg_req_mdb       (w_t_req_mdb),
+    .i_cfg_req_dat       (w_t_req_dat_data),
+    .i_cfg_msg_vt        (w_t_tx_msg_vt),
+    .i_cfg_msg_len       (w_t_tx_msg_len),
+    .i_cfg_aval          (w_tm_free_aval),
+    .i_cfg_idle          (w_tm_idle_idle),
+    .i_cfg_tick          (w_tm_tick_tick),
+    .i_cfg_sc_en         (w_sc_ctrl_en),
+    .i_cfg_sc_rst_chip   (w_sc_ctrl_rst_chip),
+    .i_cfg_sc_daa_ent    (w_sc_ctrl_daa_ent),
+    .i_cfg_sc_daa_dasa   (w_sc_ctrl_daa_dasa),
+    .i_cfg_sc_daa_aasa   (w_sc_ctrl_daa_aasa),
+    .i_cfg_sc_xact_en    (w_sc_ctrl_xact_en),
+    .i_cfg_sc_crr_send   (w_sc_ctrl_crr_send),
+    .i_cfg_sc_slept      (w_sc_ctrl_slept),
+    .i_cfg_sc_acr_op     (w_sc_ctrl_acr_op),
+    .i_cfg_sc_dly_nak    (w_sc_ctrl_dly_nak),
+    .i_cfg_sc_rx_nak     (w_sc_ctrl_rx_nak),
+    .i_cfg_sc_sa_vld     (w_sc_addr_sa_vld),
+    .i_cfg_sc_sa         (w_sc_addr_sa),
+    .i_cfg_sc_bcr_var    (w_sc_char_bcr_var),
+    .i_cfg_sc_dcr        (w_sc_char_dcr),
+    .i_cfg_sc_pid_hi     (w_sc_char_pid_hi),
+    .i_cfg_sc_pid        (w_sc_pid_pid),
+    .i_cfg_sc_gcap1      (w_sc_gcap_byte1),
+    .i_cfg_sc_gcap2      (w_sc_gcap_byte2),
+    .i_cfg_sc_clr_da     (w_sc_rsta_clr_da),
+    .i_cfg_sc_per_time   (w_sc_rsta_per_time),
+    .i_cfg_sc_chip_time  (w_sc_rsta_chip_time),
+    .i_cfg_hc_addr       ({w_hc_addr_valid, w_hc_addr_addr}),
+    .o_csr_da_vld        (w_csr_da_vld),
+    .o_sc_da_vld         (w_sc_da_vld),
+    .o_csr_da            (w_csr_da),
+    .o_csr_grp_vld       (w_csr_grp_vld),
+    .o_csr_grp           (w_csr_grp),
+    .o_csr_rst_act       (w_csr_rst_act),
+    .o_csr_act_sts       (w_csr_act_sts),
+    .o_csr_hdr_mode      (w_csr_hdr_mode),
+    .o_csr_hj_on         (w_csr_hj_on),
+    .o_csr_crr_on        (w_csr_crr_on),
+    .o_csr_ibi_on        (w_csr_ibi_on),
+    .o_csr_act           (w_csr_act),
+    .o_csr_busy          (w_csr_busy),
+    .o_csr_req_result    (w_csr_req_result),
+    .o_csr_req_pend      (w_csr_req_pend),
+    .o_csr_max_we        (w_csr_max_we),
+    .o_csr_mrl           (w_csr_mrl),
+    .o_csr_mwl           (w_csr_mwl),
+    .o_csr_per_req_we    (w_csr_per_req_we),
+    .o_csr_sc_hj_done    (w_csr_sc_hj_done),
+    .o_csr_sc_crr        (w_csr_sc_crr),
+    .o_csr_sc_action     (w_csr_sc_action),
+    .o_csr_dly_nak_we    (w_csr_dly_nak_we),
+    .o_csr_rx_nak_we     (w_csr_rx_nak_we),
+    .o_csr_hc_addr_we    (w_csr_hc_addr_we),
+    .o_csr_hc_addr       (w_csr_hc_addr),
+    .o_sc_event          (w_sc_event_tgt),
+    .o_ctrl_rst_per_req  (o_ctrl_rst_per_req),
+    .o_ctrl_rst_chip_req (o_ctrl_rst_chip_req)
+  );
 
-  if (LPARA_THDR_ON != 32'd0) begin : gen_tgt_hdr
-    // Target HDR engine
-    m_i3c_tgt_hdr #(
-      .PARA_EN_HDR_DDR (PARA_EN_HDR_DDR),
-      .PARA_EN_HDR_BT  (PARA_EN_HDR_BT)
-    ) u_tgt_hdr (
-      .i_clk_scl      (w_clk_scl),
-      .i_rst_n_scl    (w_rst_n_scl),
-      .i_hdr_active   (w_hdr_active),
-      .i_hdr_mode_sel (w_hdr_mode_sel),
-      .i_hdr_restart  (w_hdr_restart),
-      .i_hdr_sda_in   (w_hdr_sda_in),
-      .o_hdr_addr     (w_hdr_addr),
-      .o_hdr_rnw      (w_hdr_rnw),
-      .i_hdr_match    (w_hdr_match),
-      .i_hdr_rd_ok    (w_hdr_rd_ok),
-      .i_hdr_tx_byte  (w_hdr_tx_byte),
-      .i_hdr_tx_empty (w_hdr_tx_empty),
-      .i_hdr_tx_len   (w_tx_len),
-      .o_hdr_tx_pop   (w_hdr_tx_pop),
-      .o_hdr_rx_push  (w_hdr_rx_push),
-      .o_hdr_rx_byte  (w_hdr_rx_byte),
-      .o_hdr_crc_err  (w_hdr_crc_err),
-      .o_hdr_sda_pair (w_hdr_sda_pair),
-      .o_hdr_oe       (w_hdr_oe),
-      .i_cfg_ddr_en   (w_tgt_ddr_en),
-      .i_cfg_bt_en    (w_tgt_bt_en),
-      .i_cfg_end_crc  (w_ccc_end_crc)
-    );
-  end else begin : gen_no_tgt_hdr
-    // Without HDR in the target its signals are 0
-    assign w_hdr_addr     = 7'h0;
-    assign w_hdr_rnw      = 1'b0;
-    assign w_hdr_tx_pop   = 1'b0;
-    assign w_hdr_rx_push  = 1'b0;
-    assign w_hdr_rx_byte  = 11'h0;
-    assign w_hdr_crc_err  = 1'b0;
-    assign w_hdr_sda_pair = 2'h0;
-    assign w_hdr_oe       = 2'h0;
-  end
+  // Target HDR engine
+  m_i3c_tgt_hdr #(
+    .PARA_EN_TGT     (PARA_EN_TGT),
+    .PARA_EN_HDR_DDR (PARA_EN_HDR_DDR),
+    .PARA_EN_HDR_BT  (PARA_EN_HDR_BT)
+  ) u_tgt_hdr (
+    .i_clk_scl      (w_clk_scl),
+    .i_rst_n_scl    (w_rst_n_scl),
+    .i_hdr_active   (w_hdr_active),
+    .i_hdr_mode_sel (w_hdr_mode_sel),
+    .i_hdr_restart  (w_hdr_restart),
+    .i_hdr_sda_in   (w_hdr_sda_in),
+    .o_hdr_addr     (w_hdr_addr),
+    .o_hdr_rnw      (w_hdr_rnw),
+    .i_hdr_match    (w_hdr_match),
+    .i_hdr_rd_ok    (w_hdr_rd_ok),
+    .i_hdr_tx_byte  (w_hdr_tx_byte),
+    .i_hdr_tx_empty (w_hdr_tx_empty),
+    .i_hdr_tx_len   (w_tx_len),
+    .o_hdr_tx_pop   (w_hdr_tx_pop),
+    .o_hdr_rx_push  (w_hdr_rx_push),
+    .o_hdr_rx_byte  (w_hdr_rx_byte),
+    .o_hdr_crc_err  (w_hdr_crc_err),
+    .o_hdr_sda_pair (w_hdr_sda_pair),
+    .o_hdr_oe       (w_hdr_oe),
+    .i_cfg_ddr_en   (w_tgt_ddr_en),
+    .i_cfg_bt_en    (w_tgt_bt_en),
+    .i_cfg_end_crc  (w_ccc_end_crc)
+  );
 
   // ---------------------------------------------------------------------------------------------
   // Pads
@@ -2629,7 +2263,7 @@ module m_i3c_top #(
     .o_pad_scl_hk_en  (o_pad_scl_hk_en),
     .o_pad_sda_pu_en  (o_pad_sda_pu_en),
     .o_pad_sda_hk_en  (o_pad_sda_hk_en),
-    .o_pad_drv_sel    (w_pad_drv_sel),
+    .o_pad_drv_sel    (o_pad_drv_sel),
     .o_pad_flt_dis    (o_pad_flt_dis),
     .i_dft_scan_mode  (i_dft_scan_mode),
     .i_dft_scan_en    (i_dft_scan_en),

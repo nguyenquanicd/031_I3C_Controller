@@ -46,11 +46,11 @@ Latency counts cycles of the clock domain of the function.
 | Block | Type | Function | State elements | Inputs (from) | Outputs (to) |
 |---|---|---|---|---|---|
 | Device tables | function | Searches the device address table and stores the result of address assignment. The compare and the priority encode are two stages (DP-003). | Match flags (32), index (5), result table | `w_tbl_idx`, `w_tbl_clr` (Port decoder); port group DEV | port group DEV |
-| Interrupt logic | function | Holds events, combines them with the enables and registers the two outputs. A new event wins over a clear in the same cycle. | Output flops (2); event bits are in the register block | `w_thr_flag` (Threshold and DMA); port group EVT | port group INT |
+| Interrupt logic | function | Joins the standby events of the command engine and the target core, holds events, combines them with the enables and registers the two outputs. A new event wins over a clear in the same cycle. | Output flops (2); event bits are in the register block | `w_thr_flag` (Threshold and DMA); port group EVT | port group INT |
 | Port decoder | function | Decodes the address of a register event into push, pop and start pulses. A push into a full queue is blocked here. | Push and pop flops (12), second command word flag | `w_full`, `w_empty` (u_fifo); port group REG | `w_push`, `w_push_data`, `w_pop` (u_fifo); `w_tbl_idx`, `w_tbl_clr` (Device tables); `w_bt_wr`, `w_cmd_empty` (HDR-BT command); port group REG |
 | u_fifo | instance (`m_i3c_fifo`) | Eight queues: command, response, IBI, transmit, receive, target transmit, target receive, target message. | See M02 | `w_push`, `w_push_data`, `w_pop` (Port decoder); port group CMDQ; port group TGTQ | `w_full`, `w_empty` (Port decoder); `w_level`, `w_empty`, `w_full` (Threshold and DMA); port group CMDQ; port group TGTQ |
 | Threshold and DMA | function | Compares each level with its threshold and runs the four request and acknowledge pairs. | Level flags (8), request flops (4) | `w_level`, `w_empty`, `w_full` (u_fifo); port group DMA | `w_thr_flag` (Interrupt logic); port group DMA |
-| HDR-BT command | function | Checks the start condition, keeps busy, error and length, and computes the effective version. | Busy, error (4), length (16), version (2) | `w_bt_wr`, `w_cmd_empty` (Port decoder); port group BT | port group BT |
+| HDR-BT command | function | Checks the start condition, keeps busy, error and length, and computes the effective version. The HDR enables of the target pass only from version 1.1.1 on. The parameter checks of the IP are in this module (REQ-PARAM-001, DEC-034). | Busy, error (4), length (16), version (2) | `w_bt_wr`, `w_cmd_empty` (Port decoder); port group BT | port group BT |
 
 The port groups are listed in section 5.2.
 
@@ -507,7 +507,7 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `o_we_bus_en` | output | 1 bit | Enables, queue resets and their hardware loads | u_csr `i_hw_we_i3c_hc_ctrl_bus_en` |
 | `o_ld_bus_en` | output | 1 bit | Enables, queue resets and their hardware loads | u_csr `i_hw_wdata_i3c_hc_ctrl_bus_en` |
 | `i_cfg_tgt_en` | input | 1 bit | Enables, queue resets and their hardware loads | u_csr `o_i3c_t_ctrl_en`, u_tgt_core `i_cfg_en` |
-| `i_cfg_sc_en` | input | [1:0] | Enables, queue resets and their hardware loads | u_tgt_core `i_cfg_sc_en` |
+| `i_cfg_sc_en` | input | [1:0] | Enables, queue resets and their hardware loads | u_csr `o_i3c_sc_ctrl_en`, u_ctrl_bit `i_cfg_sc_en`, u_tgt_core `i_cfg_sc_en` |
 | `i_cfg_hc_rst` | input | [5:0] | Enables, queue resets and their hardware loads | u_csr `o_i3c_hc_rst_ibi`, u_ctrl_cmd `i_ibi_clr`, u_csr `o_i3c_hc_rst_rx` and others |
 | `o_we_hc_rst` | output | [5:0] | Enables, queue resets and their hardware loads | u_csr `i_hw_we_i3c_hc_rst_ibi`, u_csr `i_hw_we_i3c_hc_rst_rx`, u_csr `i_hw_we_i3c_hc_rst_tx` and others |
 | `i_cfg_tgt_rx_rst` | input | 1 bit | Enables, queue resets and their hardware loads | u_csr `o_i3c_t_ctrl_rx_rst`, u_tgt_core `i_cfg_rx_rst` |
@@ -548,6 +548,10 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `o_sts_tgt_lvl` | output | [19:0] | Fill levels for software | u_csr `i_i3c_t_lvl_msg`, u_csr `i_i3c_t_lvl_tx_free`, u_csr `i_i3c_t_lvl_rx` |
 | `i_cfg_ver_sel` | input | [1:0] | Protocol version | u_csr `o_i3c_config_ver_sel` |
 | `o_ver_eff` | output | [1:0] | Protocol version | u_csr `i_i3c_config_ver_eff`, u_ctrl_cmd `i_ver_eff`, u_tgt_ccc `i_cfg_ver_eff` |
+| `i_cfg_tgt_ddr_en` | input | 1 bit | Protocol version | u_csr `o_i3c_t_ctrl_ddr_en` |
+| `i_cfg_tgt_bt_en` | input | 1 bit | Protocol version | u_csr `o_i3c_t_ctrl_bt_en` |
+| `o_tgt_ddr_en` | output | 1 bit | Protocol version | u_tgt_sdr `i_cfg_ddr_en`, u_tgt_ccc `i_cfg_ddr_en`, u_tgt_hdr `i_cfg_ddr_en` |
+| `o_tgt_bt_en` | output | 1 bit | Protocol version | u_tgt_sdr `i_cfg_bt_en`, u_tgt_ccc `i_cfg_bt_en`, u_tgt_hdr `i_cfg_bt_en` |
 | `i_cfg_dat_i2c` | input | [PARA_DEV_NUM-1:0] | Device address table and device characteristics table | u_csr `o_i3c_dat_i2c` |
 | `i_cfg_dat_retry` | input | [PARA_DEV_NUM-1:0][1:0] | Device address table and device characteristics table | u_csr `o_i3c_dat_retry` |
 | `i_cfg_dat_da_par` | input | [PARA_DEV_NUM-1:0] | Device address table and device characteristics table | u_csr `o_i3c_dat_da_par` |
@@ -589,7 +593,8 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_daa_valid` | input | 1 bit | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `o_daa_valid` |
 | `i_daa_data` | input | [71:0] | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `o_daa_data` |
 | `i_cmd_event` | input | [7:0] | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `o_cmd_event` |
-| `i_sc_event` | input | [12:0] | Command engine: control, device entry, address assignment result and events | Logic of the top, net `w_sc_event` |
+| `i_sc_event_ctrl` | input | [12:0] | Command engine: control, device entry, address assignment result and events | u_ctrl_cmd `o_sc_event` |
+| `i_sc_event_tgt` | input | [5:0] | Command engine: control, device entry, address assignment result and events | u_tgt_core `o_sc_event` |
 | `i_tgt_max_we` | input | 1 bit | Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address} | u_tgt_core `o_csr_max_we` |
 | `i_tgt_max` | input | [31:0] | Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address} | u_tgt_core `o_csr_mrl`, u_tgt_core `o_csr_mwl` |
 | `i_own_addr_we` | input | 1 bit | Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address} | u_tgt_core `o_csr_hc_addr_we` |
@@ -609,7 +614,12 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `PARA_MAX_VER` | 2 | 0 = v1.0, 1 = v1.1.1, 2 = v1.2 | Selects the CCC set and limits |
 | `PARA_EN_CTRL` | 1 | 0, 1 | Command, bit and HDR engines |
 | `PARA_EN_TGT` | 1 | 0, 1 | Target engines and detector |
+| `PARA_EN_HANDOFF` | 1 | 0, 1 | Handoff states |
+| `PARA_EN_HOT_JOIN` | 1 | 0, 1 | Used by the parameter check only |
+| `PARA_EN_HDR_DDR` | 1 | 0, 1 | Framing and CRC-5 |
 | `PARA_EN_HDR_BT` | 1 | 0, 1 | Framing, CRC-16 and CRC-32 |
+| `PARA_GRP_NUM` | 2 | 0 to 4 | Used by the parameter check only |
+| `PARA_VTGT_NUM` | 2 | 1 to 4 | Used by the parameter check only |
 | `PARA_DEV_NUM` | 16 | 4, 8, 16, 32 | Table size |
 | `PARA_CMD_DEPTH` | 16 | 4 to 128, power of two | Queue size |
 | `PARA_RESP_DEPTH` | 16 | 4 to 128, power of two | Queue size |

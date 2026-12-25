@@ -634,13 +634,13 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_cfg_per_req` | input | 1 bit | Settings: target control and status bytes | u_csr `o_i3c_t_rst_per_req` |
 | `i_cfg_per_time` | input | [7:0] | Settings: target control and status bytes | u_csr `o_i3c_t_rst_per_time` |
 | `i_cfg_chip_time` | input | [7:0] | Settings: target control and status bytes | u_csr `o_i3c_t_rst_chip_time` |
-| `i_cfg_vt_en` | input | [3:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_en` |
-| `i_cfg_sa_vld` | input | [3:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_sa_vld` |
-| `i_cfg_sa` | input | [3:0][6:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_sa` |
-| `i_cfg_bcr` | input | [3:0][7:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_bcr` |
-| `i_cfg_dcr` | input | [3:0][7:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_dcr` |
-| `i_cfg_pidh` | input | [3:0][15:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_pidh` |
-| `i_cfg_pidl` | input | [3:0][31:0] | Settings: identity of each virtual target, unused entries are 0 | Logic of the top, net `w_vt_pidl` |
+| `i_cfg_vt_en` | input | [PARA_VTGT_NUM-1:0] | Settings: identity of each virtual target, unused entries are 0 | u_csr `o_i3c_t_addr_vt_en` |
+| `i_cfg_sa_vld` | input | [PARA_VTGT_NUM-1:0] | Settings: identity of each virtual target, unused entries are 0 | u_csr `o_i3c_t_addr_sa_vld` |
+| `i_cfg_sa` | input | [PARA_VTGT_NUM-1:0][6:0] | Settings: identity of each virtual target, unused entries are 0 | u_csr `o_i3c_t_addr_sa` |
+| `i_cfg_bcr` | input | [PARA_VTGT_NUM-1:0][7:0] | Settings: identity of each virtual target, unused entries are 0 | u_csr `o_i3c_t_char_bcr` |
+| `i_cfg_dcr` | input | [PARA_VTGT_NUM-1:0][7:0] | Settings: identity of each virtual target, unused entries are 0 | u_csr `o_i3c_t_char_dcr` |
+| `i_cfg_pidh` | input | [PARA_VTGT_NUM-1:0][15:0] | Settings: identity of each virtual target, unused entries are 0 | u_csr `o_i3c_t_pidh_pid` |
+| `i_cfg_pidl` | input | [PARA_VTGT_NUM-1:0][31:0] | Settings: identity of each virtual target, unused entries are 0 | u_csr `o_i3c_t_pidl_pid` |
 | `i_cfg_req_start` | input | 1 bit | Settings: request and transmit message | u_csr `o_i3c_t_req_start`, u_csr `i_hw_clr_i3c_t_req_start` |
 | `i_cfg_req_cancel` | input | 1 bit | Settings: request and transmit message | u_csr `o_i3c_t_req_cancel`, u_csr `i_hw_clr_i3c_t_req_cancel` |
 | `i_cfg_req_type` | input | 1 bit | Settings: request and transmit message | u_csr `o_i3c_t_req_type` |
@@ -653,7 +653,7 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_cfg_aval` | input | [15:0] | Settings: bus times | u_csr `o_i3c_tm_free_aval` |
 | `i_cfg_idle` | input | [15:0] | Settings: bus times | u_csr `o_i3c_tm_idle_idle` |
 | `i_cfg_tick` | input | [9:0] | Settings: bus times | u_csr `o_i3c_tm_tick_tick`, u_ctrl_bit `i_cfg_tick` |
-| `i_cfg_sc_en` | input | [1:0] | Settings: standby role | u_host `i_cfg_sc_en` |
+| `i_cfg_sc_en` | input | [1:0] | Settings: standby role | u_csr `o_i3c_sc_ctrl_en`, u_host `i_cfg_sc_en`, u_ctrl_bit `i_cfg_sc_en` |
 | `i_cfg_sc_rst_chip` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_ctrl_rst_chip` |
 | `i_cfg_sc_daa_ent` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_ctrl_daa_ent` |
 | `i_cfg_sc_daa_dasa` | input | 1 bit | Settings: standby role | u_csr `o_i3c_sc_ctrl_daa_dasa` |
@@ -677,6 +677,7 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_cfg_sc_chip_time` | input | [7:0] | Settings: standby role | u_csr `o_i3c_sc_rsta_chip_time` |
 | `i_cfg_hc_addr` | input | [7:0] | Settings: standby role | u_csr `o_i3c_hc_addr_valid`, u_csr `o_i3c_hc_addr_addr` |
 | `o_csr_da_vld` | output | [3:0] | Results for the registers | u_csr `i_i3c_t_addr_da_vld` |
+| `o_sc_da_vld` | output | 1 bit | Results for the registers | u_csr `i_i3c_sc_addr_da_vld` |
 | `o_csr_da` | output | [3:0][6:0] | Results for the registers | u_csr `i_i3c_t_addr_da`, u_csr `i_i3c_sc_addr_da` |
 | `o_csr_grp_vld` | output | [15:0] | Results for the registers | u_csr `i_i3c_t_grp_valid` |
 | `o_csr_grp` | output | [15:0][6:0] | Results for the registers | u_csr `i_i3c_t_grp_addr` |
@@ -701,12 +702,13 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `o_csr_rx_nak_we` | output | 1 bit | Results for the registers | u_csr `i_hw_we_i3c_sc_ctrl_rx_nak` |
 | `o_csr_hc_addr_we` | output | 1 bit | Results for the registers | u_host `i_own_addr_we` |
 | `o_csr_hc_addr` | output | [7:0] | Results for the registers | u_host `i_own_addr` |
-| `o_sc_event` | output | [5:0] | Standby events: 0 refused command, 1 setting, 2 reset, 3 role refused, 4 address, 5 request | Logic of the top, net `w_sc_event_tgt` |
+| `o_sc_event` | output | [5:0] | Standby events: 0 refused command, 1 setting, 2 reset, 3 role refused, 4 address, 5 request | u_host `i_sc_event_tgt` |
 
 ## 6. Parameters
 
 | Parameter | Default | Legal values | Effect on ports, logic and latency |
 |---|---|---|---|
+| `PARA_EN_TGT` | 1 | 0, 1 | 0 builds no logic; the outputs keep their idle value (DEC-034) |
 | `PARA_EN_HOT_JOIN` | 1 | 0, 1 | Idle timer and request |
 | `PARA_EN_HANDOFF` | 1 | 0, 1 | Handoff states |
 | `PARA_VTGT_NUM` | 2 | 1 to 4 | Address and identity registers |

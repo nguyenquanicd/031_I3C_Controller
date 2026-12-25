@@ -27,10 +27,30 @@ module m_i3c_host #(
   // Parameter values: 0 or 1; default is 1.
   // Parameter unit: none
   parameter logic [31:0] PARA_EN_TGT = 32'd1,
+  // Parameter Description: controller role handoff present.
+  // Parameter values: 0 or 1; default is 1.
+  // Parameter unit: none
+  parameter logic [31:0] PARA_EN_HANDOFF = 32'd1,
+  // Parameter Description: Hot-Join request present; used by the parameter check only.
+  // Parameter values: 0 or 1; default is 1.
+  // Parameter unit: none
+  parameter logic [31:0] PARA_EN_HOT_JOIN = 32'd1,
+  // Parameter Description: HDR-DDR mode present.
+  // Parameter values: 0 or 1; default is 1.
+  // Parameter unit: none
+  parameter logic [31:0] PARA_EN_HDR_DDR = 32'd1,
   // Parameter Description: HDR-BT mode present.
   // Parameter values: 0 or 1; default is 1.
   // Parameter unit: none
   parameter logic [31:0] PARA_EN_HDR_BT = 32'd1,
+  // Parameter Description: group addresses of each target; used by the parameter check only.
+  // Parameter values: 0 to 4; default is 2.
+  // Parameter unit: address
+  parameter logic [31:0] PARA_GRP_NUM = 32'd2,
+  // Parameter Description: number of virtual targets; used by the parameter check only.
+  // Parameter values: 1 to 4; default is 2.
+  // Parameter unit: address
+  parameter logic [31:0] PARA_VTGT_NUM = 32'd2,
   // Parameter Description: number of device table entries.
   // Parameter values: 4, 8, 16 or 32; default is 16.
   // Parameter unit: entry
@@ -172,6 +192,10 @@ module m_i3c_host #(
   // Protocol version
   input  wire  [1:0]                    i_cfg_ver_sel,
   output logic [1:0]                    o_ver_eff,
+  input  wire                           i_cfg_tgt_ddr_en,
+  input  wire                           i_cfg_tgt_bt_en,
+  output logic                          o_tgt_ddr_en,
+  output logic                          o_tgt_bt_en,
 
   // Device address table and device characteristics table
   input  wire  [PARA_DEV_NUM-1:0]       i_cfg_dat_i2c,
@@ -237,7 +261,8 @@ module m_i3c_host #(
   input  wire                           i_daa_valid,
   input  wire  [71:0]                   i_daa_data,
   input  wire  [7:0]                    i_cmd_event,
-  input  wire  [12:0]                   i_sc_event,
+  input  wire  [12:0]                   i_sc_event_ctrl,
+  input  wire  [5:0]                    i_sc_event_tgt,
 
   // Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address}
   input  wire                           i_tgt_max_we,
@@ -280,6 +305,100 @@ module m_i3c_host #(
   output logic                          o_int_hci,
   output logic                          o_int_tgt
 );
+
+  // ---------------------------------------------------------------------------------------------
+  // Parameter checks: an illegal value stops the elaboration (REQ-PARAM-001)
+  // ---------------------------------------------------------------------------------------------
+  // The check runs in simulation; the synthesis flow does not compile it (SCP-03)
+`ifndef VLSIT_SYNTHESIS
+  if (PARA_MAX_VER > 32'd2) begin : gen_err_ver
+    $error("PARA_MAX_VER must be 0, 1 or 2");
+  end
+
+  if ((PARA_EN_CTRL > 32'd1)
+   || (PARA_EN_TGT > 32'd1)
+   || (PARA_EN_HANDOFF > 32'd1)) begin : gen_err_en
+    $error("PARA_EN_CTRL, PARA_EN_TGT and PARA_EN_HANDOFF must be 0 or 1");
+  end
+
+  if ((PARA_EN_HOT_JOIN > 32'd1)
+   || (PARA_EN_HDR_DDR > 32'd1)
+   || (PARA_EN_HDR_BT > 32'd1)) begin : gen_err_opt
+    $error("PARA_EN_HOT_JOIN, PARA_EN_HDR_DDR and PARA_EN_HDR_BT must be 0 or 1");
+  end
+
+  if ((PARA_EN_CTRL == 32'd0) && (PARA_EN_TGT == 32'd0)) begin : gen_err_role
+    $error("At least one of PARA_EN_CTRL and PARA_EN_TGT must be 1");
+  end
+
+  if ((PARA_EN_HANDOFF != 32'd0)
+   && ((PARA_EN_CTRL == 32'd0) || (PARA_EN_TGT == 32'd0))) begin : gen_err_hand
+    $error("PARA_EN_HANDOFF needs PARA_EN_CTRL = 1 and PARA_EN_TGT = 1");
+  end
+
+  if ((PARA_MAX_VER == 32'd0)
+   && ((PARA_EN_HDR_DDR != 32'd0) || (PARA_EN_HDR_BT != 32'd0) || (PARA_GRP_NUM != 32'd0))) begin : gen_err_v10
+    $error("PARA_MAX_VER = 0 needs PARA_EN_HDR_DDR, PARA_EN_HDR_BT and PARA_GRP_NUM = 0");
+  end
+
+  if ((PARA_GRP_NUM > 32'd4)
+   || (PARA_VTGT_NUM < 32'd1)
+   || (PARA_VTGT_NUM > 32'd4)) begin : gen_err_addr
+    $error("PARA_GRP_NUM must be 0 to 4 and PARA_VTGT_NUM must be 1 to 4");
+  end
+
+  if ((PARA_DEV_NUM < 32'd4)
+   || (PARA_DEV_NUM > 32'd32)
+   || ((PARA_DEV_NUM & (PARA_DEV_NUM - 32'd1)) != 32'd0)) begin : gen_err_dev
+    $error("PARA_DEV_NUM must be 4, 8, 16 or 32");
+  end
+
+  if ((PARA_CMD_DEPTH < 32'd4)
+   || (PARA_CMD_DEPTH > 32'd128)
+   || ((PARA_CMD_DEPTH & (PARA_CMD_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_cmd
+    $error("PARA_CMD_DEPTH must be a power of two from 4 to 128");
+  end
+
+  if ((PARA_RESP_DEPTH < 32'd4)
+   || (PARA_RESP_DEPTH > 32'd128)
+   || ((PARA_RESP_DEPTH & (PARA_RESP_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_resp
+    $error("PARA_RESP_DEPTH must be a power of two from 4 to 128");
+  end
+
+  if ((PARA_IBI_DEPTH < 32'd4)
+   || (PARA_IBI_DEPTH > 32'd128)
+   || ((PARA_IBI_DEPTH & (PARA_IBI_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_ibi
+    $error("PARA_IBI_DEPTH must be a power of two from 4 to 128");
+  end
+
+  if ((PARA_TX_DEPTH < 32'd8)
+   || (PARA_TX_DEPTH > 32'd256)
+   || ((PARA_TX_DEPTH & (PARA_TX_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_tx
+    $error("PARA_TX_DEPTH must be a power of two from 8 to 256");
+  end
+
+  if ((PARA_RX_DEPTH < 32'd8)
+   || (PARA_RX_DEPTH > 32'd256)
+   || ((PARA_RX_DEPTH & (PARA_RX_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_rx
+    $error("PARA_RX_DEPTH must be a power of two from 8 to 256");
+  end
+
+  if ((PARA_TGT_TX_DEPTH < 32'd8)
+   || (PARA_TGT_TX_DEPTH > 32'd256)
+   || ((PARA_TGT_TX_DEPTH & (PARA_TGT_TX_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_tgt_tx
+    $error("PARA_TGT_TX_DEPTH must be a power of two from 8 to 256");
+  end
+
+  if ((PARA_TGT_RX_DEPTH < 32'd8)
+   || (PARA_TGT_RX_DEPTH > 32'd256)
+   || ((PARA_TGT_RX_DEPTH & (PARA_TGT_RX_DEPTH - 32'd1)) != 32'd0)) begin : gen_err_tgt_rx
+    $error("PARA_TGT_RX_DEPTH must be a power of two from 8 to 256");
+  end
+
+  if (PARA_MEM_TYPE > 32'd1) begin : gen_err_mem
+    $error("PARA_MEM_TYPE must be 0 or 1");
+  end
+`endif
 
   // Port decoder
   logic        w_ld_ok;
@@ -359,6 +478,7 @@ module m_i3c_host #(
   logic [4:0]  reg_inj_dly;
   logic [13:0] reg_tgt_inj_dly;
   logic [4:0]  w_irq_event;
+  logic [12:0] w_sc_event;
   logic [1:0]  w_pio_event;
   logic [13:0] w_tgt_irq_event;
   logic        reg_int_hci;
@@ -919,8 +1039,13 @@ module m_i3c_host #(
   assign o_we_pio_sts  = (w_pio_event | i_cfg_pio_frc[6:5]) & i_cfg_pio_sts_en[6:5];
   assign o_sts_pio_lvl = (reg_flag_ctrl | i_cfg_pio_frc[4:0]) & i_cfg_pio_sts_en[4:0];
 
+  // Standby events: the controller engine and the target core drive different bits
+  assign w_sc_event = i_sc_event_ctrl
+                    | {1'b0, i_sc_event_tgt[0], i_sc_event_tgt[1], i_sc_event_tgt[2], 2'b00,
+                       i_sc_event_tgt[3], i_sc_event_tgt[4], i_sc_event_tgt[5], 4'b0000};
+
   // Standby controller events are always recorded
-  assign o_we_sc_int = i_sc_event | i_cfg_sc_frc;
+  assign o_we_sc_int = w_sc_event | i_cfg_sc_frc;
 
   // Target events: the two threshold bits are set again while their level is reached
   assign w_tgt_irq_event  = {i_tgt_event, reg_flag_tgt[1], reg_flag_tgt[0]};
@@ -1047,7 +1172,7 @@ module m_i3c_host #(
   // take it, so a value of the bus is never lost against a software write (DEC-016)
   // ---------------------------------------------------------------------------------------------
   // After the role was taken, taken back or given with the automatic accept, the state bit is 1
-  assign w_acr_evt = i_sc_event[7] | i_sc_event[3] | i_sc_event[1];
+  assign w_acr_evt = w_sc_event[7] | w_sc_event[3] | w_sc_event[1];
 
   // Waiting loads: length limits, own dynamic address, role state
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_ld_pend
@@ -1136,7 +1261,7 @@ module m_i3c_host #(
   // ---------------------------------------------------------------------------------------------
   // Effective version: the smaller one of the build and the setting, taken while both roles are off
   // ---------------------------------------------------------------------------------------------
-  assign w_role_off = ~(reg_bus_req | i_ctrl_busy | i_cfg_tgt_en | (|i_cfg_sc_en));
+  assign w_role_off = ~(reg_bus_req | i_ctrl_busy | i_cfg_tgt_en | (PARA_EN_HANDOFF[0] & (|i_cfg_sc_en)));
   assign w_ver_min  = (i_cfg_ver_sel < PARA_MAX_VER[1:0]) ? i_cfg_ver_sel : PARA_MAX_VER[1:0];
 
   // Version register
@@ -1149,5 +1274,9 @@ module m_i3c_host #(
 
   // Version output
   assign o_ver_eff = reg_ver_eff;
+
+  // HDR modes of the target need version 1.1.1 or later
+  assign o_tgt_ddr_en = i_cfg_tgt_ddr_en & PARA_EN_HDR_DDR[0] & (|reg_ver_eff);
+  assign o_tgt_bt_en  = i_cfg_tgt_bt_en & PARA_EN_HDR_BT[0] & (|reg_ver_eff);
 
 endmodule

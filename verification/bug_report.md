@@ -10,7 +10,7 @@
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | `verification/dv_spec.md`, `verification/logs/` |
 
-**How to read this report.** This is the only list of defects of the IP. BUG-001 to BUG-013 were found and corrected by the author while the first RTL version was being written. BUG-014 to BUG-023 were handled on 2026-12-24 under the user instruction "Fix all issues and bugs by change the RTL". BUG-019, BUG-020 and BUG-022 came with these fixes and were found by review before any release. The status "Fixed - regression passed, awaiting engineer" means that the correction is made and all 24 tests pass with it; the confirmation of an engineer is still missing. Logs named as work folder are not kept in the repository. The last four rows of a table are filled only by the engineer.
+**How to read this report.** This is the only list of defects of the IP. BUG-001 to BUG-013 were found and corrected by the author while the first RTL version was being written. BUG-024 was reported by the user on 2026-12-25. BUG-014 to BUG-023 were handled on 2026-12-24 under the user instruction "Fix all issues and bugs by change the RTL". BUG-019, BUG-020 and BUG-022 came with these fixes and were found by review before any release. The status "Fixed - regression passed, awaiting engineer" means that the correction is made and all 24 tests pass with it; the confirmation of an engineer is still missing. Logs named as work folder are not kept in the repository. The last four rows of a table are filled only by the engineer.
 
 Errors of the tests themselves (for example a missing register setting) were corrected in the tests and are not listed.
 
@@ -43,17 +43,18 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | BUG-021 | Recovery drives SDA high before the START although a target may still send | Medium | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
 | BUG-022 | Wait flag and SDA value race at an SCL rising edge | Medium | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
 | BUG-023 | Bytes of the last word come twice after a stall time-out in an IBI | Medium | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
+| BUG-024 | Top module contains logic of its own | Low | RTL defect | Fix RTL | Pending | Fixed - regression passed, awaiting engineer |
 
 ## 2. Summary
 
 | Item | Count |
 |---|---|
-| Bugs | 23 |
+| Bugs | 24 |
 | Critical | 2 |
 | High | 8 |
 | Medium | 8 |
-| Low | 5 |
-| Pending confirmation | 23 |
+| Low | 6 |
+| Pending confirmation | 24 |
 | Engineer confirmed | 0 |
 | Closed | 0 |
 
@@ -75,7 +76,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 1 --seeds 1` shows the present, corrected behaviour |
 | Symptom | The device characteristics table (DCT) returned the received address byte with reversed bit order. |
 | Expected | HDS section 11: DCT entry holds PID, BCR, DCR and dynamic address in the HCI layout. |
-| Root-cause analysis | The command sequencer packed the received bits of the assignment in the wrong order: `rtl/m_i3c_ctrl_cmd.sv:1866`. |
+| Root-cause analysis | The command sequencer packed the received bits of the assignment in the wrong order: `rtl/m_i3c_ctrl_cmd.sv:1880`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -102,7 +103,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 1 --seeds 1` shows the present, corrected behaviour |
 | Symptom | The line model counted opposite drivers in the acknowledge bit after a push-pull 1. |
 | Expected | REQ-IF-003: the IP does not drive SDA high while another device may drive it. |
-| Root-cause analysis | The output enable stayed on after SCL fell: `rtl/m_i3c_ctrl_bit.sv:1051`. |
+| Root-cause analysis | The output enable stayed on after SCL fell: `rtl/m_i3c_ctrl_bit.sv:1063`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -129,7 +130,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 6 --seeds 1` shows the present, corrected behaviour |
 | Symptom | A read ended early by the target gave response error 0x7 although the command did not ask for it. |
 | Expected | HDS OP-004: a short read is an error only when the command sets the short-read option. |
-| Root-cause analysis | The result of the HDR engine was used without the option bit: `rtl/m_i3c_ctrl_cmd.sv:2052`. |
+| Root-cause analysis | The result of the HDR engine was used without the option bit: `rtl/m_i3c_ctrl_cmd.sv:2066`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -156,7 +157,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 6,7 --seeds 1` shows the present, corrected behaviour |
 | Symptom | Software that reads the message entry first gets command byte 0. |
 | Expected | HDS sequences MD04 and MD05 read i3c_t_msg and then i3c_t_cmd. |
-| Root-cause analysis | The read of i3c_t_msg removes the entry, and i3c_t_cmd showed the next entry: `rtl/m_i3c_host.sv:750`. |
+| Root-cause analysis | The read of i3c_t_msg removes the entry, and i3c_t_cmd showed the next entry: `rtl/m_i3c_host.sv:870`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -183,7 +184,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 11 --seeds 1` shows the present, corrected behaviour |
 | Symptom | No reset event after 14 SDA edges, repeated START and STOP. |
 | Expected | WF-016: SCL pulses between the repeated START and the STOP. |
-| Root-cause analysis | The detector cleared its state at that SCL pulse: `rtl/m_i3c_tgt_sdr.sv:429`. |
+| Root-cause analysis | The detector cleared its state at that SCL pulse: `rtl/m_i3c_tgt_sdr.sv:437`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -210,7 +211,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 9 --seeds 1` shows the present, corrected behaviour |
 | Symptom | After an accepted handoff the second IP stays a target. |
 | Expected | HDS section 6.5.6 and sequence 11.2.9. |
-| Root-cause analysis | The request to take the role came after the STOP that the role state machine waits for: `rtl/m_i3c_tgt_core.sv:1426`. |
+| Root-cause analysis | The request to take the role came after the STOP that the role state machine waits for: `rtl/m_i3c_tgt_core.sv:1450`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -237,7 +238,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 9 --seeds 1` shows the present, corrected behaviour |
 | Symptom | The old controller does not answer its own address as a target. |
 | Expected | HDS section 6.5.6: the old controller becomes a target with the address in i3c_hc_addr. |
-| Root-cause analysis | The address preset depended on a pulse that arrived after the target was enabled: `rtl/m_i3c_tgt_core.sv:980`. |
+| Root-cause analysis | The address preset depended on a pulse that arrived after the target was enabled: `rtl/m_i3c_tgt_core.sv:1002`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -264,7 +265,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 6 --seeds 1` shows the present, corrected behaviour |
 | Symptom | The mode field of the target shows HDR until the next SCL edge. |
 | Expected | HDS OP-009: after the exit pattern the bus is in SDR. |
-| Root-cause analysis | The status followed a register of the SCL domain, and SCL stops after the pattern: `rtl/m_i3c_tgt_core.sv:1236`. |
+| Root-cause analysis | The status followed a register of the SCL domain, and SCL stops after the pattern: `rtl/m_i3c_tgt_core.sv:1260`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -291,7 +292,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 1 --seeds 1` shows the present, corrected behaviour |
 | Symptom | Assertion I3C22 failed in the target. |
 | Expected | REQ-IF-004: the value does not change until the enable is cleared. |
-| Root-cause analysis | The edge that cleared the enable also loaded the next value: `rtl/m_i3c_tgt_sdr.sv:961`. |
+| Root-cause analysis | The edge that cleared the enable also loaded the next value: `rtl/m_i3c_tgt_sdr.sv:978`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -318,7 +319,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 7 --seeds 1` shows the present, corrected behaviour |
 | Symptom | Assertion I3C21 failed: old value 0 while the line was 1. |
 | Expected | REQ-IF-004: the value is stable before the enable. |
-| Root-cause analysis | The first value was loaded at the edge that set the enable, in the HDR target engine: `rtl/m_i3c_tgt_hdr.sv:779`. |
+| Root-cause analysis | The first value was loaded at the edge that set the enable, in the HDR target engine: `rtl/m_i3c_tgt_hdr.sv:790`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -345,7 +346,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 9 --seeds 1` shows the present, corrected behaviour |
 | Symptom | The device that took the role by handoff dropped to OFF, because its bus_en is 0. A device with the standby setting and bus_en = 0 toggled between OFF and ACTIVE. |
 | Expected | HDS section 11.2.9 never sets bus_en in the standby device. |
-| Root-cause analysis | The role enable had no memory of a taken role: `rtl/m_i3c_ctrl_bit.sv:903`. |
+| Root-cause analysis | The role enable had no memory of a taken role: `rtl/m_i3c_ctrl_bit.sv:915`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -399,13 +400,13 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `vlsit_logic_depth.py measure rtl/filelist.f --top m_i3c_top --max-depth 15` (its fixed recipe reports more levels, see the conclusion) shows the present, corrected behaviour |
 | Symptom | The first depth report of the complete top showed 45 levels in the SCL domain and 21 in the core clock domain. |
 | Expected | REQ-CLK-002: at most 15 gates between flops. |
-| Root-cause analysis | Next-state and output logic of the target engines, mainly `rtl/m_i3c_tgt_hdr.sv:362`; the core path started at the register address and is cut at `rtl/m_i3c_host.sv:417`. |
+| Root-cause analysis | Next-state and output logic of the target engines, mainly `rtl/m_i3c_tgt_hdr.sv:370`; the core path started at the register address and is cut at `rtl/m_i3c_host.sv:537`. |
 | Evidence | The named test passes with the present RTL; see `logs/regression_summary.txt` |
 | Classification | RTL defect |
 | Confidence | FACT |
 | Severity | High |
 | Proposed action | Fix RTL: Corrected before delivery: registered decode in the target engines, early increments and late selects in the controller, the queues and the host logic. The bus timing did not change. |
-| Conclusion | Depth limit not met by the first version. On 2026-12-24 late signals were moved to a select at the end of the logic. The equivalence logs of the session show every compare point proven for m_i3c_ctrl_bit, m_i3c_ctrl_cmd, m_i3c_ctrl_hdr, m_i3c_tgt_ccc and m_i3c_tgt_sdr at the time of the rewrite. The read multiplexer of the register block now has two core periods (DEC-032, assertion X7). The final measurement of 2026-12-24 on the present RTL shows no path above 15 gates with one recipe (r3) at the default and at the largest parameters; other recipes leave paths at 16 or 17. After the equivalence runs m_i3c_ctrl_hdr was changed and proven again (507 points). m_i3c_ctrl_cmd got two flag flops that repeat existing decodes; they are checked by reasoning and by the regression, not by an equivalence run. |
+| Conclusion | Depth limit not met by the first version. On 2026-12-24 late signals were moved to a select at the end of the logic. The equivalence logs of the session show every compare point proven for m_i3c_ctrl_bit, m_i3c_ctrl_cmd, m_i3c_ctrl_hdr, m_i3c_tgt_ccc and m_i3c_tgt_sdr at the time of the rewrite. The read multiplexer of the register block now has two core periods (DEC-032, assertion X7). The measurement of 2026-12-24 shows no path above 15 gates with one recipe (r3) at the default and at the largest parameters. The present RTL is proven equivalent to the measured RTL at both parameter sets. A new run on 2026-12-25 leaves 2 register inputs at 16 gates (default) and 40 (largest) in the best recipe; with the best recipe for each input, none (default) and 2 (largest) stay at 16. There is no margin. |
 | Engineer Confirmation | Pending |
 | Engineer |  |
 | Date |  |
@@ -426,7 +427,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `CELLS_DIR=tb/cells_dly bash scripts/build.sh build_dly`, then `python scripts/regress.py build_dly out --tests 22 --seeds 1 --args "+SLOW_CELL=u_dont_touch_val"`; add `RTL_DIR=old_rtl` (RTL of commit 88b800a) to the build for the failing run |
 | Symptom | With one slow cell in the value path, SDA changes 0.80 ns after the enable has risen, 14 times in T22. The target then drives the old 1 for a short time. |
 | Expected | REQ-IF-004: the value is stable before every enable. |
-| Root-cause analysis | After an end-of-data bit of 1 no SCL edge is left on which the target could load a 0 before its next enable, so both flops changed at one falling edge. The enable now waits for the value at the pad: wait flag `rtl/m_i3c_tgt_sdr.sv:1026`, gate `rtl/m_i3c_pad.sv:242`. |
+| Root-cause analysis | After an end-of-data bit of 1 no SCL edge is left on which the target could load a 0 before its next enable, so both flops changed at one falling edge. The enable now waits for the value at the pad: wait flag `rtl/m_i3c_tgt_sdr.sv:1045`, gate `rtl/m_i3c_pad.sv:242`. |
 | Evidence | Old RTL, nine runs of T22 with no or one slow cell: 14 failures of I3C24 when `u_dont_touch_val` or `u_dont_touch_role_dval` is slow, 0 in the other seven. RTL with the wait gate: 0 failures in all nine (`data/sim/sl_g3_*` in the work folder). The final RTL, with the changes of BUG-019 and BUG-022, passes twelve such runs, one for each cell of the path and one without a slow cell (`data/sim/sl_g8_*`) |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -453,7 +454,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `RTL_DIR=old_rtl bash scripts/build.sh build_old`, then `python scripts/regress.py build_old out_old --tests 24 --seeds 1`; the folder old_rtl holds the RTL of commit 88b800a. The same test with the present RTL must pass |
 | Symptom | Fields i2c_dev of i3c_hc_ctrl and ibi_seg of i3c_que_thr could be written but changed nothing. Every IBI data word had its own status word. |
 | Expected | HDS section 11 lists both fields; DEC-029 and DEC-030 now define them. |
-| Root-cause analysis | The outputs of the register block were not used. They now reach the command engine: `rtl/m_i3c_top.sv:1190`, `rtl/m_i3c_ctrl_cmd.sv:688`. |
+| Root-cause analysis | The outputs of the register block were not used. They now reach the command engine: `rtl/m_i3c_top.sv:1040`, `rtl/m_i3c_ctrl_cmd.sv:696`. |
 | Evidence | T24 fails with the old RTL (wrong segments, then the watchdog ends the run) and passes with the fix, 41 checks (`data/sim/rq_g2/t24_s1/sim.log` in the work folder) |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -534,7 +535,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `RTL_DIR=old_rtl bash scripts/build.sh build_old`, then `python scripts/regress.py build_old out_old --tests 23 --seeds 1`; the folder old_rtl holds the RTL of commit 88b800a. The same test with the present RTL must pass |
 | Symptom | When an HDR-DDR write ended with a framing error, or early without the agreed checksum, the second byte of the last good word did not reach the receive queue. The entry length was one too small. |
 | Expected | HDS module M09: the bytes of every good word are given to the target core. |
-| Root-cause analysis | The two bytes of a word leave on two SCL periods, and only one rising edge follows before the exit pattern. The second byte was dropped. It now shares one crossing entry with the end of the message: `rtl/m_i3c_tgt_hdr.sv:957`. |
+| Root-cause analysis | The two bytes of a word leave on two SCL periods, and only one rising edge follows before the exit pattern. The second byte was dropped. It now shares one crossing entry with the end of the message: `rtl/m_i3c_tgt_hdr.sv:970`. |
 | Evidence | T23 fails with the old RTL (10 wrong checks) and passes with the fix, 53 checks (`data/sim/rq_g2/t23_s1/sim.log` in the work folder) |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -561,7 +562,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 22 --seeds 1` shows the present, corrected behaviour |
 | Symptom | When the target drives a 1 for only one half period and the next bit is 0, as in the first bit pair of an HDR-BT control byte of a read, the order at the pad depends on cell delays. |
 | Expected | PAD-10 and REQ-IF-002: the inputs of the wait gate do not open and close it on one edge. |
-| Root-cause analysis | The first-bit mark of the first version of the BUG-014 fix was one falling edge flop, so mark, value and enable changed at one SCL falling edge. The mark is now a flop pair that ends at the release of SDA: `rtl/m_i3c_tgt_sdr.sv:1029`, joined at `rtl/m_i3c_pad.sv:223`. |
+| Root-cause analysis | The first-bit mark of the first version of the BUG-014 fix was one falling edge flop, so mark, value and enable changed at one SCL falling edge. The mark is now a flop pair that ends at the release of SDA: `rtl/m_i3c_tgt_sdr.sv:1048`, joined at `rtl/m_i3c_pad.sv:223`. |
 | Evidence | First version of the wait gate: X8 fails once in T07 and once in T22 (`data/sim/r_g3x` in the work folder). Present RTL: X8 is hit and never fails; a unit bench with random cell delays finds no open gate at a falling edge in 40 runs |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -588,7 +589,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 24 --seeds 1` shows the present, corrected behaviour |
 | Symptom | After `i3c_hc_rst.ibi` in the middle of an IBI, the next status word counted bytes that were no longer in the queue, so software lost the word alignment. |
 | Expected | DEC-029: a status word gives the number of bytes that follow it. |
-| Root-cause analysis | The queue was cleared, but the word and byte counts of the open segment were cleared only by the soft reset. Both are now cleared: `rtl/m_i3c_ctrl_cmd.sv:1949`. |
+| Root-cause analysis | The queue was cleared, but the word and byte counts of the open segment were cleared only by the soft reset. Both are now cleared: `rtl/m_i3c_ctrl_cmd.sv:1963`. |
 | Evidence | Before the fix T24 reads length 48 instead of 32, and 16 bytes are wrong (`data/sim/r_g3x/t24_s1/sim.log`). With the fix the length is 32 and all bytes are right |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -615,7 +616,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 10 --seeds 1` shows the present, corrected behaviour |
 | Symptom | After a recovery pulse that reads SDA = 1, SCL fell once more and the IP drove SDA high while it prepared the START. A target that was stopped in the middle of a byte could send a 0 in this bit: two drivers against each other, and no START on the bus. |
 | Expected | REQ-IF-003: no high level is driven while another device may drive SDA. OP-016 and figure WF-017 form the START in the same SCL high phase in which SDA is read as 1. |
-| Root-cause analysis | A pulse was one complete bit, so its end let SCL fall. The pulse now uses the receive mode and becomes a START in the same high phase: `rtl/m_i3c_ctrl_bit.sv:662`, `rtl/m_i3c_ctrl_cmd.sv:1557`. START and STOP of a recovery also drove a high SDA push-pull; they now leave it to the pull-up. |
+| Root-cause analysis | A pulse was one complete bit, so its end let SCL fall. The pulse now uses the receive mode and becomes a START in the same high phase: `rtl/m_i3c_ctrl_bit.sv:670`, `rtl/m_i3c_ctrl_cmd.sv:1570`. START and STOP of a recovery also drove a high SDA push-pull; they now leave it to the pull-up. |
 | Evidence | Before the fix T10 shows the START after 6 bits with 2 contentions, 3 failed checks. With the fix: START after 4 bits, no contention, T10 passes. The release of SDA in START and STOP, and the case of a second device that pulls SCL low, were found by reading and have no test that failed first |
 | Classification | RTL defect |
 | Confidence | FACT |
@@ -669,13 +670,40 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | `python scripts/regress.py build_ms out --tests 24 --seeds 1` shows the present, corrected behaviour |
 | Symptom | The IBI queue is full until the stall limit ends the IBI. If software then reads the queue before the current SCL bit ends, the last word is queued a second time with the error and last flags, so 4 old bytes are read twice. |
 | Expected | DEC-023 and OP-007: a byte that is lost at the time-out is not counted. |
-| Root-cause analysis | The decision that the byte was not stored used the live busy flag at the end of the ninth bit, not the state in which the byte was refused. It is now a flag of its own: `rtl/m_i3c_ctrl_cmd.sv:1924`. |
+| Root-cause analysis | The decision that the byte was not stored used the live busy flag at the end of the ninth bit, not the state in which the byte was refused. It is now a flag of its own: `rtl/m_i3c_ctrl_cmd.sv:1938`. |
 | Evidence | T24 before the fix: 40 bytes, 4 of them wrong; with the fix 36 bytes, 0 wrong (`data/sim/r_hg6/t24_s1/sim.log:118`). Unit bench (`data/review3/logs/r4/c_m3_*.log`): before the fix 4 old bytes for every forced end, now 0 in 62 forced ends |
 | Classification | RTL defect |
 | Confidence | FACT |
 | Severity | Medium |
 | Proposed action | Fix RTL: Fixed: the flag is set when the ninth bit is prepared. The user instruction of 2026-12-24, "Fix all issues and bugs by change the RTL", asks for an RTL fix. |
 | Conclusion | By reading, the defect is also in commit 88b800a. Keep the fix. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Fixed - regression passed, awaiting engineer |
+
+### BUG-024 Top module contains logic of its own
+
+| Field | Value |
+|---|---|
+| ID | BUG-024 |
+| Title | Top module contains logic of its own |
+| Level | tool |
+| Found by | The user, in a review of the RTL |
+| Testcase | none |
+| Seed | not random |
+| Log | work folder of the session, `data/eqt/d3/eq.log` |
+| Reproduction | Work folder script `j_eqv.sh`; not part of the repository |
+| Symptom | m_i3c_top held combined signals, one combinational process, constant assigns of the reduced builds and the parameter checks. It worked as intended, but it broke the coding rule. |
+| Expected | REF-008 rule HIE-02 and HDS section 14.2: the top has connections only. |
+| Root-cause analysis | The author joined signals of several modules in the top, and rule HIE-02 is checked by hand only, which was not done. |
+| Evidence | Whole-top equivalence of the RTL before and after the change is proven in 7 parameter sets with 0 unproven points (for example 25532 points at the default and 67596 at the largest parameters). 96 of 96 regression runs pass, 29 of 29 faults are detected, and the waveform files of the tests did not change |
+| Classification | RTL defect |
+| Confidence | FACT |
+| Severity | Low |
+| Proposed action | Fix RTL: Fixed: all logic moved to the modules that own it (DEC-034): the host module, `rtl/m_i3c_host.sv:1043`, the command engine, `rtl/m_i3c_ctrl_cmd.sv:909`, the bit engine, `rtl/m_i3c_ctrl_bit.sv:910`, and the target core, `rtl/m_i3c_tgt_core.sv:1520`. The user asked for this fix on 2026-12-25. |
+| Conclusion | Behavior is unchanged. Keep the fix. |
 | Engineer Confirmation | Pending |
 | Engineer |  |
 | Date |  |

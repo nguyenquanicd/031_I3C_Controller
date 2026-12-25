@@ -420,8 +420,8 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_cfg_turn` | input | [15:0] | Options of the target | u_csr `o_i3c_t_speed_turn` |
 | `i_cfg_rd_max` | input | [2:0] | Options of the target | u_csr `o_i3c_t_speed_rd_max` |
 | `i_cfg_wr_max` | input | [2:0] | Options of the target | u_csr `o_i3c_t_speed_wr_max` |
-| `i_cfg_ddr_en` | input | 1 bit | Options of the target | u_tgt_sdr `i_cfg_ddr_en`, u_tgt_hdr `i_cfg_ddr_en` |
-| `i_cfg_bt_en` | input | 1 bit | Options of the target | u_tgt_sdr `i_cfg_bt_en`, u_tgt_hdr `i_cfg_bt_en` |
+| `i_cfg_ddr_en` | input | 1 bit | Options of the target | u_host `o_tgt_ddr_en`, u_tgt_sdr `i_cfg_ddr_en`, u_tgt_hdr `i_cfg_ddr_en` |
+| `i_cfg_bt_en` | input | 1 bit | Options of the target | u_host `o_tgt_bt_en`, u_tgt_sdr `i_cfg_bt_en`, u_tgt_hdr `i_cfg_bt_en` |
 | `i_cfg_ver_eff` | input | [1:0] | Options of the target | u_csr `i_i3c_config_ver_eff`, u_host `o_ver_eff`, u_ctrl_cmd `i_ver_eff` |
 | `i_sts_vendor` | input | [7:0] | Live status, already in the SCL domain | u_tgt_core `o_sts_vendor` |
 | `i_sts_act_mode` | input | [1:0] | Live status, already in the SCL domain | u_tgt_core `o_sts_act_mode` |
@@ -434,6 +434,7 @@ The table is read from the port list of the RTL. Direction and range are those o
 
 | Parameter | Default | Legal values | Effect on ports, logic and latency |
 |---|---|---|---|
+| `PARA_EN_TGT` | 1 | 0, 1 | 0 builds no logic; the outputs keep their idle value (DEC-034) |
 | `PARA_MAX_VER` | 2 | 0 = v1.0, 1 = v1.1.1, 2 = v1.2 | Selects the CCC set and limits |
 | `PARA_GRP_NUM` | 2 | 0 to 4 | Address comparators |
 | `PARA_VTGT_NUM` | 2 | 1 to 4 | Address and identity registers |

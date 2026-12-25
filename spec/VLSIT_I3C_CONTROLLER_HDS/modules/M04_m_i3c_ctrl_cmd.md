@@ -541,7 +541,7 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_ver_eff` | input | [1:0] | Control, busy flag and events | u_csr `i_i3c_config_ver_eff`, u_host `o_ver_eff`, u_tgt_ccc `i_cfg_ver_eff` |
 | `o_ctrl_busy` | output | 1 bit | Control, busy flag and events | u_host `i_ctrl_busy` |
 | `o_cmd_event` | output | [7:0] | Control, busy flag and events | u_host `i_cmd_event` |
-| `o_sc_event` | output | [12:0] | Control, busy flag and events | Logic of the top, net `w_sc_event_ctrl` |
+| `o_sc_event` | output | [12:0] | Control, busy flag and events | u_host `i_sc_event_ctrl` |
 | `i_role_ce3` | input | 1 bit | Bit engine | u_ctrl_bit `o_role_ce3` |
 | `i_tick` | input | 1 bit | Bit engine | u_ctrl_bit `o_tick` |
 | `o_hdr_leave` | output | 1 bit | HDR engine | u_ctrl_hdr `i_hdr_leave` |
@@ -556,7 +556,8 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_hdr_kept` | input | 1 bit | HDR engine | u_ctrl_hdr `o_hdr_kept` |
 | `i_hdr_cnt` | input | [15:0] | HDR engine | u_ctrl_hdr `o_hdr_cnt` |
 | `i_cfg_run` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_pio_ctrl_run` |
-| `i_cfg_abort` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | Logic of the top, net `w_cmd_abort` |
+| `i_cfg_hc_abort` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_hc_ctrl_abort` |
+| `i_cfg_pio_abort` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_pio_ctrl_abort` |
 | `i_cfg_halt_to` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_hc_ctrl_halt_to` |
 | `i_cfg_hj_nack` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_hc_ctrl_hj_nack` |
 | `i_cfg_iba_inc` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_hc_ctrl_iba_inc` |
@@ -578,7 +579,7 @@ The table is read from the port list of the RTL. Direction and range are those o
 
 | Parameter | Default | Legal values | Effect on ports, logic and latency |
 |---|---|---|---|
-| `PARA_MAX_VER` | 2 | 0 = v1.0, 1 = v1.1.1, 2 = v1.2 | Selects the CCC set and limits |
+| `PARA_EN_CTRL` | 1 | 0, 1 | 0 builds no logic; the outputs keep their idle value (DEC-034) |
 | `PARA_EN_HANDOFF` | 1 | 0, 1 | Handoff states |
 | `PARA_EN_HDR_DDR` | 1 | 0, 1 | Framing and CRC-5 |
 | `PARA_EN_HDR_BT` | 1 | 0, 1 | Framing, CRC-16 and CRC-32 |

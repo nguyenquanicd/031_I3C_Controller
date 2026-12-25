@@ -317,6 +317,7 @@ The table is read from the port list of the RTL. Direction and range are those o
 
 | Parameter | Default | Legal values | Effect on ports, logic and latency |
 |---|---|---|---|
+| `PARA_EN_CTRL` | 1 | 0, 1 | 0 builds no logic; the outputs keep their idle value (DEC-034) |
 | `PARA_EN_HDR_DDR` | 1 | 0, 1 | Framing and CRC-5 |
 | `PARA_EN_HDR_BT` | 1 | 0, 1 | Framing, CRC-16 and CRC-32 |
 

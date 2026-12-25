@@ -474,14 +474,15 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_cfg_sa` | input | [3:0][6:0] | Settings | u_tgt_ccc `i_cfg_sa`, u_tgt_core `o_ent_sa` |
 | `i_cfg_nack_priv` | input | 1 bit | Settings | u_tgt_core `o_ent_nack_priv` |
 | `i_cfg_i2c_en` | input | 1 bit | Settings | u_csr `o_i3c_t_ctrl_i2c_en` |
-| `i_cfg_ddr_en` | input | 1 bit | Settings | u_tgt_ccc `i_cfg_ddr_en`, u_tgt_hdr `i_cfg_ddr_en` |
-| `i_cfg_bt_en` | input | 1 bit | Settings | u_tgt_ccc `i_cfg_bt_en`, u_tgt_hdr `i_cfg_bt_en` |
+| `i_cfg_ddr_en` | input | 1 bit | Settings | u_host `o_tgt_ddr_en`, u_tgt_ccc `i_cfg_ddr_en`, u_tgt_hdr `i_cfg_ddr_en` |
+| `i_cfg_bt_en` | input | 1 bit | Settings | u_host `o_tgt_bt_en`, u_tgt_ccc `i_cfg_bt_en`, u_tgt_hdr `i_cfg_bt_en` |
 | `i_cfg_flt_keep` | input | 1 bit | Settings | u_csr `o_i3c_pad_ctrl_flt_keep`, u_pad `i_cfg_flt_keep` |
 
 ## 6. Parameters
 
 | Parameter | Default | Legal values | Effect on ports, logic and latency |
 |---|---|---|---|
+| `PARA_EN_TGT` | 1 | 0, 1 | 0 builds no logic; the outputs keep their idle value (DEC-034) |
 | `PARA_GRP_NUM` | 2 | 0 to 4 | Address comparators |
 | `PARA_VTGT_NUM` | 2 | 1 to 4 | Address and identity registers |
 | `PARA_EN_HDR_DDR` | 1 | 0, 1 | Framing and CRC-5 |

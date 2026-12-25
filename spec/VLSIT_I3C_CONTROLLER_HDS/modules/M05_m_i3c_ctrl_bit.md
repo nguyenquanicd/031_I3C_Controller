@@ -441,8 +441,7 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_pair_pu` | input | 1 bit | Bit pairs of the HDR engine | u_ctrl_hdr `o_pair_pu` |
 | `o_pair_done` | output | 1 bit | Bit pairs of the HDR engine | u_ctrl_hdr `i_pair_done` |
 | `i_cfg_bus_en` | input | 1 bit | Settings: role, bus and pad | u_host `o_bus_en`, u_ctrl_cmd `i_bus_en` |
-| `i_cfg_tgt_on` | input | 1 bit | Settings: role, bus and pad | Logic of the top, net `w_stby_on` |
-| `i_cfg_start_stby` | input | 1 bit | Settings: role, bus and pad | Logic of the top, net `w_stby_start` |
+| `i_cfg_sc_en` | input | [1:0] | Settings: role, bus and pad | u_csr `o_i3c_sc_ctrl_en`, u_host `i_cfg_sc_en`, u_tgt_core `i_cfg_sc_en` |
 | `i_cfg_bus_type` | input | [1:0] | Settings: role, bus and pad | u_csr `o_i3c_config_bus_type`, u_ctrl_cmd `i_cfg_bus_type`, u_pad `i_cfg_bus_type` |
 | `i_cfg_slow_hdr` | input | [1:0] | Settings: role, bus and pad | u_csr `o_i3c_config_slow_hdr` |
 | `i_cfg_fmp_drv` | input | 1 bit | Settings: role, bus and pad | u_csr `o_i3c_pad_ctrl_fmp_drv` |
@@ -478,9 +477,8 @@ The table is read from the port list of the RTL. Direction and range are those o
 
 | Parameter | Default | Legal values | Effect on ports, logic and latency |
 |---|---|---|---|
+| `PARA_EN_CTRL` | 1 | 0, 1 | 0 builds no logic; the outputs keep their idle value (DEC-034) |
 | `PARA_EN_HANDOFF` | 1 | 0, 1 | Handoff states |
-| `PARA_EN_HDR_DDR` | 1 | 0, 1 | Framing and CRC-5 |
-| `PARA_EN_HDR_BT` | 1 | 0, 1 | Framing, CRC-16 and CRC-32 |
 
 The port list does not change with a parameter. Ports of a removed function are tied to 0.
 

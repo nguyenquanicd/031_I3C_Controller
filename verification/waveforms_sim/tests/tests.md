@@ -27,4 +27,4 @@ Written by `scripts/testwave.py`. The hashes are the first 16 digits of SHA-256,
 | T21 | `tests/t21_long.svh` | 96a0ee5e6c84b664 | [t21_bus.vcd](t21_bus.vcd) | 67e1c2e95142f4f9 | 4.5 to 455.1 us (cut at the size limit) | RESULT PASS test=21 checks ok=25 bad=0 |
 | T22 | `tests/t22_pad_order.svh` | 54c7ddcc9a17a831 | [t22_bus.vcd](t22_bus.vcd) | d820caa7f1668da0 | 4.5 to 103.1 us | RESULT PASS test=22 checks ok=27 bad=0 |
 | T23 | `tests/t23_ddr_end.svh` | 1b7fb185fcf67282 | [t23_bus.vcd](t23_bus.vcd) | 831cc4bcdd3b8309 | 4.5 to 171.1 us | RESULT PASS test=23 checks ok=53 bad=0 |
-| T24 | `tests/t24_ibi_segment.svh` | 41835e6d4f9873c9 | [t24_bus.vcd](t24_bus.vcd) | fe158b79da980a8f | 4.5 to 483.2 us | RESULT PASS test=24 checks ok=49 bad=0 |
+| T24 | `tests/t24_ibi_segment.svh` | f0715f690daa9389 | [t24_bus.vcd](t24_bus.vcd) | fe158b79da980a8f | 4.5 to 483.2 us | RESULT PASS test=24 checks ok=49 bad=0 |

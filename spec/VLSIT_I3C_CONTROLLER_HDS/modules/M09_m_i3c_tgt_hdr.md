@@ -371,14 +371,15 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_hdr_rd_ok` | input | 1 bit | Address compare in the SDR engine. The address is given one SCL period before the last header pair; the SDR engine answers from flops in the period of that pair | u_tgt_sdr `o_hdr_rd_ok` |
 | `i_hdr_tx_empty` | input | 1 bit | Bytes to send | u_tgt_sdr `o_hdr_tx_empty` |
 | `i_hdr_tx_len` | input | [15:0] | Bytes to send | u_tgt_core `o_tx_len` |
-| `i_cfg_ddr_en` | input | 1 bit | Settings, quasi-static | u_tgt_sdr `i_cfg_ddr_en`, u_tgt_ccc `i_cfg_ddr_en` |
-| `i_cfg_bt_en` | input | 1 bit | Settings, quasi-static | u_tgt_sdr `i_cfg_bt_en`, u_tgt_ccc `i_cfg_bt_en` |
+| `i_cfg_ddr_en` | input | 1 bit | Settings, quasi-static | u_host `o_tgt_ddr_en`, u_tgt_sdr `i_cfg_ddr_en`, u_tgt_ccc `i_cfg_ddr_en` |
+| `i_cfg_bt_en` | input | 1 bit | Settings, quasi-static | u_host `o_tgt_bt_en`, u_tgt_sdr `i_cfg_bt_en`, u_tgt_ccc `i_cfg_bt_en` |
 | `i_cfg_end_crc` | input | 1 bit | Settings, quasi-static | u_tgt_ccc `o_ccc_end_crc` |
 
 ## 6. Parameters
 
 | Parameter | Default | Legal values | Effect on ports, logic and latency |
 |---|---|---|---|
+| `PARA_EN_TGT` | 1 | 0, 1 | 0 builds no logic; the outputs keep their idle value (DEC-034) |
 | `PARA_EN_HDR_DDR` | 1 | 0, 1 | Framing and CRC-5 |
 | `PARA_EN_HDR_BT` | 1 | 0, 1 | Framing, CRC-16 and CRC-32 |
 

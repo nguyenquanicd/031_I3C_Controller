@@ -174,6 +174,7 @@ Decisions of 2026-12-24 (HDS section 20) and their checks:
 | DEC-031, OP-011 | Last good word of an HDR-DDR write is complete | T23 | tmsg, get_rx |
 | DEC-032 | Register read and write paths with two core periods | All | X7 |
 | DEC-033 | Recovery makes the START in the high phase that reads SDA = 1 | T10 | number of bits before the START, no contention |
+| DEC-034 | Structural top: no function of its own | All | Whole-top equivalence with the RTL before the change, and the complete regression |
 | DEC-023 | A byte lost at the stall time-out is not counted | T24 | ibi_after_to |
 
 Requirements without a test in this bench: REQ-IF-010 (needs timing data), REQ-CLK-002, REQ-PARAM-001 and REQ-RTL-001 (static checks). REQ-IF-002 also needs the inspection of the RTL.
@@ -770,7 +771,7 @@ Six of the eight slow cells exist in both versions. In the RTL of commit 88b800a
 
 | Kind | Status | Evidence |
 |---|---|---|
-| Code coverage | line 74.6 % (2016 of 2704), toggle 41.6 % (25574 of 61476); 24 of 24 tests passed, seed 1, the two IPs of the bench merged, toggle counts both directions | logs/code_coverage.txt |
+| Code coverage | line 74.6 % (2016 of 2704), toggle 41.8 % (25576 of 61200); 24 of 24 tests passed, seed 1, the two IPs of the bench merged, toggle counts both directions | logs/code_coverage.txt |
 | Functional coverage | 78 of 78 hit (100.0 %) | logs/regression_summary.txt |
 | Assertions | Assertions: 75, never fired: none, failed: none | logs/regression_summary.txt |
 | Requirement coverage | 27 requirements, 4 without a simulation test (section 2.6) | tests/tests.svh |
