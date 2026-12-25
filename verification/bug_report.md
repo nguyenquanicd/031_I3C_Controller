@@ -697,7 +697,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Reproduction | Work folder script `j_eqv.sh`; not part of the repository |
 | Symptom | m_i3c_top held combined signals, one combinational process, constant assigns of the reduced builds and the parameter checks. It worked as intended, but it broke the coding rule. |
 | Expected | REF-008 rule HIE-02 and HDS section 14.2: the top has connections only. |
-| Root-cause analysis | The author joined signals of several modules in the top, and rule HIE-02 is checked by hand only, which was not done. |
+| Root-cause analysis | The author joined signals of several modules in the top, and rule HIE-02 is checked by hand only, which was not done. Places in commit 5d7fd20, before the fix: parameter checks from `rtl/m_i3c_top.sv:810`, combined signals from `rtl/m_i3c_top.sv:903` to line 918, the combinational process at `rtl/m_i3c_top.sv:921`, and the constant assigns of the reduced builds from `rtl/m_i3c_top.sv:1931`, `rtl/m_i3c_top.sv:2040` and `rtl/m_i3c_top.sv:2405`. |
 | Evidence | Whole-top equivalence of the RTL before and after the change is proven in 7 parameter sets with 0 unproven points (for example 25532 points at the default and 67596 at the largest parameters). 96 of 96 regression runs pass, 29 of 29 faults are detected, and the waveform files of the tests did not change |
 | Classification | RTL defect |
 | Confidence | FACT |
