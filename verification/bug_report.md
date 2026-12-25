@@ -653,7 +653,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer Confirmation | Fix RTL |
 | Engineer | VLSI Technology |
 | Date | 2026-12-25 |
-| Resolution | Fixed in commit 5d7fd20. The failing run is in Log, the passing run in Evidence. The timing check EXC-008 is still to be written in the constraints. |
+| Resolution | Fixed in commit 5d7fd20. The failing run is in Log, the passing run in Evidence. The timing check EXC-008 is written in sdc/vlsit_i3c.sdc (commit 5d692a1); it has not been run in an STA tool. |
 | Status | Closed |
 
 ### BUG-023 Bytes of the last word come twice after a stall time-out in an IBI
