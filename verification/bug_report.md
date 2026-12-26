@@ -6,7 +6,7 @@
 | IP | I3C controller and target, `m_i3c_top`, RTL of commit 4ce04ad |
 | Version | 0.4 |
 | Date | 2026-12-26 |
-| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed, and they close with the commit of the fix. |
+| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. |
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | `verification/dv_spec.md`, `verification/logs/` |
 
@@ -46,9 +46,9 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | BUG-022 | Wait flag and SDA value race at an SCL rising edge | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-023 | Bytes of the last word come twice after a stall time-out in an IBI | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-024 | Top module contains logic of its own | Low | RTL defect | Fix RTL | Fix RTL | Closed |
-| BUG-025 | Acknowledge of an IBI is held after the falling edge of SCL | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-026 | Target reset pattern has an SCL low phase between repeated START and STOP | High | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-027 | Target loses the frame when the clock is fast directly after the first acknowledge | High | Specification defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-025 | Acknowledge of an IBI is held after the falling edge of SCL | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-026 | Target reset pattern has an SCL low phase between repeated START and STOP | High | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-027 | Target loses the frame when the clock is fast directly after the first acknowledge | High | Specification defect | Fix RTL | Fix RTL | Closed |
 
 ## 2. Summary
 
@@ -61,7 +61,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Low | 6 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 27 |
-| Closed | 24 |
+| Closed | 27 |
 
 ---
 
@@ -739,8 +739,8 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer Confirmation | Fix RTL |
 | Engineer | VLSI Technology |
 | Date | 2026-12-26 |
-| Resolution | Fixed, not committed yet. The bit engine marks an acknowledge that it drives itself, `rtl/m_i3c_ctrl_cmd.sv:1602` and `rtl/m_i3c_ctrl_bit.sv:685`, and releases SDA with the falling edge of SCL, `rtl/m_i3c_ctrl_bit.sv:1059`. The takeover of a low level no longer applies to this bit, `rtl/m_i3c_ctrl_bit.sv:379`. HDS section 6.5.3 gives the latest release. Before the fix T26 failed with every seed (Log); now it passes with 3 seeds and in the synthesis branch (`logs/regression_summary.txt`, `logs/regression_synthesis.txt`). The old behaviour is kept as fault T26 of `logs/negative.md` and is detected. |
-| Status | Fixed - awaiting regression |
+| Resolution | Fixed in commit 84c58d8. The bit engine marks an acknowledge that it drives itself, `rtl/m_i3c_ctrl_cmd.sv:1602` and `rtl/m_i3c_ctrl_bit.sv:685`, and releases SDA with the falling edge of SCL, `rtl/m_i3c_ctrl_bit.sv:1059`. The takeover of a low level no longer applies to this bit, `rtl/m_i3c_ctrl_bit.sv:379`. HDS section 6.5.3 gives the latest release. Before the fix T26 failed with every seed (Log); now it passes with 3 seeds and in the synthesis branch (`logs/regression_summary.txt`, `logs/regression_synthesis.txt`). The old behaviour is kept as fault T26 of `logs/negative.md` and is detected. |
+| Status | Closed |
 
 ### BUG-026 Target reset pattern has an SCL low phase between repeated START and STOP
 
@@ -766,8 +766,8 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer Confirmation | Fix RTL |
 | Engineer | VLSI Technology |
 | Date | 2026-12-26 |
-| Resolution | Fixed, not committed yet. After a target reset pattern the bit engine waits in the repeated START with SCL high and goes directly to the STOP, `rtl/m_i3c_ctrl_bit.sv:759`. The ready flag for this STOP is `rtl/m_i3c_ctrl_bit.sv:416`. HDS section 10.1 and WF-016 are corrected, and T11 checks that SCL falls only once. Before the fix T27 failed with every seed (Log); now it passes with 3 seeds and in the synthesis branch (`logs/regression_summary.txt`, `logs/regression_synthesis.txt`). The old behaviour is kept as fault T27 and T11b of `logs/negative.md` and is detected. |
-| Status | Fixed - awaiting regression |
+| Resolution | Fixed in commit 84c58d8. After a target reset pattern the bit engine waits in the repeated START with SCL high and goes directly to the STOP, `rtl/m_i3c_ctrl_bit.sv:759`. The ready flag for this STOP is `rtl/m_i3c_ctrl_bit.sv:416`. HDS section 10.1 and WF-016 are corrected, and T11 checks that SCL falls only once. Before the fix T27 failed with every seed (Log); now it passes with 3 seeds and in the synthesis branch (`logs/regression_summary.txt`, `logs/regression_synthesis.txt`). The old behaviour is kept as fault T27 and T11b of `logs/negative.md` and is detected. |
+| Status | Closed |
 
 ### BUG-027 Target loses the frame when the clock is fast directly after the first acknowledge
 
@@ -793,8 +793,8 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer Confirmation | Fix RTL |
 | Engineer | VLSI Technology |
 | Date | 2026-12-26 |
-| Resolution | Fixed, not committed yet. The filter bypass is set by the rising edge of SCL in the acknowledge bit, `rtl/m_i3c_tgt_sdr.sv:835`. REQ-IF-008, HDS section 6.5.7 and WF-004 are changed (DEC-036). Before the fix T32 failed with every seed (Log); now it passes with 3 seeds and in the synthesis branch (`logs/regression_summary.txt`, `logs/regression_synthesis.txt`). The old behaviour is kept as fault T32 of `logs/negative.md` and is detected. |
-| Status | Fixed - awaiting regression |
+| Resolution | Fixed in commit 84c58d8. The filter bypass is set by the rising edge of SCL in the acknowledge bit, `rtl/m_i3c_tgt_sdr.sv:835`. REQ-IF-008, HDS section 6.5.7 and WF-004 are changed (DEC-036). Before the fix T32 failed with every seed (Log); now it passes with 3 seeds and in the synthesis branch (`logs/regression_summary.txt`, `logs/regression_synthesis.txt`). The old behaviour is kept as fault T32 of `logs/negative.md` and is detected. |
+| Status | Closed |
 
 ---
 
