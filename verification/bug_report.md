@@ -3,10 +3,10 @@
 | Item | Value |
 |---|---|
 | Document | `verification/bug_report.md` |
-| IP | I3C controller and target, `m_i3c_top`, RTL of commit 4be2db5 with the fix of BUG-028 |
+| IP | I3C controller and target, `m_i3c_top`, RTL of commit c4a0403 |
 | Version | 0.5 |
-| Date | 2026-12-26 |
-| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. The engineer decided to fix BUG-028 (2026-12-26); it is fixed in the working tree and stays open until the commit exists. |
+| Date | 2026-12-27 |
+| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. The engineer decided to fix BUG-028 (2026-12-26); it is fixed in commit c4a0403 and closed. |
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | `verification/dv_spec.md`, `verification/logs/` |
 
@@ -51,7 +51,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | BUG-025 | Acknowledge of an IBI is held after the falling edge of SCL | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-026 | Target reset pattern has an SCL low phase between repeated START and STOP | High | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-027 | Target loses the frame when the clock is fast directly after the first acknowledge | High | Specification defect | Fix RTL | Fix RTL | Closed |
-| BUG-028 | STOP set-up margin is smaller than the output skew that the constraints allow | Low | Specification defect | Fix RTL | Fix RTL | Open |
+| BUG-028 | STOP set-up margin is smaller than the output skew that the constraints allow | Low | Specification defect | Fix RTL | Fix RTL | Closed |
 
 ## 2. Summary
 
@@ -64,7 +64,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Low | 7 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 28 |
-| Closed | 27 |
+| Closed | 28 |
 
 ---
 
@@ -825,8 +825,8 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer Confirmation | Fix RTL |
 | Engineer | VLSI Technology |
 | Date | 2026-12-26 |
-| Resolution | Reset value of `i3c_tm_start.cbp` changed from 12 to 13 in the CSR workbook, CSR RTL regenerated, HDS timing table changed (DEC-038). The same 18 runs of T22: 17 pass and 1 fails before the fix (`logs/pad_order_before_bug028.log`, commit 4be2db5), 18 pass after it (`logs/pad_order.log`). Not yet committed. |
-| Status | Open |
+| Resolution | Reset value of `i3c_tm_start.cbp` changed from 12 to 13 in the CSR workbook, CSR RTL regenerated, HDS timing table changed (DEC-038). The same 18 runs of T22: 17 pass and 1 fails before the fix (`logs/pad_order_before_bug028.log`, commit 4be2db5), 18 pass after it (`logs/pad_order.log`). Fixed in commit c4a0403. |
+| Status | Closed |
 
 ---
 
