@@ -454,8 +454,8 @@ module m_i3c_tgt_sdr #(
     // SCL rising edge: the patterns that this edge completes.
     // Seven falls are the 14 changes of the target reset pattern, two falls are an HDR restart.
     // Both
-    // end with SDA high. The repeated START of the reset pattern may see one SCL pulse with
-    // SDA low before the STOP (WF-016).
+    // end with SDA high. In the reset pattern SCL stays high from the repeated START to the
+    // STOP (WF-016); one SCL pulse with SDA low between them is accepted too.
     always_ff @(posedge i_clk_scl, negedge i_rst_n_scl) begin : p_ff_patt
       if (!i_rst_n_scl) begin
         reg_patt_rst  <= 1'b0;
@@ -807,14 +807,11 @@ module m_i3c_tgt_sdr #(
         reg_vt <= reg_hit_vt;
     end
 
-    // Slow state: busy, HDR mode, filter bypass after the acknowledge of the first 7'h7E header,
-    // and
-    // the toggles of a command parity error and of an HDR restart
+    // Slow state: busy, HDR mode, and the toggles of a command parity error and of an HDR restart
     always_ff @(negedge i_clk_scl, negedge i_rst_n_scl) begin : p_ff_slow
       if (!i_rst_n_scl) begin
         reg_busy        <= 1'b0;
         reg_mode        <= ENUM_MODE_SDR;
-        reg_flt_dis     <= 1'b0;
         reg_cmd_err_tgl <= 1'b0;
         reg_rstr_tgl    <= 1'b0;
         reg_hdr_restart <= 1'b0;
@@ -823,14 +820,24 @@ module m_i3c_tgt_sdr #(
         reg_busy        <= w_run & (reg_busy | (w_bit_last & (w_req_won | (w_accept & ~w_bcast_wr))));
         reg_mode        <= (w_fsm_tsdr_nxt_state != ENUM_ST_TSDR_HDR) ? ENUM_MODE_SDR
                                                                       : (w_in_hdr ? reg_mode : w_mode);
-        reg_flt_dis     <= i_tgt_en & ~i_cfg_flt_keep
-                           & (reg_flt_dis | (w_in_ack & reg_is_ccc & reg_hit_7e));
         reg_cmd_err_tgl <= reg_cmd_err_tgl ^ (w_run_sdr & w_byte_last & w_in_wr & reg_is_ccc & w_par_now
                                               & ~i_ccc_sw);
         reg_rstr_tgl    <= reg_rstr_tgl ^ (w_in_hdr & reg_patt_rstr & ~w_exit_seen);
         reg_hdr_restart <= w_in_hdr & reg_patt_rstr & ~w_exit_seen;
         reg_sw_open     <= i_ccc_sw & (reg_sw_open | (reg_cnt == 4'd1));
       end
+    end
+
+    // Filter bypass, set by the rising edge of the acknowledge bit of the first 7'h7E header. The
+    // bus may run at full speed directly after this bit, and a falling edge would pass the filter
+    // 50 ns late. SCL is high on both sides of the filter and SDA is held low, so the switch makes
+    // no pulse (REQ-IF-008)
+    always_ff @(posedge i_clk_scl, negedge i_rst_n_scl) begin : p_ff_flt
+      if (!i_rst_n_scl)
+        reg_flt_dis <= 1'b0;
+      else
+        reg_flt_dis <= i_tgt_en & ~i_cfg_flt_keep
+                     & (reg_flt_dis | (w_in_ack & reg_is_ccc & reg_hit_7e));
     end
 
     // --------------------------------------------------------------------------------------------

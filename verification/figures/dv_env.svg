@@ -7,6 +7,9 @@
 <rect x="1450" y="1080" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
 <text x="1530" y="1106" text-anchor="middle">dev</text>
 <text x="1530" y="1128" text-anchor="middle">(i3c_i2c_dev)</text>
+<rect x="950" y="1080" width="320" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1110" y="1106" text-anchor="middle">rc, rt0, rt1</text>
+<text x="1110" y="1128" text-anchor="middle">(i3c_ref_ctrl, i3c_ref_tgt)</text>
 <rect x="630" y="510" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
 <text x="700" y="536" text-anchor="middle">Tests</text>
 <text x="700" y="558" text-anchor="middle">(function)</text>
@@ -43,9 +46,10 @@
 <text x="795" y="716" text-anchor="middle">ACC</text>
 <text x="1568" y="602" text-anchor="middle">PADS</text>
 <text x="1568" y="792" text-anchor="middle">LINE</text>
-<text x="1295" y="906" text-anchor="middle">OBS</text>
+<text x="1295" y="896" text-anchor="middle">OBS</text>
 <text x="820" y="906" text-anchor="middle">LMON</text>
 <text x="1568" y="982" text-anchor="middle">I2CD</text>
+<text x="1150" y="998" text-anchor="middle">REFD</text>
 <path d="M 1710 540 L 1600 540" fill="none" stroke="#000000" stroke-width="2.0"/>
 <polygon points="1600,540 1612,534 1612,546" fill="#000000" stroke="#000000" stroke-width="1"/>
 <path d="M 620 920 L 530 920" fill="none" stroke="#000000" stroke-width="2.0"/>
@@ -62,10 +66,12 @@
 <polygon points="1530,700 1524,688 1536,688" fill="#000000" stroke="#000000" stroke-width="1"/>
 <path d="M 1530 760 L 1530 890" fill="none" stroke="#000000" stroke-width="2.0"/>
 <polygon points="1530,890 1524,878 1536,878" fill="#000000" stroke="#000000" stroke-width="1"/>
-<path d="M 1460 920 L 1270 920" fill="none" stroke="#000000" stroke-width="2.0"/>
-<polygon points="1270,920 1282,914 1282,926" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1460 910 L 1270 910" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1270,910 1282,904 1282,916" fill="#000000" stroke="#000000" stroke-width="1"/>
 <path d="M 950 920 L 780 920" fill="none" stroke="#000000" stroke-width="2.0"/>
 <polygon points="780,920 792,914 792,926" fill="#000000" stroke="#000000" stroke-width="1"/>
 <path d="M 1530 1080 L 1530 950" fill="none" stroke="#000000" stroke-width="2.0"/>
 <polygon points="1530,950 1536,962 1524,962" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1110 1080 L 1110 970 L 1440 970 L 1440 930 L 1460 930" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1460,930 1448,936 1448,924" fill="#000000" stroke="#000000" stroke-width="1"/>
 </svg>

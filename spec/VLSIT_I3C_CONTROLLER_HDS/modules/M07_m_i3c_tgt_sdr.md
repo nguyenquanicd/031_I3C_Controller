@@ -34,7 +34,7 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 | MFN-02 | Send a byte | Read from an own address | SDA after SCL falls | 12 ns at the pad | REQ-IF-010 |
 | MFN-03 | Drop after an error | Wrong parity | Error mark, no more bytes | Same SCL edge | REQ-FUNC-004 |
 | MFN-04 | Bus events | SDA edge | Event toggle | One SDA edge | REQ-FUNC-004 |
-| MFN-05 | Filter control | First 7'h7E header acknowledged | Filter bypass request | Next SCL falling edge | REQ-IF-008 |
+| MFN-05 | Filter control | First 7'h7E header acknowledged | Filter bypass request | SCL rising edge of the acknowledge bit (DEC-036) | REQ-IF-008 |
 
 Latency counts cycles of the clock domain of the function.
 

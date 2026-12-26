@@ -1,4 +1,5 @@
 // Integration testbench of m_i3c_top: device A and device B on one bus, one I2C target model, one bus monitor.
+// Independent I3C models on the same bus: rc (controller), rt0 and rt1 (targets). They drive nothing while their en is 0.
 // Run: sim.exe +TEST=<number> [+SEED=<n>] [+MON]; all expected values come from the specification.
 `timescale 1ns/1ps
 module tb_i3c_top;
@@ -21,29 +22,34 @@ module tb_i3c_top;
     if (|oe || pu) return 1'b1;
     return k;   // keeper or nothing: the level stays
   endfunction
+  // Independent I3C models: enabled low, enabled high and pull-up of each line
+  logic rc_scl_o, rc_scl_oe, rc_sda_o, rc_sda_oe, rc_scl_pu, rc_sda_pu; logic [1:0] rt_scl_o, rt_scl_oe, rt_sda_o, rt_sda_oe, rt_scl_pu, rt_sda_pu;
+  wire m_scl_low  = (rc_scl_oe & ~rc_scl_o) | (|(rt_scl_oe & ~rt_scl_o)), m_sda_low  = (rc_sda_oe & ~rc_sda_o) | (|(rt_sda_oe & ~rt_sda_o));
+  wire m_scl_high = (rc_scl_oe & rc_scl_o)  | (|(rt_scl_oe & rt_scl_o)),  m_sda_high = (rc_sda_oe & rc_sda_o)  | (|(rt_sda_oe & rt_sda_o));
+  wire m_scl_pu = rc_scl_pu | (|rt_scl_pu), m_sda_pu = rc_sda_pu | (|rt_sda_pu);
   // Resistor pull-up: 50 ns to 0.3 VDD on 50 pF (specification PAD-07); a falling enable acts at once
   logic scl_up, sda_up; int u_scl = 0, u_sda = 0; localparam int PU_NS = 50; logic ns1 = 0; always #0.5 ns1 = ~ns1;
-  wire scl_z = ~((l_scl_oe[0] & ~l_scl[0]) | (l_scl_oe[1] & ~l_scl[1]) | dv_scl_low | tb_scl_low) & ((|p_scl_pu) | ext_pu);
-  wire sda_z = ~((l_sda_oe[0] & ~l_sda[0]) | (l_sda_oe[1] & ~l_sda[1]) | dv_sda_low | tb_sda_low) & ((|p_sda_pu) | ext_pu);
+  wire scl_z = ~((l_scl_oe[0] & ~l_scl[0]) | (l_scl_oe[1] & ~l_scl[1]) | dv_scl_low | tb_scl_low | m_scl_low) & ((|p_scl_pu) | ext_pu | m_scl_pu);
+  wire sda_z = ~((l_sda_oe[0] & ~l_sda[0]) | (l_sda_oe[1] & ~l_sda[1]) | dv_sda_low | tb_sda_low | m_sda_low) & ((|p_sda_pu) | ext_pu | m_sda_pu);
   always @(posedge ns1) begin
     u_scl <= scl_z ? (u_scl < PU_NS ? u_scl + 1 : u_scl) : 0; u_sda <= sda_z ? (u_sda < PU_NS ? u_sda + 1 : u_sda) : 0;
   end
   assign scl_up = scl_z && u_scl == PU_NS; assign sda_up = sda_z && u_sda == PU_NS;
-  assign scl = line(l_scl_oe, l_scl, dv_scl_low | tb_scl_low, scl_up, scl_k);
-  assign sda = line(l_sda_oe, l_sda, dv_sda_low | tb_sda_low, sda_up | tb_sda_high, sda_k) ^ tb_flip;   // tb_flip: one disturbed bit (T19)
+  assign scl = line(l_scl_oe, l_scl, dv_scl_low | tb_scl_low | m_scl_low, scl_up | m_scl_high, scl_k);
+  assign sda = line(l_sda_oe, l_sda, dv_sda_low | tb_sda_low | m_sda_low, sda_up | tb_sda_high | m_sda_high, sda_k) ^ tb_flip;   // tb_flip: one disturbed bit (T19)
   always @(scl) scl_k <= scl;
   always @(sda) sda_k <= sda;
   // Contention: two enabled drivers with different levels; float: no driver, no pull-up, no keeper
-  function automatic logic fight(input logic [1:0] oe, input logic [1:0] v, input logic low);
-    return (&oe && (v[0] != v[1])) || (low && ((oe[0] && v[0]) || (oe[1] && v[1])));
+  function automatic logic fight(input logic [1:0] oe, input logic [1:0] v, input logic low, input logic high);
+    return (&oe && (v[0] != v[1])) || (low && (high || (oe[0] && v[0]) || (oe[1] && v[1]))) || (high && ((oe[0] && !v[0]) || (oe[1] && !v[1])));
   endfunction
   int c_fight = 0, c_float = 0;
   always @(posedge clk_a) if (lines_on && rst_n) begin
-    if (fight(l_scl_oe,l_scl,dv_scl_low|tb_scl_low) || fight(l_sda_oe,l_sda,dv_sda_low|tb_sda_low)) begin
+    if (fight(l_scl_oe,l_scl,dv_scl_low|tb_scl_low|m_scl_low,m_scl_high) || fight(l_sda_oe,l_sda,dv_sda_low|tb_sda_low|m_sda_low,m_sda_high)) begin
       c_fight <= c_fight + 1; if (c_fight == 0) begin n_fight++; if (n_fight < 6) $display("  CONTENTION @%0t scl %b/%b sda %b/%b", $realtime, l_scl_oe,l_scl,l_sda_oe,l_sda); end
     end else c_fight <= 0;
-    if ((!(|l_scl_oe) && !(|p_scl_pu) && !(|p_scl_hk) && !ext_pu && !dv_scl_low && !tb_scl_low) ||
-        (!(|l_sda_oe) && !(|p_sda_pu) && !(|p_sda_hk) && !ext_pu && !dv_sda_low && !tb_sda_low && !tb_sda_high)) begin
+    if ((!(|l_scl_oe) && !(|p_scl_pu) && !(|p_scl_hk) && !ext_pu && !dv_scl_low && !tb_scl_low && !m_scl_low && !m_scl_high && !m_scl_pu) ||
+        (!(|l_sda_oe) && !(|p_sda_pu) && !(|p_sda_hk) && !ext_pu && !dv_sda_low && !tb_sda_low && !tb_sda_high && !m_sda_low && !m_sda_high && !m_sda_pu)) begin
       c_float <= c_float + 1; if (c_float == 2) begin n_float++; if (n_float < 6) $display("  FLOAT @%0t", $realtime); end
     end else c_float <= 0;
   end
@@ -78,8 +84,13 @@ module tb_i3c_top;
     .sda_o(p_sda), .sda_oe(p_sda_oe), .sda_pu(p_sda_pu), .sda_hk(p_sda_hk), .flt, .drv, .hdr(mon.hdr), .ho(ho));
   i3c_i2c_chk #(.PRE("I2C")) ci (.clk(clk_a), .en(lines_on & rst_n & ~chk_off & ext_pu), .fmp, .scl, .sda, .dev_low(dv_scl_low), .scl_o(p_scl), .scl_oe(p_scl_oe), .scl_pu(p_scl_pu), .scl_hk(p_scl_hk),
     .sda_o(p_sda), .sda_oe(p_sda_oe), .sda_pu(p_sda_pu), .sda_hk(p_sda_hk), .drv);
-  i3c_i2c_dev dev (.scl, .sda, .sda_low(dv_sda_low), .scl_low(dv_scl_low));
+  // The I2C device has no 50 ns filter, so fast HDR data can look like its address: it sees an idle bus while an independent I3C model is on
+  wire dev_off = rc.en | rt0.en | rt1.en;
+  i3c_i2c_dev dev (.scl(scl | dev_off), .sda(sda | dev_off), .sda_low(dv_sda_low), .scl_low(dv_scl_low));
   i3c_bus_mon mon (.scl, .sda, .en(lines_on));
+  i3c_ref_ctrl rc (.scl, .sda, .scl_o(rc_scl_o), .scl_oe(rc_scl_oe), .sda_o(rc_sda_o), .sda_oe(rc_sda_oe), .scl_pu(rc_scl_pu), .sda_pu(rc_sda_pu));
+  i3c_ref_tgt #(.NAME("T0")) rt0 (.scl, .sda, .scl_o(rt_scl_o[0]), .scl_oe(rt_scl_oe[0]), .sda_o(rt_sda_o[0]), .sda_oe(rt_sda_oe[0]), .scl_pu(rt_scl_pu[0]), .sda_pu(rt_sda_pu[0]));
+  i3c_ref_tgt #(.NAME("T1")) rt1 (.scl, .sda, .scl_o(rt_scl_o[1]), .scl_oe(rt_scl_oe[1]), .sda_o(rt_sda_o[1]), .sda_oe(rt_sda_oe[1]), .scl_pu(rt_scl_pu[1]), .sda_pu(rt_sda_pu[1]));
 
   // Optional line trace: +LINES prints every change of the bus and of the pad controls
 `ifdef I3C_WAVE

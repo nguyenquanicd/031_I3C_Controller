@@ -1,4 +1,4 @@
-"""coverage.py <coverage build> <work folder> [--tests 1-24]: line and toggle coverage of the RTL, seed 1, one row for each module.
+"""coverage.py <coverage build> <work folder> [--tests 1-32]: line and toggle coverage of the RTL, seed 1, one row for each module.
 The build needs --coverage-line --coverage-toggle. Library and testbench files are left out. Writes code_coverage.txt."""
 import argparse, collections, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('build'); ap.add_argument('out'); ap.add_argument('--tests', default='1-24'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('build'); ap.add_argument('out'); ap.add_argument('--tests', default='1-32'); a = ap.parse_args()
     lo, _, hi = a.tests.partition('-'); T = range(int(lo), int(hi or lo) + 1); out = Path(a.out); out.mkdir(parents=True, exist_ok=True); exe = str((Path(a.build) / 'sim.exe').resolve())
     env = dict(os.environ, PATH=os.environ.get('GXX_BIN', r'C:\msys64\ucrt64\bin') + os.pathsep + os.environ['PATH'])
 

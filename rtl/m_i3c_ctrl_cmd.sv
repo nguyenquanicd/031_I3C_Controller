@@ -1598,7 +1598,8 @@ module m_i3c_ctrl_cmd #(
         end
         ENUM_ST_SEQ_ACK: begin
           case ({w_pg_req, w_hdr_rd & ~w_bus_i2c})
-            2'b10, 2'b11: w_data = {~reg_acc, ~reg_acc};
+            // Bit 1 tells the bit engine to release SDA with the SCL falling edge that ends the bit
+            2'b10, 2'b11: w_data = {1'b1, ~reg_acc};
             2'b01:        w_data = 2'b01;
             default:      w_data = 2'b11;
           endcase

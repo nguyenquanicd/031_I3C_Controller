@@ -216,6 +216,8 @@ module m_i3c_ctrl_bit #(
     logic        w_rdy_idle;
     logic        w_rdy_patt;
     logic        reg_patt_high;
+    logic        reg_patt_rst;
+    logic        reg_rdy_sr;
 
     // Slow header
     logic        reg_slow_first;
@@ -308,6 +310,7 @@ module m_i3c_ctrl_bit #(
     logic        reg_sda;
     logic        reg_sda_oe;
     logic        reg_rel_1;
+    logic        reg_rel_0;
     logic        w_rel_now;
     logic        w_high_pu;
     logic        reg_sda_pu;
@@ -371,10 +374,11 @@ module m_i3c_ctrl_bit #(
                       & (reg_op == ENUM_OP_BIT) & (reg_mode == ENUM_MODE_OD) & (reg_data == 2'b01)
                       & ~w_sda_smp;
 
-    // Takeover of a sampled 0 while SCL is high, so that the target can release SDA (PAD-07)
+    // Takeover of a sampled 0 while SCL is high, so that the target can release SDA (PAD-07). An
+    // acknowledge of the controller itself (data 2'b10) is no takeover: it ends when SCL falls
     assign w_take_over = ~w_i2c & (reg_fsm_bit_current_state == ENUM_ST_BIT_HIGH)
                        & (reg_op == ENUM_OP_BIT) & reg_scl_was_high & ~i_sda_sync
-                       & (((reg_mode == ENUM_MODE_OD) & reg_data[1])
+                       & (((reg_mode == ENUM_MODE_OD) & (&reg_data))
                         | ((reg_mode == ENUM_MODE_RX) & (|reg_data)));
 
     // Another I2C controller owns the bus from its START, or a lost arbitration, to its STOP
@@ -402,6 +406,17 @@ module m_i3c_ctrl_bit #(
     // After a pattern the next request is taken while SCL is high
     assign w_rdy_patt = (reg_fsm_bit_current_state == ENUM_ST_BIT_HIGH) & reg_patt_high & ~reg_op_vld;
 
+    // After a target reset pattern the STOP is taken in the repeated START, because SCL stays high
+    // until the STOP (WF-016). Only the command engine sends this STOP, so the ready of the HDR
+    // engine does not need this flag (depth)
+    always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_rdy_sr
+      if (!i_rst_n_core)
+        reg_rdy_sr <= 1'b0;
+      else
+        reg_rdy_sr <= (reg_fsm_bit_current_state == ENUM_ST_BIT_START) & reg_patt_rst & ~reg_op_vld
+                    & w_role_run & ~i_soft_rst;
+    end
+
     // On a free bus only a START or the open operation is taken
     always_comb begin : p_com_rdy_idle
       w_rdy_idle = 1'b0;
@@ -414,7 +429,7 @@ module m_i3c_ctrl_bit #(
     end
 
     // The command engine and the HDR engine never ask at the same time
-    assign w_rdy_cmd   = w_rdy_low | w_rdy_patt | w_rdy_idle;
+    assign w_rdy_cmd   = w_rdy_low | w_rdy_patt | w_rdy_idle | (reg_rdy_sr & ~reg_op_vld);
     assign w_take_cmd  = i_bit_valid & w_rdy_cmd;
     assign w_take_pair = i_pair_valid & ~i_bit_valid & (w_rdy_low | w_rdy_patt);
     assign w_take      = w_take_cmd | w_take_pair;
@@ -458,7 +473,9 @@ module m_i3c_ctrl_bit #(
     always_comb begin : p_com_op_end
       w_op_end = 1'b0;
       case (reg_fsm_bit_current_state)
-        ENUM_ST_BIT_START: w_op_end = (w_fsm_bit_nxt_state != ENUM_ST_BIT_START);
+        // The repeated START after a target reset pattern ends without a change of the state
+        ENUM_ST_BIT_START: w_op_end = reg_patt_rst ? ((reg_op == ENUM_OP_START) & w_tmr_zero)
+                                                   : (w_fsm_bit_nxt_state != ENUM_ST_BIT_START);
         ENUM_ST_BIT_PATT:  w_op_end = (w_fsm_bit_nxt_state != ENUM_ST_BIT_PATT);
         ENUM_ST_BIT_STOP:  w_op_end = (w_fsm_bit_nxt_state != ENUM_ST_BIT_STOP);
         ENUM_ST_BIT_HIGH:  w_op_end = ~reg_patt_high & (reg_fsm_bit_current_state
@@ -489,6 +506,19 @@ module m_i3c_ctrl_bit #(
       else
         reg_patt_high <= (reg_patt_high | (reg_fsm_bit_current_state == ENUM_ST_BIT_PATT))
                        & (w_fsm_bit_nxt_state == ENUM_ST_BIT_HIGH);
+    end
+
+    // Target reset pattern: from the pattern to the end of the repeated START that follows it
+    always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_patt_rst
+      if (!i_rst_n_core) begin
+        reg_patt_rst <= 1'b0;
+      end else begin
+        case (reg_fsm_bit_current_state)
+          ENUM_ST_BIT_PATT:                    reg_patt_rst <= (reg_data == LPARA_PATT_RST[1:0]);
+          ENUM_ST_BIT_HIGH, ENUM_ST_BIT_START: reg_patt_rst <= reg_patt_rst;
+          default:                             reg_patt_rst <= 1'b0;
+        endcase
+      end
     end
 
     // The slow header starts with a START on a free bus and ends at the next START, STOP or
@@ -645,12 +675,15 @@ module m_i3c_ctrl_bit #(
     always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_upd
       if (!i_rst_n_core) begin
         reg_rel_1     <= 1'b0;
+        reg_rel_0     <= 1'b0;
         reg_late      <= 1'b0;
         reg_upd_done  <= 1'b0;
         reg_half_done <= 1'b0;
       end else begin
         reg_rel_1     <= reg_sda_oe & (reg_op == ENUM_OP_BIT) & (reg_mode == ENUM_MODE_PP)
                        & (reg_data == 2'b11);
+        reg_rel_0     <= reg_sda_oe & (reg_op == ENUM_OP_BIT) & (reg_mode == ENUM_MODE_OD)
+                       & (reg_data == 2'b10);
         reg_late      <= w_take ? (w_hold_ok & w_rdy_low) : reg_late;
         reg_upd_done  <= (reg_upd_done | w_sda_upd)
                        & (w_fsm_bit_nxt_state == ENUM_ST_BIT_LOW);
@@ -720,8 +753,13 @@ module m_i3c_ctrl_bit #(
           endcase
         end
         ENUM_ST_BIT_START: begin
-          if (w_tmr_zero)
-            w_fsm_bit_nxt_state = ENUM_ST_BIT_LOW;
+          // After a target reset pattern SCL stays high: the START waits for the STOP
+          case ({reg_patt_rst, reg_op})
+            {1'b1, ENUM_OP_START}: w_fsm_bit_nxt_state = ENUM_ST_BIT_START;
+            {1'b1, ENUM_OP_STOP}:  w_fsm_bit_nxt_state = ENUM_ST_BIT_STOP;
+            default:               w_fsm_bit_nxt_state = w_tmr_zero ? ENUM_ST_BIT_LOW
+                                                                    : ENUM_ST_BIT_START;
+          endcase
         end
         ENUM_ST_BIT_LOW: begin
           case ({reg_upd_done, reg_op == ENUM_OP_PATT})
@@ -1016,8 +1054,9 @@ module m_i3c_ctrl_bit #(
     // --------------------------------------------------------------------------------------------
     // Output former
     // --------------------------------------------------------------------------------------------
-    // The low phase after the last push-pull bit of a header begins
-    assign w_rel_now = reg_rel_1 & (w_fsm_bit_nxt_state == ENUM_ST_BIT_LOW)
+    // The low phase begins after the last push-pull bit of a header, or after an acknowledge that
+    // the controller has driven
+    assign w_rel_now = (reg_rel_1 | reg_rel_0) & (w_fsm_bit_nxt_state == ENUM_ST_BIT_LOW)
                      & (reg_fsm_bit_current_state == ENUM_ST_BIT_HIGH);
 
     // SDA request of the bit engine: value and enable for the next cycle
@@ -1060,10 +1099,9 @@ module m_i3c_ctrl_bit #(
               w_sda_oe_nxt = ~w_i2c | reg_sda;
             end
             default: begin
-              // An acknowledge follows a push-pull 1: the driver leaves with the SCL falling edge
-              // and
-              // the pull-up keeps the level, so it never meets the answer of the target
-              // (REQ-IF-003)
+              // The target drives the next bit after a push-pull 1 of the header and after an
+              // acknowledge of the controller. The driver leaves with the SCL falling edge and the
+              // pull-up or the keeper holds the level, so it never meets the target (REQ-IF-003)
               w_sda_nxt    = reg_sda;
               w_sda_oe_nxt = reg_sda_oe & ~w_rel_now;
             end
@@ -1102,7 +1140,9 @@ module m_i3c_ctrl_bit #(
     end
 
     // Pull-up in the low phase after a high phase
-    assign w_high_pu = ~w_take_over & (reg_sda_pu | reg_rel_1);
+    // After an acknowledge of the controller the pull-up is off, so SDA does not rise before the
+    // target drives it
+    assign w_high_pu = ~w_take_over & ~reg_rel_0 & (reg_sda_pu | reg_rel_1);
 
     // SDA for the waiting operation in the low phase
     always_comb begin : p_com_upd

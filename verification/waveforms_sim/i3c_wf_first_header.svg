@@ -315,9 +315,9 @@
 <polyline points="1530.0,381.0 1602.0,381.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1602.0,381.0 1674.0,381.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1674.0,381.0 1746.0,381.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1746.0,381.0 1818.0,381.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1818.0,381.0 1890.0,381.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1890.0,381.0 1890.0,363.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1746.0,381.0 1746.0,363.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1746.0,363.0 1818.0,363.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1818.0,363.0 1890.0,363.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1890.0,363.0 1962.0,363.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1962.0,363.0 2034.0,363.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="2034.0,363.0 2106.0,363.0" stroke="#000" stroke-width="1.4" fill="none"/>

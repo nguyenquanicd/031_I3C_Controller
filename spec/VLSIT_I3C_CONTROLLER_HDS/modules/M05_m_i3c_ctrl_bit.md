@@ -491,7 +491,7 @@ Makes the SCL waveform and the SDA change points from the timing registers. Cloc
 | State | Function | Outputs | Exits |
 |---|---|---|---|
 | ENUM_ST_BIT_IDLE | SCL high or released; waits for a START request | None | START: `w_req_start && w_bus_free` |
-| ENUM_ST_BIT_START | SDA falls while SCL is high; counts the hold time | SDA low | LOW: `w_tmr_zero` |
+| ENUM_ST_BIT_START | SDA falls while SCL is high; counts the hold time. After a target reset pattern it waits for the STOP request with SCL high | SDA low | LOW: `w_tmr_zero && !reg_patt_rst`<br>STOP: `reg_patt_rst && w_req_stop` |
 | ENUM_ST_BIT_LOW | Changes SDA after the hold time; counts the low time; waits for a stretch or stall to end | SCL low | HIGH: `w_tmr_zero && !w_stall && !w_req_patt`<br>PATT: `w_req_patt` |
 | ENUM_ST_BIT_HIGH | Counts the high time; samples SDA | SCL high, sample pulse | LOW: `w_tmr_zero && w_req_bit`<br>START: `w_tmr_zero && w_req_start`<br>STOP: `w_tmr_zero && w_req_stop`<br>FREE: `w_arb_lost` |
 | ENUM_ST_BIT_PATT | Toggles SDA with SCL low for restart, exit or target reset | Edge counter | HIGH: `w_edge_last && w_tmr_zero` |
@@ -603,6 +603,12 @@ Makes the SCL waveform and the SDA change points from the timing registers. Cloc
       "route_type": "straight"
     },
     {
+      "src": "ENUM_ST_BIT_START",
+      "dst": "ENUM_ST_BIT_STOP",
+      "label": "STOP after reset pattern",
+      "route_type": "straight"
+    },
+    {
       "src": "ENUM_ST_BIT_LOW",
       "dst": "ENUM_ST_BIT_HIGH",
       "label": "low time over",
@@ -664,7 +670,11 @@ Makes the SCL waveform and the SDA change points from the timing registers. Cloc
     },
     {
       "label": "hold time over",
-      "expression": "w_tmr_zero"
+      "expression": "w_tmr_zero && !reg_patt_rst"
+    },
+    {
+      "label": "STOP after reset pattern",
+      "expression": "reg_patt_rst && w_req_stop"
     },
     {
       "label": "low time over",
@@ -720,19 +730,19 @@ Makes the SCL waveform and the SDA change points from the timing registers. Cloc
       ],
       "ENUM_ST_BIT_HIGH": [
         1082,
-        630
+        960
       ],
       "ENUM_ST_BIT_PATT": [
         1680,
-        597
+        760
       ],
       "ENUM_ST_BIT_FREE": [
         300,
-        630
+        960
       ],
       "ENUM_ST_BIT_STOP": [
-        714,
-        960
+        560,
+        600
       ]
     }
   }

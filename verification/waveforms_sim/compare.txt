@@ -288,15 +288,15 @@
                                          sim  1 0
 == WF-016 i3c_wf_patterns (T11)
   Bus/pattern                            spec [HDR exit pattern] [STOP] [S] [RSTACT] [target reset pattern] [Sr] [STOP]
-                                         sim  [LOW] [HIGH] [LOW] [HIGH] [LOW] [HIGH] [LOW] [HIGH] [LOW] [PATT] [HIGH] [STOP] [START] [LOW] [PATT] [HIGH] [START] [LOW] [HIGH] [STOP] [FREE]
-  Bus/SCL                                spec 0 1 x 0 1 0 1
-                                         sim  0 1 0 1 0 1 0 1 0 1 0 1 0 1
+                                         sim  [LOW] [HIGH] [LOW] [HIGH] [LOW] [HIGH] [LOW] [HIGH] [LOW] [PATT] [HIGH] [STOP] [START] [LOW] [PATT] [HIGH] [START] [STOP] [FREE]
+  Bus/SCL                                spec 0 1 x 0 1
+                                         sim  0 1 0 1 0 1 0 1 0 1 0 1
   Bus/SDA                                spec 1 0 1 0 1 0 1 0 1 0 x 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
                                          sim  1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
   Target/SDA edges                       spec [0] [1] [2] [3] [4] [5] [6] [7] [0] [1] [2] [3] [4] [5] [6] [7] [8] [9] [10] [11] [12] [13] [14]
                                          sim  [0] [1] [0] [1] [0] [1] [2] [3] [4] [5] [6] [7] [0] [1] [2] [3] [4] [5] [6] [7] [8] [9] [10] [11] [12] [13] [14] [15] [0]
-  Target/exit seen                       spec 0 1 0 1 0
-                                         sim  0 1 0 1 0
+  Target/exit seen                       spec 0 1 0 1
+                                         sim  0 1 0 1
   Target/reset pattern seen              spec 0 1
                                          sim  0 1
   Target/o_ctrl_rst_per_req              spec 0 1

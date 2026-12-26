@@ -35,6 +35,15 @@ FAULTS = {
     22: ('m_i3c_tgt_sdr.sv', "w_oe_now & ~w_rise_oe & w_val_now", "1'b0", 'enable does not wait for a value that is still 1', 'assertion I3C24'),
     23: ('m_i3c_tgt_hdr.sv', "{reg_err_par, LPARA_MARK_LAST[1:0], reg_q[7:0]}", "{1'b0, LPARA_MARK_END[1:0], w_sts}", 'second byte of the last good DDR word dropped', 'entry and data after a framing error'),
     24: ('m_i3c_ctrl_cmd.sv', "({1'b0, reg_seg_cnt} + 7'd1) >= {1'b0, reg_seg_max}", "1'b1", 'one status word for each data word', 'length of the segments'),
+    25: ('m_i3c_ctrl_cmd.sv', "LPARA_DAA_ADDR[6:3]: w_data = @{1'b0, reg_sft[7]}@;", "{1'b0, ~reg_sft[7]}", 'inverted address in ENTDAA', 'address seen by the target model'),
+    28: ('m_i3c_tgt_ccc.sv', "(reg_daa_sh[0] == ~(^reg_daa_sh[7:1]))", "1'b1", 'parity of the assigned address is not checked', 'wrong parity refused'),
+    29: ('m_i3c_tgt_hdr.sv', "(w_bt & w_rx_byte[1])", "1'b0", 'CRC-32 selection of the header ignored', 'HDR-BT with CRC-32 against the controller model'),
+    30: ('m_i3c_tgt_sdr.sv', "reg_req_run & w_req_lost", "1'b0", 'lost arbitration is not noticed', 'two requests at once'),
+    31: ('m_i3c_tgt_ccc.sv', "~(^w_own_da)", "(^w_own_da)", 'wrong parity in the GETACCCR answer', 'answer seen by the controller model'),
+    26: ('m_i3c_ctrl_cmd.sv', "{1'b1, ~reg_acc}", "{~reg_acc, ~reg_acc}", 'acknowledge of a request released only after the hold time (BUG-025)', 'no contention on SDA'),
+    27: ('m_i3c_ctrl_bit.sv', "reg_patt_rst <= @(reg_data == LPARA_PATT_RST[1:0])@;", "1'b0", 'SCL pulse between the repeated START and the STOP of the reset pattern (BUG-026)', 'reset seen by both models'),
+    32: ('m_i3c_tgt_sdr.sv', "(reg_flt_dis | (@w_in_ack@ & reg_is_ccc & reg_hit_7e))", "w_in_wr", 'filter bypassed one bit after the first acknowledge (BUG-027)', 'ENTDAA in the first frame'),
+    111: ('m_i3c_ctrl_bit.sv', "reg_data == LPARA_PATT_RST[1:0]", "1'b0", 'the same fault as T27', 'SCL falls once'),
     107: ('m_i3c_tgt_sdr.sv', "(w_oe_now & ~w_rise_oe) ? ~reg_one_fall : reg_one_rise", "reg_one_rise", 'first-bit mark survives the release of SDA', 'assertion X8'),
     110: ('m_i3c_ctrl_bit.sv', "(reg_mode == ENUM_MODE_RX) & reg_data[1] & w_sda_smp & ~reg_patt_high", "(reg_mode == ENUM_MODE_RX) & (&reg_data) & w_sda_smp & ~reg_patt_high", 'recovery pulse does not make a START', 'START in the high phase that reads the 1'),
     224: ('m_i3c_ctrl_cmd.sv', "i_soft_rst | i_ibi_clr", "i_soft_rst", 'queue reset keeps the count of the open segment', 'length after a queue reset'),
@@ -71,7 +80,7 @@ def main():
         try:
             o = subprocess.run([str(exe), '+TEST=%d' % (n % 100), '+SEED=' + a.seed, '+MUT=%d' % mut, *EXTRA.get(n, [])], env=env, capture_output=True, text=True, timeout=900).stdout
         except subprocess.TimeoutExpired as e:
-            o = (e.stdout or b'').decode(errors='replace') + '\nRESULT FAIL time-out'
+            o = (e.stdout if isinstance(e.stdout, str) else (e.stdout or b'').decode(errors='replace')) + '\nRESULT FAIL time-out'
         (work / ('t%02d_%s.log' % (n, 'fault' if mut else 'base'))).write_text(o, encoding='utf-8')
         return o
     with ThreadPoolExecutor(a.jobs) as ex:

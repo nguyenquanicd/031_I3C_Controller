@@ -155,7 +155,7 @@ Simulation is written as SIM, formal proof as FORMAL, static timing analysis as 
 | REQ-IF-005 | SCL shall be open drain only in pure I2C mode; as active I3C controller the IP shall drive SCL push-pull. | REF-003 table 46 note 6, PDF p187 | FEAT-009 | FORMAL |
 | REQ-IF-006 | The IP shall select for each line one of three pull-up states: none, High-Keeper, or open-drain pull-up. | REF-003 section 4.3.3.1, PDF p73 | FEAT-009 | SIM |
 | REQ-IF-007 | After reset both lines shall be released, with no pull-up, and the spike filter enabled. | user answer 2026-12-23 | FEAT-009 | SIM |
-| REQ-IF-008 | The target shall switch the spike filter off only after it has acknowledged the first 7'h7E header, while SCL is low. | REF-003 section 4.3.2.1.1, PDF p58 | FEAT-003 | SIM |
+| REQ-IF-008 | The target shall switch the spike filter off in the SCL high time of the acknowledge bit of the first 7'h7E header, so that it follows a bus that runs at full speed directly after this bit. | REF-003 section 4.3.2.1.1, PDF p58 | FEAT-003 | SIM |
 | REQ-IF-009 | The drive select shall change only while the bus is free and both output enables are 0. | Derived from REQ-IF-002 | FEAT-009 | FORMAL |
 | REQ-IF-010 | Target read data shall reach the SDA pad within 12 ns after SCL falls, so that the IP meets all three versions. | REF-001 tSCO; REF-003 table 50 | FEAT-003 | STA |
 | REQ-IF-011 | The IP shall raise a DMA request when a queue passes its threshold and shall hold it until it is acknowledged. | user answer 2026-12-23 | FEAT-010 | SIM |
@@ -891,7 +891,7 @@ The static settings of section 11.3 go from the register block directly to the b
 | o_pad_sda_pu_en | Output | 1 | SDA open-drain class pull-up enable | CLK-CORE | level | 0 | Section 6.5 | All |
 | o_pad_sda_hk_en | Output | 1 | SDA High-Keeper enable | CLK-CORE | level | 0 | Section 6.5 | All |
 | o_pad_drv_sel | Output | 2 | Drive strength and slew select for both pads | CLK-CORE | static while the bus is busy | 0x0 | Section 6.5 | All |
-| o_pad_flt_dis | Output | 1 | 1 = bypass the 50 ns spike filter of both pads | CLK-CORE or CLK-SCL | level | 0 | Changes only while SCL is low or the bus is disabled. A device that was the controller of an I3C bus keeps the bypass after a handoff (DEC-020) | All |
+| o_pad_flt_dis | Output | 1 | 1 = bypass the 50 ns spike filter of both pads | CLK-CORE or CLK-SCL | level | 0 | Rises in the SCL high time of the first acknowledged 7'h7E header, or while the bus is disabled (DEC-036). A device that was the controller of an I3C bus keeps the bypass after a handoff (DEC-020) | All |
 | i_dft_scan_mode | Input | 1 | 1 = all flops use the scan clock | Asynchronous | static | 0 | Constant in functional mode | All |
 | i_dft_scan_en | Input | 1 | Scan shift enable | Scan clock | level | 0 | Constant 0 in functional mode | All |
 | i_dft_scan_clk | Input | 1 | Scan clock that replaces the SCL and SDA pin clocks | Scan clock | level, used as clock in scan mode | 0 | Used only when i_dft_scan_mode = 1 | All |
@@ -966,7 +966,7 @@ SCL has out / oe = value / 1 in every phase of this table and never uses a pull-
 | End-of-data bit = 0 | 0 / 1 after SCL rises | 0 | 1 | The controller takes over the low level |
 | End-of-data bit = 1, continue | x / 0 | 0 | 1 | The keeper holds SDA high during SCL high |
 | End-of-data bit = 1, abort | 0 / 1 while SCL is high | 0 | 1 | Forms a repeated START. SCL high is extended first |
-| Acknowledge of an IBI by this IP | 0 / 1 | 1 | 1 | Held at least until the target has taken over the low level |
+| Acknowledge of an IBI by this IP | 0 / 1 | 1 | 1 | Held until SCL falls. The falling edge that ends the bit releases SDA and switches the pull-up off, without the hold time, because the target drives the next bit from the same edge (REQ-IF-003) |
 | Mandatory data byte of the IBI | x / 0 | 0 | 1 | The target drives push-pull |
 | STOP | 0 / 1, then 1 / 1, then 1 / 0 | 1 | 1 | SDA rises while SCL is high, then only the pull-up holds it |
 
@@ -1016,7 +1016,7 @@ If no START follows within the handoff time (100 us or longer), the old controll
 
 #### 6.5.7 Spike filter
 
-The filter is on after reset. On a pure I2C bus it stays on. As an I3C controller the IP bypasses it before the first START, while the bus is disabled. The first header of the controller uses Fm or Fm+ timing, because a target with its filter on does not see a 40 ns SCL pulse (REQ-FUNC-010). As a target the IP bypasses its filter after the acknowledge of the first 7'h7E header. The bypass flop uses the filtered SCL falling edge that ends the acknowledge. At that time the unfiltered SCL has already been low for about 50 ns, and it stays low for at least another 150 ns because the low time is at least 200 ns. The filter output therefore does not move at the switch.
+The filter is on after reset. On a pure I2C bus it stays on. As an I3C controller the IP bypasses it before the first START, while the bus is disabled. The first header of the controller uses Fm or Fm+ timing, because a target with its filter on does not see a 40 ns SCL pulse (REQ-FUNC-010). As a target the IP bypasses its filter in the acknowledge bit of the first 7'h7E header (DEC-036). The bypass flop uses the filtered SCL rising edge of this bit. At that time the unfiltered SCL has been high for about 50 ns, and it stays high because this header uses Fm or Fm+ times. SDA is low on both sides of the filter, because the target holds the acknowledge. The filter outputs therefore do not move at the switch. The falling edge that ends the bit reaches the target without the filter delay, so the bus may use 40 ns pulses directly after it.
 
 #### 6.5.8 Requirements on the pad cell
 
@@ -1851,6 +1851,12 @@ Reserved encodings of register fields act as stated in the workbook. A reserved 
       "route_type": "straight"
     },
     {
+      "src": "ENUM_ST_BIT_START",
+      "dst": "ENUM_ST_BIT_STOP",
+      "label": "STOP after reset pattern",
+      "route_type": "straight"
+    },
+    {
       "src": "ENUM_ST_BIT_LOW",
       "dst": "ENUM_ST_BIT_HIGH",
       "label": "low time over",
@@ -1912,7 +1918,11 @@ Reserved encodings of register fields act as stated in the workbook. A reserved 
     },
     {
       "label": "hold time over",
-      "expression": "w_tmr_zero"
+      "expression": "w_tmr_zero && !reg_patt_rst"
+    },
+    {
+      "label": "STOP after reset pattern",
+      "expression": "reg_patt_rst && w_req_stop"
     },
     {
       "label": "low time over",
@@ -1968,19 +1978,19 @@ Reserved encodings of register fields act as stated in the workbook. A reserved 
       ],
       "ENUM_ST_BIT_HIGH": [
         1082,
-        630
+        960
       ],
       "ENUM_ST_BIT_PATT": [
         1680,
-        597
+        760
       ],
       "ENUM_ST_BIT_FREE": [
         300,
-        630
+        960
       ],
       "ENUM_ST_BIT_STOP": [
-        714,
-        960
+        560,
+        600
       ]
     }
   }
@@ -3456,7 +3466,7 @@ Purpose, owning block, clock and reset: Makes the SCL waveform and the SDA chang
 | Mode/state | Entry condition | State function | Hold behavior | Outputs / side effects |
 |---|---|---|---|---|
 | ENUM_ST_BIT_IDLE | Reset or bus free time ended | SCL high or released; waits for a START request | Holds while no exit is true | None |
-| ENUM_ST_BIT_START | START or repeated START requested | SDA falls while SCL is high; counts the hold time | Holds while no exit is true | SDA low |
+| ENUM_ST_BIT_START | START or repeated START requested | SDA falls while SCL is high; counts the hold time. After a target reset pattern it waits for the STOP request with SCL high | Holds while no exit is true | SDA low |
 | ENUM_ST_BIT_LOW | SCL falls | Changes SDA after the hold time; counts the low time; waits for a stretch or stall to end | Holds while no exit is true | SCL low |
 | ENUM_ST_BIT_HIGH | SCL rises | Counts the high time; samples SDA | Holds while no exit is true | SCL high, sample pulse |
 | ENUM_ST_BIT_PATT | Pattern requested | Toggles SDA with SCL low for restart, exit or target reset | Holds while no exit is true | Edge counter |
@@ -3466,7 +3476,8 @@ Purpose, owning block, clock and reset: Makes the SCL waveform and the SDA chang
 | Source state | Destination state | Abstract transition event | Exact condition / priority |
 |---|---|---|---|
 | ENUM_ST_BIT_IDLE | ENUM_ST_BIT_START | START request | `w_req_start && w_bus_free` |
-| ENUM_ST_BIT_START | ENUM_ST_BIT_LOW | hold time over | `w_tmr_zero` |
+| ENUM_ST_BIT_START | ENUM_ST_BIT_LOW | hold time over | `w_tmr_zero && !reg_patt_rst` |
+| ENUM_ST_BIT_START | ENUM_ST_BIT_STOP | STOP after reset pattern | `reg_patt_rst && w_req_stop`. The hold time has passed, because the START ends before the STOP is taken |
 | ENUM_ST_BIT_LOW | ENUM_ST_BIT_HIGH | low time over | `w_tmr_zero && !w_stall && !w_req_patt` |
 | ENUM_ST_BIT_LOW | ENUM_ST_BIT_PATT | pattern request | `w_req_patt` |
 | ENUM_ST_BIT_PATT | ENUM_ST_BIT_HIGH | pattern sent | `w_edge_last && w_tmr_zero` |
@@ -3693,7 +3704,7 @@ The acceptance point of a command is the pop from its queue. Commands run in que
 | WF-001 | OP-001 enable | success | Core reset and enable, all pad controls | [WF-001](figures/i3c_wf_reset_pad.svg) | 2026-12-23; corrected 2026-12-24 after simulation, change confirmed 2026-12-25 |
 | WF-002 | OP-002 I2C write | corner: stretching | SCL, SDA, pad enables, timers | [WF-002](figures/i3c_wf_i2c_stretch.svg) | 2026-12-23 |
 | WF-003 | OP-002 I2C transfer | error: arbitration lost | SCL, SDA, pad enables, state, interrupt | [WF-003](figures/i3c_wf_i2c_arb_loss.svg) | 2026-12-23 |
-| WF-004 | OP-003, OP-011 first header | corner: spike filter | SCL, filtered SCL, enables, filter control | [WF-004](figures/i3c_wf_first_header.svg) | 2026-12-23 |
+| WF-004 | OP-003, OP-011 first header | corner: spike filter | SCL, filtered SCL, enables, filter control | [WF-004](figures/i3c_wf_first_header.svg) | 2026-12-23; filter switch moved 2026-12-26 (DEC-036) |
 | WF-005 | OP-003, OP-011 SDR write | success | SCL, SDA, driver, pad controls of both sides | [WF-005](figures/i3c_wf_sdr_write.svg) | 2026-12-23 |
 | WF-006 | OP-004, OP-012 SDR read | success | SCL, SDA, driver, pad controls of both sides | [WF-006](figures/i3c_wf_sdr_read.svg) | 2026-12-23 |
 | WF-007 | OP-004 SDR read | corner: ended early | SCL, SDA, pad controls, state | [WF-007](figures/i3c_wf_read_abort.svg) | 2026-12-23 |
@@ -3705,7 +3716,7 @@ The acceptance point of a command is the pop from its queue. Commands run in que
 | WF-013 | OP-009 HDR-DDR read | error: checksum | Words, state, error, interrupt | [WF-013](figures/i3c_wf_ddr_read_crc.svg) | 2026-12-23 |
 | WF-014 | OP-010 HDR-BT write | success | Command fields, frame, state | [WF-014](figures/i3c_wf_bt_write.svg) | 2026-12-23 |
 | WF-015 | OP-017 APB and DMA | success, and error: PSLVERR | APB, DMA and queue signals | [WF-015](figures/i3c_wf_apb_dma.svg) | 2026-12-23 |
-| WF-016 | OP-015 patterns | success | SCL, SDA, edge count, reset request | [WF-016](figures/i3c_wf_patterns.svg) | 2026-12-23; corrected 2026-12-24 after simulation, change confirmed 2026-12-25 |
+| WF-016 | OP-015 patterns | success | SCL, SDA, edge count, reset request | [WF-016](figures/i3c_wf_patterns.svg) | 2026-12-23; corrected 2026-12-24 after simulation, change confirmed 2026-12-25; SCL corrected 2026-12-26 (BUG-026) |
 | WF-017 | OP-016 recovery | error recovery | SCL, SDA, pulses, response | [WF-017](figures/i3c_wf_bus_recovery.svg) | 2026-12-23 |
 | WF-018 | OP-018 transmit queue empty | corner, and error 0x6 | SCL, SDA, queue level, stall timer | [WF-018](figures/i3c_wf_tx_underrun.svg) | 2026-12-23 |
 | WF-019 | OP-018 receive queue full | corner: backpressure | SCL, SDA, queue signals, stall timer | [WF-019](figures/i3c_wf_rx_full.svg) | 2026-12-23 |
@@ -4007,7 +4018,7 @@ The acceptance point of a command is the pop from its queue. Commands run in que
    "Target",
    {
     "name": "filtered SCL",
-    "wave": "1...0.1.|0..1.0.1.0."
+    "wave": "1...0.1.|0..1.0.10.."
    },
    {
     "name": "o_pad_sda_oe (tgt)",
@@ -4015,7 +4026,7 @@ The acceptance point of a command is the pop from its queue. Commands run in que
    },
    {
     "name": "o_pad_flt_dis (tgt)",
-    "wave": "0.......|.........1."
+    "wave": "0.......|.......1..."
    }
   ]
  ],
@@ -5029,7 +5040,7 @@ The acceptance point of a command is the pop from its queue. Commands run in que
    "Bus",
    {
     "name": "pattern",
-    "wave": "=.......=.|==.=..............=.=...",
+    "wave": "=.......=.|==.=..............=...=.",
     "data": [
      "HDR exit pattern",
      "STOP",
@@ -5042,7 +5053,7 @@ The acceptance point of a command is the pop from its queue. Commands run in que
    },
    {
     "name": "SCL",
-    "wave": "0.......1.|.x.0..............1.01.."
+    "wave": "0.......1.|.x.0..............1....."
    },
    {
     "name": "SDA",
@@ -5082,7 +5093,7 @@ The acceptance point of a command is the pop from its queue. Commands run in que
    },
    {
     "name": "exit seen",
-    "wave": "0......1..|.0........1.........0..."
+    "wave": "0......1..|.0........1............."
    },
    {
     "name": "reset pattern seen",
@@ -5098,7 +5109,7 @@ The acceptance point of a command is the pop from its queue. Commands run in que
   "text": "WF-016: HDR exit pattern and target reset pattern"
  },
  "foot": {
-  "text": "SCL stays low during both patterns. The exit pattern has 4 SDA falling edges, the reset pattern 14 SDA edges. An event stays until SCL falls."
+  "text": "SCL stays low during both patterns, and high from the end of the reset pattern to the STOP. The exit pattern has 4 SDA falling edges, the reset pattern 14 SDA edges. An event stays until SCL falls."
  },
  "config": {
   "hscale": 1
@@ -5108,7 +5119,7 @@ The acceptance point of a command is the pop from its queue. Commands run in que
 
 *Figure 10-25. WF-016: HDR exit pattern and target reset pattern. Source: `figures/i3c_wf_patterns.json`.*
 
-The first edges of the target reset pattern are also an exit pattern, so the exit event is set at the fourth falling edge of SDA. It has no effect outside an HDR mode. Both events stay until the next falling edge of SCL. The reset pattern is seen at the STOP, after the repeated START.
+The first edges of the target reset pattern are also an exit pattern, so the exit event is set at the fourth falling edge of SDA. It has no effect outside an HDR mode. Both events stay until the next falling edge of SCL. The reset pattern is seen at the STOP, after the repeated START. SCL stays high from the end of the pattern to the STOP: a clock pulse between the repeated START and the STOP would make another target ignore the pattern. As a target the IP also accepts one such pulse.
 
 ![WF-017: recovery when a target holds SDA low](figures/i3c_wf_bus_recovery.svg)
 
@@ -6185,7 +6196,9 @@ The depths in the table are estimates in 2-input gate levels, made from the stru
 | Default parameters | Two recipes bring every path of all clock domains to 15 gates or fewer (17140 register inputs). The other two leave paths at 16 gates. |
 | Largest parameters (32 devices, 4 virtual targets, queues of 64 to 256 words) | One recipe brings every path of all clock domains to 15 gates or fewer (55576 register inputs). The other three leave paths at 16 or 17 gates. |
 
-The table is the measurement of 2026-12-24, before the top became structural (DEC-034). The present RTL is proven equivalent to that RTL at both parameter sets, so these gate networks are valid for it as well. A new run on the present RTL (2026-12-25) starts from another cell order and gives slightly different results: the best recipe leaves 2 of 17140 register inputs at 16 gates at the default parameters and 40 of 55576 at the largest. With the best of the four recipes for each register input, the default build has 15 gates at most, and the largest has two inputs at 16 (one bit of the sent-byte counter in m_i3c_tgt_core and the SDA enable request in m_i3c_ctrl_bit). The limit is met without margin; synthesis with the target library decides.
+The table is the measurement of 2026-12-24, before the top became structural (DEC-034). The RTL of 2026-12-25 is proven equivalent to that RTL at both parameter sets, so these gate networks are valid for it as well. A new run on that RTL (2026-12-25) starts from another cell order and gives slightly different results: the best recipe leaves 2 of 17140 register inputs at 16 gates at the default parameters and 40 of 55576 at the largest. With the best of the four recipes for each register input, the default build has 15 gates at most, and the largest has two inputs at 16 (one bit of the sent-byte counter in m_i3c_tgt_core and the SDA enable request in m_i3c_ctrl_bit). The limit is met without margin; synthesis with the target library decides.
+
+**After the fixes of BUG-025 to BUG-027 (2026-12-26).** The default parameters were measured again with the same four recipes. The best recipe leaves 2 register inputs at 16 gates and brings all others to 15 or fewer; two recipes have a maximum of 16 on more inputs, and one has a maximum of 17. One register, the read pointer of the command queue, stays at 16 gates with every recipe. This path ran at 15 to 16 gates before the fixes too. The largest parameters were not measured again.
 
 There is no margin at 15 gates, so synthesis with the target library has to confirm FREQ-001 to FREQ-004.
 
@@ -6285,7 +6298,7 @@ The bus model resolves drive strength: push-pull, pull-up, keeper and no driver 
 | TEST-008 | REQ-FUNC-007 | HDR-BT with 0, 2, 32, 34 and 1024 bytes, both checksums; start refused with a full command queue | Data correct; error 0x9 for the refused start | Directed, random | CFG-FULL |
 | TEST-009 | REQ-FUNC-008 | All virtual target and group addresses; group write to two targets | Only enabled addresses answer | Directed | CFG-FULL |
 | TEST-010 | REQ-FUNC-009 | Every pair of `PARA_MAX_VER` and `ver_sel`; change while enabled | Effective version is the lower one and does not change while enabled | Directed, formal | All |
-| TEST-011 | REQ-FUNC-010, REQ-IF-008 | Target model and IP target with a 50 ns filter; first header at Fm and Fm+ | The first header is acknowledged; the filter changes only while SCL is low | Directed | CFG-FULL |
+| TEST-011 | REQ-FUNC-010, REQ-IF-008 | Target model and IP target with a 50 ns filter; first header at Fm and Fm+ | The first header is acknowledged; the filter goes off in the high time of its acknowledge; a frame that runs at full speed directly after this bit is followed | Directed | CFG-FULL |
 | TEST-012 | REQ-FUNC-011 | Queue kept empty or full for less and for more than the limit, in every ninth bit and in address assignment | SCL stalls only at the four points; error 0x6 after the limit | Directed, random | CFG-CTRL |
 | TEST-013 | REQ-IF-001 to REQ-IF-006, REQ-IF-009 | All traffic of the other tests with a contention and float monitor on both lines | No contention, no floating line, no pulse at an enable | Checker in every test | All |
 | TEST-014 | REQ-IF-007, REQ-RESET-001 | Reset at random times with running and with stopped clocks | Both enables fall without a clock; reset values as in section 6.2 | Directed | All |
@@ -6501,6 +6514,7 @@ All entries are planned. Results are added when the RTL exists.
 | DEC-033 | Decision | The recovery pulse that reads SDA = 1 becomes a START in the same SCL high phase. The START and the STOP of a recovery release a high SDA to the pull-up. Only the HDR exit pattern, which comes after a START, drives SDA high. If another device pulls SCL low first, no START is made from that pulse. | A target in the middle of a byte could send a 0 in the next bit. SCL therefore does not fall again before the START, and the IP never drives a 1 against that target (REQ-IF-003) | Author choice under the user instruction of 2026-12-24, confirmed by the user 2026-12-25 |
 | DEC-034 | Decision | m_i3c_top holds instances only. Combined signals moved to the module that owns the function: abort in m_i3c_ctrl_cmd; standby enable in m_i3c_ctrl_bit, m_i3c_host and m_i3c_tgt_core; standby events, HDR enables of the target and the parameter checks in m_i3c_host; identity vectors of the virtual targets in m_i3c_tgt_core. Each role and HDR module is always instantiated and builds its logic or its idle outputs from `PARA_EN_CTRL` or `PARA_EN_TGT`. | Rule HIE-02 of REF-008; the behavior of the IP does not change | Decided by the user 2026-12-25 |
 | DEC-035 | Decision | EXC-005 has three limits instead of 10 ns for all paths: 10 ns for the event toggles, 3 ns for the counter of the SDA falls, and 3 ns from CLK-SCL to CLK-SDA. EXC-009 to EXC-011 are added for crossings that had no exception. | With 10 ns a late SCL level or counter could give a false START or a wrong pattern count, because SDA data moves 3 ns from the SCL edge | Author choice under the user instruction of 2026-12-25 to write the SDC file, confirmed by the user 2026-12-25 |
+| DEC-036 | Decision | The target switches its spike filter off with the SCL rising edge of the acknowledge bit of the first 7'h7E header, not with the falling edge that ends it. | A falling edge passes the filter 50 ns late. A controller that uses 40 ns pulses directly after this bit was not followed (BUG-027). REF-003 section 4.3.2.1.1 gives no time for the switch | Decided by the user 2026-12-26 |
 | ASM-007 | Assumption | REQ-IF-004 had one exception after an end-of-data bit of 1. | None | Closed 2026-12-24 by DEC-028: no exception |
 | ASM-008 | Assumption | `i3c_hc_ctrl.i2c_dev` and `i3c_que_thr.ibi_seg` had no effect. | None | Closed 2026-12-24 by DEC-029 and DEC-030 |
 

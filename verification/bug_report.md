@@ -4,13 +4,15 @@
 |---|---|
 | Document | `verification/bug_report.md` |
 | IP | I3C controller and target, `m_i3c_top`, RTL of commit 4ce04ad |
-| Version | 0.3 |
-| Date | 2026-12-25 |
-| Status | All 24 bugs are confirmed by the engineer and closed (2026-12-25). |
+| Version | 0.4 |
+| Date | 2026-12-26 |
+| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed, and they close with the commit of the fix. |
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | `verification/dv_spec.md`, `verification/logs/` |
 
 **How to read this report.** This is the only list of defects of the IP. BUG-001 to BUG-013 were found and corrected by the author while the first RTL version was being written. BUG-024 was reported by the user on 2026-12-25. BUG-014 to BUG-023 were handled on 2026-12-24 under the user instruction "Fix all issues and bugs by change the RTL". BUG-019, BUG-020 and BUG-022 came with these fixes and were found by review before any release. The engineer confirmed all 24 bugs on 2026-12-25; the author entered the rows after this message. Logs named as work folder are not kept in the repository. The confirmation rows of a table hold the decision of the engineer; the Resolution text was written by the author.
+
+BUG-025 to BUG-027 were found on 2026-12-25 and 2026-12-26 with the independent I3C models of T25 to T32. The engineer decided on 2026-12-26 to fix all three as proposed. The line numbers in their rows Root-cause analysis are those of commit 2531053, before the fix.
 
 Errors of the tests themselves (for example a missing register setting) were corrected in the tests and are not listed.
 
@@ -44,18 +46,21 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | BUG-022 | Wait flag and SDA value race at an SCL rising edge | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-023 | Bytes of the last word come twice after a stall time-out in an IBI | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-024 | Top module contains logic of its own | Low | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-025 | Acknowledge of an IBI is held after the falling edge of SCL | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-026 | Target reset pattern has an SCL low phase between repeated START and STOP | High | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-027 | Target loses the frame when the clock is fast directly after the first acknowledge | High | Specification defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
 
 ## 2. Summary
 
 | Item | Count |
 |---|---|
-| Bugs | 24 |
+| Bugs | 27 |
 | Critical | 2 |
-| High | 8 |
-| Medium | 8 |
+| High | 10 |
+| Medium | 9 |
 | Low | 6 |
 | Pending confirmation | 0 |
-| Engineer confirmed | 24 |
+| Engineer confirmed | 27 |
 | Closed | 24 |
 
 ---
@@ -709,6 +714,87 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Date | 2026-12-25 |
 | Resolution | Fixed in commit 4ce04ad. A rule violation, so no test failed before; see Evidence. |
 | Status | Closed |
+
+### BUG-025 Acknowledge of an IBI is held after the falling edge of SCL
+
+| Field | Value |
+|---|---|
+| ID | BUG-025 |
+| Title | Acknowledge of an IBI is held after the falling edge of SCL |
+| Level | system |
+| Found by | Independent I3C target model `tb/i3c_ref_tgt.sv` |
+| Testcase | T26 |
+| Seed | 1 |
+| Log | work folder of the session, `data/r10s/t26_s1/sim.log:37` |
+| Reproduction | `python scripts/regress.py build_syn out --tests 26 --seeds 1` |
+| Symptom | The design as controller acknowledges an IBI with a mandatory byte. It releases SDA 16.7 ns after SCL falls. The target already drives the first data bit. If this bit is 1, the two push-pull drivers are in contention for about 8 ns. T26 sees it with the mandatory byte 0x81; other requests in T26 have bit 7 = 0 and show nothing. |
+| Expected | I3C Basic v1.2 section 4.3.2.3, Figure 14: the controller releases SDA at the latest at the falling edge of SCL, from which the target drives push-pull. REQ-IF-003: no contention. HDS section 6.5.3 gives only the earliest release, not the latest. |
+| Root-cause analysis | After the acknowledge the bit engine changes SDA with the normal update of the low phase, `rtl/m_i3c_ctrl_bit.sv:634`, that is after the hold time of the falling edge. The release at the edge itself, `w_rel_now` in `rtl/m_i3c_ctrl_bit.sv:1020`, covers only the last push-pull bit of a header, not an acknowledge that is followed by read data. |
+| Evidence | Waveform of T26 (work folder of the session, `data/w2/t26/wave.vcd`): SCL pad falls at 273922.8 ns, SDA is held low until 273939.5 ns, the model drives 1 from about 273931 ns. The older tests did not see it, because the second IP sends bit 7 = 0 there. |
+| Classification | RTL defect |
+| Confidence | FACT |
+| Severity | Medium |
+| Proposed action | Fix RTL: release SDA with the falling edge, by the mechanism of `w_rel_now`, when the acknowledge of an IBI is followed by a byte from the target. Add the latest release time to HDS section 6.5.3. |
+| Conclusion | Real contention at the pads for every IBI whose mandatory byte has bit 7 = 1. |
+| Engineer Confirmation | Fix RTL |
+| Engineer | VLSI Technology |
+| Date | 2026-12-26 |
+| Resolution | Fixed, not committed yet. The bit engine marks an acknowledge that it drives itself, `rtl/m_i3c_ctrl_cmd.sv:1602` and `rtl/m_i3c_ctrl_bit.sv:685`, and releases SDA with the falling edge of SCL, `rtl/m_i3c_ctrl_bit.sv:1059`. The takeover of a low level no longer applies to this bit, `rtl/m_i3c_ctrl_bit.sv:379`. HDS section 6.5.3 gives the latest release. Before the fix T26 failed with every seed (Log); now it passes with 3 seeds and in the synthesis branch (`logs/regression_summary.txt`, `logs/regression_synthesis.txt`). The old behaviour is kept as fault T26 of `logs/negative.md` and is detected. |
+| Status | Fixed - awaiting regression |
+
+### BUG-026 Target reset pattern has an SCL low phase between repeated START and STOP
+
+| Field | Value |
+|---|---|
+| ID | BUG-026 |
+| Title | Target reset pattern has an SCL low phase between repeated START and STOP |
+| Level | system |
+| Found by | Independent I3C target model `tb/i3c_ref_tgt.sv` |
+| Testcase | T27 |
+| Seed | 1 |
+| Log | work folder of the session, `data/r10s/t27_s1/sim.log:244` |
+| Reproduction | `python scripts/regress.py build_syn out --tests 27 --seeds 1` |
+| Symptom | The design as controller sends RSTACT and the reset pattern. Both independent targets take no reset action (0 patterns seen, 2 expected). |
+| Expected | I3C Basic v1.2 section 4.3.10, Figures 67 and 68: 14 SDA transitions with SCL low, then a repeated START followed by a STOP while SCL is kept high. |
+| Root-cause analysis | The state after a START is always the low phase, `rtl/m_i3c_ctrl_bit.sv:722`, so SCL falls once more before the STOP. The target side of the design accepts this pattern and also the correct one (T29 passes), therefore T11 with two IPs passed. Figure WF-016 of the HDS shows the same wrong SCL; it was fitted to the simulation on 2026-12-24. |
+| Evidence | Waveform of T27 (work folder of the session, `data/w3/wave.vcd`): repeated START at 1380400.6 ns, SCL low from 1380442.3 ns to 1380642.5 ns, STOP at 1380662.5 ns. In T29 the target of the design detects the correct pattern of the independent controller. |
+| Classification | RTL defect |
+| Confidence | FACT |
+| Severity | High |
+| Proposed action | Fix RTL: keep SCL high from the repeated START to the STOP of this pattern. Correct WF-016 in the HDS and add to T11 a check that SCL stays high. |
+| Conclusion | The design as controller cannot reset a target that follows the standard. The function works only between two of these IPs. |
+| Engineer Confirmation | Fix RTL |
+| Engineer | VLSI Technology |
+| Date | 2026-12-26 |
+| Resolution | Fixed, not committed yet. After a target reset pattern the bit engine waits in the repeated START with SCL high and goes directly to the STOP, `rtl/m_i3c_ctrl_bit.sv:759`. The ready flag for this STOP is `rtl/m_i3c_ctrl_bit.sv:416`. HDS section 10.1 and WF-016 are corrected, and T11 checks that SCL falls only once. Before the fix T27 failed with every seed (Log); now it passes with 3 seeds and in the synthesis branch (`logs/regression_summary.txt`, `logs/regression_synthesis.txt`). The old behaviour is kept as fault T27 and T11b of `logs/negative.md` and is detected. |
+| Status | Fixed - awaiting regression |
+
+### BUG-027 Target loses the frame when the clock is fast directly after the first acknowledge
+
+| Field | Value |
+|---|---|
+| ID | BUG-027 |
+| Title | Target loses the frame when the clock is fast directly after the first acknowledge |
+| Level | system |
+| Found by | Independent I3C controller model `tb/i3c_ref_ctrl.sv` |
+| Testcase | T32 |
+| Seed | 1 |
+| Log | work folder of the session, `data/r10s/t32_s1/sim.log:4` |
+| Reproduction | `python scripts/regress.py build_syn out --tests 32 --seeds 1` |
+| Symptom | The controller sends the first header 7E/W with slow times, then goes on in the same frame with 40 ns low and 40 ns high. The design acknowledges the header but misses the following bits. It does not answer ENTDAA and gets no address. If the controller first ends a whole slow frame, everything works (T28 to T30). |
+| Expected | I3C Basic v1.2 section 4.3.2.1.1: the controller owes slow times to the first header; the target disables its spike filter after the acknowledge of this header. The standard gives no minimum low time for the bit after it. |
+| Root-cause analysis | HDS section 6.5.7 assumes that SCL stays low for at least 200 ns after the acknowledge. The RTL follows it: `reg_flt_dis`, `rtl/m_i3c_tgt_sdr.sv:826`, is set by the filtered falling edge of SCL, about 50 ns after the real edge. With a low time of 40 ns the filter removes the low phase, and the edge that should switch it off does not come. |
+| Evidence | T32: first ENTDAA assigns 0 devices, the address register stays 0; the second part of the same test, with one slow frame first, passes. In the waveform of the first T28 run (work folder of the session, `data/w2/t28/wave.vcd`) the filter goes off only at 29378 ns. |
+| Classification | Specification defect |
+| Confidence | INFERENCE: the failure is measured, but that a controller may be this fast directly after the acknowledge is a reading of the standard, which gives no explicit number |
+| Severity | High |
+| Proposed action | Fix RTL: switch the filter off during the high phase of the acknowledge, which is at least 200 ns long, so that the next falling edge is already unfiltered. Change REQ-IF-008, HDS section 6.5.7 and WF-004. Alternative, Update document: state a minimum low time of 200 ns after the first acknowledge as a limit of the IP. |
+| Conclusion | The design does not work as target of a controller that goes to full speed at once. |
+| Engineer Confirmation | Fix RTL |
+| Engineer | VLSI Technology |
+| Date | 2026-12-26 |
+| Resolution | Fixed, not committed yet. The filter bypass is set by the rising edge of SCL in the acknowledge bit, `rtl/m_i3c_tgt_sdr.sv:835`. REQ-IF-008, HDS section 6.5.7 and WF-004 are changed (DEC-036). Before the fix T32 failed with every seed (Log); now it passes with 3 seeds and in the synthesis branch (`logs/regression_summary.txt`, `logs/regression_synthesis.txt`). The old behaviour is kept as fault T32 of `logs/negative.md` and is detected. |
+| Status | Fixed - awaiting regression |
 
 ---
 

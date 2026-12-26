@@ -2,14 +2,14 @@
 // Specification trace: REQ-FUNC-004, TEST-022, WF-016; CFG-FULL.
 // Sequence: RSTACT peripheral -> reset pattern -> escalation to chip reset by a second pattern -> 13 edges driven by the bench.
 // Verification method: reset outputs of B, event registers, SDA edge count on the bus.
-// Checks: armed action (peripheral by default, whole target and no reset only by RSTACT in the same frame), 14 edges, peripheral request, acknowledge by software, no action after 13 edges, action after 14 edges.
+// Checks: SCL has no pulse between the repeated START and the STOP of the pattern (BUG-026), armed action (peripheral by default, whole target and no reset only by RSTACT in the same frame), 14 edges, peripheral request, acknowledge by software, no action after 13 edges, action after 14 edges.
 task t11_patterns;
-  logic ok; logic [31:0] v; int e; tname = "T11"; pair_up(32'h5);
+  logic ok; logic [31:0] v; int e, f; tname = "T11"; pair_up(32'h5);
   // the HDR exit pattern must not look like a target reset pattern
   put_tx(0, 0, '{8'h5A, 8'hC3}); cmd(0, c_reg(8, 1, 8'h18, 0, 6, 0, 1), 32'h0002_0000); resp(0, "DDR write", 8, 0, 2); tmsg("DDR entry", 1, 4, 0, 0, 2); get_rx("DDR data", 1, 1, '{8'h5A, 8'hC3}); rd(1, A_T_IRQ_RAW, v); eq("no reset event after the exit pattern", v[9:8], 0);
   cmd(0, c_imm(1, 1, 8'h2A, 0, 0, 1, 1) | 32'h0, 32'h0000_0001); resp(0, "RSTACT response", 1, 0, -1); #1us; rd(1, A_T_STS, v); eq("peripheral reset armed", v[15:12], 1);
-  e = 0; fork begin : w forever begin @(sda); if (!scl) e++; end end join_none
-  cmd(0, {24'h800004, 8'h17}, 0); resp(0, "reset pattern response", 2, 0, -1); disable w; chk("14 SDA edges while SCL is low", e == 14 || e == 15, $sformatf("%0d", e)); #2us;
+  e = 0; f = 0; fork begin : w forever begin @(sda); if (!scl) e++; end end begin : wc forever begin @(negedge scl); f++; end end join_none
+  cmd(0, {24'h800004, 8'h17}, 0); resp(0, "reset pattern response", 2, 0, -1); disable w; disable wc; eq("SCL falls once, before the pattern", f, 1); chk("14 SDA edges while SCL is low", e == 14 || e == 15, $sformatf("%0d", e)); #2us;
   rd(1, A_T_RST, v); chk("peripheral request bit", v[31]); rd(1, A_T_IRQ_RAW, v); chk("peripheral reset event", v[8] && !v[9]); chk("peripheral request pin", rst_per[1] && !rst_chip[1]);
   wr(1, A_T_RST, 32'h8000_0000); #200; rd(1, A_T_RST, v); chk("request cleared by software", !v[31]); wr(1, A_T_IRQ_RAW, 32'h3FFF);
   // RSTACT and the pattern in one frame: action 2 resets the whole target, action 0 resets nothing (6.5, section 11.2.10)

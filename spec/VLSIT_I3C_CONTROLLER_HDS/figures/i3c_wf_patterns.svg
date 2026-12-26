@@ -50,10 +50,10 @@
 <text x="630.0" y="76.0" text-anchor="middle" font-size="11">RSTACT</text>
 <polygon points="670.0,63.0 1202.0,63.0 1206.0,72.0 1202.0,81.0 670.0,81.0 666.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
 <text x="936.0" y="76.0" text-anchor="middle" font-size="11">target reset pattern</text>
-<polygon points="1210.0,63.0 1274.0,63.0 1278.0,72.0 1274.0,81.0 1210.0,81.0 1206.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
-<text x="1242.0" y="76.0" text-anchor="middle" font-size="11">Sr</text>
-<polygon points="1282.0,63.0 1418.0,63.0 1422.0,72.0 1418.0,81.0 1282.0,81.0 1278.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
-<text x="1350.0" y="76.0" text-anchor="middle" font-size="11">STOP</text>
+<polygon points="1210.0,63.0 1346.0,63.0 1350.0,72.0 1346.0,81.0 1210.0,81.0 1206.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="1278.0" y="76.0" text-anchor="middle" font-size="11">Sr</text>
+<polygon points="1354.0,63.0 1418.0,63.0 1422.0,72.0 1418.0,81.0 1354.0,81.0 1350.0,72.0" fill="#ffffff" stroke="#000" stroke-width="1.2"/>
+<text x="1386.0" y="76.0" text-anchor="middle" font-size="11">STOP</text>
 <text x="154" y="109" font-size="12" text-anchor="end">SCL</text>
 <polyline points="162.0,111.0 198.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="198.0,111.0 234.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
@@ -90,9 +90,7 @@
 <polyline points="1206.0,111.0 1206.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1206.0,93.0 1242.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1242.0,93.0 1278.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1278.0,93.0 1278.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1278.0,111.0 1314.0,111.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1314.0,111.0 1314.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1278.0,93.0 1314.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1314.0,93.0 1350.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1350.0,93.0 1386.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1386.0,93.0 1422.0,93.0" stroke="#000" stroke-width="1.4" fill="none"/>
@@ -244,11 +242,10 @@
 <polyline points="1170.0,213.0 1206.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1206.0,213.0 1242.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1242.0,213.0 1278.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1278.0,213.0 1278.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1278.0,231.0 1314.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1314.0,231.0 1350.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1350.0,231.0 1386.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<polyline points="1386.0,231.0 1422.0,231.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1278.0,213.0 1314.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1314.0,213.0 1350.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1350.0,213.0 1386.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
+<polyline points="1386.0,213.0 1422.0,213.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <text x="154" y="259" font-size="12" text-anchor="end">reset pattern seen</text>
 <polyline points="162.0,261.0 198.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="198.0,261.0 234.0,261.0" stroke="#000" stroke-width="1.4" fill="none"/>
@@ -325,5 +322,5 @@
 <polyline points="1350.0,291.0 1386.0,291.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1386.0,291.0 1386.0,273.0" stroke="#000" stroke-width="1.4" fill="none"/>
 <polyline points="1386.0,273.0 1422.0,273.0" stroke="#000" stroke-width="1.4" fill="none"/>
-<text x="12" y="320" font-size="11" fill="#444">SCL stays low during both patterns. The exit pattern has 4 SDA falling edges, the reset pattern 14 SDA edges. An event stays until SCL falls.</text>
+<text x="12" y="320" font-size="11" fill="#444">SCL stays low during both patterns, and high from the end of the reset pattern to the STOP. The exit pattern has 4 SDA falling edges, the reset pattern 14 SDA edges. An event stays until SCL falls.</text>
 </svg>

@@ -4,7 +4,7 @@
    "Bus",
    {
     "name": "pattern",
-    "wave": "=.......=.|==.=..............=.=...",
+    "wave": "=.......=.|==.=..............=...=.",
     "data": [
      "HDR exit pattern",
      "STOP",
@@ -17,7 +17,7 @@
    },
    {
     "name": "SCL",
-    "wave": "0.......1.|.x.0..............1.01.."
+    "wave": "0.......1.|.x.0..............1....."
    },
    {
     "name": "SDA",
@@ -57,7 +57,7 @@
    },
    {
     "name": "exit seen",
-    "wave": "0......1..|.0........1.........0..."
+    "wave": "0......1..|.0........1............."
    },
    {
     "name": "reset pattern seen",
@@ -73,7 +73,7 @@
   "text": "WF-016: HDR exit pattern and target reset pattern"
  },
  "foot": {
-  "text": "SCL stays low during both patterns. The exit pattern has 4 SDA falling edges, the reset pattern 14 SDA edges. An event stays until SCL falls."
+  "text": "SCL stays low during both patterns, and high from the end of the reset pattern to the STOP. The exit pattern has 4 SDA falling edges, the reset pattern 14 SDA edges. An event stays until SCL falls."
  },
  "config": {
   "hscale": 1

@@ -10,7 +10,7 @@
 | T08 | `m_i3c_tgt_sdr.sv` | group address never matches | group write | PASS | DETECTED | `FAIL T08 group write @74182600 resp 54000000 exp err 0 tid 4 len 1` |
 | T09 | `m_i3c_ctrl_bit.sv` | new controller drops the role without bus_en | B is the active controller | PASS | DETECTED | `FAIL T09 B is the active controller @162982600` |
 | T10 | `m_i3c_ctrl_cmd.sv` | software abort has no effect on the frame | abort 0x8 | PASS | DETECTED | `FAIL T10 abort response @691187600 resp 060000c8 exp err 8 tid 6 len -1` |
-| T11 | `m_i3c_tgt_ccc.sv` | every RSTACT arms the peripheral reset | whole target reset only, no reset event | PASS | DETECTED | `FAIL T11 whole target reset event only @59712600 got 00000001 expected 00000002` |
+| T11 | `m_i3c_tgt_ccc.sv` | every RSTACT arms the peripheral reset | whole target reset only, no reset event | PASS | DETECTED | `FAIL T11 whole target reset event only @59247600 got 00000001 expected 00000002` |
 | T12 | `m_i3c_host.sv` | threshold twice too high | DMA request | PASS | DETECTED | `FAIL T12 watchdog: an expected event did not come` |
 | T13 | `m_i3c_pad.sv` | spike filter never switched off | filter off after the first header | PASS | DETECTED | `FAIL T13 SETUP target 0 address @18737600 got 00000000 expected 000000b1` |
 | T14 | `m_i3c_ctrl_cmd.sv` | last, partly filled word of a read is not stored | read data of random length | PASS | DETECTED | `FAIL T14 read data @518614600 3 of 3 bytes wrong` |
@@ -24,6 +24,15 @@
 | T22 | `m_i3c_tgt_sdr.sv` | enable does not wait for a value that is still 1 | assertion I3C24 | PASS | DETECTED | `ASSERT tb_i3c_top.cb.ord[1] I3C24 SDA value changed 0.70 ns after the enable rose (REQ-IF-004) @41821126` |
 | T23 | `m_i3c_tgt_hdr.sv` | second byte of the last good DDR word dropped | entry and data after a framing error | PASS | DETECTED | `FAIL T23 framing error after 4 bytes: entry @44192600 got 94000003 expected 94000004` |
 | T24 | `m_i3c_ctrl_cmd.sv` | one status word for each data word | length of the segments | PASS | DETECTED | `FAIL T24 one segment is below the threshold of 2 @58587600 0000000d` |
+| T25 | `m_i3c_ctrl_cmd.sv` | inverted address in ENTDAA | address seen by the target model | PASS | DETECTED | `FAIL T25 rt1 (lower identity) has the first address @56822600 1 4e` |
+| T28 | `m_i3c_tgt_ccc.sv` | parity of the assigned address is not checked | wrong parity refused | PASS | DETECTED | `FAIL T28 wrong parity is refused, then both assigned @70327600 2 rounds, 2 addresses` |
+| T29 | `m_i3c_tgt_hdr.sv` | CRC-32 selection of the header ignored | HDR-BT with CRC-32 against the controller model | PASS | DETECTED | `FAIL T29 BT write of 2 @815511600 status 3` |
+| T30 | `m_i3c_tgt_sdr.sv` | lost arbitration is not noticed | two requests at once | PASS | DETECTED | `FAIL T30 first of two requests @294412600 61 1 bytes: 43` |
+| T31 | `m_i3c_tgt_ccc.sv` | wrong parity in the GETACCCR answer | answer seen by the controller model | PASS | DETECTED | `FAIL T31 GETACCCR answer of A @79917600 0 11` |
+| T26 | `m_i3c_ctrl_cmd.sv` | acknowledge of a request released only after the hold time (BUG-025) | no contention on SDA | PASS | DETECTED | `FAIL T26 PAD no contention (REQ-IF-003) @321207600 1` |
+| T27 | `m_i3c_ctrl_bit.sv` | SCL pulse between the repeated START and the STOP of the reset pattern (BUG-026) | reset seen by both models | PASS | DETECTED | `FAIL T27 both models reset their peripheral @1384012600 0 -1 0 -1` |
+| T32 | `m_i3c_tgt_sdr.sv` | filter bypassed one bit after the first acknowledge (BUG-027) | ENTDAA in the first frame | PASS | DETECTED | `FAIL T32 ENTDAA in the first frame @29487600 0` |
+| T11b | `m_i3c_ctrl_bit.sv` | the same fault as T27 | SCL falls once | PASS | DETECTED | `FAIL T11 SCL falls once, before the pattern @50222600 got 00000002 expected 00000001` |
 | T07b | `m_i3c_tgt_sdr.sv` | first-bit mark survives the release of SDA | assertion X8 | PASS | DETECTED | `ASSERT tb_i3c_top.d[1].cx X8 wait gate closed before the SCL falling edge @74582882` |
 | T10b | `m_i3c_ctrl_bit.sv` | recovery pulse does not make a START | START in the high phase that reads the 1 | PASS | DETECTED | `FAIL T10 START in the high phase that reads the 1 @616677600 5 bits` |
 | T24c | `m_i3c_ctrl_cmd.sv` | queue reset keeps the count of the open segment | length after a queue reset | PASS | DETECTED | `FAIL T24 queue reset: only the later bytes are counted @267607600 48` |

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1330" height="640" viewBox="390 380 1330 640" font-family="Arial, Helvetica, sans-serif" font-size="18">
-<rect x="390" y="380" width="1330" height="640" fill="#FFFFFF"/>
-<rect x="570" y="410" width="1120" height="580" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1370" height="640" viewBox="390 380 1370 640" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="390" y="380" width="1370" height="640" fill="#FFFFFF"/>
+<rect x="570" y="410" width="1160" height="580" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
 <rect x="610" y="510" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
 <text x="700" y="536" text-anchor="middle">Clock and reset</text>
 <text x="700" y="558" text-anchor="middle">(function)</text>
@@ -16,16 +16,16 @@
 <rect x="630" y="890" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
 <text x="700" y="916" text-anchor="middle">Verdict</text>
 <text x="700" y="938" text-anchor="middle">(function)</text>
-<rect x="1330" y="510" width="320" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
-<text x="1490" y="536" text-anchor="middle">Bus</text>
-<text x="1490" y="558" text-anchor="middle">(lines, mon, cb, ci, dev)</text>
-<rect x="1420" y="700" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
-<text x="1490" y="726" text-anchor="middle">wv</text>
-<text x="1490" y="748" text-anchor="middle">(i3c_wave)</text>
+<rect x="1330" y="510" width="360" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1510" y="536" text-anchor="middle">Bus</text>
+<text x="1510" y="558" text-anchor="middle">(lines, mon, cb, ci, dev, rc, rt)</text>
+<rect x="1440" y="700" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1510" y="726" text-anchor="middle">wv</text>
+<text x="1510" y="748" text-anchor="middle">(i3c_wave)</text>
 <text x="495" y="916" text-anchor="middle">LOG</text>
 <text x="495" y="938" text-anchor="middle">Log</text>
-<text x="1668" y="451" text-anchor="end">tb</text>
-<text x="1668" y="473" text-anchor="end">(tb_i3c_top)</text>
+<text x="1708" y="451" text-anchor="end">tb</text>
+<text x="1708" y="473" text-anchor="end">(tb_i3c_top)</text>
 <text x="815" y="526" text-anchor="middle">CKA</text>
 <text x="795" y="716" text-anchor="middle">SEQ</text>
 <text x="1185" y="526" text-anchor="middle">LNA</text>
@@ -45,6 +45,6 @@
 <polygon points="1330,540 1318,546 1318,534" fill="#000000" stroke="#000000" stroke-width="1"/>
 <path d="M 700 760 L 700 890" fill="none" stroke="#000000" stroke-width="2.0"/>
 <polygon points="700,890 694,878 706,878" fill="#000000" stroke="#000000" stroke-width="1"/>
-<path d="M 1160 730 L 1420 730" fill="none" stroke="#000000" stroke-width="2.0"/>
-<polygon points="1420,730 1408,736 1408,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1160 730 L 1440 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1440,730 1428,736 1428,724" fill="#000000" stroke="#000000" stroke-width="1"/>
 </svg>

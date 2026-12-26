@@ -23,7 +23,16 @@
 `include "t22_pad_order.svh"
 `include "t23_ddr_end.svh"
 `include "t24_ibi_segment.svh"
-localparam int N_TESTS = 24;
+`include "ref_common.svh"
+`include "t25_ref_sdr.svh"
+`include "t26_ref_req.svh"
+`include "t27_ref_hdr.svh"
+`include "t28_ref_tgt_sdr.svh"
+`include "t29_ref_tgt_hdr.svh"
+`include "t30_ref_tgt_req.svh"
+`include "t31_ref_handoff.svh"
+`include "t32_ref_filter.svh"
+localparam int N_TESTS = 32;
 task run_test(input int t);
   case (t)
     1: t01_daa_sdr();
@@ -50,6 +59,14 @@ task run_test(input int t);
     22: t22_pad_order();
     23: t23_ddr_end();
     24: t24_ibi_segment();
+    25: t25_ref_sdr();
+    26: t26_ref_req();
+    27: t27_ref_hdr();
+    28: t28_ref_tgt_sdr();
+    29: t29_ref_tgt_hdr();
+    30: t30_ref_tgt_req();
+    31: t31_ref_handoff();
+    32: t32_ref_filter();
     default: chk("unknown test number", 1'b0);
   endcase
 endtask

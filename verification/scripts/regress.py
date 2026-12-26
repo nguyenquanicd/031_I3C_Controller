@@ -15,13 +15,13 @@ def rng(s):
         a, _, b = x.partition('-'); o += range(int(a), int(b or a) + 1)
     return o
 def main():
-    p = argparse.ArgumentParser(); p.add_argument('build'); p.add_argument('out'); p.add_argument('--tests', default='1-24'); p.add_argument('--seeds', default='1'); p.add_argument('--jobs', type=int, default=6); p.add_argument('--args', default=''); p.add_argument('--logs', default='', help='folder for one merged log per seed and branch')
+    p = argparse.ArgumentParser(); p.add_argument('build'); p.add_argument('out'); p.add_argument('--tests', default='1-32'); p.add_argument('--seeds', default='1'); p.add_argument('--jobs', type=int, default=6); p.add_argument('--args', default=''); p.add_argument('--logs', default='', help='folder for one merged log per seed and branch')
     a = p.parse_args(); out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True); exe = str(pathlib.Path(a.build).resolve() / 'sim.exe')
     env = dict(os.environ); env['PATH'] = os.environ.get('GXX_BIN', 'C:/msys64/ucrt64/bin') + os.pathsep + env['PATH']
     def run(ts):
         t, s = ts; d = out / f't{t:02d}_s{s}'; d.mkdir(exist_ok=True)
         try: r = subprocess.run([exe, f'+TEST={t}', f'+SEED={s}', *a.args.split()], cwd=d, env=env, capture_output=True, text=True, timeout=900).stdout
-        except subprocess.TimeoutExpired as e: r = (e.stdout or b'').decode(errors='replace') + '\nRESULT FAIL timeout'
+        except subprocess.TimeoutExpired as e: r = (e.stdout if isinstance(e.stdout, str) else (e.stdout or b'').decode(errors='replace')) + '\nRESULT FAIL timeout'
         (d / 'sim.log').write_text(r, encoding='utf-8'); return t, s, r
     hit, bad, fc, fails, L = Counter(), Counter(), Counter(), 0, []; ml = {}
     with cf.ThreadPoolExecutor(a.jobs) as ex:
@@ -34,7 +34,7 @@ def main():
             for n, h, b in re.findall(r'^ASSERTION (\w+) hits (\d+) fails (\d+)', r, re.M): hit[n] += int(h); bad[n] += int(b)
             for n, c in re.findall(r'^FCOV (\S+) (\d+)', r, re.M): fc[n] += int(c)
     never = [n for n in hit if hit[n] == 0]; miss = [n for n in NEED if not any((n in k) if n[0] == '_' else (k == n or (k.startswith(n) and not k[len(n):len(n)+1].isalnum() or (n[-1] == '_' and k.startswith(n)))) for k in fc)]
-    L += ['', f'Runs: {len(L)}, failed runs: {fails}', f'Assertions: {len(hit)}, never fired: {never or "none"}, failed: {[n for n in bad if bad[n]] or "none"}', f'assertion failures: {sum(bad.values())}, assertions never exercised: {len(never)}',
+    L += ['', f'Runs: {sum(len(m[0]) for m in ml.values())}, failed runs: {fails}', f'Assertions: {len(hit)}, never fired: {never or "none"}, failed: {[n for n in bad if bad[n]] or "none"}', f'assertion failures: {sum(bad.values())}, assertions never exercised: {len(never)}',
           f'Functional points: {len(NEED) - len(miss)} of {len(NEED)} hit ({100 * (len(NEED) - len(miss)) / len(NEED):.1f} %), missing: {miss or "none"}']
     if a.logs:
         lg = pathlib.Path(a.logs); lg.mkdir(parents=True, exist_ok=True)

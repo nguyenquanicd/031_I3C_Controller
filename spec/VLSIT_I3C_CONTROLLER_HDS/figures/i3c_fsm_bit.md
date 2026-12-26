@@ -13,7 +13,8 @@ Sources: [i3c_fsm_bit.drawio](<i3c_fsm_bit.drawio>) | [i3c_fsm_bit.json](<i3c_fs
 | Kind | Label / effect | Boolean expression |
 |---|---|---|
 | Transition | START request | `w_req_start && w_bus_free` |
-| Transition | hold time over | `w_tmr_zero` |
+| Transition | hold time over | `w_tmr_zero && !reg_patt_rst` |
+| Transition | STOP after reset pattern | `reg_patt_rst && w_req_stop` |
 | Transition | low time over | `w_tmr_zero && !w_stall && !w_req_patt` |
 | Transition | pattern request | `w_req_patt` |
 | Transition | pattern sent | `w_edge_last && w_tmr_zero` |

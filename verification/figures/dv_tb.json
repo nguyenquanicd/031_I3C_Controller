@@ -105,13 +105,13 @@
       "key": "lns",
       "label": [
         "Bus",
-        "(lines, mon, cb, ci, dev)"
+        "(lines, mon, cb, ci, dev, rc, rt)"
       ],
-      "width": 320,
+      "width": 360,
       "row": 0,
       "col": 2,
-      "row_name": "Bus (lines, mon, cb, ci, dev)",
-      "function": "Shared lines, bus monitor, bus checkers and the I2C device.",
+      "row_name": "Bus (lines, mon, cb, ci, dev, rc, rt)",
+      "function": "Shared lines, bus monitor, bus checkers, the I2C device, the independent I3C controller rc and the independent I3C targets rt0 and rt1.",
       "source": "Section 5"
     },
     {

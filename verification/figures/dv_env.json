@@ -164,6 +164,19 @@
       "row_name": "dev (i3c_i2c_dev)",
       "function": "Active. I2C memory device with stretching and refusal.",
       "source": "Section 5.4"
+    },
+    {
+      "key": "ref",
+      "label": [
+        "rc, rt0, rt1",
+        "(i3c_ref_ctrl, i3c_ref_tgt)"
+      ],
+      "width": 320,
+      "row": 3,
+      "col": 1,
+      "row_name": "rc, rt0, rt1 (i3c_ref_ctrl, i3c_ref_tgt)",
+      "function": "Active when enabled. Independent I3C controller and two independent I3C targets, written from I3C Basic; they replace the second IP as the peer in T25 to T32.",
+      "source": "Sections 5.10, 5.11"
     }
   ],
   "connectors": [
@@ -229,6 +242,13 @@
       "src_side": "T",
       "dst": "lin",
       "dst_side": "B"
+    },
+    {
+      "id": "REFD",
+      "src": "ref",
+      "src_side": "T",
+      "dst": "lin",
+      "dst_side": "L"
     }
   ],
   "externals": [
@@ -319,6 +339,13 @@
       "category": "Internal",
       "active": "dev starts",
       "signals": "dev -> Line model: dv_sda_low, dv_scl_low"
+    },
+    {
+      "id": "REFD",
+      "name": "Model drive",
+      "category": "Internal",
+      "active": "rc, rt0, rt1 starts",
+      "signals": "rc, rt0, rt1 -> Line model: scl_o, scl_oe, scl_pu, sda_o, sda_oe, sda_pu; the models read scl, sda"
     },
     {
       "id": "CLK",
