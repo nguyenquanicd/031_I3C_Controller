@@ -853,7 +853,7 @@ The functional points are a list chosen by the author; they are not a proof of c
 | G3 | Reduced configurations (CFG-CTRL, CFG-TGT, CFG-I2C) are elaborated, not simulated | A functional defect of a reduced set is not seen |
 | G4 | No formal proof of the items that the HDS marks FORMAL | They rest on simulation assertions |
 | G5 | No timing data | REQ-IF-010 and REQ-CLK-002 rest on the gate count |
-| G6 | No review by a named engineer yet | `review_ledger.md` is pending |
+| G6 | The engineer approved the testcase waveforms on 2026-12-26 with one decision for all 32 tests, without notes for each test. This document is not reviewed yet | `review_ledger.md` holds the approval; section 14 is pending |
 | G7 | The logs of the pad order runs are in the work folder of the session, not in `logs/` | A reader of the repository must run them again (section 7.6) |
 | G8 | No test of a recovery with a target that sends on after the first 1 | BUG-021 is an analysis only |
 

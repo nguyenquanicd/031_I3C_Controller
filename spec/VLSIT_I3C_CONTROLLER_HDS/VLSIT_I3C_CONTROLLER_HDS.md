@@ -160,7 +160,7 @@ Simulation is written as SIM, formal proof as FORMAL, static timing analysis as 
 | REQ-IF-010 | Target read data shall reach the SDA pad within 12 ns after SCL falls, so that the IP meets all three versions. | REF-001 tSCO; REF-003 table 50 | FEAT-003 | STA |
 | REQ-IF-011 | The IP shall raise a DMA request when a queue passes its threshold and shall hold it until it is acknowledged. | user answer 2026-12-23 | FEAT-010 | SIM |
 | REQ-CLK-001 | The APB clock and the core clock shall be asynchronous, each up to 600 MHz. | user answer 2026-12-23 | All | CDC analysis, STA |
-| REQ-CLK-002 | No register-to-register path shall contain more than 15 logic gates. | user answer 2026-12-23 | All | STA |
+| REQ-CLK-002 | No register-to-register path shall contain more than 15 logic gates. In CLK-CORE 16 gates are accepted (DEC-037). | user answers 2026-12-23 and 2026-12-26 | All | STA |
 | REQ-RESET-001 | Reset shall release both pads without a clock. | Derived from REQ-IF-007 | All | SIM with stopped clocks |
 | REQ-PARAM-001 | An illegal parameter combination shall stop elaboration. | REF-008 | All | Elaboration test |
 | REQ-RTL-001 | The RTL shall not contain latches. | user rule 2026-12-23 | All | Lint, synthesis log |
@@ -6176,11 +6176,11 @@ No cell library has been chosen, so area and power have no hard limits yet. The 
 
 ### 13.1 Frequency and combinational logic depth targets
 
-The user set the limit as a number of gates: fewer than 16 between two flops. The usable time assumes 0.30 ns for clock-to-Q, setup and uncertainty (ASM-003). At 600 MHz this leaves about 1.37 ns, or about 91 ps for each of 15 gates.
+The user set the limit as a number of gates: fewer than 16 between two flops. The usable time assumes 0.30 ns for clock-to-Q, setup and uncertainty (ASM-003). At 600 MHz this leaves about 1.37 ns, or about 91 ps for each of 15 gates and about 86 ps for each of 16 gates.
 
 | Target ID | Clock domain | Target frequency (period) | Hard / goal | Usable logic time per stage | Maximum combinational depth per register-to-register stage | Input and output logic budget | Technology basis | Source |
 |---|---|---|---|---|---|---|---|---|
-| FREQ-001 | CLK-CORE | 600 MHz (1.667 ns) | Hard | 1.37 ns | 15 gates | Outputs registered; at most 2 gates to a pad control | Technology independent, gate count | user answer 2026-12-23 |
+| FREQ-001 | CLK-CORE | 600 MHz (1.667 ns) | Hard | 1.37 ns | 15 gates; 16 accepted (DEC-037) | Outputs registered; at most 2 gates to a pad control | Technology independent, gate count | user answer 2026-12-23 |
 | FREQ-002 | CLK-APB | 600 MHz (1.667 ns) | Hard | 1.37 ns | 15 gates | 50 percent of the period outside the IP | Technology independent, gate count | user answer 2026-12-23 |
 | FREQ-003 | CLK-SCL | 12.9 MHz, both edges, 24 ns shortest half period | Hard | 12 ns from SCL falling to SDA, including pads | 15 gates | Read data path of DP-005 | Technology independent, gate count | REF-003 table 50; user answer 2026-12-23 |
 | FREQ-004 | CLK-SDA | 12.9 MHz, 24 ns shortest interval | Hard | 24 ns | 15 gates | None | Technology independent, gate count | REF-003 table 50; ASM-004 |
@@ -6198,7 +6198,7 @@ The depths in the table are estimates in 2-input gate levels, made from the stru
 
 The table is the measurement of 2026-12-24, before the top became structural (DEC-034). The RTL of 2026-12-25 is proven equivalent to that RTL at both parameter sets, so these gate networks are valid for it as well. A new run on that RTL (2026-12-25) starts from another cell order and gives slightly different results: the best recipe leaves 2 of 17140 register inputs at 16 gates at the default parameters and 40 of 55576 at the largest. With the best of the four recipes for each register input, the default build has 15 gates at most, and the largest has two inputs at 16 (one bit of the sent-byte counter in m_i3c_tgt_core and the SDA enable request in m_i3c_ctrl_bit). The limit is met without margin; synthesis with the target library decides.
 
-**After the fixes of BUG-025 to BUG-027 (2026-12-26).** The default parameters were measured again with the same four recipes. The best recipe leaves 2 register inputs at 16 gates and brings all others to 15 or fewer; two recipes have a maximum of 16 on more inputs, and one has a maximum of 17. One register, the read pointer of the command queue, stays at 16 gates with every recipe. This path ran at 15 to 16 gates before the fixes too. The largest parameters were not measured again.
+**After the fixes of BUG-025 to BUG-027 (2026-12-26).** The default parameters were measured again with the same four recipes. The best recipe leaves 2 register inputs at 16 gates and brings all others to 15 or fewer; two recipes have a maximum of 16 on more inputs, and one has a maximum of 17. One register, the read pointer of the command queue, stays at 16 gates with every recipe. This path ran at 15 to 16 gates before the fixes too. The largest parameters were not measured again. The user accepted 16 gates in CLK-CORE on 2026-12-26 (DEC-037), so the best recipe meets the limit.
 
 There is no margin at 15 gates, so synthesis with the target library has to confirm FREQ-001 to FREQ-004.
 
@@ -6305,7 +6305,7 @@ The bus model resolves drive strength: push-pull, pull-up, keeper and no driver 
 | TEST-015 | REQ-IF-010 | Target read at 12.5 MHz with back-annotated or modelled pad delay | SDA valid within 12 ns | STA, gate simulation | CFG-TGT, CFG-FULL |
 | TEST-016 | REQ-IF-011 | DMA model with random acknowledge delay on the four queues | No underflow or overflow; request falls one cycle after the acknowledge | Random | All |
 | TEST-017 | REQ-CLK-001 | Random ratio of the APB and core clocks from 1:12 to 12:1 | Every access completes once | Random, CDC analysis | All |
-| TEST-018 | REQ-CLK-002 | Longest path of each clock domain | At most 15 gates | Synthesis and STA | All |
+| TEST-018 | REQ-CLK-002 | Longest path of each clock domain | At most 15 gates; at most 16 in CLK-CORE (DEC-037) | Synthesis and STA | All |
 | TEST-019 | REQ-PARAM-001 | Every illegal combination of section 8 | Elaboration stops with a message | Elaboration | Illegal sets |
 | TEST-020 | REQ-RTL-001 | Complete RTL | No latch in lint and in the synthesis log | Lint, synthesis | All |
 | TEST-021 | REQ-FUNC-001, REQ-FUNC-003 | Stuck SDA, stretch time-out, abort, soft reset and resume | The bus is free again and the next command works | Directed | CFG-CTRL, CFG-I2C |
@@ -6515,6 +6515,7 @@ All entries are planned. Results are added when the RTL exists.
 | DEC-034 | Decision | m_i3c_top holds instances only. Combined signals moved to the module that owns the function: abort in m_i3c_ctrl_cmd; standby enable in m_i3c_ctrl_bit, m_i3c_host and m_i3c_tgt_core; standby events, HDR enables of the target and the parameter checks in m_i3c_host; identity vectors of the virtual targets in m_i3c_tgt_core. Each role and HDR module is always instantiated and builds its logic or its idle outputs from `PARA_EN_CTRL` or `PARA_EN_TGT`. | Rule HIE-02 of REF-008; the behavior of the IP does not change | Decided by the user 2026-12-25 |
 | DEC-035 | Decision | EXC-005 has three limits instead of 10 ns for all paths: 10 ns for the event toggles, 3 ns for the counter of the SDA falls, and 3 ns from CLK-SCL to CLK-SDA. EXC-009 to EXC-011 are added for crossings that had no exception. | With 10 ns a late SCL level or counter could give a false START or a wrong pattern count, because SDA data moves 3 ns from the SCL edge | Author choice under the user instruction of 2026-12-25 to write the SDC file, confirmed by the user 2026-12-25 |
 | DEC-036 | Decision | The target switches its spike filter off with the SCL rising edge of the acknowledge bit of the first 7'h7E header, not with the falling edge that ends it. | A falling edge passes the filter 50 ns late. A controller that uses 40 ns pulses directly after this bit was not followed (BUG-027). REF-003 section 4.3.2.1.1 gives no time for the switch | Decided by the user 2026-12-26 |
+| DEC-037 | Decision | Paths of 16 gates are accepted in CLK-CORE. The design goal stays 15 gates. | Usable time for each gate falls from about 91 ps to about 86 ps at 600 MHz. The paths to the read pointer of the command queue are not restructured. Synthesis with the target library has to confirm them | Decided by the user 2026-12-26 |
 | ASM-007 | Assumption | REQ-IF-004 had one exception after an end-of-data bit of 1. | None | Closed 2026-12-24 by DEC-028: no exception |
 | ASM-008 | Assumption | `i3c_hc_ctrl.i2c_dev` and `i3c_que_thr.ibi_seg` had no effect. | None | Closed 2026-12-24 by DEC-029 and DEC-030 |
 
