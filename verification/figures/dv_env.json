@@ -76,15 +76,15 @@
     {
       "key": "xck",
       "label": [
-        "ca, cx",
-        "(i3c_apb_chk, i3c_x_chk)"
+        "ca, cx, hm",
+        "(checkers, i3c_ref_host)"
       ],
       "width": 300,
       "row": 1,
       "col": 1,
-      "row_name": "ca, cx (i3c_apb_chk, i3c_x_chk)",
-      "function": "Passive. Assertions of APB4 and of the relations between APB, queues, DMA, interrupts and pads.",
-      "source": "Section 5.6"
+      "row_name": "ca, cx, hm (i3c_apb_chk, i3c_x_chk, i3c_ref_host)",
+      "function": "Passive. Assertions of APB4 and of the relations between APB, queues, DMA, interrupts and pads. hm predicts registers, interrupts, DMA requests and levels.",
+      "source": "Sections 5.6, 5.12"
     },
     {
       "key": "cov",
@@ -296,14 +296,14 @@
       "name": "Observed APB",
       "category": "Internal",
       "active": "apb starts",
-      "signals": "apb -> ca, cx: psel, penable, pwrite, pready, paddr, prdata"
+      "signals": "apb -> ca, cx, hm: psel, penable, pwrite, pready, paddr, prdata"
     },
     {
       "id": "ACC",
       "name": "Accepted access",
       "category": "Internal",
-      "active": "ca, cx starts",
-      "signals": "ca, cx -> fc: done, wr, a, wd, rd"
+      "active": "ca, cx, hm starts",
+      "signals": "ca, cx, hm -> fc: done, wr, a, wd, rd"
     },
     {
       "id": "PADS",

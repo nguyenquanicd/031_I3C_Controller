@@ -1,8 +1,12 @@
-// Test ID, priority: T04, high. Objective: Hot-Join, assignment after it, and refusal of a second join.
+// Test ID, priority: T04, high. Purpose: Hot-Join, assignment after it, and refusal of a second join.
 // Specification trace: REQ-FUNC-002, TEST-002, WF-011; sequences 11.2.8 ME01, ME02; CFG-FULL.
 // Sequence: controller on -> target enabled with Hot-Join -> request accepted -> ENTDAA -> private write.
-// Verification method: bus tokens, IBI queue, target events and address.
+// Oracle: bus tokens, IBI queue, target events and address.
 // Checks: request after the idle time, frame, IBI status address 0x02, event bit, assignment, transfer.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; B gets its enable and Hot-Join only after the bus runs. Reset before the first access.
+// Defect: device does not take part in ENTDAA (fault 4 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 4 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t04_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t04_hotjoin;
   logic ok; logic [31:0] v; realtime t0; tname = "T04"; reset_all();
   wr(0, A_DAT, dat(DA0, 7'h00, 3'b001, 0)); ctrl_on(0);

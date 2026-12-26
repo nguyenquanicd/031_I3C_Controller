@@ -1,9 +1,13 @@
-// Test ID, priority: T28, high. Objective: the design as target of an independent controller model: assignment, private transfers, common commands, errors.
+// Test ID, priority: T28, high. Purpose: the design as target of an independent controller model: assignment, private transfers, common commands, errors.
 // Specification trace: REQ-FUNC-004, REQ-FUNC-008, REQ-FUNC-011, TEST-004, TEST-009, TEST-012; CFG-FULL. Expected behaviour: I3C Basic v1.2 sections 4.3.2 to 4.3.8, by rc.
 // Sequence: ENTDAA with one wrong parity -> writes and reads of 1 to 100 bytes with and without 7E header -> early ends -> direct and broadcast CCCs -> unknown codes -> groups -> parity errors -> abort inside a byte.
-// Verification method: rc measures the output delay and framing of the design; data and answers are compared with the registers.
+// Oracle: rc measures the output delay and framing of the design; data and answers are compared with the registers.
 // The model offers a refused address once more, so two addresses need three rounds.
 // Checks: identities, data, message entries, CCC answers, refusals, errors of type 1, recovery, no violation, no contention.
+// Config: design B is target, the model rc is the controller; two target addresses. Reset before the first access.
+// Defect: parity of the assigned address is not checked (fault 28 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 28 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t28_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t28_ref_tgt_sdr;
   logic ok, nk, en; logic [31:0] v; logic [7:0] b[]; bq_t q, r, z; int n; int len[7] = '{1, 2, 3, 4, 17, 64, 100}; tname = "T28"; z = {};
   ref_ctrl(32'h1, 1); ref_wake(); rc.inj_daa_par = 1; ref_ctrl_daa_retry(); rc.inj_daa_par = 0; ref_ok("REF after the assignment");

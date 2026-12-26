@@ -1,8 +1,12 @@
-// Test ID, priority: T07, high. Objective: HDR-BT transfers through the VLSIT registers, both checksums.
+// Test ID, priority: T07, high. Purpose: HDR-BT transfers through the VLSIT registers, both checksums.
 // Specification trace: REQ-FUNC-007, TEST-008, OP-010, WF-014; sequence 11.2.6 MC03 to MC07; CFG-FULL.
 // Sequence: assignment -> queue stop -> BT write 34 bytes CRC-16 -> BT read 40 bytes CRC-32 -> zero length -> start with a full queue.
-// Verification method: data compared between both sides, status and event registers against section 11.
+// Oracle: data compared between both sides, status and event registers against section 11.
 // Checks: done event, status word, message type 6 and 7, header bytes, data, refused start with error 0x9.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; HDR-BT enabled in B. Reset before the first access.
+// Defect: last HDR-BT block one byte short (fault 7 of scripts/negative.py); first-bit mark survives the release of SDA (fault 107 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 7 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t07_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t07_bt;
   logic ok; logic [31:0] v; logic [7:0] b[]; tname = "T07"; pair_up(32'h9);
   wr(0, A_PIO_CTRL, 32'h1); b = new[34]; foreach (b[i]) b[i] = 8'(i*7+3); put_tx(0, 0, b);

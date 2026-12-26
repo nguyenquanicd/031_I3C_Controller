@@ -1,8 +1,12 @@
-// Test ID, priority: T25, high. Objective: the design as controller of two independent target models: assignment, private transfers, common commands.
+// Test ID, priority: T25, high. Purpose: the design as controller of two independent target models: assignment, private transfers, common commands.
 // Specification trace: REQ-FUNC-001, REQ-FUNC-008, TEST-001; CFG-FULL. Expected behaviour of the bus: I3C Basic v1.2, by the models rt0 and rt1.
 // Sequence: ENTDAA with arbitration -> writes and reads of 1 to 100 bytes at 8 and 12 ns target delay -> early ends -> refusal and retry -> CCCs -> groups -> RSTDAA -> new assignment.
-// Verification method: the records and the state of the models are compared with the software side of the design; the models check timing and framing.
+// Oracle: the records and the state of the models are compared with the software side of the design; the models check timing and framing.
 // Checks: identities, order of assignment, data both ways, lengths, limits, identity reads, status, address change, no violation, no contention.
+// Config: design A is controller, the models rt0 and rt1 are the targets, design B is off; no address assigned before the test. Reset before the first access.
+// Defect: inverted address in ENTDAA (fault 25 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 25 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t25_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t25_ref_sdr;
   logic ok; logic [31:0] v; logic [7:0] b[]; bq_t q, z; int len[7] = '{1, 2, 3, 4, 17, 64, 100}; tname = "T25"; z = {}; ref_targets(); ref_assign();
   rd(0, A_DCT_PIDH, v); eq("identity of rt1, high part", v, RPID1[47:16]); rd(0, A_DCT_PIDL, v); eq("identity of rt1, low part", v[15:0], RPID1[15:0]); rd(0, A_DCT_CHAR, v); eq("characteristics of rt1", v[15:0], 16'h2622);

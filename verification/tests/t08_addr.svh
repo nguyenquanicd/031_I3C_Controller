@@ -1,8 +1,12 @@
-// Test ID, priority: T08, high. Objective: virtual targets and group addresses.
+// Test ID, priority: T08, high. Purpose: virtual targets and group addresses.
 // Specification trace: REQ-FUNC-008, TEST-009; CFG-FULL (2 targets, 2 groups each).
 // Sequence: ENTDAA of two targets -> write to each -> SETGRPA on both -> group write -> RSTGRPA -> refused group write -> read of target 1.
-// Verification method: message entries and data of the target, acknowledge bits on the bus.
+// Oracle: message entries and data of the target, acknowledge bits on the bus.
 // Checks: both addresses, target number of the entry, group registers, one entry with type 2, refusal after the reset, read data.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; two target addresses in B. Reset before the first access.
+// Defect: group address never matches (fault 8 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 8 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t08_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t08_addr;
   logic ok; logic [31:0] v; localparam logic [6:0] G = 7'h61; tname = "T08"; pair_up(32'h1, 1);
   rd(1, A_T_ADDR+4, v); eq("target 1 address", v[23:16], {1'b1, DA1}); rd(0, A_DCT_CHAR+16'h10, v); eq("second DCT entry", v & 32'hFFFF, 32'h2622);

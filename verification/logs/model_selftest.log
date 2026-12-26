@@ -1,0 +1,9 @@
+Self tests of the independent I3C models against small stubs, without the design, 2026-12-26. The models are the files of tb/ in this repository.
+
+i3c_ref_ctrl:
+checks 198 failed 0 contention 0
+SELF TEST PASS
+
+i3c_ref_tgt:
+RESULT ok 521 bad 0 time 2541014000
+FINAL ok 521 bad 0

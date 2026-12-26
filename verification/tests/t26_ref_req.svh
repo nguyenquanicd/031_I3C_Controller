@@ -1,8 +1,12 @@
-// Test ID, priority: T26, high. Objective: requests of independent target models to the design as controller: interrupts, arbitration, role request, Hot-Join.
+// Test ID, priority: T26, high. Purpose: requests of independent target models to the design as controller: interrupts, arbitration, role request, Hot-Join.
 // Specification trace: REQ-FUNC-002, REQ-FUNC-005, TEST-002, WF-009 to WF-011; CFG-FULL. Expected behaviour: I3C Basic v1.2 section 4.3.6, by rt0 and rt1.
 // Sequence: IBI on a free bus -> two requests at once -> request during the header of a command -> refusal with disable -> role request -> Hot-Join and assignment.
-// Verification method: result seen by the model against the IBI queue of the design.
+// Oracle: result seen by the model against the IBI queue of the design.
 // Checks: acknowledge, payload, order by address, nothing lost, disabled events, Hot-Join status, address, no violation, no contention.
+// Config: design A is controller, the models rt0 and rt1 are the targets, design B is off; no address assigned before the test. Reset before the first access.
+// Defect: acknowledge of a request released only after the hold time (BUG-025) (fault 26 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 26 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t26_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t26_ref_req;
   logic ok, a0, a1; logic [31:0] v; bq_t z; tname = "T26"; z = {}; rt1.hj_dev = 1; rt1.hj_en = 0; ref_targets(); rt1.hj_en = 0; wr(0, A_QUE_THR, 32'h0110_0101);
   cmd(0, c_daa(1, 8'h07, 1, 1, 1), 0); resp(0, "assignment of rt0", 1, 0, -1); #1us; chk("rt0 has the address", rt0.da_vld && rt0.da == DB1); chk("a Hot-Join device waits", !rt1.da_vld);

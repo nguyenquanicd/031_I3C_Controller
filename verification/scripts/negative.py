@@ -3,6 +3,8 @@
 Copies the RTL, puts one plausible fault for each test behind the bench variable `mut`, builds once and runs each
 test twice: fault 0 (baseline, must pass) and its own fault (must fail). Prints one line per test and writes
 negative.md (table for the review ledger). Exit code 0 only if every baseline passes and every fault is detected.
+A run that reaches the time limit without a failed check proves nothing and is reported as TIME-OUT.
+--rerun N,M repeats only these faults with the build that is already in the work folder and takes the other results from its logs.
 """
 import argparse, os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -43,6 +45,9 @@ FAULTS = {
     26: ('m_i3c_ctrl_cmd.sv', "{1'b1, ~reg_acc}", "{~reg_acc, ~reg_acc}", 'acknowledge of a request released only after the hold time (BUG-025)', 'no contention on SDA'),
     27: ('m_i3c_ctrl_bit.sv', "reg_patt_rst <= @(reg_data == LPARA_PATT_RST[1:0])@;", "1'b0", 'SCL pulse between the repeated START and the STOP of the reset pattern (BUG-026)', 'reset seen by both models'),
     32: ('m_i3c_tgt_sdr.sv', "(reg_flt_dis | (@w_in_ack@ & reg_is_ccc & reg_hit_7e))", "w_in_wr", 'filter bypassed one bit after the first acknowledge (BUG-027)', 'ENTDAA in the first frame'),
+    33: ('m_i3c_host.sv', "(|(i_cfg_hci_sts & i_cfg_hci_sig_en))", "1'b0", 'an HCI status bit does not reach the interrupt output', 'assertion H9 and the causes of register 1020'),
+    133: ('m_i3c_tgt_ccc.sv', "w_pid     = @i_cfg_pid[w_sel_vt]@;", "i_cfg_pid[0]", 'every target address answers GETPID with the identity of address 0', 'GETPID of address 1'),
+    233: ('m_i3c_host.sv', "(reg_dma_req | w_dma_flag)", "w_dma_flag", 'a DMA request falls with the queue level, before its acknowledge', 'assertion H15'),
     111: ('m_i3c_ctrl_bit.sv', "reg_data == LPARA_PATT_RST[1:0]", "1'b0", 'the same fault as T27', 'SCL falls once'),
     107: ('m_i3c_tgt_sdr.sv', "(w_oe_now & ~w_rise_oe) ? ~reg_one_fall : reg_one_rise", "reg_one_rise", 'first-bit mark survives the release of SDA', 'assertion X8'),
     110: ('m_i3c_ctrl_bit.sv', "(reg_mode == ENUM_MODE_RX) & reg_data[1] & w_sda_smp & ~reg_patt_high", "(reg_mode == ENUM_MODE_RX) & (&reg_data) & w_sda_smp & ~reg_patt_high", 'recovery pulse does not make a START', 'START in the high phase that reads the 1'),
@@ -57,10 +62,11 @@ EXTRA = {22: ['+SLOW_CELL=u_dont_touch_val']}
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('rtl'); ap.add_argument('work'); ap.add_argument('--seed', default='1'); ap.add_argument('--jobs', type=int, default=6)
+    ap.add_argument('--timeout', type=int, default=2700); ap.add_argument('--rerun', default='')
     a = ap.parse_args()
-    here = Path(__file__).resolve().parent; work = Path(a.work); work.mkdir(parents=True)
-    shutil.copytree(a.rtl, work / 'rtl')
-    for n, (f, old, new, _, _) in FAULTS.items():
+    here = Path(__file__).resolve().parent; work = Path(a.work); again = [int(x) for x in a.rerun.split(',') if x]
+    if not again: work.mkdir(parents=True); shutil.copytree(a.rtl, work / 'rtl')
+    for n, (f, old, new, _, _) in ({} if again else FAULTS).items():
         p = work / 'rtl' / f; t = p.read_text(encoding='utf-8').replace('\r\n', '\n')
         pre, _, rest = old.partition('@'); mid, _, post = rest.partition('@')
         if not rest: pre, mid, post = '', old, ''
@@ -70,18 +76,20 @@ def main():
         p.write_text(t.replace(old, pre + "((tb_i3c_top.mut == %d) ? (%s) : (%s))" % (n, new, mid) + post), encoding='utf-8', newline='\n')
     env = dict(os.environ, RTL_DIR=str((work / 'rtl').resolve()).replace('\\', '/'), CELLS_DIR=str(here.parent / 'tb' / 'cells_dly').replace('\\', '/'))
     bash = shutil.which('bash')
-    subprocess.run([bash, str(here / 'build.sh').replace('\\', '/'), str((work / 'build').resolve()).replace('\\', '/')], env=env)
+    if not again: subprocess.run([bash, str(here / 'build.sh').replace('\\', '/'), str((work / 'build').resolve()).replace('\\', '/')], env=env)
     exe = (work / 'build' / 'sim.exe').resolve()
     if not exe.is_file():
         print('build failed'); return 2
     env['PATH'] = os.environ.get('GXX_BIN', r'C:\msys64\ucrt64\bin') + os.pathsep + env['PATH']
 
     def run(n, mut):
+        log = work / ('t%02d_%s.log' % (n, 'fault' if mut else 'base'))
+        if again and n not in again: return log.read_text(encoding='utf-8')
         try:
-            o = subprocess.run([str(exe), '+TEST=%d' % (n % 100), '+SEED=' + a.seed, '+MUT=%d' % mut, *EXTRA.get(n, [])], env=env, capture_output=True, text=True, timeout=900).stdout
+            o = subprocess.run([str(exe), '+TEST=%d' % (n % 100), '+SEED=' + a.seed, '+MUT=%d' % mut, *EXTRA.get(n, [])], env=env, capture_output=True, text=True, timeout=a.timeout).stdout
         except subprocess.TimeoutExpired as e:
             o = (e.stdout if isinstance(e.stdout, str) else (e.stdout or b'').decode(errors='replace')) + '\nRESULT FAIL time-out'
-        (work / ('t%02d_%s.log' % (n, 'fault' if mut else 'base'))).write_text(o, encoding='utf-8')
+        log.write_text(o, encoding='utf-8')
         return o
     with ThreadPoolExecutor(a.jobs) as ex:
         jobs = {(n, m): ex.submit(run, n, m) for n in FAULTS for m in (0, n)}
@@ -89,11 +97,12 @@ def main():
     for n, (f, _, _, words, exp) in FAULTS.items():
         name = '%02d' % (n % 100) + ('', 'b', 'c', 'd')[n // 100]
         base, flt = jobs[n, 0].result(), jobs[n, n].result()
-        ok0 = 'RESULT PASS' in base; det = 'RESULT PASS' not in flt
+        ok0 = 'RESULT PASS' in base; found = re.search(r'^(?:FAIL|  ASSERT) .*$', flt, re.M); late = 'RESULT FAIL time-out' in flt; det = 'RESULT PASS' not in flt and (bool(found) or not late)
+        word = 'DETECTED' if det else 'TIME-OUT' if late else 'SURVIVED'; b = 'PASS' if ok0 else 'TIME-OUT' if 'RESULT FAIL time-out' in base else 'FAIL'
         first = re.search(r'^(?:FAIL|  ASSERT) .*$', flt, re.M); first = first.group(0).strip()[:110] if first else '-'
         bad += not (ok0 and det)
-        print('T%s baseline %s, fault %s: %s | %s' % (name, 'PASS' if ok0 else 'FAIL', 'DETECTED' if det else 'SURVIVED', words, first))
-        rows.append('| T%s | `%s` | %s | %s | %s | %s | `%s` |' % (name, f, words, exp, 'PASS' if ok0 else 'FAIL', 'DETECTED' if det else 'SURVIVED', first.replace('|', '/')))
+        print('T%s baseline %s, fault %s: %s | %s' % (name, b, word, words, first))
+        rows.append('| T%s | `%s` | %s | %s | %s | %s | `%s` |' % (name, f, words, exp, b, word, first.replace('|', '/')))
     (work / 'negative.md').write_text('| Test | File | Fault | Check expected to detect it | Baseline | Fault run | First message of the fault run |\n|---|---|---|---|---|---|---|\n' + '\n'.join(rows) + '\n', encoding='utf-8')
     print('RESULT: %d of %d faults qualified' % (len(FAULTS) - bad, len(FAULTS)))
     return 1 if bad else 0

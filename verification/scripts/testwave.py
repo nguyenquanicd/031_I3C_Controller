@@ -40,8 +40,9 @@ def main():
         head = ['$comment test T%02d, bus level, synthesis branch $end' % t, '$timescale 1ps $end', '$scope module i3c_wave $end'] + ['$var wire %d %s %s $end' % (wd[s], ids[s], s) for s in sig] + ['$upscope $end', '$enddefinitions $end', '#%d' % a0, '$dumpvars'] + [f(s, at(g[s], a0)) for s in sig] + ['$end']
         q = out / ('t%02d_bus.vcd' % t); q.write_text('\n'.join(head) + '\n' + ''.join(body) + '#%d\n' % end, encoding='ascii', newline='\n')
         ok = 'PASS' in res[t]; bad += not ok; h = lambda p: hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:16]
-        rows.append('| T%02d | `tests/%s` | %s | [t%02d_bus.vcd](t%02d_bus.vcd) | %s | %.1f to %.1f us%s | %s |' % (t, src[t].name, h(src[t]), t, t, h(q), a0/1e6, end/1e6, '' if end == max(ev) else ' (cut at the size limit)', res[t]))
-    (out / 'tests.md').write_text('# Waveform of each testcase\n\nWritten by `scripts/testwave.py`. The hashes are the first 16 digits of SHA-256, with LF line ends.\n\n| Test | Source | Source hash | Waveform | Waveform hash | Window | Result of the run |\n|---|---|---|---|---|---|---|\n' + '\n'.join(rows) + '\n', encoding='utf-8', newline='\n')
+        code = lambda p: hashlib.sha256('\n'.join(l for l in p.read_text(encoding='utf-8').splitlines() if not l.lstrip().startswith('//')).encode('utf-8')).hexdigest()[:16]
+        rows.append('| T%02d | `tests/%s` | %s | [t%02d_bus.vcd](t%02d_bus.vcd) | %s | %.1f to %.1f us%s | %s |' % (t, src[t].name, code(src[t]), t, t, h(q), a0/1e6, end/1e6, '' if end == max(ev) else ' (cut at the size limit)', res[t]))
+    (out / 'tests.md').write_text('# Waveform of each testcase\n\nWritten by `scripts/testwave.py`. The hashes are the first 16 digits of SHA-256, with LF line ends; the source hash leaves out lines that hold only a comment.\n\n| Test | Source | Source hash | Waveform | Waveform hash | Window | Result of the run |\n|---|---|---|---|---|---|---|\n' + '\n'.join(rows) + '\n', encoding='utf-8', newline='\n')
     print('%d testcase waveforms, %d failed runs' % (len(rows), bad)); return 1 if bad else 0
 
 

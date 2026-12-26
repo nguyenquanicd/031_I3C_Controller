@@ -1,8 +1,12 @@
-// Test ID, priority: T01, high. Objective: address assignment, then private write and read between two IPs.
+// Test ID, priority: T01, high. Purpose: address assignment, then private write and read between two IPs.
 // Specification trace: REQ-FUNC-001, REQ-FUNC-004, REQ-IF-001; sequences 11.2.1, 11.2.4, 11.2.7; CFG-FULL.
 // Sequence: init both -> ENTDAA for one device -> read DCT and target address -> write 6 bytes -> read 5 bytes.
-// Verification method: bus monitor tokens against the frame format, data against the values written by software.
+// Oracle: bus monitor tokens against the frame format, data against the values written by software.
 // Checks: DAA response, DCT identity, target address, write tokens, write data and message entry, read tokens and data.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; pure I3C bus, no address assigned before the test. Reset before the first access.
+// Defect: even parity in place of odd parity of write data (fault 1 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 1 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t01_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t01_daa_sdr;
   logic ok; logic [31:0] v;
   tname = "T01"; reset_all();

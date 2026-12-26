@@ -1,8 +1,12 @@
-// Test ID, priority: T14, high. Objective: random private traffic with random clock ratios.
+// Test ID, priority: T14, high. Purpose: random private traffic with random clock ratios.
 // Specification trace: REQ-FUNC-001, REQ-CLK-001, TEST-001, TEST-017; CFG-FULL; seed by +SEED.
 // Sequence: random APB and target core clock -> 24 random writes and reads of 1 to 60 bytes at random data rates, with and without STOP.
-// Verification method: scoreboard of the written data; response and message entry of every transfer.
+// Oracle: scoreboard of the written data; response and message entry of every transfer.
 // Checks: per transfer the response, the entry and the data; a last check that no entry is left.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; two target addresses, random clock periods from the seed. Reset before the first access.
+// Defect: last, partly filled word of a read is not stored (fault 14 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 14 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t14_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t14_random;
   typedef struct {logic rnw, vt; logic [7:0] b[];} item_t;
   item_t sb[$], it; logic stop;

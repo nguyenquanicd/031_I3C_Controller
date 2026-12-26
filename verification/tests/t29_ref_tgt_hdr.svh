@@ -1,8 +1,12 @@
-// Test ID, priority: T29, high. Objective: HDR-DDR, HDR-BT, reset pattern of an independent controller model against the design as target.
+// Test ID, priority: T29, high. Purpose: HDR-DDR, HDR-BT, reset pattern of an independent controller model against the design as target.
 // Specification trace: REQ-FUNC-004, REQ-FUNC-006, REQ-FUNC-007, TEST-007, TEST-008, TEST-022; CFG-FULL. Expected behaviour: I3C Basic v1.2 sections 6.2, 6.4, 4.3.10.
 // Sequence: assignment -> DDR writes and reads -> early end, wrong parity, wrong checksum, two messages with a restart -> BT with both checksums and errors -> HDR mode that the design does not have -> reset pattern with and without RSTACT, near miss.
-// Verification method: rc computes and checks every checksum and all framing; data and entries are compared with the registers of the design.
+// Oracle: rc computes and checks every checksum and all framing; data and entries are compared with the registers of the design.
 // Checks: data, entry codes, error numbers, recovery at the exit pattern, reset events, no violation, no contention.
+// Config: design B is target, the model rc is the controller; HDR-DDR and HDR-BT enabled in B. Reset before the first access.
+// Defect: CRC-32 selection of the header ignored (fault 29 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 29 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t29_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t29_ref_tgt_hdr;
   logic ok, nk, en, cr; logic [31:0] v; logic [7:0] b[], cm[4]; logic [15:0] w[$], x[$]; bq_t q, r, z; int n, st; int dl[5] = '{1, 2, 3, 16, 32}, bl[7] = '{2, 4, 30, 32, 34, 64, 100}; tname = "T29"; z = {}; ref_ctrl(32'hD); ref_wake(); ref_ctrl_daa();
   for (int i = 0; i < 10; i++) begin

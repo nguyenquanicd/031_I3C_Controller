@@ -68,7 +68,7 @@
   ]
  ],
  "head": {
-  "text": "WF-018 simulated: test T10, 51.115 to 51.245 us, 83.154 to 83.341 us, 93.446 to 93.546 us, 193.222 to 193.652 us"
+  "text": "WF-018 simulated: test T10, 51.115 to 51.245 us, 83.154 to 83.341 us, 93.449 to 93.549 us, 193.222 to 193.656 us"
  },
  "foot": {
   "text": "One cell for each event, not to scale. Bars mark cut time."

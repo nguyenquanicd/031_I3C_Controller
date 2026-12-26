@@ -1,8 +1,12 @@
-// Test ID, priority: T30, high. Objective: requests of the design as target to an independent controller model, with a second target model on the bus.
+// Test ID, priority: T30, high. Purpose: requests of the design as target to an independent controller model, with a second target model on the bus.
 // Specification trace: REQ-FUNC-004, TEST-004, TEST-011, WF-006, WF-021; CFG-FULL. Expected behaviour: I3C Basic v1.2 section 4.3.6, by rc and rt0.
 // Sequence: Hot-Join -> assignment of the design and of rt0 -> IBI with payload -> refusal -> request during a header of the controller -> arbitration between the design and rt0 in both orders.
-// Verification method: header and payload seen by rc against the request registers of the design.
+// Oracle: header and payload seen by rc against the request registers of the design.
 // Checks: request time, header, payload, result codes, repeated request after a lost arbitration, no violation, no contention.
+// Config: design B is target, the model rc is the controller; Hot-Join enabled in B, rt0 is a second target. Reset before the first access.
+// Defect: lost arbitration is not noticed (fault 30 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 30 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t30_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t30_ref_tgt_req;
   logic ok, nk, g, a0; logic [31:0] v; logic [7:0] h; bq_t r, z; logic [6:0] da[$]; int n; logic [63:0] id[$]; logic a[$]; tname = "T30"; z = {}; ref_ctrl(32'h11);
   // the filter of the design is still on: the header of the request has Fast-mode Plus times (4.3.2.1.1)

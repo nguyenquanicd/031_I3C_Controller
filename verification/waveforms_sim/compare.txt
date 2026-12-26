@@ -292,7 +292,7 @@
   Bus/SCL                                spec 0 1 x 0 1
                                          sim  0 1 0 1 0 1 0 1 0 1 0 1
   Bus/SDA                                spec 1 0 1 0 1 0 1 0 1 0 x 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
-                                         sim  1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
+                                         sim  1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
   Target/SDA edges                       spec [0] [1] [2] [3] [4] [5] [6] [7] [0] [1] [2] [3] [4] [5] [6] [7] [8] [9] [10] [11] [12] [13] [14]
                                          sim  [0] [1] [0] [1] [0] [1] [2] [3] [4] [5] [6] [7] [0] [1] [2] [3] [4] [5] [6] [7] [8] [9] [10] [11] [12] [13] [14] [15] [0]
   Target/exit seen                       spec 0 1 0 1
@@ -332,7 +332,7 @@
   Bus/SDA                                spec 0 1 0 1 0 1
                                          sim  0 1 0 1
   SCL phase/SCL time                     spec [long] [200 ns] [40 ns] [low] [40 ns] [low] [40 ns] [low] [40 ns] [low] [long]
-                                         sim  [high 40 ns] [low 200 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 200 ns] [high 589 ns]
+                                         sim  [high 40 ns] [low 200 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 40 ns] [high 40 ns] [low 200 ns] [high 592 ns]
   I3C target/SCL, filter off             spec 1 0 1 0 1 0 1 0 1 0 1
                                          sim  1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1
   I2C device/SCL after its filter        spec 1 0 1

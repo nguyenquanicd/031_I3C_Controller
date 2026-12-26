@@ -1,8 +1,12 @@
-// Test ID, priority: T24, high. Objective: IBI payload segments of i3c_que_thr.ibi_seg, and the effect of i3c_hc_ctrl.i2c_dev.
+// Test ID, priority: T24, high. Purpose: IBI payload segments of i3c_que_thr.ibi_seg, and the effect of i3c_hc_ctrl.i2c_dev.
 // Specification trace: REQ-FUNC-002, REQ-FUNC-003, OP-007, TEST-002; section 11.2.8; i3c_que_thr, i3c_hc_ctrl.
 // Sequence: 26, 24 and 8 byte payloads with segments of 3, 3 and 1 words -> 100 bytes with a segment longer than the queue -> two queued IBIs -> queue reset in the middle of an IBI -> stall time-out with a full queue that is read at once -> I2C command without and with i2c_dev.
-// Verification method: a target made by the bench sends the payload; software reads status and data from the queue port; the I2C device memory and the bus monitor show the effect of i2c_dev.
+// Oracle: a target made by the bench sends the payload; software reads status and data from the queue port; the I2C device memory and the bus monitor show the effect of i2c_dev.
 // Checks: number and length of the segments, last flag only in the last one, all bytes, threshold counts status words, no loss and no lock when the queue fills, only the bytes after a queue reset are counted, no byte twice after a time-out, refusal 0xA without traffic, I2C write with i2c_dev = 1.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; the bench adds a target of its own for long payloads. Reset before the first access.
+// Defect: one status word for each data word (fault 24 of scripts/negative.py); I2C transfer accepted without i2c_dev (fault 124 of scripts/negative.py); queue reset keeps the count of the open segment (fault 224 of scripts/negative.py); lost byte judged when the bit ends (fault 324 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 24 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t24_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t24_ibi_segment;
   logic ok; logic [31:0] v; int l[$]; tname = "T24"; pair_up();
   wr(0, A_QUE_THR, 32'h0203_0101); fork ext_ibi(26, 8'h40); begin #21us; rd(0, A_PIO_STS, v); chk("one segment is below the threshold of 2", !v[2], $sformatf("%h", v)); poll(0, A_PIO_STS, 32'h4, 32'h4, 100, ok); chk("two segments reach the threshold", ok); end join

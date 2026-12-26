@@ -1,8 +1,12 @@
-// Test ID, priority: T11, high. Objective: target reset pattern and reset actions; near misses are ignored.
+// Test ID, priority: T11, high. Purpose: target reset pattern and reset actions; near misses are ignored.
 // Specification trace: REQ-FUNC-004, TEST-022, WF-016; CFG-FULL.
 // Sequence: RSTACT peripheral -> reset pattern -> escalation to chip reset by a second pattern -> 13 edges driven by the bench.
-// Verification method: reset outputs of B, event registers, SDA edge count on the bus.
+// Oracle: reset outputs of B, event registers, SDA edge count on the bus.
 // Checks: SCL has no pulse between the repeated START and the STOP of the pattern (BUG-026), armed action (peripheral by default, whole target and no reset only by RSTACT in the same frame), 14 edges, peripheral request, acknowledge by software, no action after 13 edges, action after 14 edges.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; HDR-DDR enabled in B. Reset before the first access.
+// Defect: every RSTACT arms the peripheral reset (fault 11 of scripts/negative.py); the same fault as T27 (fault 111 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 11 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t11_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t11_patterns;
   logic ok; logic [31:0] v; int e, f; tname = "T11"; pair_up(32'h5);
   // the HDR exit pattern must not look like a target reset pattern

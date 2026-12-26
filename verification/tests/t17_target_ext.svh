@@ -1,8 +1,12 @@
-// Test ID, priority: T17, high. Objective: target under an independent open-drain controller made by the bench; parity error; I2C use.
+// Test ID, priority: T17, high. Purpose: target under an independent open-drain controller made by the bench; parity error; I2C use.
 // Specification trace: REQ-FUNC-003, REQ-FUNC-004, TEST-004, TEST-012, WF-006; section 6.5.4 I2C static address mode; ERR-020.
 // Sequence: I2C write and read at the static address -> foreign address -> SETDASA -> private write with good and bad parity -> read.
-// Verification method: the bench drives and samples both wires; acknowledge bits, data and message entries are compared.
+// Oracle: the bench drives and samples both wires; acknowledge bits, data and message entries are compared.
 // Checks: acknowledge, message types 8 and 9, data, no answer to a foreign address, address by SETDASA, parity error entry with err 1.
+// Config: B is target with a static address, the bench drives SCL and SDA, A is off. Reset before the first access.
+// Defect: static address never answered in I2C use (fault 17 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 17 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t17_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t17_target_ext;
   logic a; logic [7:0] q; logic [31:0] v; tname = "T17"; ext_pu = 1; chk_off = 1; reset_all(); tgt_id(1, 7'h2A, 32'h3); #250us; lines_on = 1;
   oc_start(); oc_byte(8'h54, a); chk("static address acknowledged", !a); oc_byte(8'hA7, a); chk("byte 0 acknowledged", !a); oc_byte(8'h3E, a); chk("byte 1 acknowledged", !a); oc_stop(); #2us;

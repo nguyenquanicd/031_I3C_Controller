@@ -50,7 +50,7 @@
      "low 40 ns",
      "high 40 ns",
      "low 200 ns",
-     "high 589 ns"
+     "high 592 ns"
     ]
    }
   ],
@@ -70,7 +70,7 @@
   ]
  ],
  "head": {
-  "text": "WF-022 simulated: test T13, 39.921 to 40.491 us, 41.442 to 41.947 us"
+  "text": "WF-022 simulated: test T13, 39.924 to 40.495 us, 41.445 to 41.952 us"
  },
  "foot": {
   "text": "One cell for each event, not to scale. Bars mark cut time."

@@ -1,8 +1,12 @@
-// Test ID, priority: T10, high. Objective: error reports and recovery of the controller.
+// Test ID, priority: T10, high. Purpose: error reports and recovery of the controller.
 // Specification trace: REQ-FUNC-011, TEST-012, TEST-021, WF-018, WF-019; sequence 11.2.10; CFG-FULL.
 // Sequence: refused address with retry -> empty transmit queue -> full receive queue -> short read -> abort -> soft reset -> bus recovery with a stuck target and with a target in the middle of a byte.
-// Verification method: response codes of section 12, bus tokens, SCL stall time measured on the line.
+// Oracle: response codes of section 12, bus tokens, SCL stall time measured on the line.
 // Checks: 0x5 after 3 tries, stall then 0x6, back pressure without loss, 0x0 or 0x7 length, abort 0x8, recovery pulses, START in the high phase that reads the 1, no contention, clean restart.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; pure I3C bus, address assigned by pair_up. Reset before the first access.
+// Defect: software abort has no effect on the frame (fault 10 of scripts/negative.py); recovery pulse does not make a START (fault 110 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 10 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t10_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t10_errors;
   logic ok; logic [31:0] v; logic [7:0] b[]; realtime t0; int n, f0; tname = "T10"; pair_up();
   wr(0, A_DAT+16, dat(7'h55, 0, 0, 0) | 32'h4000_0000); put_tx(0, 0, '{8'h1}); cmd(0, c_reg(1, 0, 0, 2, 0, 0, 1), 32'h0001_0000); resp(0, "absent device", 1, 5, 0);

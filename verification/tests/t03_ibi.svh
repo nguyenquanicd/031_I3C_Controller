@@ -1,8 +1,12 @@
-// Test ID, priority: T03, high. Objective: in-band interrupts: accepted with payload, refused, and colliding with a command.
+// Test ID, priority: T03, high. Purpose: in-band interrupts: accepted with payload, refused, and colliding with a command.
 // Specification trace: REQ-FUNC-002, TEST-002, WF-009, WF-010, WF-021; sequences 11.2.2, 11.2.8; CFG-FULL.
 // Sequence: assignment -> IBI on a free bus -> refused IBI with disable -> enable -> IBI queued together with a write.
-// Verification method: bus tokens, IBI queue content in A, request result in B, interrupt pins.
+// Oracle: bus tokens, IBI queue content in A, request result in B, interrupt pins.
 // Checks: request frame, IBI status and data, result codes 1 and 3, event disable, lost command repeated once, target data.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; pure I3C bus, address assigned by pair_up. Reset before the first access.
+// Defect: interrupt without its mandatory byte (fault 3 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 3 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t03_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t03_ibi;
   logic ok; logic [31:0] v; tname = "T03"; pair_up();
   wr(0, A_PIO_SIG_EN, 32'h4); wr(1, A_T_IRQ_EN, 32'h8); wr(1, A_T_REQ_DAT, 32'h0000_BBAA);

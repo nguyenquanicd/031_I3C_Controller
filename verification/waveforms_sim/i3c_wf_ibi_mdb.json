@@ -87,7 +87,7 @@
   ]
  ],
  "head": {
-  "text": "WF-009 simulated: test T03, 37.584 to 38.518 us, 39.939 to 40.675 us, 42.746 to 43.172 us"
+  "text": "WF-009 simulated: test T03, 37.584 to 38.520 us, 39.941 to 40.676 us, 42.748 to 43.175 us"
  },
  "foot": {
   "text": "One cell for each event, not to scale. Bars mark cut time."

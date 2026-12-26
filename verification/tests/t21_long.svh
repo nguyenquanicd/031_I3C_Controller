@@ -1,8 +1,12 @@
-// Test ID, priority: T21, high. Objective: long transfers that pass through the queues many times, in SDR and HDR-BT.
+// Test ID, priority: T21, high. Purpose: long transfers that pass through the queues many times, in SDR and HDR-BT.
 // Specification trace: REQ-FUNC-001, REQ-FUNC-004, REQ-FUNC-007, TEST-001, TEST-008; sequences 11.2.3, 11.2.6, 11.2.7; CFG-FULL.
 // Sequence: SDR write of 255 bytes -> SDR write of 4096 bytes -> SDR read of 1024 bytes -> HDR-BT write and read of 1024 bytes; software feeds and drains during the transfer.
-// Verification method: every byte is compared with a formula; response, message entry and status give the length.
+// Oracle: every byte is compared with a formula; response, message entry and status give the length.
 // Checks: response, message entry and data of each transfer, no overflow or underflow event, queues empty at the end.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; HDR-BT enabled in B. Reset before the first access.
+// Defect: length counter with 12 bits (fault 21 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 21 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t21_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t21_long;
   logic ok; logic [31:0] v; int e; tname = "T21"; pair_up(32'h9);
   fork feed(0, 0, 255, 3); cmd(0, c_reg(1, 0, 0, 0, 0, 0, 1), 32'h00FF_0000); begin drain(1, 1, 255, 3, e); chk("255 byte write data", e == 0, $sformatf("%0d words wrong", e)); end join

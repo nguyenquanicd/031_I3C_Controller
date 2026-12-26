@@ -1,0 +1,36 @@
+Static checks of the RTL of commit 4be2db5 with reset value 13 of cbp (BUG-028), 2026-12-26.
+
+1. Rule check (vlsit_rtl_check.py check rtl)
+   RESULT: PASS, no error
+
+2. Lint (vlsit_lint_rtl.py lint filelist.f --top m_i3c_top, Verilator)
+   RESULT: PASS (0 errors, 116 warnings): 100 SELRANGE, all in the generated file rtl/csr/m_vlsit_csr_i3c.sv; 7 BLKSEQ, 7 UNUSEDSIGNAL, 2 UNUSEDPARAM
+   No latch is reported.
+
+3. Registers without a load path (vlsit_param_elab_check.py, yosys with slang, VLSIT_SYNTHESIS)
+   CONFIG default: 0 findings
+   CONFIG all_off: 0 findings
+   CONFIG all_on: 0 findings
+   RESULT: 0 findings in 3 configurations, 0 errors
+   Without VLSIT_SYNTHESIS the tool stops: it does not support a construct of the simulation branch. This branch is not synthesized.
+
+4. Legal and illegal parameter sets (scripts/param_sets.py)
+   PASS legal    CFG-FULL     default values
+   PASS legal    CFG-CTRL     EN_TGT=0 EN_HANDOFF=0 EN_HDR_BT=0 GRP_NUM=0
+   PASS legal    CFG-TGT      EN_CTRL=0 EN_HANDOFF=0 EN_HDR_DDR=0 EN_HDR_BT=0 GRP_NUM=0 VTGT_NUM=1
+   PASS legal    CFG-I2C      EN_TGT=0 EN_HANDOFF=0 EN_HDR_BT=0 GRP_NUM=0 EN_HDR_DDR=0
+   PASS legal    version 1.0  MAX_VER=0 EN_HDR_DDR=0 EN_HDR_BT=0 GRP_NUM=0
+   PASS legal    largest      DEV_NUM=32 VTGT_NUM=4 GRP_NUM=4 CMD_DEPTH=128 RESP_DEPTH=64 IBI_DEPTH=128 TX_DEPTH=256 RX_DEPTH=256 TGT_TX_DEPTH=256 TGT_RX_DEPTH=256
+   PASS legal    smallest     DEV_NUM=4 VTGT_NUM=1 GRP_NUM=1 CMD_DEPTH=4 RESP_DEPTH=4 IBI_DEPTH=4 TX_DEPTH=8 RX_DEPTH=8 TGT_TX_DEPTH=8 TGT_RX_DEPTH=8
+   PASS legal    SRAM queues  MEM_TYPE=1
+   PASS legal    DDR only     EN_HDR_BT=0 EN_HANDOFF=0
+   PASS illegal               MAX_VER=3 -> PARA_MAX_VER must be 0, 1 or 2
+   PASS illegal               EN_CTRL=0 EN_TGT=0 EN_HANDOFF=0 -> At least one of PARA_EN_CTRL and PARA_EN_TGT must be 1
+   PASS illegal               EN_TGT=0 -> PARA_EN_HANDOFF needs PARA_EN_CTRL = 1 and PARA_EN_TGT = 1
+   PASS illegal               MAX_VER=0 -> PARA_MAX_VER = 0 needs PARA_EN_HDR_DDR, PARA_EN_HDR_BT and PARA_GRP_NUM = 0
+   PASS illegal               DEV_NUM=12 -> PARA_DEV_NUM must be 4, 8, 16 or 32
+   PASS illegal               TX_DEPTH=48 -> PARA_TX_DEPTH must be a power of two from 8 to 256
+   PASS illegal               VTGT_NUM=0 -> PARA_GRP_NUM must be 0 to 4 and PARA_VTGT_NUM must be 1 to 4
+   PASS illegal               CMD_DEPTH=256 -> PARA_CMD_DEPTH must be a power of two from 4 to 128
+   PASS illegal               MEM_TYPE=2 -> PARA_MEM_TYPE must be 0 or 1
+   RESULT: 18 of 18 parameter sets as expected

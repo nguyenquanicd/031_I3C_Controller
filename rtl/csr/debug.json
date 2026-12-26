@@ -884,7 +884,7 @@
             "Count or Default": "1",
             "Offset Stride": "4",
             "Maximum Count": "1",
-            "Reset Value": "0x00000C18",
+            "Reset Value": "0x00000D18",
             "Description": "I3C START and STOP timing register. Sets the clock delay after START and before STOP.",
             "Bits": [
                 {
@@ -898,8 +898,8 @@
                     "Bit Name": "cbp",
                     "Bit Type": "rw",
                     "Bit Field": "[15:8]",
-                    "Reset Value": "0xc",
-                    "Description": "Clock high time before a STOP. Time from the SCL rising edge to the SDA rising edge on an I3C bus.\n\nUsage: set before the bus is enabled; compute it from the core clock frequency\n\nValues:\n0x2 to 0xFF setup time;\n0xC reset value.\n\nUnit: core clock cycles.\n\nLimits: at least 19.2 ns; reset value is 20 ns at 600 MHz; change only while the bus and the target are disabled."
+                    "Reset Value": "0xd",
+                    "Description": "Clock high time before a STOP. Time from the SCL rising edge to the SDA rising edge on an I3C bus.\n\nUsage: set before the bus is enabled; compute it from the core clock frequency\n\nValues:\n0x2 to 0xFF setup time;\n0xD reset value.\n\nUnit: core clock cycles.\n\nLimits: at least 19.2 ns; reset value is 21.7 ns at 600 MHz; change only while the bus and the target are disabled."
                 },
                 {
                     "Bit Name": "cas",

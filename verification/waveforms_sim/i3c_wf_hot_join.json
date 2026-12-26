@@ -79,7 +79,7 @@
   ]
  ],
  "head": {
-  "text": "WF-011 simulated: test T04, 5.842 to 6.142 us, 204.078 to 216.008 us, 217.876 to 249.255 us"
+  "text": "WF-011 simulated: test T04, 5.842 to 6.142 us, 204.078 to 216.008 us, 217.876 to 249.256 us"
  },
  "foot": {
   "text": "One cell for each bus event of 90 ns or more. Bars mark cut time."

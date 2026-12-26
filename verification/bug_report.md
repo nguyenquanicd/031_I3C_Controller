@@ -3,16 +3,18 @@
 | Item | Value |
 |---|---|
 | Document | `verification/bug_report.md` |
-| IP | I3C controller and target, `m_i3c_top`, RTL of commit 4ce04ad |
-| Version | 0.4 |
+| IP | I3C controller and target, `m_i3c_top`, RTL of commit 4be2db5 with the fix of BUG-028 |
+| Version | 0.5 |
 | Date | 2026-12-26 |
-| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. |
+| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. The engineer decided to fix BUG-028 (2026-12-26); it is fixed in the working tree and stays open until the commit exists. |
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | `verification/dv_spec.md`, `verification/logs/` |
 
 **How to read this report.** This is the only list of defects of the IP. BUG-001 to BUG-013 were found and corrected by the author while the first RTL version was being written. BUG-024 was reported by the user on 2026-12-25. BUG-014 to BUG-023 were handled on 2026-12-24 under the user instruction "Fix all issues and bugs by change the RTL". BUG-019, BUG-020 and BUG-022 came with these fixes and were found by review before any release. The engineer confirmed all 24 bugs on 2026-12-25; the author entered the rows after this message. Logs named as work folder are not kept in the repository. The confirmation rows of a table hold the decision of the engineer; the Resolution text was written by the author.
 
 BUG-025 to BUG-027 were found on 2026-12-25 and 2026-12-26 with the independent I3C models of T25 to T32. The engineer decided on 2026-12-26 to fix all three as proposed. The line numbers in their rows Root-cause analysis are those of commit 2531053, before the fix.
+
+BUG-028 was found on 2026-12-26 when the pad order runs of T22 were repeated on the final RTL. The engineer decided on 2026-12-26 to fix it as proposed.
 
 Errors of the tests themselves (for example a missing register setting) were corrected in the tests and are not listed.
 
@@ -49,18 +51,19 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | BUG-025 | Acknowledge of an IBI is held after the falling edge of SCL | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-026 | Target reset pattern has an SCL low phase between repeated START and STOP | High | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-027 | Target loses the frame when the clock is fast directly after the first acknowledge | High | Specification defect | Fix RTL | Fix RTL | Closed |
+| BUG-028 | STOP set-up margin is smaller than the output skew that the constraints allow | Low | Specification defect | Fix RTL | Fix RTL | Open |
 
 ## 2. Summary
 
 | Item | Count |
 |---|---|
-| Bugs | 27 |
+| Bugs | 28 |
 | Critical | 2 |
 | High | 10 |
 | Medium | 9 |
-| Low | 6 |
+| Low | 7 |
 | Pending confirmation | 0 |
-| Engineer confirmed | 27 |
+| Engineer confirmed | 28 |
 | Closed | 27 |
 
 ---
@@ -795,6 +798,35 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Date | 2026-12-26 |
 | Resolution | Fixed in commit 84c58d8. The filter bypass is set by the rising edge of SCL in the acknowledge bit, `rtl/m_i3c_tgt_sdr.sv:835`. REQ-IF-008, HDS section 6.5.7 and WF-004 are changed (DEC-036). Before the fix T32 failed with every seed (Log); now it passes with 3 seeds and in the synthesis branch (`logs/regression_summary.txt`, `logs/regression_synthesis.txt`). The old behaviour is kept as fault T32 of `logs/negative.md` and is detected. |
 | Status | Closed |
+
+---
+
+### BUG-028 STOP set-up margin is smaller than the output skew that the constraints allow
+
+| Field | Value |
+|---|---|
+| ID | BUG-028 |
+| Title | STOP set-up margin is smaller than the output skew that the constraints allow |
+| Level | IP |
+| Found by | Assertion I3C11 in the build with cell delays |
+| Testcase | T22 |
+| Seed | 1 |
+| Log | `logs/pad_order_before_bug028.log:18`, cell `u_dont_touch_role_sval` |
+| Reproduction | `CELLS_DIR=tb/cells_dly bash scripts/build.sh build_dly`, then `python scripts/regress.py build_dly out --tests 22 --seeds 1 --args "+SLOW_CELL=u_dont_touch_role_sval"` |
+| Symptom | With the output cell of the SCL value 0.9 ns slower than the cells of SDA, all 6 STOP conditions measured by I3C11 have a set-up time below 19.2 ns. The other 17 runs pass, and the order of value and enable (I3C24, X8) is correct in all 18 runs. |
+| Expected | I3C Basic v1.2 table 49: SCL high to STOP (tCBP) at least half of the minimum tCAS, 38.4 ns / 2 = 19.2 ns. |
+| Root-cause analysis | The reset value of `i3c_tm_start.cbp` is 12 core cycles, 20.0 ns at 600 MHz. The margin is 0.8 ns. SCL 0.9 ns later than SDA leaves 19.1 ns. `sdc/vlsit_i3c.sdc:137` to `:141` limits the four pad outputs to 0 to 1.0 ns after the clock, so it accepts a skew of 1.0 ns, and the HDS has no requirement for the skew between SCL and SDA. |
+| Evidence | Before the fix, `logs/pad_order_before_bug028.log`: I3C11 hits 6, fails 6 for the slow cell `u_dont_touch_role_sval`; fails 0 for the other cells. |
+| Classification | Specification defect |
+| Confidence | FACT for the simulation; INFERENCE for silicon: 0.9 ns is an assumed delay, the real skew needs timing data |
+| Severity | Low |
+| Proposed action | Fix RTL: reset value 13 of `cbp` in the CSR workbook (21.7 ns, margin 2.5 ns; each STOP takes 1.7 ns longer), CSR regenerated, HDS changed. Alternative, Update document: keep 12 and limit the skew of SCL to SDA to less than 0.8 ns in the HDS and the SDC. Software can also write 13, because the field is programmable. |
+| Conclusion | A layout that meets the present constraints can miss the STOP set-up time by up to 0.2 ns with the reset value. |
+| Engineer Confirmation | Fix RTL |
+| Engineer | VLSI Technology |
+| Date | 2026-12-26 |
+| Resolution | Reset value of `i3c_tm_start.cbp` changed from 12 to 13 in the CSR workbook, CSR RTL regenerated, HDS timing table changed (DEC-038). The same 18 runs of T22: 17 pass and 1 fails before the fix (`logs/pad_order_before_bug028.log`, commit 4be2db5), 18 pass after it (`logs/pad_order.log`). Not yet committed. |
+| Status | Open |
 
 ---
 

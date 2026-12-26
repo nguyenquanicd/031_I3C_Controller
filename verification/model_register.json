@@ -1,0 +1,273 @@
+{
+ "ip": "I3C controller and target, m_i3c_top",
+ "spec_revision": "MIPI I3C Basic v1.2; NXP UM10204 rev 7.0; HDS and CSR workbook of commit 4be2db5 with DEC-038 and DEC-039",
+ "rtl": [
+  "rtl"
+ ],
+ "models": [
+  {
+   "id": "MDL-01",
+   "name": "i3c_ref_ctrl, independent I3C controller",
+   "language": "SystemVerilog",
+   "origin": "self-written",
+   "sources": [
+    "verification/tb/i3c_ref_ctrl.sv"
+   ],
+   "derived_from": [
+    "I3C Basic v1.2 sections 4.3, 6.2, 6.4, 6.5.3.2 and tables 48 to 50"
+   ],
+   "requirements": [
+    "REQ-FUNC-004",
+    "REQ-FUNC-006",
+    "REQ-FUNC-007",
+    "REQ-FUNC-008",
+    "REQ-FUNC-010",
+    "REQ-IF-003",
+    "REQ-IF-008"
+   ],
+   "qualification": "Self test without the design, 198 checks, 0 failed, 2026-12-26, logs/model_selftest.log; faults 28 to 32 of logs/negative.md"
+  },
+  {
+   "id": "MDL-02",
+   "name": "i3c_ref_tgt, independent I3C target",
+   "language": "SystemVerilog",
+   "origin": "self-written",
+   "sources": [
+    "verification/tb/i3c_ref_tgt.sv"
+   ],
+   "derived_from": [
+    "I3C Basic v1.2 sections 4.3, 6.2, 6.4, 6.5.3.2 and tables 48 to 50"
+   ],
+   "requirements": [
+    "REQ-FUNC-001",
+    "REQ-FUNC-002",
+    "REQ-FUNC-005",
+    "REQ-FUNC-006",
+    "REQ-FUNC-007",
+    "REQ-IF-003"
+   ],
+   "qualification": "Self test without the design, 521 checks, 0 failed, 2026-12-26, logs/model_selftest.log; faults 25 to 27 of logs/negative.md"
+  },
+  {
+   "id": "MDL-03",
+   "name": "i3c_i2c_dev, I2C memory device",
+   "language": "SystemVerilog",
+   "origin": "self-written",
+   "sources": [
+    "verification/tb/i3c_i2c_dev.sv"
+   ],
+   "derived_from": [
+    "NXP UM10204 rev 7.0 sections 3.1.4 to 3.1.11 and table 10"
+   ],
+   "requirements": [
+    "REQ-FUNC-003",
+    "REQ-IF-001"
+   ],
+   "qualification": "No self test without the design; faults 5 and 20 of logs/negative.md are detected with it"
+  },
+  {
+   "id": "MDL-04",
+   "name": "i3c_ref_host, host side of one device",
+   "language": "SystemVerilog",
+   "origin": "self-written",
+   "sources": [
+    "verification/tb/i3c_ref_host.sv",
+    "verification/tb/i3c_host_map.svh",
+    "verification/tb/i3c_regs.svh"
+   ],
+   "derived_from": [
+    "HDS sections 6.2, 6.3, 6.4, 11.2.2, 11.2.3, 11.3, 11.4",
+    "CSR workbook, sheet ASYNC_CSR"
+   ],
+   "requirements": [
+    "REQ-IF-011",
+    "REQ-RESET-001",
+    "REQ-FUNC-004",
+    "REQ-FUNC-008"
+   ],
+   "qualification": "No self test without the design; faults 33 and 233 of logs/negative.md are detected with it"
+  }
+ ],
+ "links": [
+  {
+   "id": "LNK-01",
+   "function": "I3C bus, the design is the target: SDR, commands, requests, HDR-DDR, HDR-BT, patterns",
+   "dut": "tb_i3c_top.d[0].dut and d[1].dut (m_i3c_top)",
+   "peer": "rc",
+   "peer_kind": "model",
+   "models": [
+    "MDL-01"
+   ],
+   "compared": "Every bit, acknowledge, parity, checksum, output delay and release time; data against the registers of the design",
+   "sampled_at": "bus lines scl and sda, at the edges made by the model"
+  },
+  {
+   "id": "LNK-02",
+   "function": "I3C bus, the design is the controller: SDR, commands, assignment, requests, HDR-DDR, HDR-BT, patterns",
+   "dut": "tb_i3c_top.d[0].dut and d[1].dut (m_i3c_top)",
+   "peer": "rt0 and rt1",
+   "peer_kind": "model",
+   "models": [
+    "MDL-02"
+   ],
+   "compared": "Every bit, framing, set-up and hold time, parity, checksum; records of the model against the commands of the test",
+   "sampled_at": "bus lines scl and sda, at each edge"
+  },
+  {
+   "id": "LNK-03",
+   "function": "Role handoff in both directions",
+   "dut": "tb_i3c_top.d[0].dut and d[1].dut (m_i3c_top)",
+   "peer": "rt0 and rc",
+   "peer_kind": "model",
+   "models": [
+    "MDL-01",
+    "MDL-02"
+   ],
+   "compared": "Order of release and drive of SCL and SDA, frames of the new owner",
+   "sampled_at": "bus lines scl and sda"
+  },
+  {
+   "id": "LNK-04",
+   "function": "I2C bus, the design is the controller",
+   "dut": "tb_i3c_top.d[0].dut and d[1].dut (m_i3c_top)",
+   "peer": "dev",
+   "peer_kind": "model",
+   "models": [
+    "MDL-03"
+   ],
+   "compared": "Address, data in the device memory, acknowledge, stretching",
+   "sampled_at": "bus lines scl and sda"
+  },
+  {
+   "id": "LNK-05",
+   "function": "APB4 registers, interrupt outputs, DMA requests, queue levels",
+   "dut": "tb_i3c_top.d[0].dut and d[1].dut (m_i3c_top)",
+   "peer": "none, the model listens beside the APB manager of the bench",
+   "peer_kind": "model",
+   "models": [
+    "MDL-04"
+   ],
+   "compared": "17 comparisons H1 to H17: read data, PSLVERR, event bits, o_int_hci, o_int_tgt, four DMA requests, levels",
+   "sampled_at": "APB: end of each access; pins: each core clock, outside an access and 16 cycles after it"
+  }
+ ],
+ "discrepancies": [
+  {
+   "id": "DIS-001",
+   "model": "MDL-01",
+   "test": "T28, also T29 and T30",
+   "seed": "1",
+   "first_difference": "27142 ns, SDA at the first acknowledge of the bus, 54.3 ns after the falling edge of SCL, logs/model_differences.log",
+   "rtl_behaviour": "The spike filter of the pads is on until the high time of the first acknowledge (DEC-036), so the acknowledge starts 54.3 ns after the edge at the pin: 50 ns filter and 4.3 ns pads and logic.",
+   "model_behaviour": "The model demanded the push-pull limit of 20 ns and 5 ns for pads and wires in every bit, also in the first header.",
+   "spec_reference": "I3C Basic v1.2 section 4.3.2.1.1: a target may keep its 50 ns filter on until the first header 7E/W is acknowledged, and this header therefore has slow times. Table 50 gives the output delay and names no exception for this header.",
+   "spec_status": "silent",
+   "analysis": "The delay limit belongs to the push-pull times. The first header uses open-drain times with an SCL low time of 500 ns in the model, so 54.3 ns leave 445 ns of set-up time. The standard permits the filter, but does not say that the output delay limit is suspended while the filter is on. History: The model was changed on 2026-12-26 before the decision of the engineer; the run before the change is in logs/model_differences.log.",
+   "verdict": "undecided",
+   "argument_for_rtl": "A filter of 50 ns delays the edge that the target sees, so no target with an active filter can answer in 20 ns. The standard asks for the slow header just for this reason.",
+   "argument_for_model": "Table 50 has no exception. A strict reader can ask for 20 ns in every bit that a target drives.",
+   "options": [
+    {
+     "choice": "fix_rtl",
+     "change": "Take SCL for the acknowledge of the first header from the pad without the filter",
+     "impact": "A spike before the first header could start an answer; the reason for the filter is lost; change of the pad interface"
+    },
+    {
+     "choice": "fix_model",
+     "change": "tb/i3c_ref_ctrl.sv: 50 ns more delay are allowed only during the slow first header (t_flt). This change is in the present file",
+     "impact": "An acknowledge between 25 ns and 75 ns in the first header is not reported; all other bits keep the limit of 25 ns. T28 to T32 must run again; done on 2026-12-26"
+    },
+    {
+     "choice": "clarify_spec",
+     "change": "HDS section 6.5.7: state that the output delay of the first acknowledge includes the filter",
+     "impact": "One sentence in the HDS; no change of the RTL"
+    }
+   ],
+   "recommendation": "fix_model, and the sentence of clarify_spec in the HDS",
+   "decision": {
+    "choice": "fix_model",
+    "by": "VLSI Technology",
+    "date": "2026-12-26",
+    "reason": "The engineer accepted the recommendation, with the added sentence in the HDS (DEC-039)"
+   },
+   "bug": "",
+   "closure": "Changed model: T28 to T32 pass with 3 seeds and in the synthesis branch, logs/regression_summary.txt, logs/regression_synthesis.txt, 2026-12-26. HDS section 6.5.7 has the added sentence."
+  },
+  {
+   "id": "DIS-002",
+   "model": "MDL-01",
+   "test": "T28",
+   "seed": "1",
+   "first_difference": "SDA after the acknowledge of an assigned address in ENTDAA; the bench counted one overlap of two drivers with different levels, logs/model_differences.log",
+   "rtl_behaviour": "The design holds the acknowledge until SCL falls and then releases SDA.",
+   "model_behaviour": "The model drove SDA high 4 ns after the falling edge of SCL, while the design was still releasing the line.",
+   "spec_reference": "I3C Basic v1.2 section 4.3.4.2: the controller goes on after the acknowledge only when the target has released SDA. PAD-07 of the HDS allows 30 ns for this step.",
+   "spec_status": "clear",
+   "analysis": "The target needs its output delay to release the line. A controller that drives high after 4 ns meets a line that is still low. All other turn-arounds of the model already waited 30 ns (t_safe); this place was missed. History: The model was changed on 2026-12-26 before the decision of the engineer; the run before the change is in logs/model_differences.log.",
+   "verdict": "model_wrong",
+   "argument_for_rtl": "The design releases SDA within the output delay limit, as in every other acknowledge.",
+   "argument_for_model": "A controller with a very late drive would also be legal, but none may drive before the release.",
+   "options": [
+    {
+     "choice": "fix_rtl",
+     "change": "Release SDA before the falling edge of SCL",
+     "impact": "The acknowledge would no longer be valid at the falling edge; against the standard"
+    },
+    {
+     "choice": "fix_model",
+     "change": "tb/i3c_ref_ctrl.sv: wait 30 ns after the acknowledge in ENTDAA. This change is in the present file",
+     "impact": "T28 to T32 must run again; done on 2026-12-26"
+    },
+    {
+     "choice": "clarify_spec",
+     "change": "Not needed",
+     "impact": "None, the clause is clear"
+    }
+   ],
+   "recommendation": "fix_model",
+   "decision": {
+    "choice": "fix_model",
+    "by": "VLSI Technology",
+    "date": "2026-12-26",
+    "reason": "The engineer accepted the recommendation"
+   },
+   "bug": "",
+   "closure": "Changed model: T28 to T32 pass with 3 seeds and in the synthesis branch, logs/regression_summary.txt, logs/regression_synthesis.txt, 2026-12-26"
+  }
+ ],
+ "devices": [
+  {
+   "id": "DEV-01",
+   "function": "I3C target on the bus, for example a motion sensor",
+   "manufacturer": "Not chosen; HDS FEAT-001 gives ST as an example",
+   "part_number": "Not chosen; HDS FEAT-001 gives LSM6DSO as an example",
+   "outcome": "not_searched",
+   "search": [],
+   "links": [
+    "LNK-02"
+   ]
+  },
+  {
+   "id": "DEV-02",
+   "function": "I3C controller of a host chip, when the design is the target",
+   "manufacturer": "Not chosen",
+   "part_number": "Not chosen",
+   "outcome": "not_searched",
+   "search": [],
+   "links": [
+    "LNK-01"
+   ]
+  },
+  {
+   "id": "DEV-03",
+   "function": "I2C target on the bus, for example a memory",
+   "manufacturer": "Not chosen",
+   "part_number": "Not chosen",
+   "outcome": "not_searched",
+   "search": [],
+   "links": [
+    "LNK-04"
+   ]
+  }
+ ]
+}

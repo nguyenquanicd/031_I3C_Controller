@@ -1,8 +1,12 @@
-// Test ID, priority: T19, high. Objective: one wrong bit on the line in HDR-DDR and HDR-BT frames, in both directions.
+// Test ID, priority: T19, high. Purpose: one wrong bit on the line in HDR-DDR and HDR-BT frames, in both directions.
 // Specification trace: REQ-FUNC-006, REQ-FUNC-007, OP-009, OP-010, WF-013; ERR-009, ERR-020.
 // Sequence: DDR read with a wrong data bit -> wrong checksum bit -> DDR write with the same two errors -> BT write and read with a wrong data bit -> clean transfers.
-// Verification method: the bench inverts SDA for exactly one bit period, counted in SCL edges after the mode entry; both receivers must report it.
+// Oracle: the bench inverts SDA for exactly one bit period, counted in SCL edges after the mode entry; both receivers must report it.
 // Checks: response 0x2 and 0x1, HALT and resume, target entries err 1 and err 2, BT status 0x1, exit and STOP, correct transfers after every error.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; HDR-DDR and HDR-BT enabled in B. Reset before the first access.
+// Defect: checksum error of a read is ignored (fault 19 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 19 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t19_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t19_hdr_errors;
   logic ok; logic [31:0] v; logic [7:0] b[]; tname = "T19"; pair_up(32'hD); b = '{8'h13, 8'h57, 8'h9B, 8'hDF};
   // DDR word = 20 bits: command 0 to 19, data 20 to 59, checksum word: preamble 60, token 62, CRC-5 66

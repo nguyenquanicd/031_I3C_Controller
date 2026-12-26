@@ -1,8 +1,12 @@
-// Test ID, priority: T27, high. Objective: HDR-DDR, HDR-BT and the target reset pattern of the design against independent target models.
+// Test ID, priority: T27, high. Purpose: HDR-DDR, HDR-BT and the target reset pattern of the design against independent target models.
 // Specification trace: REQ-FUNC-004, REQ-FUNC-006, REQ-FUNC-007, TEST-007, TEST-008, TEST-022, WF-013, WF-014, WF-016; CFG-FULL. Expected behaviour: I3C Basic v1.2 sections 6.2, 6.4, 4.3.10.
 // Sequence: assignment -> DDR writes and reads of 2 to 64 bytes -> refusal, early end, wrong parity, wrong checksum -> BT writes and reads of 1 to 100 bytes with both checksums, delay bytes, wrong checksum -> reset pattern with RSTACT -> SDR.
-// Verification method: records of the models, which compute CRC-5, CRC-16, CRC-32 and all framing on their own, against the software side.
+// Oracle: records of the models, which compute CRC-5, CRC-16, CRC-32 and all framing on their own, against the software side.
 // Checks: command, data, checksum both ways, error codes, exit pattern, reset action, no violation, no contention.
+// Config: design A is controller, the models rt0 and rt1 are the targets, design B is off; both models support HDR-DDR and HDR-BT. Reset before the first access.
+// Defect: SCL pulse between the repeated START and the STOP of the reset pattern (BUG-026) (fault 27 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 27 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t27_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t27_ref_hdr;
   logic ok; logic [31:0] v; logic [7:0] b[]; bq_t q, z; int n; int dl[5] = '{2, 4, 8, 34, 64}, bl[8] = '{2, 4, 30, 32, 34, 64, 66, 100}; tname = "T27"; z = {}; ref_targets(); ref_assign(); rt_clear();
   for (int i = 0; i < 10; i++) begin

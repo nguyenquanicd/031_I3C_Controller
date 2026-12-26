@@ -1,8 +1,12 @@
-// Test ID, priority: T31, high. Objective: controller role from the design to an independent device and back.
+// Test ID, priority: T31, high. Purpose: controller role from the design to an independent device and back.
 // Specification trace: REQ-FUNC-005, TEST-005, WF-012; sequence 11.2.9; CFG-FULL. Expected behaviour: I3C Basic v1.2 section 6.5.3.2, by rt0 (target side) and rc (controller side).
 // Sequence: A assigns rt0 -> role request of rt0 -> GETACCCR -> rc drives the bus -> write to A as target -> role request of A -> rc gives the role -> A writes to rt0.
-// Verification method: rt0 checks the frame, rc checks that the bus is really released; the contention counter sees every overlap with different levels.
+// Oracle: rt0 checks the frame, rc checks that the bus is really released; the contention counter sees every overlap with different levels.
 // Checks: acknowledge, role state of A, address answer, transfers by both owners, no contention, no floating line.
+// Config: design A starts as controller and becomes target; rt0 is the new device and rc drives the bus in its name; B is off. Reset before the first access.
+// Defect: wrong parity in the GETACCCR answer (fault 31 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 31 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t31_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t31_ref_handoff;
   logic ok, a0, nk; logic [31:0] v; logic [7:0] rs; bq_t z; int c; tname = "T31"; z = {}; ho = 1; reset_all();
   wr(0, A_CONFIG, 32'h12); wr(0, A_DAT, dat(DB0, 7'h00, 3'b000, 0)); wr(0, A_SC_CHAR, 32'h06C0_0964); wr(0, A_SC_PID, 32'h1111_0000); wr(0, A_SC_GCAP, 0); wr(0, A_SC_CTRL, 32'h4000_F00C);

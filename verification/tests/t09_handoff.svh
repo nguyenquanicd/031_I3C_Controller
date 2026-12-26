@@ -1,8 +1,12 @@
-// Test ID, priority: T09, high. Objective: controller role handoff to the second IP and back.
+// Test ID, priority: T09, high. Purpose: controller role handoff to the second IP and back.
 // Specification trace: REQ-FUNC-005, TEST-005, WF-012; sequence 11.2.9 MF01 to MF07; CFG-FULL.
 // Sequence: A active, B standby -> assignment -> role request of B -> DEFTGTS -> refusal while dly_nak -> give the role -> B writes to A -> role back.
-// Verification method: role state of both devices, SCL drivers of both pads, bus tokens.
+// Oracle: role state of both devices, SCL drivers of both pads, bus tokens.
 // Checks: role request in the IBI queue, device list, refused handoff, one owner at every time, transfer by the new controller, return.
+// Config: A is active controller, B is standby controller and target. Reset before the first access.
+// Defect: new controller drops the role without bus_en (fault 9 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 9 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t09_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t09_handoff;
   logic ok; logic [31:0] v; int both, none; tname = "T09"; ho = 1; reset_all();
   // both devices are controller capable: BCR bits 7:6 = 01

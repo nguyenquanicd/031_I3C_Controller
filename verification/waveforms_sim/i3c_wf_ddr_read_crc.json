@@ -67,7 +67,7 @@
   ]
  ],
  "head": {
-  "text": "WF-013 simulated: test T19, 68.364 to 71.778 us"
+  "text": "WF-013 simulated: test T19, 68.364 to 71.781 us"
  },
  "foot": {
   "text": "One cell for each bus event of 20 ns or more. Bars mark cut time."

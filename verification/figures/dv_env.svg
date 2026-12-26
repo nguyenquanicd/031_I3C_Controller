@@ -20,8 +20,8 @@
 <text x="1530" y="536" text-anchor="middle">dut</text>
 <text x="1530" y="558" text-anchor="middle">(m_i3c_top)</text>
 <rect x="960" y="700" width="300" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
-<text x="1110" y="726" text-anchor="middle">ca, cx</text>
-<text x="1110" y="748" text-anchor="middle">(i3c_apb_chk, i3c_x_chk)</text>
+<text x="1110" y="726" text-anchor="middle">ca, cx, hm</text>
+<text x="1110" y="748" text-anchor="middle">(checkers, i3c_ref_host)</text>
 <rect x="630" y="700" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
 <text x="700" y="726" text-anchor="middle">fc</text>
 <text x="700" y="748" text-anchor="middle">(i3c_fcov)</text>

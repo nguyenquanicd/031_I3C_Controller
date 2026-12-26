@@ -1,8 +1,12 @@
-// Test ID, priority: T02, high. Objective: broadcast and direct common command codes through both IPs.
+// Test ID, priority: T02, high. Purpose: broadcast and direct common command codes through both IPs.
 // Specification trace: REQ-FUNC-001, REQ-FUNC-004, TEST-001; sequence 11.2.4; CFG-FULL.
 // Sequence: assignment -> SETMWL broadcast -> SETMRL direct -> GETPID, GETBCR, GETSTATUS, GETMRL -> DISEC, ENEC -> SETNEWDA -> RSTDAA.
-// Verification method: bus tokens against the CCC framing, register effect in the target, received data in the controller.
+// Oracle: bus tokens against the CCC framing, register effect in the target, received data in the controller.
 // Checks: frame of the broadcast, register t_max, direct read frame, PID, BCR, status, event bits, address change and reset.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; pure I3C bus, address assigned by pair_up. Reset before the first access.
+// Defect: SETMWL accepted but not stored (fault 2 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 2 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t02_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t02_ccc;
   logic ok; logic [31:0] v; tname = "T02"; pair_up();
   cmd(0, c_imm(1, 1, 8'h09, 0, 0, 2, 1), 32'h0000_8000); resp(0, "SETMWL response", 1, 0, -1);

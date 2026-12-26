@@ -4,6 +4,7 @@
 `timescale 1ns/1ps
 module tb_i3c_top;
 `include "i3c_regs.svh"
+`include "i3c_host_map.svh"
   real t_core = 1.667, t_apb = 5.0, t_corb = 1.667;
   logic clk_a = 0, clk_b = 0, pclk = 0, rst_n = 0, clkb_on = 1;
   always #(t_core/2) clk_a = ~clk_a;
@@ -76,6 +77,9 @@ module tb_i3c_top;
       .clk_tgt(dut.u_pad.o_clk_scl), .gate_wait(dut.u_pad.gen_tgt.u_dont_touch_oe_wait.A), .gate_one_n(dut.u_pad.gen_tgt.u_dont_touch_oe_wait.C),
       .req({dma_trx_req[g], dma_ttx_req[g], dma_rx_req[g], dma_tx_req[g]}), .ack({dma_trx_ack[g], dma_ttx_ack[g], dma_rx_ack[g], dma_tx_ack[g]}),
       .int_hci(int_hci[g]), .int_tgt(int_tgt[g]), .oe({p_scl_oe[g], p_sda_oe[g]}), .busy(1'b0), .sda, .scl);
+    // Independent model of the host side: registers, interrupts, DMA requests, queue levels
+    i3c_ref_host hm (.pclk, .clk(g == 0 ? clk_a : clk_b), .rst_n, .sel(psel), .done(psel & penable & pready), .wr(pwrite), .err(pslverr), .a(paddr), .wd(pwdata), .rd(prdata), .strb(pstrb),
+      .req({dma_trx_req[g], dma_ttx_req[g], dma_rx_req[g], dma_tx_req[g]}), .ack({dma_trx_ack[g], dma_ttx_ack[g], dma_rx_ack[g], dma_tx_ack[g]}), .int_hci(int_hci[g]), .int_tgt(int_tgt[g]), .scl, .sda);
     i3c_fcov fc (.pclk, .rst_n, .done(psel & penable & pready), .wr(pwrite), .a(paddr), .wd(pwdata), .rd(prdata));
   end
   // Bus checkers: ext_pu marks a pure I2C bus, mixed_bus an I3C bus with I2C devices; chk_off stops them where a test breaks the protocol
@@ -167,6 +171,7 @@ module tb_i3c_top;
     for (int i = 1; i < 25; i++) a_line("I3C", i, cb.hit[i], cb.bad[i]);
     for (int i = 1; i < 22; i++) a_line("I2C", i, ci.hit[i], ci.bad[i]);
     for (int i = 1; i < 9; i++)  a_line("X", i, d[0].cx.hit[i] + d[1].cx.hit[i], d[0].cx.bad[i] + d[1].cx.bad[i]);
+    for (int i = 1; i < 18; i++) a_line("H", i, d[0].hm.hit[i] + d[1].hm.hit[i], d[0].hm.bad[i] + d[1].hm.bad[i]);
     d[0].fc.report(); d[1].fc.report(); chk("ASSERTIONS no failure", a_bad == 0, $sformatf("%0d", a_bad));
   endtask
   initial begin

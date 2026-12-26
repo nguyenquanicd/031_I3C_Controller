@@ -1,8 +1,12 @@
-// Test ID, priority: T06, high. Objective: HDR-DDR write and read between two IPs.
+// Test ID, priority: T06, high. Purpose: HDR-DDR write and read between two IPs.
 // Specification trace: REQ-FUNC-006, TEST-007, OP-009; sequence 11.2.6; CFG-FULL.
 // Sequence: assignment -> DDR write 8 bytes -> DDR read 8 bytes -> read ended early by the target -> SDR write afterwards.
-// Verification method: data written by software on one side is compared on the other side; HDR entry code on the bus.
+// Oracle: data written by software on one side is compared on the other side; HDR entry code on the bus.
 // Checks: ENTHDR0 frame, message type 4 and 5, command byte, data, error codes, return to SDR.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; HDR-DDR enabled in B. Reset before the first access.
+// Defect: wrong start value of CRC-5 (fault 6 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 6 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t06_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t06_ddr;
   logic ok; logic [31:0] v; logic [7:0] b[]; tname = "T06"; pair_up(32'h5);
   b = '{8'h01, 8'h23, 8'h45, 8'h67, 8'h89, 8'hAB, 8'hCD, 8'hEF}; put_tx(0, 0, b);

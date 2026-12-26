@@ -22,7 +22,7 @@
 | T20 | `m_i3c_ctrl_bit.sv` | Standard-mode uses the SCL low time of Fast-mode | Sm low time and period | PASS | DETECTED | `FAIL T20 Sm low time at least 4.7 us @34271326 1551 ns` |
 | T21 | `m_i3c_ctrl_cmd.sv` | length counter with 12 bits | 4096 byte write | PASS | DETECTED | `FAIL T21 4096 byte write @3290227600 resp 62001000 exp err 0 tid 2 len 4096` |
 | T22 | `m_i3c_tgt_sdr.sv` | enable does not wait for a value that is still 1 | assertion I3C24 | PASS | DETECTED | `ASSERT tb_i3c_top.cb.ord[1] I3C24 SDA value changed 0.70 ns after the enable rose (REQ-IF-004) @41821126` |
-| T23 | `m_i3c_tgt_hdr.sv` | second byte of the last good DDR word dropped | entry and data after a framing error | PASS | DETECTED | `FAIL T23 framing error after 4 bytes: entry @44192600 got 94000003 expected 94000004` |
+| T23 | `m_i3c_tgt_hdr.sv` | second byte of the last good DDR word dropped | entry and data after a framing error | PASS | DETECTED | `FAIL T23 framing error after 4 bytes: entry @44287600 got 94000003 expected 94000004` |
 | T24 | `m_i3c_ctrl_cmd.sv` | one status word for each data word | length of the segments | PASS | DETECTED | `FAIL T24 one segment is below the threshold of 2 @58587600 0000000d` |
 | T25 | `m_i3c_ctrl_cmd.sv` | inverted address in ENTDAA | address seen by the target model | PASS | DETECTED | `FAIL T25 rt1 (lower identity) has the first address @56822600 1 4e` |
 | T28 | `m_i3c_tgt_ccc.sv` | parity of the assigned address is not checked | wrong parity refused | PASS | DETECTED | `FAIL T28 wrong parity is refused, then both assigned @70327600 2 rounds, 2 addresses` |
@@ -30,8 +30,11 @@
 | T30 | `m_i3c_tgt_sdr.sv` | lost arbitration is not noticed | two requests at once | PASS | DETECTED | `FAIL T30 first of two requests @294412600 61 1 bytes: 43` |
 | T31 | `m_i3c_tgt_ccc.sv` | wrong parity in the GETACCCR answer | answer seen by the controller model | PASS | DETECTED | `FAIL T31 GETACCCR answer of A @79917600 0 11` |
 | T26 | `m_i3c_ctrl_cmd.sv` | acknowledge of a request released only after the hold time (BUG-025) | no contention on SDA | PASS | DETECTED | `FAIL T26 PAD no contention (REQ-IF-003) @321207600 1` |
-| T27 | `m_i3c_ctrl_bit.sv` | SCL pulse between the repeated START and the STOP of the reset pattern (BUG-026) | reset seen by both models | PASS | DETECTED | `FAIL T27 both models reset their peripheral @1384012600 0 -1 0 -1` |
+| T27 | `m_i3c_ctrl_bit.sv` | SCL pulse between the repeated START and the STOP of the reset pattern (BUG-026) | reset seen by both models | PASS | DETECTED | `FAIL T27 both models reset their peripheral @1384137600 0 -1 0 -1` |
 | T32 | `m_i3c_tgt_sdr.sv` | filter bypassed one bit after the first acknowledge (BUG-027) | ENTDAA in the first frame | PASS | DETECTED | `FAIL T32 ENTDAA in the first frame @29487600 0` |
+| T33 | `m_i3c_host.sv` | an HCI status bit does not reach the interrupt output | assertion H9 and the causes of register 1020 | PASS | DETECTED | `ASSERT tb_i3c_top.d[0].hm H9 o_int_hci is 1 while an enabled cause is 1 @212799270` |
+| T33b | `m_i3c_tgt_ccc.sv` | every target address answers GETPID with the identity of address 0 | GETPID of address 1 | PASS | DETECTED | `FAIL T33 GETPID of address 1 @2159982600 6 bytes: 04 b2 12 34 56 78` |
+| T33c | `m_i3c_host.sv` | a DMA request falls with the queue level, before its acknowledge | assertion H15 | PASS | DETECTED | `ASSERT tb_i3c_top.d[0].hm.unnamedblk11 H15 a request is held until its acknowledge @254976318` |
 | T11b | `m_i3c_ctrl_bit.sv` | the same fault as T27 | SCL falls once | PASS | DETECTED | `FAIL T11 SCL falls once, before the pattern @50222600 got 00000002 expected 00000001` |
 | T07b | `m_i3c_tgt_sdr.sv` | first-bit mark survives the release of SDA | assertion X8 | PASS | DETECTED | `ASSERT tb_i3c_top.d[1].cx X8 wait gate closed before the SCL falling edge @74582882` |
 | T10b | `m_i3c_ctrl_bit.sv` | recovery pulse does not make a START | START in the high phase that reads the 1 | PASS | DETECTED | `FAIL T10 START in the high phase that reads the 1 @616677600 5 bits` |

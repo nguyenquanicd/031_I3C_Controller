@@ -1,8 +1,12 @@
-// Test ID, priority: T05, high. Objective: I2C controller on an open-drain bus with an independent I2C device model.
+// Test ID, priority: T05, high. Purpose: I2C controller on an open-drain bus with an independent I2C device model.
 // Specification trace: REQ-FUNC-003, REQ-IF-001, REQ-IF-005, TEST-003, WF-002, WF-003; sequence 11.2.5; UM10204 table 10.
 // Sequence: Fm write -> write without STOP and read -> clock stretching -> Fm+ write -> refused address -> refused data -> lost arbitration.
-// Verification method: memory of the device model, bus tokens, SCL period, output values of the pads.
+// Oracle: memory of the device model, bus tokens, SCL period, output values of the pads.
 // Checks: stored data, read data, stretched transfer, period of Fm, output values always 0, error codes 0x5 and 0x9, arbitration event.
+// Config: A is controller with bus_type 0x0 (I2C), the I2C device model at address 0x50 answers, B is off. Reset before the first access.
+// Defect: SCL high time counted while SCL is stretched (fault 5 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 5 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t05_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t05_i2c;
   logic ok; logic [31:0] v; realtime t1, t2; int hi; tname = "T05"; ext_pu = 1; reset_all();
   wr(0, A_CONFIG, 32'h2); wr(0, A_PIO_STS_EN, 32'h23F); wr(0, A_DAT, dat(0, 7'h50, 0, 1)); wr(0, A_DAT+8, dat(0, 7'h51, 0, 1));

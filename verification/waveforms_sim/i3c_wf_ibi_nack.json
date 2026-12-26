@@ -81,7 +81,7 @@
   ]
  ],
  "head": {
-  "text": "WF-010 simulated: test T03, 44.302 to 53.012 us"
+  "text": "WF-010 simulated: test T03, 44.302 to 53.013 us"
  },
  "foot": {
   "text": "One cell for each bus event of 90 ns or more. Bars mark cut time."

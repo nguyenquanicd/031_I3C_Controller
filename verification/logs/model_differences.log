@@ -1,0 +1,11 @@
+First differences between the controller model and the design, before the two changes of the model (DIS-001, DIS-002 of model_register.json).
+T28, seed 1, 2026-12-26, run without a fault; the number is the line of the run log.
+
+80: REF-CTRL VIOLATION @27142000 target output delay 54.3 ns
+87: FAIL T28 REF after the assignment @89882600 controller model 1, target models 0 0
+158: FAIL T28 REF after private transfers @771777600 controller model 1, target models 0 0
+183: FAIL T28 REF after CCCs @886232600 controller model 1, target models 0 0
+203:   largest output delay 54.30 ns
+204: FAIL T28 REF no protocol or timing violation by the design @969562600 controller model 1, target models 0 0
+205: FAIL T28 PAD no contention (REQ-IF-003) @969562600 1
+291: RESULT FAIL test=28 checks ok=118 bad=5

@@ -1,8 +1,12 @@
-// Test ID, priority: T18, high. Objective: queue limits of the target and refused commands, also by the selected version.
+// Test ID, priority: T18, high. Purpose: queue limits of the target and refused commands, also by the selected version.
 // Specification trace: REQ-FUNC-009, REQ-FUNC-011, REQ-PARAM-001, TEST-012, TEST-013; ERR-021; OP-003, OP-004; version setting of 11.2.1.
 // Sequence: write longer than the target queue -> read with missing data -> read shorter than the message -> illegal commands -> version 1.0.
-// Verification method: message result codes, response codes, and the bus monitor (a refused command makes no traffic).
+// Oracle: message result codes, response codes, and the bus monitor (a refused command makes no traffic).
 // Checks: overflow err 3 with the first 256 bytes kept, underflow err 4, early end err 5, refusal 0xA without traffic, normal use afterwards.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; pure I3C bus, address assigned by pair_up. Reset before the first access.
+// Defect: version 1.0 setting does not refuse new commands (fault 18 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 18 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t18_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t18_limits;
   logic ok; logic [31:0] v; logic [7:0] b[]; tname = "T18"; pair_up();
   b = new[272]; foreach (b[i]) b[i] = 8'(i + 5);

@@ -1,0 +1,25 @@
+Pad order runs of T22 with one slow library cell (0.9 ns), seed 1, 2026-12-26, RTL of commit 4be2db5, cells of tb/cells_dly.
+Build: CELLS_DIR=tb/cells_dly scripts/build.sh; run: scripts/regress.py <build> <out> --tests 22 --seeds 1 --args "+SLOW_CELL=<cell>".
+
+none                       slow instances 0 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_clk_scl       slow instances 0 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_clk_sda       slow instances 0 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_oe            slow instances 2 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_oe_edge       slow instances 2 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_oe_gate       slow instances 2 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_oe_start      slow instances 2 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_oe_wait       slow instances 2 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_one           slow instances 2 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_role_doe      slow instances 2 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_role_dval     slow instances 2 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_role_flt      slow instances 2 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_role_soe      slow instances 2 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_role_sval     slow instances 2 | I3C11 hits 6 fails 6 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT FAIL test=22 checks ok=26 bad=1
+    ASSERT tb_i3c_top.cb I3C11 STOP set up at least 19.2 ns @37195330
+    ASSERT tb_i3c_top.cb I3C11 STOP set up at least 19.2 ns @47083234
+    ASSERT tb_i3c_top.cb I3C11 STOP set up at least 19.2 ns @52595974
+    FAIL T22 ASSERTIONS no failure @103547600 6
+u_dont_touch_rst_scl       slow instances 0 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_sns_mid       slow instances 2 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_sns_val       slow instances 2 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0
+u_dont_touch_val           slow instances 2 | I3C11 hits 6 fails 0 | I3C24 hits 83 fails 0 | X8 hits 21 fails 0 | RESULT PASS test=22 checks ok=27 bad=0

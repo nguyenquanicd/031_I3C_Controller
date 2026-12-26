@@ -32,7 +32,8 @@
 `include "t30_ref_tgt_req.svh"
 `include "t31_ref_handoff.svh"
 `include "t32_ref_filter.svh"
-localparam int N_TESTS = 32;
+`include "t33_ref_host.svh"
+localparam int N_TESTS = 33;
 task run_test(input int t);
   case (t)
     1: t01_daa_sdr();
@@ -67,6 +68,7 @@ task run_test(input int t);
     30: t30_ref_tgt_req();
     31: t31_ref_handoff();
     32: t32_ref_filter();
+    33: t33_ref_host();
     default: chk("unknown test number", 1'b0);
   endcase
 endtask

@@ -60,7 +60,7 @@
   ]
  ],
  "head": {
-  "text": "WF-020 simulated: test T16, 42.895 to 43.200 us, 144.203 to 144.253 us, 245.207 to 245.367 us, 275.921 to 276.011 us"
+  "text": "WF-020 simulated: test T16, 42.900 to 43.207 us, 144.203 to 144.253 us, 245.207 to 245.367 us, 275.921 to 276.011 us"
  },
  "foot": {
   "text": "One cell for each event, not to scale. Bars mark cut time."

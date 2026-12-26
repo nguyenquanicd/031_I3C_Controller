@@ -30,58 +30,59 @@ T29 seed 1: RESULT PASS test=29 checks ok=181 bad=0 [SIM-BRANCH: synthesis]
 T30 seed 1: RESULT PASS test=30 checks ok=29 bad=0 [SIM-BRANCH: synthesis]
 T31 seed 1: RESULT PASS test=31 checks ok=22 bad=0 [SIM-BRANCH: synthesis]
 T32 seed 1: RESULT PASS test=32 checks ok=15 bad=0 [SIM-BRANCH: synthesis]
+T33 seed 1: RESULT PASS test=33 checks ok=163 bad=0 [SIM-BRANCH: synthesis]
 
-Runs: 32, failed runs: 0
-Assertions: 75, never fired: none, failed: none
+Runs: 33, failed runs: 0
+Assertions: 92, never fired: none, failed: none
 assertion failures: 0, assertions never exercised: 0
 Functional points: 78 of 78 hit (100.0 %), missing: none
 
-APB1 hits 6816508 fails 0
-APB2 hits 1085190 fails 0
-APB3 hits 949610 fails 0
-APB4 hits 135580 fails 0
-APB5 hits 135580 fails 0
-APB6 hits 135580 fails 0
-APB7 hits 135580 fails 0
-APB8 hits 31288 fails 0
-APB9 hits 949610 fails 0
-APB10 hits 949610 fails 0
-APB11 hits 814030 fails 0
-APB12 hits 814030 fails 0
-APB13 hits 814030 fails 0
-APB14 hits 949610 fails 0
-APB15 hits 135580 fails 0
-APB16 hits 131121 fails 0
-APB17 hits 135554 fails 0
-APB18 hits 1049443 fails 0
-APB19 hits 949610 fails 0
-APB20 hits 1 fails 0
-APB21 hits 1 fails 0
-APB22 hits 135578 fails 0
-I3C1 hits 103725 fails 0
-I3C2 hits 1379 fails 0
-I3C3 hits 49182 fails 0
-I3C4 hits 103709 fails 0
-I3C5 hits 80405 fails 0
-I3C6 hits 403 fails 0
+APB1 hits 7763636 fails 0
+APB2 hits 1228264 fails 0
+APB3 hits 1074701 fails 0
+APB4 hits 153563 fails 0
+APB5 hits 153563 fails 0
+APB6 hits 153563 fails 0
+APB7 hits 153563 fails 0
+APB8 hits 46370 fails 0
+APB9 hits 1074701 fails 0
+APB10 hits 1074701 fails 0
+APB11 hits 921138 fails 0
+APB12 hits 921138 fails 0
+APB13 hits 921138 fails 0
+APB14 hits 1074701 fails 0
+APB15 hits 153563 fails 0
+APB16 hits 146852 fails 0
+APB17 hits 153526 fails 0
+APB18 hits 1175183 fails 0
+APB19 hits 1074701 fails 0
+APB20 hits 91 fails 0
+APB21 hits 55 fails 0
+APB22 hits 153419 fails 0
+I3C1 hits 114049 fails 0
+I3C2 hits 1428 fails 0
+I3C3 hits 54402 fails 0
+I3C4 hits 114032 fails 0
+I3C5 hits 90720 fails 0
+I3C6 hits 412 fails 0
 I3C7 hits 27 fails 0
-I3C8 hits 209 fails 0
-I3C9 hits 175 fails 0
+I3C8 hits 211 fails 0
+I3C9 hits 181 fails 0
 I3C10 hits 6 fails 0
-I3C11 hits 195 fails 0
+I3C11 hits 202 fails 0
 I3C12 hits 420 fails 0
-I3C13 hits 7820026 fails 0
-I3C14 hits 7820026 fails 0
-I3C15 hits 7820026 fails 0
-I3C16 hits 316 fails 0
-I3C17 hits 1644385 fails 0
-I3C18 hits 7568461 fails 0
-I3C19 hits 5810793 fails 0
-I3C20 hits 7155503 fails 0
-I3C21 hits 3692 fails 0
-I3C22 hits 3680 fails 0
+I3C13 hits 8375114 fails 0
+I3C14 hits 8375114 fails 0
+I3C15 hits 8375114 fails 0
+I3C16 hits 317 fails 0
+I3C17 hits 1709200 fails 0
+I3C18 hits 8123549 fails 0
+I3C19 hits 5820777 fails 0
+I3C20 hits 7671118 fails 0
+I3C21 hits 3724 fails 0
+I3C22 hits 3712 fails 0
 I3C23 hits 7 fails 0
-I3C24 hits 3799 fails 0
+I3C24 hits 3831 fails 0
 I2C1 hits 382 fails 0
 I2C2 hits 202 fails 0
 I2C3 hits 37 fails 0
@@ -103,16 +104,33 @@ I2C18 hits 552885 fails 0
 I2C19 hits 1232826 fails 0
 I2C20 hits 3597 fails 0
 I2C21 hits 7250 fails 0
-X1 hits 266 fails 0
-X2 hits 267 fails 0
-X3 hits 4200 fails 0
-X4 hits 4200 fails 0
-X5 hits 16 fails 0
-X6 hits 16 fails 0
-X7 hits 135578 fails 0
-X8 hits 2260 fails 0
+X1 hits 273 fails 0
+X2 hits 274 fails 0
+X3 hits 5520 fails 0
+X4 hits 5520 fails 0
+X5 hits 167 fails 0
+X6 hits 229 fails 0
+X7 hits 153419 fails 0
+X8 hits 2358 fails 0
+H1 hits 153563 fails 0
+H2 hits 394 fails 0
+H3 hits 138487 fails 0
+H4 hits 136 fails 0
+H5 hits 3739 fails 0
+H6 hits 7475 fails 0
+H7 hits 120 fails 0
+H8 hits 76 fails 0
+H9 hits 23261 fails 0
+H10 hits 579972 fails 0
+H11 hits 12850 fails 0
+H12 hits 17624430 fails 0
+H13 hits 471593 fails 0
+H14 hits 18199066 fails 0
+H15 hits 787815 fails 0
+H16 hits 16026 fails 0
+H17 hits 7827 fails 0
 
-assign_07_count1 23
+assign_07_count1 24
 assign_07_count2 4
 assign_07_count3 1
 assign_87_count1 2
@@ -145,9 +163,9 @@ ccc_90_read 2
 ccc_94_read 1
 ccc_95_read 1
 ccc_9b_imm 4
-cmd_attr_0 194
+cmd_attr_0 200
 cmd_attr_1 30
-cmd_attr_2 30
+cmd_attr_2 31
 cmd_attr_7 13
 imm_bytes_0 7
 imm_bytes_1 17
@@ -157,16 +175,16 @@ internal_15 1
 internal_4 5
 internal_5 2
 internal_7 5
-msg_err_0 176
+msg_err_0 187
 msg_err_1 7
 msg_err_2 4
 msg_err_3 1
 msg_err_4 1
 msg_err_5 4
-msg_type0_vt0 54
-msg_type0_vt1 13
-msg_type1_vt0 22
-msg_type1_vt1 14
+msg_type0_vt0 57
+msg_type0_vt1 17
+msg_type1_vt0 24
+msg_type1_vt1 16
 msg_type2_vt0 2
 msg_type3_vt0 1
 msg_type4_vt0 23
@@ -179,10 +197,10 @@ reg_len_0 1
 reg_len_17_64 33
 reg_len_1_4 117
 reg_len_5_16 33
-reg_len_65_256 6
+reg_len_65_256 12
 reg_len_over_256 4
 reg_mode0_read_keep 3
-reg_mode0_read_stop 43
+reg_mode0_read_stop 49
 reg_mode0_write_keep 2
 reg_mode0_write_stop 68
 reg_mode1_write_keep 1
@@ -201,12 +219,14 @@ reg_mode4_write_stop 2
 reg_mode6_read_stop 31
 reg_mode6_write_stop 20
 reg_mode7_write_stop 1
-req_result_1 6
+req_result_0 2
+req_result_1 11
 req_result_2 41
 req_result_3 1
 req_type0_len0 8
 req_type0_len2 3
-resp_err_0 245
+req_type0_len3 4
+resp_err_0 252
 resp_err_1 2
 resp_err_2 2
 resp_err_5 5
@@ -215,5 +235,5 @@ resp_err_7 1
 resp_err_8 1
 resp_err_9 3
 resp_err_a 6
-role_own_0 32
-role_own_1 34
+role_own_0 35
+role_own_1 35

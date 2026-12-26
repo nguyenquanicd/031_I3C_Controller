@@ -4,7 +4,7 @@
    "Bus",
    {
     "name": "phase",
-    "wave": "=.=....=...|..=..=",
+    "wave": "=.=...=...|..=..=",
     "data": [
      "setup",
      "STOP",
@@ -15,18 +15,18 @@
    },
    {
     "name": "SCL",
-    "wave": "01.........|.....0"
+    "wave": "01........|.....0"
    },
    {
     "name": "SDA",
-    "wave": "0.1........|..0..."
+    "wave": "0.1.......|..0..."
    }
   ],
   [
    "Old controller",
    {
     "name": "role state (old)",
-    "wave": "=....=..=..|...=..",
+    "wave": "=....=.=..|...=..",
     "data": [
      "ACTIVE",
      "OVLP",
@@ -36,22 +36,22 @@
    },
    {
     "name": "o_pad_scl_oe (old)",
-    "wave": "1........0.|......"
+    "wave": "1.......0.|......"
    },
    {
     "name": "o_pad_scl_hk_en (old)",
-    "wave": "1..........|....0."
+    "wave": "1.........|....0."
    },
    {
     "name": "o_pad_sda_pu_en (old)",
-    "wave": "1.........0|......"
+    "wave": "1........0|......"
    }
   ],
   [
    "New controller",
    {
     "name": "role state (new)",
-    "wave": "=..=.......|=.....",
+    "wave": "=..=......|=.....",
     "data": [
      "STBY",
      "LOCK",
@@ -60,20 +60,20 @@
    },
    {
     "name": "o_pad_scl_oe (new)",
-    "wave": "0.....1....|......"
+    "wave": "0....1....|......"
    },
    {
     "name": "o_pad_sda_pu_en (new)",
-    "wave": "0...1......|......"
+    "wave": "0...1.....|......"
    },
    {
     "name": "o_pad_sda_oe (new)",
-    "wave": "0..........|.1...."
+    "wave": "0.........|.1...."
    }
   ]
  ],
  "head": {
-  "text": "WF-012 simulated: test T09, 62.782 to 63.088 us, 74.267 to 74.767 us"
+  "text": "WF-012 simulated: test T09, 62.784 to 63.091 us, 74.267 to 74.767 us"
  },
  "foot": {
   "text": "One cell for each event, not to scale. Bars mark cut time."

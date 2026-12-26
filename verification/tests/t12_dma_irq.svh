@@ -1,8 +1,12 @@
-// Test ID, priority: T12, high. Objective: register map, error response, DMA requests of the four queues, interrupt pins.
+// Test ID, priority: T12, high. Purpose: register map, error response, DMA requests of the four queues, interrupt pins.
 // Specification trace: REQ-IF-011, REQ-RESET-001, REQ-FUNC-009, TEST-010, TEST-014, TEST-016, WF-015; sequences 11.2.2, 11.2.3.
 // Sequence: reset values -> unaligned access -> DMA write of 64 bytes in A served in B by DMA -> DMA read back -> version setting -> forced interrupts.
-// Verification method: DMA model in the test with random acknowledge delay; data compared; reset values of section 11.
+// Oracle: DMA model in the test with random acknowledge delay; data compared; reset values of section 11.
 // Checks: reset values, PSLVERR, request level and fall, data of both directions, effective version, interrupt pins and clear.
+// Config: A is controller, B is target, both m_i3c_top with the default parameters; DMA enables of the target queues set in B. Reset before the first access.
+// Defect: threshold twice too high (fault 12 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 12 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t12_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t12_dma_irq;
   logic ok; logic [31:0] v; logic [31:0] m[16], q[16]; int i, j; tname = "T12"; reset_all();
   rd(0, A_VERSION, v); eq("version", v, 32'h0001_0000); rd(0, A_CAP, v); eq("capability", v, 32'h0002_27E2); rd(0, A_HCI_VER, v); eq("HCI version", v, 32'h120); rd(0, A_QUE_SIZE, v); eq("queue sizes", v, 32'h0505_1010); rd(0, A_TM_OD, v); eq("open-drain times", v, 32'h0018_0078); rd(0, A_T_LVL, v); eq("target levels", v, 32'h0000_4000);

@@ -1,8 +1,12 @@
-// Test ID, priority: T20, high. Objective: I2C Standard-mode timing and 10-bit addresses.
+// Test ID, priority: T20, high. Purpose: I2C Standard-mode timing and 10-bit addresses.
 // Specification trace: REQ-FUNC-003, REQ-IF-001, TEST-003; sequence 11.2.5 MB01 to MB06; UM10204 section 3.1.11 and table 10.
 // Sequence: device with 10-bit address 0x2A5 -> Sm write -> Sm write without STOP and read -> other 10-bit address -> Fm write -> 7-bit device again.
-// Verification method: memory of the independent device model, bus tokens, SCL low, high and period measured on the line.
+// Oracle: memory of the independent device model, bus tokens, SCL low, high and period measured on the line.
 // Checks: Sm low, high and period limits, two-byte address frames, stored and read data, refusal of a foreign second address byte, normal use afterwards.
+// Config: A is controller with bus_type 0x0 (I2C), the I2C device model answers a 10-bit address, B is off. Reset before the first access.
+// Defect: Standard-mode uses the SCL low time of Fast-mode (fault 20 of scripts/negative.py).
+// Replay: python scripts/regress.py <build folder> <result folder> --tests 20 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
+// Waveform: waveforms_sim/tests/t20_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t20_i2c_10bit;
   logic ok; realtime f1, r1, f2; tname = "T20"; ext_pu = 1; reset_all(); dev.ten = 1; dev.adr10 = 10'h2A5;
   wr(0, A_CONFIG, 32'h2); wr(0, A_PIO_STS_EN, 32'h23F); wr(0, A_DAT, dat(0, 7'h7A, 0, 1)); wr(0, A_DAT+8, dat(0, 7'h50, 0, 1));

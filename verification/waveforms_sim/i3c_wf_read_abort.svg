@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1542" height="448" viewBox="0 0 1542 448" font-family="Helvetica,Arial,sans-serif">
 <rect width="100%" height="100%" fill="#fff"/>
-<text x="12" y="20" font-size="14" font-weight="bold">WF-007 simulated: test T18, 257.980 to 258.527 us</text>
+<text x="12" y="20" font-size="14" font-weight="bold">WF-007 simulated: test T18, 257.980 to 258.529 us</text>
 <line x1="162" y1="30" x2="162" y2="420" stroke="#ccc" stroke-dasharray="2,3"/>
 <line x1="234" y1="30" x2="234" y2="420" stroke="#ccc" stroke-dasharray="2,3"/>
 <line x1="306" y1="30" x2="306" y2="420" stroke="#ccc" stroke-dasharray="2,3"/>
