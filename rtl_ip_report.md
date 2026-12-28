@@ -2314,8 +2314,8 @@ The logs are in the session work folder and are not part of the repository.
 | Logic depth, four recipes | yosys, ABC | Value 0: 15 gates or fewer. Value 2: 108 of 29089 register inputs at 16 gates, 10 at 17. **Above the limit of 16**; see 9.4 | dx |
 | Fault-free and fault tests of m_i3c_sfty_tgt | block test bench | 20 fault-free runs without alarm; 18 of 18 forced faults found with value 2, 13 of 18 with value 1 | agent_chk |
 | Trial of the existing tests T01 to T33, value 0 | regression, seed 1 | 31 of 33 pass; T12, T33 fail | r_a0 |
-| Trial, value 1 | regression, seed 1 | 30 of 31 finished tests pass; T12 fail. NOT FINISHED when this report was written: T21, T33 | r_a1d |
-| Trial, value 2 | regression, seed 1 | 31 of 33 finished tests pass; T12, T33 fail | r_a2d |
+| Trial, value 1 | regression, seed 1 | 31 of 33 pass; T12, T33 fail | r_a1d |
+| Trial, value 2 | regression, seed 1 | 31 of 33 pass; T12, T33 fail | r_a2d |
 | Tests, baseline and modified | `vlsit_ip_verify.py matrix` | NOT RUN: the user decided that verification starts after the specification and RTL | none |
 | Fault injection, TEST-023 to TEST-029 | none | NOT RUN: same reason | none |
 | Static timing, CDC tool | none | NOT RUN: no tool | none |
