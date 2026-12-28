@@ -28,8 +28,3 @@ task t26_ref_req;
   // role request
   wr(0, A_DAT+8, dat(DB1, 0, 3'b001, 0)); rt0.req_crr(a0, 100000.0); chk("role request acknowledged", a0); #2us; ibi_get("role request", {DB1, 1'b0}, z); ref_ok();
 endtask
-// One entry of the IBI queue: accepted status word, then the payload
-task automatic ibi_get(input string id, input logic [7:0] h, input bq_t b);
-  logic ok; logic [31:0] v; int bad; bad = 0; poll(0, A_PIO_STS, 32'h4, 32'h4, 50, ok); rd(0, A_IBI_PORT, v); eq({id, " status"}, ibi_id(v), {16'h0, h, 8'(b.size())});
-  foreach (b[i]) begin if (i % 4 == 0) rd(0, A_IBI_PORT, v); if (v[8*(i%4) +: 8] != b[i]) bad++; end chk({id, " payload"}, ok && bad == 0, $sformatf("%0d bytes wrong", bad));
-endtask

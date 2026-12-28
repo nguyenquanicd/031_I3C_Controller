@@ -8,7 +8,7 @@
 // Replay: python scripts/regress.py <build folder> <result folder> --tests 19 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
 // Waveform: waveforms_sim/tests/t19_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t19_hdr_errors;
-  logic ok; logic [31:0] v; logic [7:0] b[]; tname = "T19"; pair_up(32'hD); b = '{8'h13, 8'h57, 8'h9B, 8'hDF};
+  logic ok; logic [31:0] v; logic [7:0] b[]; tname = "T19"; sf_off = 9'h020; sf_allow(11'h020); pair_up(32'hD); b = '{8'h13, 8'h57, 8'h9B, 8'hDF};
   // DDR word = 20 bits: command 0 to 19, data 20 to 59, checksum word: preamble 60, token 62, CRC-5 66
   put_tx(1, 1, b); wr(1, A_T_TX_MSG, 4); #1us; fork flip_bit(30); join_none cmd(0, c_reg(1, 1, 8'h21, 0, 6, 1, 1), 32'h0004_0000); resp(0, "DDR read, wrong data bit", 1, 2, -1); resume(0); clean(1);
   put_tx(1, 1, b); wr(1, A_T_TX_MSG, 4); #1us; wr(0, A_PIO_STS, 32'h200); wr(0, A_PIO_SIG_EN, 32'h200); #100; chk("pin is low before", !int_hci[0]); fork flip_bit(68); join_none cmd(0, c_reg(2, 1, 8'h22, 0, 6, 1, 1), 32'h0004_0000); poll(0, A_PIO_STS, 32'h200, 32'h200, 100, ok); chk("error raises o_int_hci", int_hci[0]); wr(0, A_PIO_SIG_EN, 0); resp(0, "DDR read, wrong checksum bit", 2, 1, -1); chk("STOP after the error", scl && sda); resume(0); clean(2);

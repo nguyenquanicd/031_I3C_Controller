@@ -1,8 +1,16 @@
 // Integration testbench of m_i3c_top: device A and device B on one bus, one I2C target model, one bus monitor.
 // Independent I3C models on the same bus: rc (controller), rt0 and rt1 (targets). They drive nothing while their en is 0.
 // Run: sim.exe +TEST=<number> [+SEED=<n>] [+MON]; all expected values come from the specification.
+// Build options: +define+ASIL=<0|1|2> sets PARA_ASIL_TARGET of both devices, +define+MEM=1 the RAM storage of the queues.
 `timescale 1ns/1ps
+`ifndef ASIL
+`define ASIL 0
+`endif
+`ifndef MEM
+`define MEM 0
+`endif
 module tb_i3c_top;
+  localparam int ASIL = `ASIL;
 `include "i3c_regs.svh"
 `include "i3c_host_map.svh"
   real t_core = 1.667, t_apb = 5.0, t_corb = 1.667;
@@ -25,9 +33,10 @@ module tb_i3c_top;
   endfunction
   // Independent I3C models: enabled low, enabled high and pull-up of each line
   logic rc_scl_o, rc_scl_oe, rc_sda_o, rc_sda_oe, rc_scl_pu, rc_sda_pu; logic [1:0] rt_scl_o, rt_scl_oe, rt_sda_o, rt_sda_oe, rt_scl_pu, rt_sda_pu;
-  wire m_scl_low  = (rc_scl_oe & ~rc_scl_o) | (|(rt_scl_oe & ~rt_scl_o)), m_sda_low  = (rc_sda_oe & ~rc_sda_o) | (|(rt_sda_oe & ~rt_sda_o));
-  wire m_scl_high = (rc_scl_oe & rc_scl_o)  | (|(rt_scl_oe & rt_scl_o)),  m_sda_high = (rc_sda_oe & rc_sda_o)  | (|(rt_sda_oe & rt_sda_o));
-  wire m_scl_pu = rc_scl_pu | (|rt_scl_pu), m_sda_pu = rc_sda_pu | (|rt_sda_pu);
+  logic nx_sda_o, nx_sda_oe, ca_scl_o, ca_scl_oe, ca_sda_o, ca_sda_oe, ca_sda_pu;   // target (T40) and controller (T41) of other vendors
+  wire m_scl_low  = (rc_scl_oe & ~rc_scl_o) | (|(rt_scl_oe & ~rt_scl_o)) | (ca_scl_oe & ~ca_scl_o), m_sda_low  = (rc_sda_oe & ~rc_sda_o) | (|(rt_sda_oe & ~rt_sda_o)) | (nx_sda_oe & ~nx_sda_o) | (ca_sda_oe & ~ca_sda_o);
+  wire m_scl_high = (rc_scl_oe & rc_scl_o)  | (|(rt_scl_oe & rt_scl_o)) | (ca_scl_oe & ca_scl_o),  m_sda_high = (rc_sda_oe & rc_sda_o)  | (|(rt_sda_oe & rt_sda_o)) | (nx_sda_oe & nx_sda_o) | (ca_sda_oe & ca_sda_o);
+  wire m_scl_pu = rc_scl_pu | (|rt_scl_pu), m_sda_pu = rc_sda_pu | (|rt_sda_pu) | ca_sda_pu;
   // Resistor pull-up: 50 ns to 0.3 VDD on 50 pF (specification PAD-07); a falling enable acts at once
   logic scl_up, sda_up; int u_scl = 0, u_sda = 0; localparam int PU_NS = 50; logic ns1 = 0; always #0.5 ns1 = ~ns1;
   wire scl_z = ~((l_scl_oe[0] & ~l_scl[0]) | (l_scl_oe[1] & ~l_scl[1]) | dv_scl_low | tb_scl_low | m_scl_low) & ((|p_scl_pu) | ext_pu | m_scl_pu);
@@ -36,8 +45,9 @@ module tb_i3c_top;
     u_scl <= scl_z ? (u_scl < PU_NS ? u_scl + 1 : u_scl) : 0; u_sda <= sda_z ? (u_sda < PU_NS ? u_sda + 1 : u_sda) : 0;
   end
   assign scl_up = scl_z && u_scl == PU_NS; assign sda_up = sda_z && u_sda == PU_NS;
-  assign scl = line(l_scl_oe, l_scl, dv_scl_low | tb_scl_low | m_scl_low, scl_up | m_scl_high, scl_k);
-  assign sda = line(l_sda_oe, l_sda, dv_sda_low | tb_sda_low | m_sda_low, sda_up | tb_sda_high | m_sda_high, sda_k) ^ tb_flip;   // tb_flip: one disturbed bit (T19)
+  logic stk_scl = 0, stk_sda = 0;   // line stuck at 1 (T37)
+  assign scl = stk_scl | line(l_scl_oe, l_scl, dv_scl_low | tb_scl_low | m_scl_low, scl_up | m_scl_high, scl_k);
+  assign sda = stk_sda | line(l_sda_oe, l_sda, dv_sda_low | tb_sda_low | m_sda_low, sda_up | tb_sda_high | m_sda_high, sda_k) ^ tb_flip;   // tb_flip: one disturbed bit (T19)
   always @(scl) scl_k <= scl;
   always @(sda) sda_k <= sda;
   // Contention: two enabled drivers with different levels; float: no driver, no pull-up, no keeper
@@ -60,7 +70,15 @@ module tb_i3c_top;
   for (genvar g = 0; g < 2; g++) begin : d
     logic psel, penable, pwrite, pready, pslverr; logic [15:0] paddr; logic [31:0] pwdata, prdata; logic [3:0] pstrb; logic [2:0] pprot;
     i3c_apb_bfm apb (.clk(pclk), .*);
-    m_i3c_top dut (
+    logic [6:0] adr_code, dat_code, rd_code; logic [1:0] alarm; logic dif_lck, dif_tlk, rel;
+    // Independent host side of the safety interface: codes, alarm, error events. The three taps below are the compared values of the lockstep and the release of the lines.
+    i3c_sfty_chk #(.ASIL(ASIL)) sf (.pclk, .clk(g == 0 ? clk_a : clk_b), .rst_n, .psel, .penable, .pready, .pwrite, .pslverr, .paddr, .pwdata, .prdata, .pstrb, .pprot, .adr_code, .dat_code, .rd_code, .alarm,
+      .evt(dut.u_sfty_mon.o_we_sts), .dif_lck, .dif_tlk, .oe({p_scl_oe[g], p_sda_oe[g]}), .rel);
+    if (ASIL != 0) begin assign dif_lck = dut.u_sfty_dcls.gen_dcls.reg_run[3] & (|dut.u_sfty_dcls.gen_dcls.w_dif_lck); end else begin assign dif_lck = 0; end
+    if (ASIL == 2) begin assign dif_tlk = dut.u_sfty_dcls.gen_dcls.reg_run[3] & (|dut.u_sfty_dcls.gen_dcls.gen_tgt.w_dif_tlk); end else begin assign dif_tlk = 0; end
+    logic [2:0] rel_q = 0; always @(posedge clk_a) rel_q <= {rel_q[1:0], dut.u_sfty_mon.o_sfty_release & rst_n}; assign rel = &rel_q & dut.u_sfty_mon.o_sfty_release & rst_n;
+    m_i3c_top #(.PARA_ASIL_TARGET(ASIL), .PARA_MEM_TYPE(`MEM)) dut (
+      .i_apb_addr_code(adr_code), .i_apb_wdata_code(dat_code), .o_apb_rdata_code(rd_code), .o_sfty_alarm(alarm),
       .i_clk_core(g == 0 ? clk_a : clk_b), .i_rst_n_core(rst_n), .i_clk_apb(pclk), .i_rst_n_apb(rst_n),
       .i_apb_psel(psel), .i_apb_penable(penable), .i_apb_pwrite(pwrite), .i_apb_paddr(paddr), .i_apb_pwdata(pwdata), .i_apb_pstrb(pstrb), .i_apb_pprot(pprot),
       .o_apb_pready(pready), .o_apb_prdata(prdata), .o_apb_pslverr(pslverr), .o_int_hci(int_hci[g]), .o_int_tgt(int_tgt[g]),
@@ -78,7 +96,7 @@ module tb_i3c_top;
       .req({dma_trx_req[g], dma_ttx_req[g], dma_rx_req[g], dma_tx_req[g]}), .ack({dma_trx_ack[g], dma_ttx_ack[g], dma_rx_ack[g], dma_tx_ack[g]}),
       .int_hci(int_hci[g]), .int_tgt(int_tgt[g]), .oe({p_scl_oe[g], p_sda_oe[g]}), .busy(1'b0), .sda, .scl);
     // Independent model of the host side: registers, interrupts, DMA requests, queue levels
-    i3c_ref_host hm (.pclk, .clk(g == 0 ? clk_a : clk_b), .rst_n, .sel(psel), .done(psel & penable & pready), .wr(pwrite), .err(pslverr), .a(paddr), .wd(pwdata), .rd(prdata), .strb(pstrb),
+    i3c_ref_host #(.ASIL(ASIL)) hm (.allow(sf.allow), .pclk, .clk(g == 0 ? clk_a : clk_b), .rst_n, .sel(psel), .done(psel & penable & pready), .wr(pwrite), .err(pslverr), .a(paddr), .wd(pwdata), .rd(prdata), .strb(pstrb),
       .req({dma_trx_req[g], dma_ttx_req[g], dma_rx_req[g], dma_tx_req[g]}), .ack({dma_trx_ack[g], dma_ttx_ack[g], dma_rx_ack[g], dma_tx_ack[g]}), .int_hci(int_hci[g]), .int_tgt(int_tgt[g]), .scl, .sda);
     i3c_fcov fc (.pclk, .rst_n, .done(psel & penable & pready), .wr(pwrite), .a(paddr), .wd(pwdata), .rd(prdata));
   end
@@ -89,7 +107,17 @@ module tb_i3c_top;
   i3c_i2c_chk #(.PRE("I2C")) ci (.clk(clk_a), .en(lines_on & rst_n & ~chk_off & ext_pu), .fmp, .scl, .sda, .dev_low(dv_scl_low), .scl_o(p_scl), .scl_oe(p_scl_oe), .scl_pu(p_scl_pu), .scl_hk(p_scl_hk),
     .sda_o(p_sda), .sda_oe(p_sda_oe), .sda_pu(p_sda_pu), .sda_hk(p_sda_hk), .drv);
   // The I2C device has no 50 ns filter, so fast HDR data can look like its address: it sees an idle bus while an independent I3C model is on
-  wire dev_off = rc.en | rt0.en | rt1.en;
+`ifdef I3C_NXP
+  i3c_ext_nxp nx (.scl, .sda, .sda_o(nx_sda_o), .sda_oe(nx_sda_oe)); wire nx_en = nx.en;
+`else
+  assign nx_sda_o = 1; assign nx_sda_oe = 0; wire nx_en = 0;
+`endif
+`ifdef I3C_CA
+  i3c_ext_ca ca (.scl, .sda, .scl_o(ca_scl_o), .scl_oe(ca_scl_oe), .sda_o(ca_sda_o), .sda_oe(ca_sda_oe), .sda_pu(ca_sda_pu)); wire ca_en = ca.en;
+`else
+  assign {ca_scl_o, ca_sda_o} = 2'b11; assign {ca_scl_oe, ca_sda_oe, ca_sda_pu} = 3'b000; wire ca_en = 0;
+`endif
+  wire dev_off = rc.en | rt0.en | rt1.en | nx_en | ca_en;
   i3c_i2c_dev dev (.scl(scl | dev_off), .sda(sda | dev_off), .sda_low(dv_sda_low), .scl_low(dv_scl_low));
   i3c_bus_mon mon (.scl, .sda, .en(lines_on));
   i3c_ref_ctrl rc (.scl, .sda, .scl_o(rc_scl_o), .scl_oe(rc_scl_oe), .sda_o(rc_sda_o), .sda_oe(rc_sda_oe), .scl_pu(rc_scl_pu), .sda_pu(rc_sda_pu));
@@ -148,7 +176,11 @@ module tb_i3c_top;
   function automatic logic [31:0] dat(input logic [6:0] da, input logic [6:0] sa, input logic [2:0] rej_pl, input logic i2c);
     return {i2c, 7'h0, ~^da, da, 1'b0, rej_pl, 5'h0, sa}; endfunction
 
-  task reset_all; lines_on = 0; rst_n = 1; #1; rst_n = 0; #100; rst_n = 1; #200; mon.q.delete(); endtask
+  task reset_all; lines_on = 0; rst_n = 1; #1; rst_n = 0; #100; rst_n = 1; #200; mon.q.delete(); sfty_init(); endtask
+  // Every mechanism that is built in raises the alarm in all tests, except those of sf_off; the bench then expects no alarm at all
+  localparam logic [8:0] SF_ALL = ASIL == 2 ? 9'h0FF : ASIL == 1 ? 9'h0EF : 9'h0; logic [8:0] sf_off = 0;
+  task sfty_init; if (ASIL != 0) begin wr(0, A_SFTY_EN, 32'(SF_ALL & ~sf_off)); wr(1, A_SFTY_EN, 32'(SF_ALL & ~sf_off)); end endtask
+  task automatic sf_allow(input logic [10:0] m, input logic al = 0); d[0].sf.permit(m, al); d[1].sf.permit(m, al); endtask
   // Sections 11.2.1 and 11.2.4: controller on an I3C bus
   task ctrl_on(input int n, input int bus_type = 1, input logic [6:0] own = 7'h08);
     logic ok;
@@ -157,11 +189,12 @@ module tb_i3c_top;
     poll(n, A_HC_STATE, 32'h4, 32'h4, 100, ok); lines_on = 1; chk("INIT controller owns the bus", ok);
   endtask
   task tgt_id(input int n, input logic [6:0] sa0, input logic [31:0] ctrl, input logic both = 0);
-    wr(n, A_CONFIG, 32'h12);
+    wr(n, A_CONFIG, 32'h12); if (n == 1 && t_corb > 1.7) wr(1, A_TM_TICK, int'(1000.0 / t_corb));   // step IN04: 1 us tick for another core clock
     wr(n, A_T_ADDR, {23'h0, 1'b1, 1'b1, sa0}); wr(n, A_T_CHAR, 32'h0000_2611); wr(n, A_T_PIDH, 32'h0000_04B2); wr(n, A_T_PIDL, 32'h1234_5678);
     if (both) begin wr(n, A_T_ADDR+4, {23'h0, 1'b1, 1'b1, 7'(sa0+1)}); wr(n, A_T_CHAR+4, 32'h0000_2622); wr(n, A_T_PIDH+4, 32'h0000_04B2); wr(n, A_T_PIDL+4, 32'h1235_5678); end
     wr(n, A_T_CTRL, ctrl);
   endtask
+`include "i3c_sfty_inj.svh"
 `include "tests.svh"
   // Hits and failures of every assertion: one line per assertion for regress.py, one check for this run
   int a_bad = 0;
@@ -171,11 +204,12 @@ module tb_i3c_top;
     for (int i = 1; i < 25; i++) a_line("I3C", i, cb.hit[i], cb.bad[i]);
     for (int i = 1; i < 22; i++) a_line("I2C", i, ci.hit[i], ci.bad[i]);
     for (int i = 1; i < 9; i++)  a_line("X", i, d[0].cx.hit[i] + d[1].cx.hit[i], d[0].cx.bad[i] + d[1].cx.bad[i]);
+    for (int i = 1; i < 9; i++)  if (!(i == 5 && ASIL != 0) && !(ASIL == 0 && i inside {1, 6, 7, 8}) && !(i == 7 && ASIL == 1)) a_line("S", i, d[0].sf.hit[i] + d[1].sf.hit[i], d[0].sf.bad[i] + d[1].sf.bad[i]);
     for (int i = 1; i < 18; i++) a_line("H", i, d[0].hm.hit[i] + d[1].hm.hit[i], d[0].hm.bad[i] + d[1].hm.bad[i]);
     d[0].fc.report(); d[1].fc.report(); chk("ASSERTIONS no failure", a_bad == 0, $sformatf("%0d", a_bad));
   endtask
   initial begin
-    int t;
+    int t; $display("SIM-BUILD: PARA_ASIL_TARGET=%0d PARA_MEM_TYPE=%0d", ASIL, `MEM);
     if (!$value$plusargs("TEST=%d", t)) t = 1;
     if (!$value$plusargs("SEED=%d", seed)) seed = 1;
     if ($test$plusargs("VCD")) begin $dumpfile("wave.vcd"); $dumpvars(0, tb_i3c_top); end

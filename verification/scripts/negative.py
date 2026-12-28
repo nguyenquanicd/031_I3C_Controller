@@ -27,7 +27,7 @@ FAULTS = {
     12: ('m_i3c_host.sv', "9'h1 << ({1'b0, code} + 4'h1)", "9'h1 << ({1'b0, code} + 4'h2)", 'threshold twice too high', 'DMA request'),
     13: ('m_i3c_pad.sv', "(i_cfg_bus_type != LPARA_BUS_I2C[1:0]) & ~i_cfg_flt_keep", "1'b0", 'spike filter never switched off', 'filter off after the first header'),
     14: ('m_i3c_ctrl_cmd.sv', "(reg_fsm_cmd_current_state == ENUM_ST_CMD_RESP) & reg_rnw", "1'b0", 'last, partly filled word of a read is not stored', 'read data of random length'),
-    15: ('m_i3c_tgt_core.sv', "(reg_rx_rptr ^ {1'b0, reg_rx_rptr[2:1]}) != w_rx_wsync", "(reg_rx_rptr[1:0] ^ {1'b0, reg_rx_rptr[1]}) != {^w_rx_wsync[2:1], w_rx_wsync[0]}", 'full crossing FIFO looks empty', 'no lost byte with a stopped core clock'),
+    15: ('m_i3c_tgt_core.sv', "(reg_rx_rptr ^ {1'b0, reg_rx_rptr[2:1]}) != i_rx_wsync", "(reg_rx_rptr[1:0] ^ {1'b0, reg_rx_rptr[1]}) != {^i_rx_wsync[2:1], i_rx_wsync[0]}", 'full crossing FIFO looks empty', 'no lost byte with a stopped core clock'),
     16: ('m_i3c_ctrl_bit.sv', "(reg_fsm_role_current_state == ENUM_ST_ROLE_TEST)\n                 & (w_fsm_role_nxt_state == ENUM_ST_ROLE_ACTIVE)", "1'b0", 'silent new controller is not reported', 'ho_ce3'),
     17: ('m_i3c_tgt_sdr.sv', "(|w_hit_sa) & i_cfg_i2c_en & ~w_in_hdr", "1'b0", 'static address never answered in I2C use', 'static address acknowledged'),
     18: ('m_i3c_ctrl_cmd.sv', "(i_ver_eff == 2'd0) & ~reg_bt", "1'b0", 'version 1.0 setting does not refuse new commands', 'HDR-DDR refused in version 1.0'),
@@ -54,7 +54,19 @@ FAULTS = {
     224: ('m_i3c_ctrl_cmd.sv', "i_soft_rst | i_ibi_clr", "i_soft_rst", 'queue reset keeps the count of the open segment', 'length after a queue reset'),
     324: ('m_i3c_ctrl_cmd.sv', "(w_in_nin & reg_new & w_prep) ? ~w_rx_free : reg_byte_lost", "w_ibi_busy", 'lost byte judged when the bit ends', 'bytes after a time-out'),
     124: ('m_i3c_ctrl_cmd.sv', "i_cfg_i2c_dev | (i_cfg_bus_type != LPARA_BUS_I3C[1:0])", "1'b1", 'I2C transfer accepted without i2c_dev', 'refusal 0xA'),
+    34: ('m_i3c_host.sv', "{|w_que_unf, |w_que_ovf}", "{|w_que_unf, 1'b0}", 'queue overflow is not recorded', 'status after one word more'),
+    35: ('m_i3c_sfty_mon.sv', "{LPARA_CODE_W{w_apb_setup & i_apb_pwrite}} & w_dat_syn", "'0", 'the code of the write data is not checked', 'write data or code, each bit'),
+    135: ('m_i3c_sfty_dcls.sv', "reg_err_csr <= @|reg_hold_end@", "1'b0", 'a difference of the register copy is ignored', 'difference of one bit in the register copy'),
+    36: ('m_i3c_fifo.sv', ".i_data ({@reg_rd_idx@, w_mem_word[PARA_WIDTH-1:0]})", "{reg_rd_idx[LPARA_AW:1], 1'b0}", 'bit 0 of the index is not part of the check', 'queue code of every word'),
+    37: ('m_i3c_sfty_mon.sv', "assign w_line_seen = {@w_sda@, w_scl}", "w_pin[4]", 'the pad monitor does not look at SDA', 'SDA stuck'),
+    137: ('m_i3c_sfty_mon.sv', "reg_en_a    <= @reg_lock_a ? reg_en_a : i_cfg_en@", "i_cfg_en", 'the lock does not hold the first copy of the enables', 'enables after a write'),
+    38: ('m_i3c_sfty_mon.sv', "(i_cfg_inj_key == LPARA_KEY[7:0])", "1'b1", 'a request is accepted with any key', 'wrong key is refused'),
+    39: ('m_i3c_sfty_tgt.sv', "assign w_par_ok = @w_bus ^ reg_sh_par@", "~(w_bus ^ reg_sh_par)", 'the bus checker uses the wrong parity', 'no error event without its cause'),
 }
+# Tests with the cores of other vendors: only when CA_F and NXP_DIR are set, see build.sh. Run them alone (--faults 40,41): the expressions are those of the faults 1 and 3.
+if os.environ.get('CA_F') and os.environ.get('NXP_DIR'):
+    FAULTS[40] = FAULTS[1][:4] + ('data and status seen by the NXP target',)
+    FAULTS[41] = FAULTS[3][:4] + ('interrupt payload seen by the CHIPS Alliance controller',)
 # The build uses the library cells with a delay, and this test runs with one slow cell (order of value and enable)
 EXTRA = {22: ['+SLOW_CELL=u_dont_touch_val']}
 
@@ -63,7 +75,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('rtl'); ap.add_argument('work'); ap.add_argument('--seed', default='1'); ap.add_argument('--jobs', type=int, default=6)
     ap.add_argument('--timeout', type=int, default=2700); ap.add_argument('--rerun', default='')
+    ap.add_argument('--asil', default='0', help='PARA_ASIL_TARGET of the build: 0 for the tests 1 to 34, 2 for the tests 35 to 39'); ap.add_argument('--faults', default='', help='only these faults')
     a = ap.parse_args()
+    if a.faults: [FAULTS.pop(n) for n in list(FAULTS) if str(n) not in a.faults.split(',')]
     here = Path(__file__).resolve().parent; work = Path(a.work); again = [int(x) for x in a.rerun.split(',') if x]
     if not again: work.mkdir(parents=True); shutil.copytree(a.rtl, work / 'rtl')
     for n, (f, old, new, _, _) in ({} if again else FAULTS).items():
@@ -76,7 +90,7 @@ def main():
         p.write_text(t.replace(old, pre + "((tb_i3c_top.mut == %d) ? (%s) : (%s))" % (n, new, mid) + post), encoding='utf-8', newline='\n')
     env = dict(os.environ, RTL_DIR=str((work / 'rtl').resolve()).replace('\\', '/'), CELLS_DIR=str(here.parent / 'tb' / 'cells_dly').replace('\\', '/'))
     bash = shutil.which('bash')
-    if not again: subprocess.run([bash, str(here / 'build.sh').replace('\\', '/'), str((work / 'build').resolve()).replace('\\', '/')], env=env)
+    if not again: subprocess.run([bash, str(here / 'build.sh').replace('\\', '/'), str((work / 'build').resolve()).replace('\\', '/'), '+define+ASIL=' + a.asil], env=env)
     exe = (work / 'build' / 'sim.exe').resolve()
     if not exe.is_file():
         print('build failed'); return 2

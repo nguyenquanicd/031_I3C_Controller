@@ -9,7 +9,7 @@
 // Waveform: waveforms_sim/tests/t08_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t08_addr;
   logic ok; logic [31:0] v; localparam logic [6:0] G = 7'h61; tname = "T08"; pair_up(32'h1, 1);
-  rd(1, A_T_ADDR+4, v); eq("target 1 address", v[23:16], {1'b1, DA1}); rd(0, A_DCT_CHAR+16'h10, v); eq("second DCT entry", v & 32'hFFFF, 32'h2622);
+  rd(1, A_T_ADDR+4, v); eq("target 1 address", v[23:16], {1'b1, DA1}); rd(0, A_DCT_CH+16'h10, v); eq("second DCT entry", v & 32'hFFFF, 32'h2622);
   put_tx(0, 0, '{8'hB1, 8'hB2}); cmd(0, c_reg(1, 0, 0, 1, 0, 0, 1), 32'h0002_0000); resp(0, "write to target 1", 1, 0, 2); tk("frame to target 1", '{S, hd(W1,0), dw(8'hB1), dw(8'hB2), P});
   tmsg("entry of target 1", 1, 0, 0, 1, 2); get_rx("data of target 1", 1, 1, '{8'hB1, 8'hB2});
   cmd(0, c_imm(2, 1, 8'h9B, 0, 0, 1, 0), {24'h0, G, 1'b0}); cmd(0, c_imm(3, 1, 8'h9B, 1, 0, 1, 1), {24'h0, G, 1'b0}); resp(0, "SETGRPA target 0", 2, 0, -1); resp(0, "SETGRPA target 1", 3, 0, -1); #1us;

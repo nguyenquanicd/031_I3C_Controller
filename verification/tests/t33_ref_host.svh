@@ -8,7 +8,7 @@
 // Replay: python scripts/regress.py <build folder> <result folder> --tests 33 --seeds 1; build by scripts/build.sh. Any failed check, assertion or time-out makes the run fail.
 // Waveform: waveforms_sim/tests/t33_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t33_ref_host;
-  logic ok, nk, g; logic [31:0] v, m; logic [15:0] a; logic [7:0] b[], h; bq_t q, r, z; int n, cnt; map_t mp; tname = "T33"; z = {}; reset_all();
+  logic ok, nk, g; logic [31:0] v, m; logic [15:0] a; logic [7:0] b[], h; bq_t q, r, z; int n, cnt; map_t mp; tname = "T33"; z = {}; sf_off = 9'h1FF; reset_all();
   // 1. whole map after reset, on both devices
   for (int i = 0; i < 'h1A00; i += 4) begin rd(0, 16'(i), v); if (i < 'h100 || i >= 'h1000) rd(1, 16'(i), v); end hm_ok("map after reset");
   // 2. random writes and reads of all registers that start nothing
@@ -70,14 +70,6 @@ task t33_ref_host;
   for (int i = 0; i < 'h1A00; i += 4) if (i != int'(A_T_MSG)) rd(1, 16'(i), v); ref_ok(); hm_ok("end");
 endtask
 task automatic get1(input logic [7:0] code, input bq_t e, input string id); bq_t r; logic nk; rc.ccc_rd(code, 0, 8'h0, DA1, 16, r, nk); chk(id, !nk && qeq(r, e), {nk ? "NACK " : "", qs(r)}); endtask
-task hm_ok(input string id); int n, h; n = 0; h = 0; foreach (d[0].hm.bad[i]) begin n += d[0].hm.bad[i] + d[1].hm.bad[i]; h += d[0].hm.hit[i] + d[1].hm.hit[i]; end chk({"HOST model agrees: ", id}, n == 0 && h > 0, $sformatf("%0d of %0d comparisons differ", n, h)); endtask
-// Address of a register whose write starts no transfer and no reset
-function automatic logic [15:0] hr_addr();
-  logic [15:0] x;
-  do begin x = $urandom_range(0, 3) == 0 ? 16'($urandom_range(0, 40) * 4) : 16'(16'h1000 + $urandom_range(0, 'h27F) * 4); end
-  while (x inside {A_CONFIG, A_BT_CTRL, A_HC_CTRL, A_HC_RST, A_CMD_PORT, A_PIO_CTRL, A_PIO_FRC, A_T_CTRL, A_T_RST, A_T_REQ, A_T_TX_MSG, A_SC_CTRL, A_HC_ADDR});
-  return x;
-endfunction
 // One interrupt cause: pin low, event, status, enable, pin high, clear, pin low. inj: the raw bit is set by a rising edge of the injection bit
 task one_cause(input logic [15:0] frc, input logic [15:0] en, input logic [15:0] raw, input logic [31:0] m, input logic tgt, input logic inj);
   logic [31:0] v; logic p0, p1, p2, p3; #100; p0 = tgt ? int_tgt[0] : int_hci[0]; wr(0, en, m); #100; p1 = tgt ? int_tgt[0] : int_hci[0]; wr(0, frc, m); #100; p2 = tgt ? int_tgt[0] : int_hci[0]; rd(0, raw, v);

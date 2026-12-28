@@ -4,10 +4,10 @@
 |---|---|
 | Document | dv_spec.md |
 | IP | I3C controller and target, top `m_i3c_top`, folder 031_I3C_Controller |
-| Version | 0.5 |
+| Version | 0.6 |
 | Issue | as-built |
-| Date | 2026-12-26 |
-| Status | Approved by the engineer on 2026-12-27 with the open items of sections 12.2 and 13. The approval covers this document; it is not a verification sign-off of the IP. |
+| Date | 2026-12-28 |
+| Status | Approved by Nguyen Quan on 2026-12-28 with T34 to T39, before all results of these tests were in the document. Version 0.6 adds the safety mechanisms: T34 to T39, `i3c_sfty_chk`, the fault injection campaign and the configurations of `PARA_ASIL_TARGET`. |
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | vplan.csv, model_register.json, coverage_report.md, bug_report.md, review_ledger.md, waveforms_sim/waveform_compare.md, logs/ |
 | Diagram source | figures/dv_env.drawio, figures/dv_tb.drawio |
@@ -125,8 +125,8 @@ Out of scope:
 | Reference model | Bus level: i3c_ref_ctrl and i3c_ref_tgt; register side: i3c_ref_host and expected values in the tests | User, 2026-12-25; rule R-320 |
 | Vertical reuse | Checkers and monitor are passive and can be bound in a SoC bench | - |
 | Horizontal reuse | APB BFM, APB checker and I2C device do not depend on this IP | - |
-| Configurations to cover | CFG-FULL in simulation; all sets by elaboration | HDS section 8 |
-| Expected number of testcases | 33 | Section 9 |
+| Configurations to cover | CFG-FULL, CFG-ASILB and CFG-ASILD in simulation; all sets by elaboration | HDS section 8 |
+| Expected number of testcases | 39 | Section 9 |
 | Tools and licenses available | Verilator, yosys, g++ (all open source) | - |
 | Schedule and team skill | Not given | - |
 
@@ -299,16 +299,18 @@ A test starts from reset, writes the settings of sections 11.2.1 to 11.2.8 of th
 
 | File | Lines | Role |
 |---|---|---|
-| tb/tb_i3c_top.sv | 196 | Top of the bench: clocks, line model, two DUT instances, check and register tasks, verdict |
+| tb/tb_i3c_top.sv | 219 | Top of the bench: clocks, line model, two DUT instances, check and register tasks, verdict |
 | tb/i3c_apb_bfm.sv | 33 | APB4 manager |
 | tb/i3c_pad_model.sv | 29 | Pad delay and spike filter |
 | tb/i3c_i2c_dev.sv | 32 | I2C memory device |
 | tb/i3c_ref_ctrl.sv | 898 | Independent I3C controller model |
 | tb/i3c_ref_tgt.sv | 749 | Independent I3C target model |
-| tb/i3c_ref_host.sv | 174 | Independent model of the host side: registers, interrupts, DMA requests, queue levels |
+| tb/i3c_ref_host.sv | 187 | Independent model of the host side: registers, interrupts, DMA requests, queue levels |
 | tb/i3c_bus_mon.sv | 38 | Bus monitor |
 | tb/i3c_apb_chk.sv | 37 | APB4 assertions |
 | tb/i3c_x_chk.sv | 34 | Assertions across interfaces |
+| tb/i3c_sfty_chk.sv | 41 | Host side of the safety interface: APB codes, alarm and event checks |
+| tb/i3c_sfty_inj.svh | 29 | Paths of the queue memories, for wrong stored bits and words from a wrong place |
 | tb/i3c_bus_chk.sv | 67 | I3C bus assertions |
 | tb/i3c_i2c_chk.sv | 55 | I2C bus assertions |
 | tb/cells_dly/VLSIT_CELL_AND2.sv | 14 | Library cell with a delay, for the pad order build |
@@ -319,19 +321,22 @@ A test starts from reset, writes the settings of sections 11.2.1 to 11.2.8 of th
 | tb/i3c_fcov.sv | 35 | Functional coverage |
 | tb/i3c_wave.sv | 32 | Probes of the waveform evidence |
 | tb/i3c_wave.vlt | 5 | Limits the trace to the probes |
-| tb/i3c_regs.svh | 117 | Register addresses, generated from the CSR workbook |
-| tb/i3c_host_map.svh | 123 | Field map of the registers, generated from the CSR workbook |
+| tb/i3c_regs.svh | 124 | Register addresses, generated from the CSR workbook |
+| tb/i3c_host_map.svh | 130 | Field map of the registers, generated from the CSR workbook |
 | tests/common.svh | 32 | Shared sequences |
-| tests/ref_common.svh | 52 | Shared sequences and record checks of the tests with the models |
-| tests/tests.svh | 74 | List and selection of the tests |
-| scripts/build.sh | 17 | Build of the simulator |
+| tests/ref_common.svh | 60 | Shared sequences and record checks of the tests with the models |
+| tests/sfty_common.svh | 11 | Shared tasks of the safety tests |
+| tests/fault_run.svh | 37 | Workload of the fault injection campaign |
+| tests/tests.svh | 106 | List and selection of the tests |
+| scripts/build.sh | 20 | Build of the simulator |
 | scripts/regress.py | 47 | Regression, merge of counters, merged logs |
-| scripts/negative.py | 112 | Fault runs |
+| scripts/negative.py | 122 | Fault runs |
+| scripts/fault_campaign.py | 155 | Fault injection campaign: list, runs, classes and report |
 | scripts/waves.py | 308 | Waveforms of the specification figures |
 | scripts/testwave.py | 49 | One bus waveform for each testcase |
 | scripts/coverage.py | 39 | Line and toggle coverage |
 | scripts/ledger.py | 25 | Review ledger |
-| scripts/gen_regs.py | 6 | Writes tb/i3c_regs.svh |
+| scripts/gen_regs.py | 10 | Writes tb/i3c_regs.svh |
 | scripts/gen_host_map.py | 36 | Writes tb/i3c_host_map.svh |
 | scripts/param_sets.py | 27 | Legal and illegal parameter sets |
 | scripts/covreport.py | 61 | Coverage report and groups of uncovered points |
@@ -345,7 +350,12 @@ A test starts from reset, writes the settings of sections 11.2.1 to 11.2.8 of th
 | VLSIT_SYNTHESIS | define | off | build command | Library cells in place of the random synchronizer model |
 | I3C_WAVE | define | off | build command | Adds the probes |
 | RTL_DIR | path | `../rtl` | environment | RTL folder of the build |
-| TEST | 1 to 33 | 1 | plusarg | Testcase |
+| ASIL | 0, 1, 2 | 0 | define | `PARA_ASIL_TARGET` of both IPs |
+| MEM | 0, 1 | 0 | define | `PARA_MEM_TYPE`: 0 flops, 1 RAM model |
+| SFTY_ONLY | define | off | build command | Only T19 and T34 to T39, for a short build |
+| FAULTS | define | off | build command | Only the workload of the campaign, with the fault list of the work folder |
+| FID, FTIME | integer, ns | 0 | plusarg | Fault number and its time in a FAULTS build |
+| TEST | 1 to 39 | 1 | plusarg | Testcase |
 | SEED | integer | 1 | plusarg | Random values and synchronizer delays |
 | MUT | 0, 1 to 33, 107, 110 to 111, 124, 133, 224, 233, 324 | 0 | plusarg | Fault number in a fault build; the last two digits are the test, the first digit counts its further faults |
 | CELLS_DIR | path | none | environment | Folder with library cells that replace those of the shared library; `tb/cells_dly` adds a delay of 0.1 ns to each cell |
@@ -586,6 +596,22 @@ The I2C device has no spike filter, so fast HDR data can look like its address. 
 
 **Limitations.** It does not follow the I3C bus; bus traffic makes levels and event bits unknown until a read, a reset or the test makes them known. Not judged: a DMA enable that is cleared while its request is pending (the HDS gives no rule), level bits forced by `i3c_pio_frc`, and pins that are wrong for less than 16 core cycles after an access. The field map comes from the same CSR workbook as the generated register block, so an error of the workbook is not found.
 
+### 5.13 i3c_sfty_chk: host side of the safety interface
+
+`tb/i3c_sfty_chk.sv`, instance `d[n].sf`
+
+**Purpose.** Makes the two APB code inputs, checks the code of the read data and watches the alarm pair and the 11 error events in every test.
+
+**Ports or interface.** Inputs: the APB signals, the read data code, the alarm pair, the event word, the two lockstep difference flags and the pad enables. Outputs: the two code inputs of the IP.
+
+**Behaviour.** The codes come from the formulas of specification section 18.3, not from the design. With `ASIL` = 0 the code inputs have random values, because the IP must ignore them. Eight assertions S1 to S8: code of the read data, opposite alarm rails, no alarm without an injected error, no event without its cause, idle outputs of a build without mechanisms, copy equal to the main logic, target copy equal to the target core, both lines released in the safe state. The checks start with the first reset.
+
+**API (tasks, functions, knobs).** `permit(events, alarm)`: events that the test causes on purpose. `clear()`: event counters to 0. `x_adr`, `x_dat`, `x_adr_c`, `x_dat_c`: wrong bits for the next transfers. `df_ok`: the test makes the copies different.
+
+**Internal diagram.** Not needed: one process for each clock.
+
+**Limitations.** The event word and the difference flags are read inside the design, so their connection to the status register is judged by T34 to T38 and not here.
+
 ---
 
 ## 6. Methodology and reuse design
@@ -639,7 +665,7 @@ Reuse targets: a new testcase changes only the test layer, with 30 lines or fewe
 | Tier | Tests | Seeds per test | Time budget | When it runs |
 |---|---|---|---|---|
 | Smoke | T01, T05, T06, T07 | 1 | 2 minutes | every change |
-| Full | T01 to T33 | 3 | 15 minutes | before a delivery |
+| Full | T01 to T39 | 3 | not measured on a free computer | before a delivery |
 
 | Branch | Applies? | Command | Seeds | Defects it can expose |
 |---|---|---|---|---|
@@ -648,6 +674,23 @@ Reuse targets: a new testcase changes only the test layer, with 30 lines or fewe
 | Netlist (synthesized or gate level) | no - no target library | - | - | - |
 | Metastability (randomized synchronizer delay) | yes | `python scripts/regress.py build_ms out_ms --seeds 1,2,3` | 3 | crossings that fail when a synchronizer resolves late |
 | X-propagation | no - Verilator has two states | - | - | - |
+
+### 6.5 Fault injection campaign (TEST-026, TEST-027)
+
+`scripts/fault_campaign.py` measures the diagnostic coverage with the workload `tests/fault_run.svh`: address assignment, private transfers, command codes, an interrupt, HDR-DDR and HDR-BT, with software that reads each status.
+
+| Item | Rule |
+|---|---|
+| Fault list | Random bits of the registers and of the nets between instances, taken from the elaborated netlist, a fixed number for each element of the safety analysis |
+| Fault models | One inverted register bit for one clock edge (transient), stuck at 0, stuck at 1 (permanent) |
+| Time | Random inside the workload |
+| Detected | An error event of a safety mechanism, or a read data word whose code is wrong at the host (SM-03: the code is made from the copy) |
+| Indicated | No event, but software sees an error response, an error entry or an error interrupt |
+| Dangerous | No event and no indication, and the outputs or the data differ from the run without a fault |
+| No effect | All outputs and all data equal the run without a fault |
+| Coverage | (detected + indicated) / (detected + indicated + dangerous), with the 95 % Wilson interval |
+
+Limits: the faults are in the RTL and not in gates; the library cells and the memories are not in the list (T36 changes the stored words); a fault without effect in this workload can have an effect in another one, so it is not counted as safe.
 
 ---
 
@@ -807,6 +850,7 @@ A run passes when the log has `RESULT PASS`, which needs zero failed checks, zer
 | tb/i3c_ref_host.sv | Registers, interrupts, DMA requests, queue levels | instance `d[n].hm` | PRE | H1 to H17 | REQ-IF-011, REQ-RESET-001, REQ-FUNC-004, REQ-FUNC-008 | cleared by reset; a state that is not known is not compared | same |
 | tb/i3c_bus_chk.sv | I3C bus and pads | instance `cb` | PRE | I3C1 to I3C24 | REQ-IF-003 to REQ-IF-009, REQ-FUNC-005 | `en` with `chk_off` | same |
 | tb/i3c_i2c_chk.sv | I2C bus and pads | instance `ci` | PRE | I2C1 to I2C21 | REQ-FUNC-003, REQ-IF-001 | `en` with `chk_off` | same |
+| tb/i3c_sfty_chk.sv | Safety interface: APB codes, alarm pair, events, copies | instance `d[n].sf` | PRE, ASIL | S1 to S8 | REQ-SAFE-001 to REQ-SAFE-005, REQ-SAFE-007 to REQ-SAFE-012 | from the first reset; S6 and S7 off with `df_ok`; events of `permit` are not judged | same |
 
 Unexercised checkers: an assertion with zero hits over the regression makes `scripts/regress.py` return an error.
 
@@ -842,7 +886,18 @@ Differences between model and RTL: 2, both decided and closed. The model was cha
 
 ### 8.11 External device models (R-323 to R-325)
 
-The design connects to I3C and I2C parts of other manufacturers. The HDS names a class of parts and only one example, so the parts to model are not chosen, and no official model was searched. The peers of the design are the self-written models of section 8.10.
+The design connects to I3C and I2C parts of other manufacturers. The HDS names a class of parts and only one example, so the parts to model are not chosen. The user accepted the self-written models of section 8.10 as the peers of the design on 2026-12-28 and asked for a search of models from other vendors. The search of 2026-12-28 covered public web pages and GitHub:
+
+| Source | Role and content | License | State |
+|---|---|---|---|
+| [NXP i3c-slave-design](https://github.com/NXP/i3c-slave-design), commit e82a728 | Target, Verilog RTL, I3C Basic 1.0; the free edition has no HDR data mode and no controller | BSD 3-clause text, no patent license | Connected as target in T40 (`tb/i3c_ext_nxp.sv`, `NXP_DIR`). T40 passes: 135 checks, `PARA_ASIL_TARGET` 0, seeds 1 to 3. Covers SDR transfers, address assignment, basic command codes and interrupts of our controller; the free edition has no HDR and no controller |
+| [CHIPS Alliance i3c-core](https://github.com/chipsalliance/i3c-core), commit 9268761 | Controller and target, SystemVerilog RTL, I3C Basic 1.1.1; tested by its owner with Verilator | Apache-2.0 | Connected as controller in T41 (`tb/i3c_ext_ca.sv`, `CA_F`), with files of Caliptra RTL at commit 6ec0e25. T41 passes: 64 checks, `PARA_ASIL_TARGET` 0, seeds 1 to 3. Covers address assignment, private writes and reads of 1 to 64 bytes, DISEC, ENEC and an interrupt with payload of our target. The core leaves push-pull after the SCL fall, so one short overlap with the acknowledge of the target is accepted (SCL low, below 20 ns; measured 5 samples of 1.67 ns) |
+| [Antmicro cocotbext-i3c](https://github.com/antmicro/cocotbext-i3c), commit 60747c9 | Simulation model in Python; needs cocotb, which this bench does not use | Apache-2.0 | Second choice |
+| [MAXVY controller netlist](https://github.com/samy-maxvy/MAXVY_MIPI_I3C_Basic_Master_Controller_IP) | Controller, gate-level netlist | MIT | Second choice; cells and simulator not checked |
+| [Synopsys verification IP](https://www.synopsys.com/verification/verification-ip/mipi/mipi-13c.html) | Controller and target, HDR modes, I3C 1.1 and 1.1.1 | Commercial | Needs a contract |
+| [Renesas SPD5118](https://www.renesas.com/en/products/spd5118) | I3C memory-module hub | - | The product page names no simulation model |
+
+No model of a real I3C part was found for free download. The search does not prove that none exists.
 
 | External device (part number) | Model used (file or location) | Origin | Version, license, redistribution | Configuration, timing checks | Reason when not the official model |
 |---|---|---|---|---|---|
@@ -889,6 +944,12 @@ The design connects to I3C and I2C parts of other manufacturers. The HDS names a
 | T31 (`tests/t31_ref_handoff.svh`) | TEST-005, WF-012 | controller role from the design to an independent device and back | acknowledge, role state of A, address answer, transfers by both owners, no contention, no floating line | REQ-FUNC-005 | one DUT as controller, then target, rt0 and rc, all checkers | none | waveforms_sim/tests/t31_bus.vcd | seed 1 PASS (22 checks), seed 2 PASS (22 checks), seed 3 PASS (22 checks), 2026-12-26 |
 | T32 (`tests/t32_ref_filter.svh`) | - | the design as target follows a controller that uses the shortest legal clock directly after the acknowledge of the first header | header acknowledged, filter bypassed, address assigned, write acknowledged, entry and data, no violation | REQ-IF-008, REQ-FUNC-010 | one DUT as target, rc, all checkers | none | waveforms_sim/tests/t32_bus.vcd | seed 1 PASS (15 checks), seed 2 PASS (15 checks), seed 3 PASS (15 checks), 2026-12-26 |
 | T33 (`tests/t33_ref_host.svh`) | TEST-010, TEST-014, TEST-016 | registers, interrupts, DMA requests and queue levels against the independent host-side model, and two target addresses with their own identity | reset map, random access, interrupt causes one by one, requests of four queues, levels, identity, messages and requests of target address 1 | REQ-IF-011, REQ-RESET-001, REQ-FUNC-004, REQ-FUNC-008 | both DUTs, rt0, rc, hm, all checkers | forced and injected events | waveforms_sim/tests/t33_bus.vcd | seed 1 PASS (163 checks), seed 2 PASS (163 checks), seed 3 PASS (163 checks), 2026-12-26 |
+| T34 (`tests/t34_sfty_events.svh`) | TEST-023 | queue overflow and read of an empty queue recorded in every build | capability, no event before the depth, status bits 8 and 10, alarm only when enabled, traffic afterwards | REQ-SAFE-001, REQ-SAFE-012 | two DUTs, sf, hm, all checkers | writes to full queues, reads of empty queues | waveforms_sim/tests/t34_bus.vcd | pass, seed 1: 43, 48 and 48 checks at `PARA_ASIL_TARGET` 0, 1 and 2; other seeds and the waveform file are open |
+| T35 (`tests/t35_apb_code.svh`) | TEST-024 | every wrong APB code found, correct codes never reported, one-sided change of the register copy | status bit and alarm for each wrong bit, no event for correct codes, read data code, transfer done | REQ-SAFE-002, REQ-SAFE-003 | two DUTs, sf, hm, all checkers | wrong code, address, control and data bits; one forced copy bit | waveforms_sim/tests/t35_bus.vcd | pass, seed 1: 9, 348 and 348 checks at `PARA_ASIL_TARGET` 0, 1 and 2; other seeds and the waveform file are open |
+| T36 (`tests/t36_queue_code.svh`) | TEST-025 | wrong bits and words from a wrong place in each of the eight queues | data right and count 1 for one bit; event, alarm and no new command for two bits and a wrong place | REQ-SAFE-004 | two DUTs, sf, hm, all checkers | changed words in the queue memories | waveforms_sim/tests/t36_bus.vcd | pass, seed 1: 6, 276 and 276 checks at `PARA_ASIL_TARGET` 0, 1 and 2; other seeds and the waveform file are open |
+| T37 (`tests/t37_pad_wdg.svh`) | TEST-028 | pad monitor, progress watchdog and lock | event inside the stated time and not before the limit, alarm, both lines released, settings unchanged after the lock | REQ-SAFE-008, REQ-SAFE-009, REQ-SAFE-010 | two DUTs, sf, hm, all checkers | lines held at 0 and 1, SCL driven in the target role, engines stopped | waveforms_sim/tests/t37_bus.vcd | pass, seed 1: 6, 72 and 72 checks at `PARA_ASIL_TARGET` 0, 1 and 2; other seeds and the waveform file are open |
+| T38 (`tests/t38_inject.svh`) | TEST-029 | start-up test of HDS section 11.2.11 for every mechanism and signal group | refused, armed and done state, the one expected status bit, alarm, message or response error, normal traffic afterwards | REQ-SAFE-010, REQ-SAFE-011 | two DUTs, sf, hm, all checkers | test errors of `i3c_sfty_inj` | waveforms_sim/tests/t38_bus.vcd | pass, seed 1: 19, 517 and 684 checks at `PARA_ASIL_TARGET` 0, 1 and 2; other seeds and the waveform file are open |
+| T39 (`tests/t39_tgt_clocks.svh`) | TEST-027 | no false error of the target bus checker from 200 MHz to 600 MHz | responses, entries and data at six clocks, no event, alarm idle | REQ-SAFE-007, REQ-CLK-001 | two DUTs, sf, hm, all checkers | core clock of the target | waveforms_sim/tests/t39_bus.vcd | pass, seed 1: 261, 261 and 261 checks at `PARA_ASIL_TARGET` 0, 1 and 2; other seeds and the waveform file are open |
 
 ---
 
@@ -946,12 +1007,14 @@ The functional points are a list chosen by the author; they are not a proof of c
 | G3 | Reduced configurations (CFG-CTRL, CFG-TGT, CFG-I2C) are elaborated, not simulated | A functional defect of a reduced set is not seen |
 | G4 | No formal proof of the items that the HDS marks FORMAL | They rest on simulation assertions |
 | G5 | No timing data | REQ-IF-010 and REQ-CLK-002 rest on the gate count |
-| G6 | The engineer approved the testcase waveforms of T01 to T32 on 2026-12-26 with one decision for all, without notes for each test. The fix of BUG-028 makes each STOP 1.7 ns longer and changed the waveform files of 25 of these tests; the sequence of values of each signal stayed the same. The engineer approved these 25 and the new T33 on 2026-12-27, also with one decision. The ledger gives the organisation "VLSI Technology" as the reviewer, not a person with a role (R-284). | `review_ledger.md` and section 14 show the state |
+| G6 | The engineer approved the testcase waveforms of T01 to T32 on 2026-12-26 with one decision for all, without notes for each test. The fix of BUG-028 makes each STOP 1.7 ns longer and changed the waveform files of 25 of these tests; the sequence of values of each signal stayed the same. The engineer approved these 25 and the new T33 on 2026-12-27, also with one decision. The reviewer is Nguyen Quan (name given 2026-12-28); the role is not given (R-284). | `review_ledger.md` and section 14 show the state |
 | G7 | The host-side model has no self test without the DUT, and it takes its field map from the CSR workbook | An error of the workbook is not found; section 5.12 lists what it does not judge |
 | G8 | No test of a recovery with a target that sends on after the first 1 | BUG-021 is an analysis only |
-| G9 | Line and toggle targets are not set, and no exclusion is approved | Code coverage cannot be judged as closed; `coverage_report.md` |
+| G9 | The target is 98 % for line, toggle and functional coverage (user, 2026-12-28). The last measurement gives 89.7 % line and 58.8 % toggle, and the list of exclusions is approved in advance but not written yet | Code coverage is not closed; `coverage_report.md` |
 | G10 | Folder and file names of the bug report and of the simulation output differ from the present layout rules of the verification skill, and older bug entries have no rows Source ID and Found on | Tools that expect the new names need the paths of section 4.5; the content is complete |
-| G11 | No official model of an external device was searched or used (R-323) | The self-written models can repeat a misreading of the standard; behaviour of real parts is not covered |
+| G11 | No official model of an external device is used (R-323). Cores of two other vendors are connected as listed in section 8.11, outside the default build; the user accepted the self-written models on 2026-12-28 | The self-written models can repeat a misreading of the standard; behaviour of real parts is not covered |
+| G12 | The fault campaign uses one workload and a sample of the bits of each element (section 6.5) | The measured rate has the stated interval; a fault without effect here can have an effect in other traffic |
+| G13 | Gates, library cells and the memory macro have no fault runs | The coverage values of these parts rest on calculation and on T36 |
 
 ---
 
@@ -962,9 +1025,11 @@ The functional points are a list chosen by the author; they are not a proof of c
 | 1 | Second opinion on the I3C models | Run T25 to T32 against a commercial model or a device | project |
 | 2 | Tests for the items of G1 | Extend T05, T07, T14 | project |
 | 3 | Simulation of CFG-CTRL and CFG-TGT | Add a parameter set to the bench | project |
-| 4 | Code coverage target | Set a line and a toggle target from the baseline of section 11; decide on the candidates for an exclusion in `coverage_report.md` | user |
-| 5 | Reviewer in the ledger | Name and role of the person who approved the waveforms | user |
-| 6 | External devices | Choose the parts whose official models are searched, or decide that the self-written models are enough | user |
+| 4 | Code coverage target | Target set: 98 %. Open: decide on the candidates for an exclusion in `coverage_report.md` | user |
+| 5 | Reviewer in the ledger | Name given: Nguyen Quan. Open: the role | user |
+| 6 | External devices | Decided on 2026-12-28: the self-written models are accepted, and models of other vendors are searched. The user agreed on 2026-12-28 to download the source of NXP, CHIPS Alliance and Caliptra RTL; these files stay outside the repository | user |
+| 7 | BUG-031 to BUG-035 | Decide the actions in `bug_report.md`; T36, T37 and T38 fail on the present RTL until the fixes are in | user |
+| 8 | Fault runs on a netlist | Repeat the campaign on the synthesized netlist with the target library | integrator |
 
 ---
 
@@ -972,7 +1037,8 @@ The functional points are a list chosen by the author; they are not a proof of c
 
 | Issue | Version | Reviewer (name, role) | Date | Disposition | Comments |
 |---|---|---|---|---|---|
-| as-built | 0.5 | VLSI Technology, role not given | 2026-12-27 | Approved | Approved with the open items of sections 12.2 and 13; no comments |
+| as-built | 0.5 | Nguyen Quan, role not given | 2026-12-27 | Approved | Approved with the open items of sections 12.2 and 13; no comments |
+| as-built | 0.6 | Nguyen Quan, role not given | 2026-12-28 | Approved | Approved with T34 to T39. The results of these tests were not in the document yet. On the same day the reviewer approved the waveforms of T34 to T39 and the list of coverage exclusions in advance, before they existed; nobody has inspected them at that time |
 
 ---
 

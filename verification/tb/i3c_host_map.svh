@@ -2,7 +2,7 @@
 typedef struct packed {logic hit; logic [31:0] rw, zero, cst, rst;} map_t;
 function automatic map_t host_map(input logic [15:0] a);
   case (a)
-    16'h0000: return {1'b1, 32'h00000000, 32'h00000000, 32'hFFFFFFFF, 32'h00010000};   // i3c_version
+    16'h0000: return {1'b1, 32'h00000000, 32'h00000000, 32'hFFFFFFFF, 32'h00010001};   // i3c_version
     16'h0004: return {1'b1, 32'h00000000, 32'hFFF8801C, 32'h00077FE3, 32'h000227E2};   // i3c_cap
     16'h0008: return {1'b1, 32'h00003033, 32'hFFFFCCCC, 32'h00000000, 32'h00000202};   // i3c_config
     16'h000C: return {1'b1, 32'h0000007B, 32'hFFFFFF84, 32'h00000000, 32'h00000000};   // i3c_pad_ctrl
@@ -32,6 +32,13 @@ function automatic map_t host_map(input logic [15:0] a);
     16'h0084: return {1'b1, 32'hFFFFFFFF, 32'h00000000, 32'h00000000, 32'h00000000};   // i3c_bt_cmd
     16'h0088: return {1'b1, 32'h0000FFFF, 32'hFFFF0000, 32'h00000000, 32'h00000000};   // i3c_bt_len
     16'h008C: return {1'b1, 32'h00000000, 32'h00FE0000, 32'h00000000, 32'h00000000};   // i3c_bt_sts
+    16'h0090: return {1'b1, 32'h00000000, 32'hFFFF00FC, 32'h00000000, 32'h00000000};   // i3c_sfty_cap
+    16'h0094: return {1'b1, 32'h00000000, 32'hFFF000FE, 32'h00000000, 32'h00030D00};   // i3c_sfty_ctrl
+    16'h0098: return {1'b1, 32'h00000000, 32'hFFFFFE00, 32'h00000000, 32'h00000000};   // i3c_sfty_en
+    16'h009C: return {1'b1, 32'h00000000, 32'hFFFFF800, 32'h00000000, 32'h00000000};   // i3c_sfty_sts
+    16'h00A0: return {1'b1, 32'h00001F0F, 32'hFFFFE0F0, 32'h00000000, 32'h00000000};   // i3c_sfty_inj
+    16'h00A4: return {1'b1, 32'h00000000, 32'hFFFFFFF8, 32'h00000000, 32'h00000000};   // i3c_sfty_inj_sts
+    16'h00A8: return {1'b1, 32'h00000000, 32'hFFFFFF00, 32'h00000000, 32'h00000000};   // i3c_sfty_cnt
     16'h1000: return {1'b1, 32'h00000000, 32'h00000000, 32'hFFFFFFFF, 32'h00000120};   // i3c_hci_ver
     16'h1004: return {1'b1, 32'h20001181, 32'h1FFFEE2E, 32'h00000050, 32'h00000040};   // i3c_hc_ctrl
     16'h1008: return {1'b1, 32'h00000000, 32'h7F80FFFF, 32'h00000000, 32'h00000000};   // i3c_hc_addr
@@ -96,7 +103,7 @@ function automatic map_t host_map(input logic [15:0] a);
     16'h18C0, 16'h18C4, 16'h18C8, 16'h18CC: return {1'b1, 32'h00000000, 32'hFFFFFF00, 32'h00000000, 32'h00000000};   // i3c_t_grp
     16'h1900: return {1'b1, 32'h00000000, 32'hFF000000, 32'h00FFFFFF, 32'h00000401};   // i3c_id_ext
     16'h1904: return {1'b1, 32'h00000000, 32'h00000000, 32'hFFFFFFFF, 32'h00000000};   // i3c_id_vendor
-    16'h1908: return {1'b1, 32'h00000000, 32'h00000000, 32'hFFFFFFFF, 32'h00010000};   // i3c_id_ver
+    16'h1908: return {1'b1, 32'h00000000, 32'h00000000, 32'hFFFFFFFF, 32'h00010001};   // i3c_id_ver
     16'h190C: return {1'b1, 32'h00000000, 32'h00000000, 32'hFFFFFFFF, 32'h0000001F};   // i3c_id_type
     16'h1910: return {1'b1, 32'h00000000, 32'hFF000000, 32'h00FFFFFF, 32'h00000202};   // i3c_mode_ext
     16'h1914: return {1'b1, 32'h00000000, 32'hFFFFFFCF, 32'h00000030, 32'h00000030};   // i3c_mode_cap

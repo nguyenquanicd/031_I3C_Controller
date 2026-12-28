@@ -6,7 +6,7 @@ Written by `scripts/covreport.py` from the logs. This is the only coverage repor
 |---|---|
 | Design and revision | `m_i3c_top`, default parameters (CFG-FULL), RTL of commit 4be2db5 with reset value 13 of `cbp` (BUG-028) |
 | Campaign and scope | Verilator 5.055, synthesis branch off, 33 tests, seed 1, two instances of the IP merged, 2026-12-26. Library cells and the bench are not counted |
-| Decision | pending: no target, no exclusion and no closure is approved |
+| Decision | target 98 % for line, toggle and functional coverage, set by the user on 2026-12-28; the user approved the list of exclusions in advance on the same day, before it was written; only points that are shown to be unreachable go into it. No closure is approved |
 
 ## Calculation method
 
@@ -19,8 +19,8 @@ Written by `scripts/covreport.py` from the logs. This is the only coverage repor
 
 | Metric | Scope | Raw hit / raw total | Raw % | Approved excluded hit / total | Adjusted hit / adjusted total | Adjusted % | Target and status | Evidence |
 |---|---|---:|---:|---:|---:|---:|---|---|
-| Line | two instances merged | 2437/2717 | 89.7 | 0/0 | 2437/2717 | 89.7 | open: the user has not set a target | logs/code_coverage.txt |
-| Toggle | two instances merged | 36008/61206 | 58.8 | 0/0 | 36008/61206 | 58.8 | open: the user has not set a target | logs/code_coverage.txt |
+| Line | two instances merged | 2437/2717 | 89.7 | 0/0 | 2437/2717 | 89.7 | 98 % (user, 2026-12-28): not reached | logs/code_coverage.txt |
+| Toggle | two instances merged | 36008/61206 | 58.8 | 0/0 | 36008/61206 | 58.8 | 98 % (user, 2026-12-28): not reached | logs/code_coverage.txt |
 | Functional points | regression, 3 seeds | 78/78 | 100.0 | 0/0 | 78/78 | 100.0 | 100, reached | logs/regression_summary.txt |
 | Assertions exercised | regression, 3 seeds | 92/92 | 100.0 | 0/0 | 92/92 | 100.0 | 100, reached | logs/regression_summary.txt |
 

@@ -668,21 +668,18 @@ module m_i3c_sfty_mon #(
         end
       end
 
-      // Four phases one after the other without the driven level, or one very long phase
+      // One mark for each level: a driven phase has ended without this level on the line. The mark
+      // goes away when the line is seen at this level, whoever drives it. A stuck line never is.
       always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_miss
-        if (!i_rst_n_core) begin
+        if (!i_rst_n_core)
           reg_miss <= 2'b00;
-        end else begin
-          casez ({w_miss, w_change & w_long & reg_oe_last & reg_ok})
-            2'b1?:   reg_miss <= reg_miss + {1'b0, ~(&reg_miss)};
-            2'b01:   reg_miss <= 2'b00;
-            default: reg_miss <= reg_miss;
-          endcase
-        end
+        else
+          reg_miss <= (reg_miss | ({2{w_miss}} & {reg_val_last, ~reg_val_last}))
+                      & {~w_line_seen[l], w_line_seen[l]};
       end
 
       // Error of the line
-      assign w_line_err[l] = w_miss & ((&reg_miss) | (&reg_age));
+      assign w_line_err[l] = w_miss & (reg_miss[reg_val_last] | (&reg_age));
     end
 
     // Error of the pad monitor

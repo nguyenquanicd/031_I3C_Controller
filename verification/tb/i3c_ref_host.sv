@@ -6,15 +6,18 @@
 // unknown, and it is compared again when a read, a reset, a clear on a quiet bus or exp_rx/exp_trx of a test makes it known.
 `timescale 1ns/1ps
 `include "i3c_chk.svh"
-module i3c_ref_host #(parameter string PRE = "H", parameter int N = 18, parameter int QD = 64, parameter int CD = 16, parameter int ST = 16) (
+module i3c_ref_host #(parameter string PRE = "H", parameter int N = 18, parameter int QD = 64, parameter int CD = 16, parameter int ST = 16, parameter int ASIL = 0) (
+  input logic [10:0] allow,   // safety events that the running test causes on purpose
   input logic pclk, clk, rst_n, sel, done, wr, err, input logic [15:0] a, input logic [31:0] wd, rd, input logic [3:0] strb,
   input logic [3:0] req, ack, input logic int_hci, int_tgt, scl, sda);   // req, ack: 0 transmit, 1 receive, 2 target transmit, 3 target receive
 `include "i3c_regs.svh"
 `include "i3c_host_map.svh"
   int hit[N], bad[N]; initial foreach (hit[i]) begin hit[i] = 0; bad[i] = 0; end
-  localparam logic [31:0] EV_HCI = 32'h3C00, EV_PIO = 32'h220, EV_SC = 32'hF_7C0F, EV_T = 32'h3FFF, EV_IRQ = 32'h1F;
+  localparam logic [31:0] EV_HCI = 32'h3C00, EV_PIO = 32'h220, EV_SC = 32'hF_7C0F, EV_T = 32'h3FFF, EV_IRQ = 32'h1F, EV_SF = 32'h7FF;
+  // Safety: value of the capability register (section 11.3); lck: the settings are locked
+  localparam logic [31:0] SF_CAP = ASIL == 2 ? 32'hFF02 : ASIL == 1 ? 32'hEF01 : 32'h0; logic lck = 0;
   logic [31:0] sh[2048];                                  // written value of every register
-  logic [31:0] k1[5], k0[5];                              // event bits known 1, known 0: irq_raw, hci_sts, pio_sts, sc_int, t_irq_raw
+  logic [31:0] k1[6], k0[6];                              // event bits known 1, known 0: irq_raw, hci_sts, pio_sts, sc_int, t_irq_raw, sfty_sts
   int lv[5]; logic lk[5];                                 // words in transmit, receive, target transmit, target receive queue; entries in the command queue
   logic [3:0] h1 = 0, h0 = 0, p_req = 0;                  // request known 1, known 0
   logic cmd_any = 0, msg_any = 0; int st = 0; realtime t_act = 0; logic [5:0] p_rst = 0; logic [1:0] p_trst = 0; logic [4:0] pio_x = 0;
@@ -26,17 +29,17 @@ module i3c_ref_host #(parameter string PRE = "H", parameter int N = 18, paramete
   task rst_all;
     for (int i = 0; i < 2048; i++) begin automatic map_t m = host_map(16'(i * 4)); sh[i] = m.rst; end
     foreach (k1[i]) begin k1[i] = 0; k0[i] = '1; end
-    foreach (lv[i]) begin lv[i] = 0; lk[i] = 1; end
+    foreach (lv[i]) begin lv[i] = 0; lk[i] = 1; end lck = 0;
     h1 = 0; h0 = '1; cmd_any = 0; msg_any = 0; p_rst = 0; p_trst = 0; pio_x = 0; t_act = $realtime; st = 0;
   endtask
   initial rst_all();
   always @(negedge rst_n) rst_all();
 
   // Something may happen from here on: no event bit is known 0 any more
-  task act; foreach (k0[i]) k0[i] = 0; t_act = $realtime; endtask
+  task act; foreach (k0[i]) if (i != 5) k0[i] = 0; t_act = $realtime; endtask
   always @(scl or sda) if (rst_n) begin act(); lk[1] = 0; lk[3] = 0; if (cmd_any) lk[0] = 0; if (msg_any) lk[2] = 0; end
   task set(input int g, input logic [31:0] m); k1[g] |= m; k0[g] &= ~m; endtask
-  task clr(input int g, input logic [31:0] m); k1[g] &= ~m; if (is_quiet() && g != 3) k0[g] |= m; endtask
+  task clr(input int g, input logic [31:0] m); k1[g] &= ~m; if ((is_quiet() && g != 3) || g == 5) k0[g] |= m; endtask
   // Levels that a test knows from its own stimulus
   task exp_rx(input int n);  lv[1] = n; lk[1] = 1; st = 0; endtask
   task exp_trx(input int n); lv[3] = n; lk[3] = 1; st = 0; endtask
@@ -82,6 +85,10 @@ module i3c_ref_host #(parameter string PRE = "H", parameter int N = 18, paramete
   end
   task wr_reg;
     logic [31:0] o; o = s(a); if (mp.hit) sh[a[12:2]] = wd & mp.rw;
+    // Safety settings: written values until the lock, then unchanged until a reset
+    if (a == A_SFTY_CTRL) begin sh[a[12:2]] = lck ? o : (wd & 32'h000F_FF01); lck = lck | (wd[0] && ASIL != 0); end
+    if (a == A_SFTY_EN) sh[a[12:2]] = lck ? o : (wd & 32'h1FF);
+    if (a inside {A_CMD_PORT, A_DATA_PORT, A_T_TX_PORT, A_T_TX_MSG}) k0[5] &= ~32'h100;
     case (a)
       A_IRQ_INJ:   set(0, wd & ~o & EV_IRQ);
       A_T_IRQ_INJ: set(4, wd & ~o & EV_T);
@@ -89,6 +96,7 @@ module i3c_ref_host #(parameter string PRE = "H", parameter int N = 18, paramete
       A_PIO_FRC:   begin k0[2] &= ~(wd & EV_PIO); set(2, wd & EV_PIO & s(A_PIO_STS_EN)); pio_x |= wd[4:0]; end
       A_SC_FRC:    set(3, wd & EV_SC);
       A_IRQ_RAW:   clr(0, wd & EV_IRQ);
+      A_SFTY_STS:  clr(5, wd & EV_SF);
       A_HCI_STS:   clr(1, wd & EV_HCI);
       A_PIO_STS:   clr(2, wd & EV_PIO);
       A_SC_INT:    clr(3, wd & EV_SC);
@@ -119,9 +127,13 @@ module i3c_ref_host #(parameter string PRE = "H", parameter int N = 18, paramete
     else begin
       if (mp.rw != 0)   begin `CK(2, "a writable field reads its written value", 1'b1, (rd & mp.rw) == (s(a) & mp.rw)) end
       if (mp.zero != 0) begin `CK(3, "reserved and write-only fields read 0", 1'b1, (rd & mp.zero) == 0) end
-      if (mp.cst != 0)  begin `CK(4, "constant field", 1'b1, (rd & mp.cst) == (mp.rst & mp.cst)) end
+      if (mp.cst != 0 && a != A_SFTY_CAP) begin `CK(4, "constant field", 1'b1, (rd & mp.cst) == (mp.rst & mp.cst)) end
     end
+    if (a inside {A_RESP_PORT, A_DATA_PORT, A_IBI_PORT, A_T_RX_PORT, A_T_MSG}) k0[5] &= ~32'h400;
     case (a)
+      A_SFTY_CAP:  begin `CK(4, "constant field", 1'b1, rd == SF_CAP) end
+      A_SFTY_CTRL, A_SFTY_EN: begin `CK(2, "a writable field reads its written value", 1'b1, rd == s(a)) end
+      A_SFTY_STS:  begin k0[5] &= ~32'(allow & 11'h2FF); ev_read(5, EV_SF); end
       A_IRQ_RAW:   ev_read(0, EV_IRQ);
       A_HCI_STS:   ev_read(1, EV_HCI);
       A_PIO_STS:   begin ev_read(2, EV_PIO); for (int b = 0; b < 5; b++) if (pio_lvl(b)[1]) begin `CK(17, "level bit of the queue status", 1'b1, rd[b] == pio_lvl(b)[0]) end end

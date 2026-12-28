@@ -48,7 +48,7 @@ Latency counts cycles of the clock domain of the function.
 
 The port groups are listed in section 5.2.
 
-**Construction.** Each data bit has its own column with an odd number of ones; the columns of the code bits have one. Two wrong bits give an even number of ones, which is never a column. The masks are constants in the RTL, one for each code bit. The lowest bits of the masks do not depend on the data width, so section 18.3 of the TOP specification lists the masks for 24 and 32 data bits. The inversion is 0x2A.
+**Construction.** Each bit of the word has its own column with an odd number of ones; the columns of the code bits have one. The index bits have columns with an even number of ones, 7 code bits: 0000011, 0000110, 0001100, 0011000, 0110000, 1100000, 1000111, 1001101, 1011001; 8 code bits: 00000011 and its shifts up to 11000000, then 10000111 and 10001101, from the lowest index bit up. A sum of index columns is even, so it never equals the column of a word bit or of a code bit, and a word from a wrong place is never corrected. Two wrong bits give an even number of ones, which is never a column. The masks are constants in the RTL, one for each code bit. The lowest bits of the masks do not depend on the data width, so section 18.3 of the TOP specification lists the masks for 24 and 32 data bits. The inversion is 0x2A.
 
 ### 4.2 Block diagram
 

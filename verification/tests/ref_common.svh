@@ -50,3 +50,16 @@ endtask
 task automatic q2b(input bq_t q, output logic [7:0] b[]); b = new[q.size()]; foreach (q[i]) b[i] = q[i]; endtask
 function automatic logic qeq(input bq_t a, input bq_t b); if (a.size() != b.size()) return 0; foreach (a[i]) if (a[i] != b[i]) return 0; return 1; endfunction
 function automatic string qs(input bq_t a); string s; s = $sformatf("%0d bytes:", a.size()); foreach (a[i]) if (i < 12) s = {s, $sformatf(" %h", a[i])}; return s; endfunction
+// Address of a register whose write starts no transfer and no reset
+function automatic logic [15:0] hr_addr();
+  logic [15:0] x;
+  do begin x = $urandom_range(0, 3) == 0 ? 16'($urandom_range(0, 40) * 4) : 16'(16'h1000 + $urandom_range(0, 'h27F) * 4); end
+  while (x inside {A_CONFIG, A_BT_CTRL, A_HC_CTRL, A_HC_RST, A_CMD_PORT, A_PIO_CTRL, A_PIO_FRC, A_T_CTRL, A_T_RST, A_T_REQ, A_T_TX_MSG, A_SC_CTRL, A_HC_ADDR, A_SFTY_INJ});
+  return x;
+endfunction
+task hm_ok(input string id); int n, h; n = 0; h = 0; foreach (d[0].hm.bad[i]) begin n += d[0].hm.bad[i] + d[1].hm.bad[i]; h += d[0].hm.hit[i] + d[1].hm.hit[i]; end chk({"HOST model agrees: ", id}, n == 0 && h > 0, $sformatf("%0d of %0d comparisons differ", n, h)); endtask
+// One entry of the IBI queue: accepted status word, then the payload
+task automatic ibi_get(input string id, input logic [7:0] h, input bq_t b);
+  logic ok; logic [31:0] v; int bad; bad = 0; poll(0, A_PIO_STS, 32'h4, 32'h4, 50, ok); rd(0, A_IBI_PORT, v); eq({id, " status"}, ibi_id(v), {16'h0, h, 8'(b.size())});
+  foreach (b[i]) begin if (i % 4 == 0) rd(0, A_IBI_PORT, v); if (v[8*(i%4) +: 8] != b[i]) bad++; end chk({id, " payload"}, ok && bad == 0, $sformatf("%0d bytes wrong", bad));
+endtask

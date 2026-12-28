@@ -1193,9 +1193,9 @@ module m_i3c_tgt_sdr #(
           // data for software opens its message with the first two bits of its first data byte.
           o_rx_push = reg_cnt_ninth ? (reg_is_priv | i_ccc_sw)
                                   : (i_ccc_sw & ~reg_sw_open & (reg_cnt[3:1] == 3'd0));
-          w_rx_tag  = reg_cnt_ninth ? (((i_sda_pin == (^reg_sh)) & ~reg_is_i2c) ? ENUM_TAG_END : ENUM_TAG_DATA)
+          w_rx_tag  = reg_cnt_ninth ? ((((i_sda_pin ^ i_inj_par) == (^reg_sh)) & ~reg_is_i2c) ? ENUM_TAG_END : ENUM_TAG_DATA)
                                   : (reg_cnt[0] ? ENUM_TAG_CMD : ENUM_TAG_OPEN);
-          w_rx_data = reg_cnt_ninth ? (((i_sda_pin == (^reg_sh)) & ~reg_is_i2c) ? 8'b0000_0010 : reg_sh)
+          w_rx_data = reg_cnt_ninth ? ((((i_sda_pin ^ i_inj_par) == (^reg_sh)) & ~reg_is_i2c) ? 8'b0000_0010 : reg_sh)
                                   : (reg_cnt[0] ? i_ccc_code : {4'd0, w_msg_type});
         end
         ENUM_ST_TSDR_RD: begin

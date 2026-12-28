@@ -9,8 +9,8 @@
 // Waveform: waveforms_sim/tests/t25_bus.vcd (lines, enables, engine states); full dump with +WAVE.
 task t25_ref_sdr;
   logic ok; logic [31:0] v; logic [7:0] b[]; bq_t q, z; int len[7] = '{1, 2, 3, 4, 17, 64, 100}; tname = "T25"; z = {}; ref_targets(); ref_assign();
-  rd(0, A_DCT_PIDH, v); eq("identity of rt1, high part", v, RPID1[47:16]); rd(0, A_DCT_PIDL, v); eq("identity of rt1, low part", v[15:0], RPID1[15:0]); rd(0, A_DCT_CHAR, v); eq("characteristics of rt1", v[15:0], 16'h2622);
-  rd(0, A_DCT_PIDH+16'h10, v); eq("identity of rt0, high part", v, RPID0[47:16]); rd(0, A_DCT_CHAR+16'h10, v); eq("characteristics of rt0", v[15:0], 16'h6611); rt_clear();
+  rd(0, A_DCT_PH, v); eq("identity of rt1, high part", v, RPID1[47:16]); rd(0, A_DCT_PL, v); eq("identity of rt1, low part", v[15:0], RPID1[15:0]); rd(0, A_DCT_CH, v); eq("characteristics of rt1", v[15:0], 16'h2622);
+  rd(0, A_DCT_PH+16'h10, v); eq("identity of rt0, high part", v, RPID0[47:16]); rd(0, A_DCT_CH+16'h10, v); eq("characteristics of rt0", v[15:0], 16'h6611); rt_clear();
   for (int i = 0; i < 14; i++) begin
     int n; n = len[i % 7]; rt0.tsco = i < 7 ? 8.0 : 12.0; rt1.tsco = rt0.tsco; b = new[n]; q = {}; foreach (b[k]) begin b[k] = 8'($urandom); q.push_back(b[k]); end
     put_tx(0, 0, b); cmd(0, c_reg(1, 0, 0, i & 1, 0, 0, 1), {16'(n), 16'h0}); resp(0, $sformatf("write of %0d", n), 1, 0, n); #1us;

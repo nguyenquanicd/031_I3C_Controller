@@ -4790,15 +4790,15 @@
             "Count or Default": "1",
             "Offset Stride": "4",
             "Maximum Count": "1",
-            "Reset Value": "0x00010000",
+            "Reset Value": "0x00010001",
             "Description": "Hardware component version register. Repeats the version of the IP.",
             "Bits": [
                 {
                     "Bit Name": "ver",
                     "Bit Type": "ro",
                     "Bit Field": "[31:0]",
-                    "Reset Value": "0x10000",
-                    "Description": "Component version. Holds the major number in the upper half and the minor number in the lower half.\n\nUsage: an HCI driver reads it once to learn the features\n\nValues:\n0x0 to 0xFFFFFFFF component version;\n0x10000 reset value.\n\nUnit: none.\n\nLimits: same source as the version register."
+                    "Reset Value": "0x10001",
+                    "Description": "Component version. Holds the major number in the upper half and the minor number in the lower half.\n\nUsage: an HCI driver reads it once to learn the features\n\nValues:\n0x0 to 0xFFFFFFFF component version;\n0x10001 reset value.\n\nUnit: none.\n\nLimits: same source as the version register."
                 }
             ]
         },

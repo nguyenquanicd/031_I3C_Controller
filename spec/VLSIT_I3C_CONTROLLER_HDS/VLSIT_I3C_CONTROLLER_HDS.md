@@ -6422,7 +6422,7 @@ The bus model resolves drive strength: push-pull, pull-up, keeper and no driver 
 | TEST-024 | REQ-SAFE-002, REQ-SAFE-003 | Correct and wrong APB codes on reads, writes and unmapped addresses; clock ratios 1:3 to 3:1; one register copy forced | No error with correct codes; one status bit and alarm for each error | Directed, random | CFG-ASILB, CFG-ASILD |
 | TEST-025 | REQ-SAFE-004 | One and two wrong bits and a wrong index in each queue, with flop and RAM storage | Correction and count, or error and stop | Directed, random | CFG-ASILB, CFG-ASILD |
 | TEST-026 | REQ-SAFE-005, REQ-SAFE-006 | Fault injection campaign in the main logic and in the copy | Every fault that changes a compared output is reported | Fault injection | CFG-ASILB, CFG-ASILD |
-| TEST-027 | REQ-SAFE-007 | Full regression with the checker on, 50 MHz to 600 MHz; faults in the target engines and in the core side | No false error; detection rate measured | Random, fault injection | CFG-ASILB, CFG-ASILD |
+| TEST-027 | REQ-SAFE-007 | Full regression with the checker on, 200 MHz to 600 MHz (ASM-002); faults in the target engines and in the core side | No false error; detection rate measured | Random, fault injection | CFG-ASILB, CFG-ASILD |
 | TEST-028 | REQ-SAFE-008, REQ-SAFE-009 | Lines stuck at each level, drive by the wrong role; stopped transfer, request and handoff; write after the lock | Error within the stated time, lines released; settings unchanged after the lock | Directed | CFG-ASILB, CFG-ASILD |
 | TEST-029 | REQ-SAFE-010, REQ-SAFE-011 | Section 11.2.11 for every `sel` and `grp`; wrong key; busy bus | Reaction of the step table; refused requests change nothing | Directed | CFG-ASILB, CFG-ASILD |
 
@@ -6904,7 +6904,7 @@ Because of the inversion, a bus that is stuck at 0 or at 1 has a wrong code.
 | Command | 64 | Up to 8 | 8 | 72 |
 | All others | 32 | Up to 9 | 7 | 39 |
 
-The index is the write address of the word with the carry bit of the pointer, so an old word of the last round has a wrong code too. The index is not stored. At the output the queue uses its own read address, so a word from a wrong place has a wrong code. The masks are the parameters of m_i3c_sfty_ecc (M13).
+The index is the write address of the word with the carry bit of the pointer, so an old word of the last round has a wrong code too. The index is not stored. At the output the queue uses its own read address, so a word from a wrong place has a wrong code. The columns of the index bits have an even number of ones, so a wrong index is never taken for one wrong data bit or code bit. Only pairs of places whose columns add up to 0 stay unseen: none up to 6 index bits with the carry, 1 of 127 index differences for a data queue of 64 words and 7 of 511 for 256 words. The masks are constants of m_i3c_sfty_ecc (M13).
 
 ### 18.5 Pad monitor and watchdog
 
@@ -6913,9 +6913,9 @@ The index is the write address of the word with the carry bit of the pointer, so
 | Check | Condition | Error |
 |---|---|---|
 | Drive | Controller role: enable or value of a pad differs from the request of the bit engine. Target role: SCL is driven | The difference lasts 4 core cycles |
-| Line | The line does not reach the driven level within the time of one driven phase. Phases shorter than 8 core cycles are not judged | 4 such phases one after the other, or one phase of 4095 core cycles |
+| Line | The line does not reach the driven level within the time of one driven phase. Phases shorter than 8 core cycles are not judged | 2 such phases of the same level while the line is never seen at this level between them, or one phase of 4095 core cycles |
 
-The delay between request and pad is 5 cycles. During a change of the role the drive is not judged. On an I2C bus the expected value is 0. One lost bit in an I2C arbitration is not an error, because the IP then releases the line.
+Each line has one mark for each level. A driven phase that ends without this level on the line sets the mark; the mark is cleared when the line is seen at this level, whoever drives it. A line that is stuck never shows the other level, so the second phase reports it. Contention with a device that releases the line again, as in a bus recovery, is not reported. The delay between request and pad is 5 cycles. During a change of the role the drive is not judged. On an I2C bus the expected value is 0. One lost bit in an I2C arbitration is not an error, because the IP then releases the line.
 
 **Watchdog.** One time base of 1024 core cycles serves five timers. Each one runs while its condition is true and there is no progress. It reports an error when it passes `i3c_sfty_ctrl.wdg`.
 
@@ -7098,7 +7098,7 @@ All entries are planned. Results are added when the RTL exists.
 | ID | Type | Assumption / dependency / unresolved decision | Technical impact / version / configuration | Resolution / status |
 |---|---|---|---|---|
 | ASM-001 | Assumption | The systems and numbers of section 1.4 are proposed by the author. | They set the queue sizes and the test workloads | Open: user to confirm |
-| ASM-002 | Assumption | The core clock is at least 200 MHz for 12.5 MHz I3C. At 200 MHz the 2 to 3 cycles of the synchronizer take up to 15 ns, which still fits the SCL high time. | Slower clocks need a slower SCL | Open: user to confirm |
+| ASM-002 | Assumption | The core clock is at least 200 MHz for 12.5 MHz I3C. At 200 MHz the 2 to 3 cycles of the synchronizer take up to 15 ns, which still fits the SCL high time. | Slower clocks need a slower SCL | Confirmed by the user 2026-12-28 |
 | ASM-003 | Assumption | 0.30 ns covers clock-to-Q, setup and uncertainty at 600 MHz. | Time per gate in 13.1 | Open: replace when a library is chosen |
 | ASM-004 | Assumption | SDA edges that matter are at least 24 ns apart. | Depth budget of CLK-SDA | Open: check with the pattern timing of REF-003 |
 | ASM-005 | Assumption | Split of the 12 ns read budget in DP-005. | Pad selection | Open: replace with pad data |
@@ -7149,14 +7149,14 @@ All entries are planned. Results are added when the RTL exists.
 | DEC-040 | Decision | The safety mechanisms are selected by `PARA_ASIL_TARGET` (0, 1, 2) and are built in five new modules. | Section 18; value 0 keeps the function of version 1.0 | Approved by the user 2026-12-27 (plan version 1) |
 | DEC-041 | Decision | The register copy SM-04B is used for ASIL B too, in place of the signature SM-04A. | The lockstep copy needs the settings in any case, so a signature would save nothing | Approved by the user 2026-12-27 (plan version 1) |
 | DEC-042 | Decision | The lockstep copy runs 2 cycles behind. Synchronizers, target engines and queue memories exist once; their outputs reach the copy through 2 delay flops. | One clock domain inside the copy | Approved by the user 2026-12-27 (plan version 1) |
-| DEC-043 | Decision | A difference of the settings counts as an error after 32 core cycles. | The two copies take a software write at different times | Author choice 2026-12-28; not yet confirmed by the user |
+| DEC-043 | Decision | A difference of the settings counts as an error after 32 core cycles. | The two copies take a software write at different times | Author choice, confirmed by the user 2026-12-28 |
 | DEC-044 | Decision | m_i3c_tgt_core is split. m_i3c_tgt_cdc takes all flops of the SCL domain and all synchronizers. | The function and the cycle behaviour stay the same | Approved by the user 2026-12-27 (plan version 1) |
 | DEC-045 | Decision | The code ports and the alarm port exist in every build. | One port list for all parameter values | Approved by the user 2026-12-27 (plan version 1) |
-| DEC-046 | Decision | The alarm has two rails with separate enable registers. The SoC has to treat equal rails as an alarm. | A stuck rail or a lost enable bit is visible | Author choice 2026-12-28; not yet confirmed by the user |
+| DEC-046 | Decision | The alarm has two rails with separate enable registers. The SoC has to treat equal rails as an alarm. | A stuck rail or a lost enable bit is visible | Author choice, confirmed by the user 2026-12-28 |
 | DEC-047 | Decision | A push at full and a read of empty set `i3c_sfty_sts.ovf` and `i3c_sfty_sts.unf` in every build. | Closes the missing status of ERR-002 | Approved by the user 2026-12-27 (plan version 1) |
 | DEC-048 | Decision | `i3c_tm_str` keeps its reset value and can still be set to 0. The watchdog SM-10 limits the time in a safety build. | No change for existing software | Approved by the user 2026-12-27 (plan version 1) |
-| DEC-049 | Decision | A transient fault that leaves the two copies in different states is cleared by a hardware reset, not by a resynchronization. | Section 11.2.11 | Author choice 2026-12-28; not yet confirmed by the user |
-| DEC-050 | Decision | The bus checker gives no result where the bus alone does not allow a certain answer. | Prevents false alarms; M15 lists the cases | Author choice 2026-12-28; not yet confirmed by the user |
+| DEC-049 | Decision | A transient fault that leaves the two copies in different states is cleared by a hardware reset, not by a resynchronization. | Section 11.2.11 | Author choice, confirmed by the user 2026-12-28 |
+| DEC-050 | Decision | The bus checker gives no result where the bus alone does not allow a certain answer. | Prevents false alarms; M15 lists the cases | Author choice, confirmed by the user 2026-12-28 |
 | AOU-01 to AOU-10 | Assumption of use | Conditions for the integrator, listed in section 18.7. | `PARA_ASIL_TARGET` > 0 | Confirmed by the user 2026-12-27 |
 | ASM-007 | Assumption | REQ-IF-004 had one exception after an end-of-data bit of 1. | None | Closed 2026-12-24 by DEC-028: no exception |
 | ASM-008 | Assumption | `i3c_hc_ctrl.i2c_dev` and `i3c_que_thr.ibi_seg` had no effect. | None | Closed 2026-12-24 by DEC-029 and DEC-030 |

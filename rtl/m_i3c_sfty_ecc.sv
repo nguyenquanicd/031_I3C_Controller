@@ -65,9 +65,22 @@ module m_i3c_sfty_ecc #(
       57'h1AEEDBC8CA53295
     };
 
-    for (genvar c = 0; c < PARA_CODE_W; c++) begin : gen_row
-      // Only the columns of the data bits are used
-      assign w_row[c] = w_row7[c][PARA_DATA_W-1:0];
+    if (PARA_DATA_W > PARA_WORD_W) begin : gen_idx
+      logic [6:0][8:0] w_idx7;
+
+      // Index columns, highest code bit first
+      assign w_idx7 = {9'h1E0, 9'h030, 9'h118, 9'h18C, 9'h0C6, 9'h043, 9'h1C1};
+
+      for (genvar c = 0; c < PARA_CODE_W; c++) begin : gen_row
+        // Columns of the word, and columns with an even weight for the index: no sum of index
+        // columns equals the column of a word bit or of a code bit
+        assign w_row[c] = {w_idx7[c][PARA_DATA_W-PARA_WORD_W-1:0], w_row7[c][PARA_WORD_W-1:0]};
+      end
+    end else begin : gen_no_idx
+      for (genvar c = 0; c < PARA_CODE_W; c++) begin : gen_row
+        // Columns of the word only: this instance has no index bits
+        assign w_row[c] = w_row7[c][PARA_DATA_W-1:0];
+      end
     end
   end else begin : gen_w8
     logic [7:0][71:0] w_row8;
@@ -84,9 +97,22 @@ module m_i3c_sfty_ecc #(
       72'h6B5B48CA28A8A52925
     };
 
-    for (genvar c = 0; c < PARA_CODE_W; c++) begin : gen_row
-      // Only the columns of the data bits are used
-      assign w_row[c] = w_row8[c][PARA_DATA_W-1:0];
+    if (PARA_DATA_W > PARA_WORD_W) begin : gen_idx
+      logic [7:0][8:0] w_idx8;
+
+      // Index columns, highest code bit first
+      assign w_idx8 = {9'h1C0, 9'h060, 9'h030, 9'h018, 9'h10C, 9'h186, 9'h083, 9'h181};
+
+      for (genvar c = 0; c < PARA_CODE_W; c++) begin : gen_row
+        // Columns of the word, and columns with an even weight for the index: no sum of index
+        // columns equals the column of a word bit or of a code bit
+        assign w_row[c] = {w_idx8[c][PARA_DATA_W-PARA_WORD_W-1:0], w_row8[c][PARA_WORD_W-1:0]};
+      end
+    end else begin : gen_no_idx
+      for (genvar c = 0; c < PARA_CODE_W; c++) begin : gen_row
+        // Columns of the word only: this instance has no index bits
+        assign w_row[c] = w_row8[c][PARA_DATA_W-1:0];
+      end
     end
   end
 

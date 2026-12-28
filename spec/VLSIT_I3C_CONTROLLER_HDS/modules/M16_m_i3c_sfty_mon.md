@@ -746,6 +746,7 @@ Area estimate: about 500 flops. Nothing has been synthesized for this estimate.
 - Clearing a status bit while its error lasts sets it again in the next cycle.
 - When one copy of an enable bit changes after the lock, both rails get equal values at the next alarm, and status bit 1 is set.
 - A phase of the line that is shorter than 8 cycles proves nothing and is not counted.
+- One wrong phase is not an error. The second one of the same level is, when the line was not seen at this level between them.
 - After a release the pad monitor pauses, because the lines are no longer driven.
 - `i_cfg_wdg` = 0 gives an error at the next time base for every running timer.
 

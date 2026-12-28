@@ -4,9 +4,9 @@
 |---|---|
 | Document | `verification/bug_report.md` |
 | IP | I3C controller and target, `m_i3c_top`, RTL of commit c4a0403 |
-| Version | 0.6 |
+| Version | 0.7 |
 | Date | 2026-12-28 |
-| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. The engineer decided to fix BUG-028 (2026-12-26); it is fixed in commit c4a0403 and closed. BUG-029 and BUG-030 are open until the safety tests have run |
+| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. The engineer decided to fix BUG-028 (2026-12-26); it is fixed in commit c4a0403 and closed. BUG-029 and BUG-030 are open until the safety tests have run. The engineer decided on BUG-031 to BUG-035 on 2026-12-28; the changes are made and stay open until the tests on the changed files have passed |
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | `verification/dv_spec.md`, `verification/logs/` |
 
@@ -17,6 +17,8 @@ BUG-025 to BUG-027 were found on 2026-12-25 and 2026-12-26 with the independent 
 BUG-028 was found on 2026-12-26 when the pad order runs of T22 were repeated on the final RTL. The engineer decided on 2026-12-26 to fix it as proposed.
 
 BUG-029 and BUG-030 come from the safety analysis (OI-03, OI-04) and are recorded as PD-001 and PD-002 in `rtl_ip_report.md`. The engineer approved their treatment with plan version 1 on 2026-12-27. The RTL is changed, but the tests of the change have not been run.
+
+BUG-031 to BUG-035 were found on 2026-12-28 with the new tests T35 to T39. The engineer decided on 2026-12-28 to fix all five as proposed: BUG-031, BUG-032 and BUG-035 in the RTL and the specification, BUG-033 and BUG-034 in the documents. The line numbers in their rows Root-cause analysis are those of commit ae8a203, before the fix.
 
 Errors of the tests themselves (for example a missing register setting) were corrected in the tests and are not listed.
 
@@ -54,20 +56,25 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | BUG-026 | Target reset pattern has an SCL low phase between repeated START and STOP | High | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-027 | Target loses the frame when the clock is fast directly after the first acknowledge | High | Specification defect | Fix RTL | Fix RTL | Closed |
 | BUG-028 | STOP set-up margin is smaller than the output skew that the constraints allow | Low | Specification defect | Fix RTL | Fix RTL | Closed |
-| BUG-029 | Push into a full queue is lost without a status | Low | RTL defect | Fix RTL | Fix RTL | Open, fix not yet tested |
-| BUG-030 | Stretch time-out can be switched off and its reset value is longer than the safety time | Low | Specification defect | Ignore (waive) | Ignore (waive) | Open, watchdog not yet tested |
+| BUG-029 | Push into a full queue is lost without a status | Low | RTL defect | Fix RTL | Fix RTL | Open |
+| BUG-030 | Stretch time-out can be switched off and its reset value is longer than the safety time | Low | Specification defect | Ignore (waive) | Ignore (waive) | Open |
+| BUG-031 | Queue code takes some words from a wrong place for a correctable word | Medium | RTL defect | Fix RTL | Fix RTL | Open |
+| BUG-032 | Pad monitor misses a line that is stuck at one level while the level toggles | Medium | Specification defect | Fix RTL | Fix RTL | Open |
+| BUG-033 | Workbook gives an old reset value for the component version | Low | Specification defect | Update document | Update document | Open |
+| BUG-034 | Test row TEST-027 asks for a core clock below the limit of the specification | Low | Specification defect | Update document | Update document | Open |
+| BUG-035 | Parity test error of the target drops the data but reports no error | Medium | RTL defect | Fix RTL | Fix RTL | Open |
 
 ## 2. Summary
 
 | Item | Count |
 |---|---|
-| Bugs | 28 |
+| Bugs | 35 |
 | Critical | 2 |
 | High | 10 |
-| Medium | 9 |
-| Low | 7 |
+| Medium | 12 |
+| Low | 11 |
 | Pending confirmation | 0 |
-| Engineer confirmed | 28 |
+| Engineer confirmed | 35 |
 | Closed | 28 |
 
 ---
@@ -888,6 +895,151 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer | VLSI Technology |
 | Date | 2026-12-27 |
 | Resolution | Plan version 1 keeps the register; SM-10 is built in `m_i3c_sfty_mon`. Risk: with value 0 the time-out depends on software. Reopen if TEST-028 shows that the watchdog misses a held line. Not tested yet. |
+| Status | Open |
+
+---
+
+### BUG-031 Queue code takes some words from a wrong place for a correctable word
+
+| Field | Value |
+|---|---|
+| ID | BUG-031 |
+| Title | Queue code takes some words from a wrong place for a correctable word |
+| Level | IP, only builds with `PARA_ASIL_TARGET` above 0 |
+| Found by | T36 (TEST-025), step command queue, wrong place |
+| Testcase | T36 |
+| Seed | 1 |
+| Log | Work folder `run_v2b/t36.log` |
+| Reproduction | `PARA_ASIL_TARGET` = 2. Copy the stored word of place 3 of the command queue, with its code, to place 4, then let the controller read place 4. |
+| Symptom | Status 0x200 (corrected word) in place of 0x004 (uncorrectable). No alarm. One data bit of the command is inverted and the command is used. |
+| Expected | Specification section 18.4: a word from a wrong place has a wrong code. It has to be reported as uncorrectable, because it cannot be corrected. |
+| Root-cause analysis | `rtl/m_i3c_sfty_ecc.sv:58` and `rtl/m_i3c_sfty_ecc.sv:76`, masks `w_row7` and `w_row8`: the columns of the index bits have an odd number of ones, like those of the data bits. Places 3 and 4 differ in three index bits. The sum of these three columns equals the column of a data bit, so the decoder inverts this data bit and reports a corrected word. |
+| Evidence | T36 at 368502600 ps. Calculation over all pairs of places, with the carry bit: command queue 19.4 % of the pairs are taken as corrected; response queue (depth 16) 19.4 % and 3.2 % give no error; data queues (depth 64) 26.8 % and 0.8 %; message queue (depth 8) 0 % and 6.7 %. Of the neighbour pairs, 4 of 32, 2 of 32, 10 of 128 and 2 of 16 are not reported as uncorrectable. |
+| Classification | RTL defect |
+| Confidence | FACT: simulation and calculation agree |
+| Severity | Medium |
+| Proposed action | Fix RTL: give the index bits columns with an even number of ones. A sum of such columns never equals the column of a data bit or of a code bit. By calculation the taken-as-corrected rate is then 0 % for all queues and the no-error rate is 0 %, except 0.8 % for the data queues of depth 64. Only the constants change, no gates are added. Tried on a copy of the RTL: T36 passes with 276 checks at `PARA_ASIL_TARGET` = 2, seed 1. The code tables of section 18.4 and M13 change with them. |
+| Conclusion | The coverage of the queue code for address faults is lower than the safety analysis assumes. In the ASIL D set the lockstep copy compares the pointers, but not the address decoder inside the memory. |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-28 |
+| Resolution | Index columns with an even weight in `rtl/m_i3c_sfty_ecc.sv`; HDS section 18.4 and M13 changed. T36 passes on the changed RTL (`PARA_ASIL_TARGET` 2, seed 1, 276 checks), as do all of T01 to T39. Not committed yet. |
+| Status | Open |
+
+---
+
+### BUG-032 Pad monitor misses a line that is stuck at one level while the level toggles
+
+| Field | Value |
+|---|---|
+| ID | BUG-032 |
+| Title | Pad monitor misses a line that is stuck at one level while the level toggles |
+| Level | IP, only builds with `PARA_ASIL_TARGET` above 0 |
+| Found by | T37 (TEST-028), steps SDA stuck at 0, SCL stuck at 1, SDA stuck at 1 |
+| Testcase | T37 |
+| Seed | 1 |
+| Log | Work folder `run_v2b/t37.log` |
+| Reproduction | `PARA_ASIL_TARGET` = 2. Start a private write of 8 bytes and hold SDA at 0 from 400 ns after the START. |
+| Symptom | No event of the pad monitor within 9 us. SCL stuck at 0 is found, but only after 8.8 us, by the limit of one phase of 4095 cycles. |
+| Expected | REQ-SAFE-008: the difference between driven and seen level is reported. |
+| Root-cause analysis | `rtl/m_i3c_sfty_mon.sv:678`, process `p_ff_miss`: every phase in which the line has the driven level clears the counter `reg_miss`. A line that is stuck at 0 agrees with each phase that drives 0, so four wrong phases never come one after the other while the level toggles. The RTL does what section 18.5 says; the rule itself is too weak. |
+| Evidence | T37 at 95741182 ps and 144101506 ps; found time 8840 ns for SCL stuck at 0. For SDA stuck at 1 the address is not acknowledged and the transfer ends after few phases, so this step also depends on the length of the traffic. |
+| Classification | Specification defect |
+| Confidence | FACT: the defect and the fix are simulated |
+| Severity | Medium |
+| Proposed action | Fix RTL and section 18.5: keep one mark for each level of a line. A driven phase that ends without this level on the line sets the mark. The mark is cleared when the line is seen at this level, whoever drives it. A second such phase while the mark is set is the error. A line that is really stuck never shows the other level, so its mark stays. The two bits of the present counter are used, no flop is added. Two other rules were tried on copies of the RTL and rejected. (1) One counter of four phases for each level still missed SDA stuck at 0 and at 1, because one transfer has only two or three wrong phases before it stops. (2) Marks that only a good driven phase clears found all four cases of T37 (366 ns to 2283 ns), but gave a false alarm in T10: two bus recoveries with a target that holds SDA low, although SDA was high between them. Tried on a copy of the RTL, seed 1, `PARA_ASIL_TARGET` = 2: T37 passes with 72 checks and the same times, T10 with 40 checks, and T01 to T39 all pass. This copy also had four more flops for the logic depth, which are not part of the fix. |
+| Conclusion | A stuck line is still limited by the watchdog (1.33 ms with the reset value) and often gives a response error, but the coverage of SM-09 is lower than the safety analysis assumes. |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-28 |
+| Resolution | One mark for each level in `rtl/m_i3c_sfty_mon.sv`, process `p_ff_miss`; HDS section 18.5 and M16 changed. T37 passes on the changed RTL (`PARA_ASIL_TARGET` 2, seed 1, 72 checks), as do all of T01 to T39. Not committed yet. |
+| Status | Open |
+
+---
+
+### BUG-033 Workbook gives an old reset value for the component version
+
+| Field | Value |
+|---|---|
+| ID | BUG-033 |
+| Title | Workbook gives an old reset value for the component version |
+| Level | IP documents |
+| Found by | T33 and T35, host-side model, comparison H4 |
+| Testcase | T33, T35 |
+| Seed | 1 |
+| Log | Work folder `run_v2d/t35.log` |
+| Reproduction | Read register `i3c_id_ver` at 0x1908 after the reset. |
+| Symptom | The RTL gives 0x00010001. The CSR workbook gives 0x00010000 in the reset column and in the values list. |
+| Expected | The workbook says that this register repeats the version of the IP. The version is 1.1, 0x00010001. |
+| Root-cause analysis | `spec/VLSIT_I3C_CONTROLLER_HDS/VLSIT_I3C_CONTROLLER_CSR.xlsx`, rows 624 and 625: the value was not changed when the minor version became 1. `rtl/m_i3c_top.sv:1449` connects the version constant, which is correct. |
+| Evidence | T35: read 00010001, map 00010000, once for each of the two IPs |
+| Classification | Specification defect |
+| Confidence | FACT |
+| Severity | Low |
+| Proposed action | Update document: change the two values in the workbook to 0x00010001 and generate the files that come from it again. The generated register block takes the value from an input, so the function of the RTL does not change. |
+| Conclusion | No effect in silicon. Software that takes the reset value from the workbook expects the wrong number. |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-28 |
+| Resolution | Both values in the CSR workbook are 0x00010001. The register block was generated again; only its date line changed. The host map of the bench was made again and the exception in `tb/i3c_ref_host.sv` was removed. T33 (163 checks) and T35 (348 checks) pass on the changed files (`PARA_ASIL_TARGET` 2, seed 1). Not committed yet. |
+| Status | Open |
+
+---
+
+### BUG-034 Test row TEST-027 asks for a core clock below the limit of the specification
+
+| Field | Value |
+|---|---|
+| ID | BUG-034 |
+| Title | Test row TEST-027 asks for a core clock below the limit of the specification |
+| Level | IP documents |
+| Found by | T39 (TEST-027) |
+| Testcase | T39 |
+| Seed | 1 |
+| Log | Work folder `run_v2c/t39.log` |
+| Reproduction | Run T39 with a core clock of 50 MHz and I3C traffic at 12.5 MHz. |
+| Symptom | Transfers and the target checker fail at 50 MHz. |
+| Expected | ASM-002 and the clock table: the core clock is at least 200 MHz for I3C at 12.5 MHz; 50 MHz is allowed for I2C only. |
+| Root-cause analysis | `spec/VLSIT_I3C_CONTROLLER_HDS/VLSIT_I3C_CONTROLLER_HDS.md:6425`: the row TEST-027 says 50 MHz to 600 MHz for the full regression. This contradicts ASM-002. |
+| Evidence | T39 fails at 50 MHz. The range of the test is changed to 200 MHz to 600 MHz. |
+| Classification | Specification defect |
+| Confidence | FACT for the contradiction |
+| Severity | Low |
+| Proposed action | Update document: write 200 MHz to 600 MHz in the row TEST-027. |
+| Conclusion | No change of the RTL. The user confirmed the clock limit of ASM-002 on 2026-12-28. |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-28 |
+| Resolution | HDS row TEST-027 says 200 MHz to 600 MHz. T39 passes at the clocks of the new text (`PARA_ASIL_TARGET` 2, seed 1, 261 checks). Not committed yet. |
+| Status | Open |
+
+---
+
+### BUG-035 Parity test error of the target drops the data but reports no error
+
+| Field | Value |
+|---|---|
+| ID | BUG-035 |
+| Title | Parity test error of the target drops the data but reports no error |
+| Level | IP, only builds with `PARA_ASIL_TARGET` above 0 and the target role |
+| Found by | T38 (TEST-029), step SDR parity error of the target |
+| Testcase | T38 |
+| Seed | 1 |
+| Log | Work folder `run_s2/t38n.log` |
+| Reproduction | `PARA_ASIL_TARGET` = 2. Write 0x5A010009 to `i3c_sfty_inj` of the target, then send a private write of two bytes. |
+| Symptom | The message entry has no error (0x80, expected 0x90), `i3c_sfty_inj_sts` stays armed (0x1, expected 0x2), and the target bus checker sets status bit 5, which this test error should not do. |
+| Expected | HDS row SM-01 and step SF07: with `sel` = 9 the entry `i3c_t_msg.err` shows the parity error and `done` becomes 1. |
+| Root-cause analysis | `rtl/m_i3c_tgt_sdr.sv:1196` and `rtl/m_i3c_tgt_sdr.sv:1198`: the tag and the data of the receive queue compare the parity bit without `i_inj_par`. Only the register of line 606, which moves the state machine, has the test error. So the engine leaves the write state, but the queue gets a normal byte and no end with an error. |
+| Evidence | T38 at 427887600 ps and 427932600 ps, the same with the bus checker masked; RTL text |
+| Classification | RTL defect |
+| Confidence | FACT: the defect and the fix are simulated |
+| Severity | Medium |
+| Proposed action | Fix RTL: use the received bit with the test error in lines 1196 and 1198, as in line 606. One more XOR input in the receive path of the SCL domain. Tried on a copy of the RTL: T38 passes with 684 checks at `PARA_ASIL_TARGET` = 2, seed 1. |
+| Conclusion | Normal operation is not affected. The start-up test of the SDR parity check cannot pass, so software cannot show that this check works. |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-28 |
+| Resolution | `rtl/m_i3c_tgt_sdr.sv:1196` and `rtl/m_i3c_tgt_sdr.sv:1198` use the received bit with the test error. T38 passes on the changed RTL (`PARA_ASIL_TARGET` 2, seed 1, 684 checks), as do all of T01 to T39. Not committed yet. |
 | Status | Open |
 
 ---

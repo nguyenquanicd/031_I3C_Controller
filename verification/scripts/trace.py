@@ -6,7 +6,7 @@ between the markers TRACE in dv_spec.md and the list of missing edges. --check w
 import csv, io, re, sys
 from pathlib import Path
 V = Path(__file__).resolve().parent.parent; HDS = next((V.parent / 'spec').glob('*_HDS/*_HDS.md'))
-LOGS = ['logs/regression_summary.txt', 'logs/regression_synthesis.txt']; STATIC = {'static_timing': 'not run: timing data are needed', 'logic_depth_report': 'accepted, DEC-037 of the design specification', 'parameter_elaboration': 'pass, 18 of 18 sets, logs/static_checks.log', 'lint_and_rule_check': 'pass, logs/static_checks.log'}
+LOGS = ['logs/regression_summary.txt', 'logs/regression_synthesis.txt']; STATIC = {'clock_domain_inspection': 'not recorded for this version', 'static_timing': 'not run: timing data are needed', 'logic_depth_report': 'accepted, DEC-037 of the design specification', 'parameter_elaboration': 'pass, 18 of 18 sets, logs/static_checks.log', 'lint_and_rule_check': 'pass, logs/static_checks.log'}
 
 
 def short(ts):
