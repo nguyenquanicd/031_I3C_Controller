@@ -1028,7 +1028,7 @@ The functional points are a list chosen by the author; they are not a proof of c
 | 4 | Code coverage target | Target set: 98 %. Open: decide on the candidates for an exclusion in `coverage_report.md` | user |
 | 5 | Reviewer in the ledger | Name given: Nguyen Quan. Open: the role | user |
 | 6 | External devices | Decided on 2026-12-28: the self-written models are accepted, and models of other vendors are searched. The user agreed on 2026-12-28 to download the source of NXP, CHIPS Alliance and Caliptra RTL; these files stay outside the repository | user |
-| 7 | BUG-031 to BUG-035 | Decide the actions in `bug_report.md`; T36, T37 and T38 fail on the present RTL until the fixes are in | user |
+| 7 | BUG-031 to BUG-035 | Closed on 2026-12-29: fixed in commit 1fa67cc; T01 to T39 pass at `PARA_ASIL_TARGET` 0, 1 and 2 with seed 1 | - |
 | 8 | Fault runs on a netlist | Repeat the campaign on the synthesized netlist with the target library | integrator |
 
 ---

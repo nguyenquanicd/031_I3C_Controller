@@ -6,7 +6,7 @@
 | IP | I3C controller and target, `m_i3c_top`, RTL of commit c4a0403 |
 | Version | 0.7 |
 | Date | 2026-12-28 |
-| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. The engineer decided to fix BUG-028 (2026-12-26); it is fixed in commit c4a0403 and closed. BUG-029 and BUG-030 are open until the safety tests have run. The engineer decided on BUG-031 to BUG-035 on 2026-12-28; the changes are made and stay open until the tests on the changed files have passed |
+| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. The engineer decided to fix BUG-028 (2026-12-26); it is fixed in commit c4a0403 and closed. BUG-029 and BUG-030 are open until the safety tests have run. The engineer decided on BUG-031 to BUG-035 on 2026-12-28; they are fixed in commit 1fa67cc and closed on 2026-12-29 |
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | `verification/dv_spec.md`, `verification/logs/` |
 
@@ -58,11 +58,11 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | BUG-028 | STOP set-up margin is smaller than the output skew that the constraints allow | Low | Specification defect | Fix RTL | Fix RTL | Closed |
 | BUG-029 | Push into a full queue is lost without a status | Low | RTL defect | Fix RTL | Fix RTL | Open |
 | BUG-030 | Stretch time-out can be switched off and its reset value is longer than the safety time | Low | Specification defect | Ignore (waive) | Ignore (waive) | Open |
-| BUG-031 | Queue code takes some words from a wrong place for a correctable word | Medium | RTL defect | Fix RTL | Fix RTL | Open |
-| BUG-032 | Pad monitor misses a line that is stuck at one level while the level toggles | Medium | Specification defect | Fix RTL | Fix RTL | Open |
-| BUG-033 | Workbook gives an old reset value for the component version | Low | Specification defect | Update document | Update document | Open |
-| BUG-034 | Test row TEST-027 asks for a core clock below the limit of the specification | Low | Specification defect | Update document | Update document | Open |
-| BUG-035 | Parity test error of the target drops the data but reports no error | Medium | RTL defect | Fix RTL | Fix RTL | Open |
+| BUG-031 | Queue code takes some words from a wrong place for a correctable word | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-032 | Pad monitor misses a line that is stuck at one level while the level toggles | Medium | Specification defect | Fix RTL | Fix RTL | Closed |
+| BUG-033 | Workbook gives an old reset value for the component version | Low | Specification defect | Update document | Update document | Closed |
+| BUG-034 | Test row TEST-027 asks for a core clock below the limit of the specification | Low | Specification defect | Update document | Update document | Closed |
+| BUG-035 | Parity test error of the target drops the data but reports no error | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 
 ## 2. Summary
 
@@ -75,7 +75,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Low | 11 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 35 |
-| Closed | 28 |
+| Closed | 33 |
 
 ---
 
@@ -923,8 +923,8 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-28 |
-| Resolution | Index columns with an even weight in `rtl/m_i3c_sfty_ecc.sv`; HDS section 18.4 and M13 changed. T36 passes on the changed RTL (`PARA_ASIL_TARGET` 2, seed 1, 276 checks), as do all of T01 to T39. Not committed yet. |
-| Status | Open |
+| Resolution | Index columns with an even weight in `rtl/m_i3c_sfty_ecc.sv`; HDS section 18.4 and M13 changed. T36 passes on the changed RTL (`PARA_ASIL_TARGET` 2, seed 1, 276 checks), as do all of T01 to T39. T36 fails on the RTL of commit ae8a203 with 4 wrong checks (`run_v2b/t36.log`). Fixed in commit 1fa67cc. |
+| Status | Closed |
 
 ---
 
@@ -952,8 +952,8 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-28 |
-| Resolution | One mark for each level in `rtl/m_i3c_sfty_mon.sv`, process `p_ff_miss`; HDS section 18.5 and M16 changed. T37 passes on the changed RTL (`PARA_ASIL_TARGET` 2, seed 1, 72 checks), as do all of T01 to T39. Not committed yet. |
-| Status | Open |
+| Resolution | One mark for each level in `rtl/m_i3c_sfty_mon.sv`, process `p_ff_miss`; HDS section 18.5 and M16 changed. T37 passes on the changed RTL (`PARA_ASIL_TARGET` 2, seed 1, 72 checks), as do all of T01 to T39. T37 fails on the RTL of commit ae8a203 with 13 wrong checks (`run_v2b/t37.log`). Fixed in commit 1fa67cc. |
+| Status | Closed |
 
 ---
 
@@ -981,8 +981,8 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer Confirmation | Update document |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-28 |
-| Resolution | Both values in the CSR workbook are 0x00010001. The register block was generated again; only its date line changed. The host map of the bench was made again and the exception in `tb/i3c_ref_host.sv` was removed. T33 (163 checks) and T35 (348 checks) pass on the changed files (`PARA_ASIL_TARGET` 2, seed 1). Not committed yet. |
-| Status | Open |
+| Resolution | Both values in the CSR workbook are 0x00010001. The register block was generated again; only its date line changed. The host map of the bench was made again and the exception in `tb/i3c_ref_host.sv` was removed. T33 (163 checks) and T35 (348 checks) pass on the changed files (`PARA_ASIL_TARGET` 2, seed 1). T35 fails with the old value with 2 wrong checks (`run_v2d/t35.log`). Fixed in commit 1fa67cc. |
+| Status | Closed |
 
 ---
 
@@ -1010,8 +1010,8 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer Confirmation | Update document |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-28 |
-| Resolution | HDS row TEST-027 says 200 MHz to 600 MHz. T39 passes at the clocks of the new text (`PARA_ASIL_TARGET` 2, seed 1, 261 checks). Not committed yet. |
-| Status | Open |
+| Resolution | HDS row TEST-027 says 200 MHz to 600 MHz. T39 passes at the clocks of the new text (`PARA_ASIL_TARGET` 2, seed 1, 261 checks). Fixed in commit 1fa67cc. |
+| Status | Closed |
 
 ---
 
@@ -1039,8 +1039,8 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-28 |
-| Resolution | `rtl/m_i3c_tgt_sdr.sv:1196` and `rtl/m_i3c_tgt_sdr.sv:1198` use the received bit with the test error. T38 passes on the changed RTL (`PARA_ASIL_TARGET` 2, seed 1, 684 checks), as do all of T01 to T39. Not committed yet. |
-| Status | Open |
+| Resolution | `rtl/m_i3c_tgt_sdr.sv:1196` and `rtl/m_i3c_tgt_sdr.sv:1198` use the received bit with the test error. T38 passes on the changed RTL (`PARA_ASIL_TARGET` 2, seed 1, 684 checks), as do all of T01 to T39. T38 fails on the RTL of commit ae8a203 with 3 wrong checks (`run_s2/t38n.log`). Fixed in commit 1fa67cc. |
+| Status | Closed |
 
 ---
 
