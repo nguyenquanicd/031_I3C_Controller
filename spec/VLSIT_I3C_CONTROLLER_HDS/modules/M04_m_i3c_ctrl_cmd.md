@@ -1,7 +1,7 @@
 ---
 module: "m_i3c_ctrl_cmd"
 top_specification: "../VLSIT_I3C_CONTROLLER_HDS.md"
-revision: "0.1"
+revision: "0.2"
 ---
 
 # M04. m_i3c_ctrl_cmd module specification
@@ -570,6 +570,7 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_cfg_stall_limit` | input | [13:0] | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_tm_stall_limit` |
 | `i_cfg_acr_op` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_sc_ctrl_acr_op`, u_tgt_core `i_cfg_sc_acr_op` |
 | `i_cfg_prime` | input | 1 bit | Settings; i_cfg_ntf is the report enable of refused {interrupt, role request, Hot-Join} | u_csr `o_i3c_sc_ctrl_prime` |
+| `i_sfty_stop` | input | 1 bit | Safety: 1 = take no new command and no new HDR-BT request | u_sfty_mon `o_sfty_stop` |
 | `o_sts_tid` | output | [3:0] | Debug status | u_csr `i_i3c_dbg_state_tid` |
 | `o_sts_state` | output | [5:0] | Debug status | u_csr `i_i3c_dbg_state_state` |
 | `o_sts_xfer` | output | [5:0] | Debug status | u_csr `i_i3c_dbg_state_xfer` |
@@ -1424,6 +1425,7 @@ Area and power estimate: about 250 flops, at the default parameters. Flops hold 
 - An abort ends the transfer at the next ninth bit. It wins over a queue that becomes ready in the same cycle.
 - A request of a target in the same cycle as a new command is served first.
 - A length of 0 sends the header only.
+- While `i_sfty_stop` = 1 no new command is loaded. A running transfer goes on until its end or its error, because the pad stage has released the lines when the bus logic is at fault. Commands stay in the queue.
 - The first error of a transfer is kept, as in TOP section 12.
 - A reset of the in-band interrupt queue (`i_ibi_clr`) or a soft reset during a payload drops the waiting words and clears the word and byte counts of the open segment. The payload goes on, and the next status word counts only the later bytes.
 
@@ -1435,6 +1437,7 @@ Area and power estimate: about 250 flops, at the default parameters. Flops hold 
 | MFN-02 | Simulation: TEST-001, TEST-021 | Descriptor not supported: response 0xA and halt |
 | MFN-03 | Simulation: TEST-002 | Target won the header: IBI queue entry |
 | MFN-04 | Simulation: TEST-012 | Queue empty or full in the ninth bit: SCL stays low |
+| `i_sfty_stop` | Simulation: TEST-029 | No START after an alarm until the status is cleared |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |
 
 The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.

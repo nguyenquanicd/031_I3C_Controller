@@ -1,7 +1,7 @@
 ---
 module: "m_i3c_host"
 top_specification: "../VLSIT_I3C_CONTROLLER_HDS.md"
-revision: "0.1"
+revision: "0.2"
 ---
 
 # M01. m_i3c_host module specification
@@ -15,7 +15,7 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 | Module | `m_i3c_host` |
 | Parent and instance names | m_i3c_top / u_host |
 | Purpose | Turns register accesses into queue operations, holds the queues and device tables, and drives interrupts and DMA requests. |
-| TOP requirements implemented | REQ-FUNC-001, REQ-FUNC-007, REQ-FUNC-009, REQ-IF-011 |
+| TOP requirements implemented | REQ-FUNC-001, REQ-FUNC-007, REQ-FUNC-009, REQ-IF-011, REQ-SAFE-004, REQ-SAFE-012 |
 | Clock and reset domains | CLK-CORE, `i_rst_n_core` |
 
 ## 2. Features
@@ -26,6 +26,8 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 | MF-02 | Threshold flags and four DMA channels | Always; target channels need `PARA_EN_TGT` = 1 | REQ-IF-011 |
 | MF-03 | Dedicated HDR-BT command registers | `PARA_EN_HDR_BT` = 1 | REQ-FUNC-007 |
 | MF-04 | Effective version | Always | REQ-FUNC-009 |
+| MF-05 | Events of a push at full and a read of empty | Always | REQ-SAFE-012 |
+| MF-06 | Queue code, its test error and the lockstep ports | `PARA_ECC` = 1 | REQ-SAFE-004 |
 
 ## 3. Functions
 
@@ -36,6 +38,8 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 | MFN-03 | Interrupt | Event pulse or level | Raw bit, then output | 2 | REQ-FUNC-001 |
 | MFN-04 | HDR-BT start check | `i3c_bt_ctrl.start` = 1 | Start pulse, or error 0x9 | 1 | REQ-FUNC-007 |
 | MFN-05 | Device table search | Address of a target request | Entry and found flag | 2 | REQ-FUNC-002 |
+| MFN-06 | Queue misuse | Push at full, or read of an empty port | `o_que_event` | 1 | REQ-SAFE-012 |
+| MFN-07 | Queue code events | Corrected or uncorrectable word in any queue | `o_ecc_event` | 2 | REQ-SAFE-004 |
 
 Latency counts cycles of the clock domain of the function.
 
@@ -606,6 +610,13 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `o_we_acr_op` | output | 1 bit | Values that the bus changes: length limits {mrl, mwl}, own dynamic address {valid, address} | u_csr `i_hw_we_i3c_sc_ctrl_acr_op` |
 | `o_tgt_arm` | output | 1 bit | Target core | u_tgt_core `i_tgt_arm` |
 | `i_tgt_msg` | input | [63:0] | Target core | u_tgt_core `o_tgt_msg` |
+| `i_mem_word` | input | [7:0][71:0] | Safety ports. Queue numbers: 0 command, 1 response, 2 IBI, 3 transmit, 4 receive, 5 target transmit, 6 target receive, 7 target message | Copy only: u_host `o_mem_word`, delayed by 2 |
+| `o_mem_ctl` | output | [7:0][25:0] | Safety ports. Queue numbers: 0 command, 1 response, 2 IBI, 3 transmit, 4 receive, 5 target transmit, 6 target receive, 7 target message | u_sfty_dcls (compare) |
+| `o_mem_word` | output | [7:0][71:0] | Safety ports. Queue numbers: 0 command, 1 response, 2 IBI, 3 transmit, 4 receive, 5 target transmit, 6 target receive, 7 target message | u_sfty_dcls |
+| `i_inj_ecc` | input | [8:0] | Test error {two bits, one bit for each queue} | u_sfty_mon `o_inj_ecc` |
+| `o_inj_ecc_use` | output | 1 bit | The test error was used | u_sfty_mon `i_inj_ecc_use` |
+| `o_ecc_event` | output | [1:0] | {uncorrectable word, corrected word} | u_sfty_mon `i_ecc_event` |
+| `o_que_event` | output | [1:0] | {read of an empty queue, word lost at a full queue} | u_sfty_mon `i_que_event` |
 
 ## 6. Parameters
 
@@ -629,6 +640,8 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `PARA_TGT_TX_DEPTH` | 64 | 8 to 256, power of two | Queue size |
 | `PARA_TGT_RX_DEPTH` | 64 | 8 to 256, power of two | Queue size |
 | `PARA_MEM_TYPE` | 0 | 0 = flop array, 1 = SRAM macro | Read latency is the same in both cases |
+| `PARA_ECC` | 0 | 0, 1 | 1: queues store a code with each word. The top sets it with `PARA_ASIL_TARGET` > 0 |
+| `PARA_COPY` | 0 | 0, 1 | 1: copy of the lockstep, without queue memories |
 
 The port list does not change with a parameter. Ports of a removed function are tied to 0.
 
@@ -872,10 +885,11 @@ Area and power estimate: about 400 flops without the queues and tables; the queu
 ## 11. Reset, errors and corner cases
 
 - Reset empties all queues and clears all requests.
-- A push into a full queue is dropped and the level does not change.
+- A push into a full queue is dropped and the level does not change. `o_que_event` reports it, also for the target message queue.
 - An acknowledge without a request is ignored.
 - If an event and a software clear fall in the same cycle, the event stays recorded.
 - A start of HDR-BT while the command queue is not empty gives error 0x9 and sends nothing.
+- One test error is used for one word. It stays blocked until the monitor removes the request.
 
 ## 12. Verification notes
 
@@ -886,6 +900,8 @@ Area and power estimate: about 400 flops without the queues and tables; the queu
 | MFN-03 | Simulation: TEST-001, TEST-021 | Event pulse or level: raw bit, then output |
 | MFN-04 | Simulation: TEST-008 | `i3c_bt_ctrl.start` = 1: start pulse, or error 0x9 |
 | MFN-05 | Simulation: TEST-002 | Address of a target request: entry and found flag |
+| MFN-06 | Simulation: TEST-023 | Push at full and read of empty: status bits |
+| MFN-07 | Simulation: TEST-025 | One and two wrong bits in each queue: events |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |
 
 The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.

@@ -3,7 +3,7 @@
  * Author       : VLSI Technology (user)
  * AI Flow      : VLSIT RTL Generator AI Automation Flow
  * AI Flow Page : https://github.com/nguyenquanicd/VLSIT_RTL_Generator_AI_Model
- * Date         : 2026-12-23
+ * Date         : 2026-12-27
  * Description  : HDR engine of the I3C controller. Frames HDR-DDR words and HDR-BT blocks, sends
  *                or checks parity and checksum, and moves the byte stream (section 7 of M06).
  *                A frame is a list of elements (word, control byte, pattern). One element is
@@ -104,7 +104,10 @@ module m_i3c_ctrl_hdr #(
   output logic        o_pair_pu,
   input  wire         i_pair_ready,
   input  wire         i_pair_done,
-  input  wire  [1:0]  i_pair_rdata
+  input  wire  [1:0]  i_pair_rdata,
+
+  // Error injection, level: 1 inverts one received check bit in front of its check
+  input  wire         i_inj_hdr
 );
 
   // The module is built only with the controller role and an HDR mode
@@ -434,9 +437,9 @@ module m_i3c_ctrl_hdr #(
 
     // Parity of a data word, and odd parity over bits 7 to 2 of a control byte
     assign w_rx_par_ok  = (reg_rx[1] == ^(w_rx_word & LPARA_ODD_BITS[15:0]))
-                        & (reg_rx[0] == ~^(w_rx_word & LPARA_EVEN_BITS[15:0]));
+                        & ((reg_rx[0] ^ i_inj_hdr) == ~^(w_rx_word & LPARA_EVEN_BITS[15:0]));
     // Control byte fields
-    assign w_ctl_par_ok = ^w_rx_byte[7:2];
+    assign w_ctl_par_ok = ^{w_rx_byte[7:2], i_inj_hdr};
     assign w_ctl_last   = w_rx_byte[2];
     assign w_ctl_dly    = ~w_rx_byte[2] & w_rx_byte[4];
     assign w_rx_blk_num = w_ctl_last ? ({1'b0, w_rx_byte[7:4], 1'b0} + 6'h2) : LPARA_BLOCK[5:0];
@@ -467,8 +470,8 @@ module m_i3c_ctrl_hdr #(
         reg_done_pat  <= reg_word_end & (reg_el == ENUM_EL_PAT) & ~i_soft_rst;
         reg_par_ok    <= w_rx_par_ok;
         reg_ctl_ok    <= w_ctl_par_ok;
-        reg_crc_ok    <= (reg_el == ENUM_EL_CR5) ? (reg_rx[5:1] == reg_crc[4:0])
-                                                 : (w_rx_byte == w_crc_byte);
+        reg_crc_ok    <= (reg_el == ENUM_EL_CR5) ? ((reg_rx[5:1] ^ {4'h0, i_inj_hdr}) == reg_crc[4:0])
+                                                 : ((w_rx_byte ^ {7'h0, i_inj_hdr}) == w_crc_byte);
       end
     end
 

@@ -1,7 +1,7 @@
 ---
 module: "m_i3c_mem"
 top_specification: "../VLSIT_I3C_CONTROLLER_HDS.md"
-revision: "0.1"
+revision: "0.2"
 ---
 
 # M03. m_i3c_mem module specification
@@ -204,7 +204,7 @@ The port groups are listed in section 5.2.
 | Parameter | Default | Legal values | Effect on ports, logic and latency |
 |---|---|---|---|
 | `PARA_DEPTH` | 16 | 4 to 256, power of two | Number of words |
-| `PARA_WIDTH` | 32 | 8 to 64 | Word width |
+| `PARA_WIDTH` | 32 | 8 to 72 | Word width; with the queue code 39 bits, or 72 bits for the command queue |
 | `PARA_MEM_TYPE` | 0 | 0, 1 | Flop array or macro wrapper |
 
 The port list does not change with a parameter. Ports of a removed function are tied to 0.

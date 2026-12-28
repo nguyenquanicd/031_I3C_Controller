@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="960" viewBox="270 260 1460 960" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="270" y="260" width="1460" height="960" fill="#FFFFFF"/>
+<rect x="550" y="390" width="920" height="700" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="640" y="510" width="120" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">APB side</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="970" y="510" width="100" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1020" y="536" text-anchor="middle">Replay</text>
+<text x="1020" y="558" text-anchor="middle">(function)</text>
+<rect x="630" y="740" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="766" text-anchor="middle">Pad monitor</text>
+<text x="700" y="788" text-anchor="middle">(function)</text>
+<rect x="960" y="740" width="120" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1020" y="766" text-anchor="middle">Watchdog</text>
+<text x="1020" y="788" text-anchor="middle">(function)</text>
+<rect x="1250" y="740" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1330" y="766" text-anchor="middle">Alarm collector</text>
+<text x="1330" y="788" text-anchor="middle">(function)</text>
+<rect x="610" y="970" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="996" text-anchor="middle">Injection control</text>
+<text x="700" y="1018" text-anchor="middle">(function)</text>
+<rect x="1260" y="970" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1330" y="996" text-anchor="middle">Settings lock</text>
+<text x="1330" y="1018" text-anchor="middle">(function)</text>
+<text x="415" y="536" text-anchor="middle">APB</text>
+<text x="415" y="558" text-anchor="middle">APB4 with codes</text>
+<text x="700" y="1161" text-anchor="middle">INJ</text>
+<text x="700" y="1183" text-anchor="middle">Test errors</text>
+<text x="400" y="996" text-anchor="middle">CFGI</text>
+<text x="400" y="1018" text-anchor="middle">Injection register</text>
+<text x="1330" y="1161" text-anchor="middle">CFG</text>
+<text x="1330" y="1183" text-anchor="middle">Settings</text>
+<text x="410" y="766" text-anchor="middle">PADM</text>
+<text x="410" y="788" text-anchor="middle">Pads and request</text>
+<text x="1020" y="311" text-anchor="middle">REP</text>
+<text x="1020" y="333" text-anchor="middle">Register copy</text>
+<text x="1020" y="1161" text-anchor="middle">PRG</text>
+<text x="1020" y="1183" text-anchor="middle">Progress</text>
+<text x="1448" y="431" text-anchor="end">u_sfty_mon</text>
+<text x="1448" y="453" text-anchor="end">(m_i3c_sfty_mon)</text>
+<text x="785" y="526" text-anchor="middle">REQ</text>
+<text x="1110" y="526" text-anchor="middle">EACC</text>
+<text x="810" y="756" text-anchor="middle">LINE</text>
+<text x="1120" y="756" text-anchor="middle">EWDG</text>
+<text x="738" y="832" text-anchor="middle">IPAD</text>
+<text x="1363" y="832" text-anchor="middle">ENA</text>
+<text x="1610" y="766" text-anchor="middle">ALM</text>
+<text x="1610" y="788" text-anchor="middle">Alarm and status</text>
+<path d="M 1410 770 L 1520 770" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1520,770 1508,776 1508,764" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 500 540 L 640 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="640,540 628,546 628,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 1030 L 700 1140" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,1140 694,1128 706,1128" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 500 1000 L 610 1000" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="610,1000 598,1006 598,994" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1330 1140 L 1330 1030" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1330,1030 1336,1042 1324,1042" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 500 770 L 630 770" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="630,770 618,776 618,764" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1020 510 L 1020 340" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1020,340 1026,352 1014,352" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1020 1140 L 1020 800" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1020,800 1026,812 1014,812" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 760 540 L 970 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="970,540 958,546 958,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 770 770 L 960 770" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="960,770 948,776 948,764" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1080 770 L 1250 770" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1250,770 1238,776 1238,764" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 970 L 700 800" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,800 706,812 694,812" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1330 970 L 1330 800" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1330,800 1336,812 1324,812" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1070 540 L 1330 540 L 1330 740" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1330,740 1324,728 1336,728" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

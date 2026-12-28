@@ -423,12 +423,12 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_cfg_ddr_en` | input | 1 bit | Options of the target | u_host `o_tgt_ddr_en`, u_tgt_sdr `i_cfg_ddr_en`, u_tgt_hdr `i_cfg_ddr_en` |
 | `i_cfg_bt_en` | input | 1 bit | Options of the target | u_host `o_tgt_bt_en`, u_tgt_sdr `i_cfg_bt_en`, u_tgt_hdr `i_cfg_bt_en` |
 | `i_cfg_ver_eff` | input | [1:0] | Options of the target | u_csr `i_i3c_config_ver_eff`, u_host `o_ver_eff`, u_ctrl_cmd `i_ver_eff` |
-| `i_sts_vendor` | input | [7:0] | Live status, already in the SCL domain | u_tgt_core `o_sts_vendor` |
-| `i_sts_act_mode` | input | [1:0] | Live status, already in the SCL domain | u_tgt_core `o_sts_act_mode` |
-| `i_sts_pend` | input | [3:0] | Live status, already in the SCL domain | u_tgt_core `o_sts_pend` |
-| `i_sts_slept` | input | 1 bit | Live status, already in the SCL domain | u_tgt_core `o_sts_slept` |
-| `i_sts_dly_nak` | input | 1 bit | Live status, already in the SCL domain | u_tgt_core `o_sts_dly_nak` |
-| `i_sts_acc_ok` | input | 1 bit | Live status, already in the SCL domain | u_tgt_core `o_sts_acc_ok` |
+| `i_sts_vendor` | input | [7:0] | Live status, already in the SCL domain | u_tgt_cdc `o_sts_vendor` |
+| `i_sts_act_mode` | input | [1:0] | Live status, already in the SCL domain | u_tgt_cdc `o_sts_act_mode` |
+| `i_sts_pend` | input | [3:0] | Live status, already in the SCL domain | u_tgt_cdc `o_sts_pend` |
+| `i_sts_slept` | input | 1 bit | Live status, already in the SCL domain | u_tgt_cdc `o_sts_slept` |
+| `i_sts_dly_nak` | input | 1 bit | Live status, already in the SCL domain | u_tgt_cdc `o_sts_dly_nak` |
+| `i_sts_acc_ok` | input | 1 bit | Live status, already in the SCL domain | u_tgt_cdc `o_sts_acc_ok` |
 
 ## 6. Parameters
 

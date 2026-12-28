@@ -4,7 +4,7 @@
   "table_suffix": "M_I3C_TGT_CORE",
   "layout": {
     "gap_h": 170,
-    "gap_v": 130,
+    "gap_v": 160,
     "margin": 40,
     "block_h": 60
   },
@@ -19,13 +19,13 @@
     ],
     "block_row": [
       "m_i3c_tgt_core",
-      "Core clock side of the target: byte crossing, message entries, events and requests.",
+      "Core clock side of the target: core side of the byte crossing, message entries, events and requests.",
       "Section 1"
     ]
   },
   "frame_row": [
     "m_i3c_tgt_core frame",
-    "Core clock side of the target: byte crossing, message entries, events and requests.",
+    "Core clock side of the target: core side of the byte crossing, message entries, events and requests.",
     "Section 1"
   ],
   "frame_interfaces": [
@@ -38,7 +38,11 @@
     "TRXB",
     "TEV",
     "TTXB",
-    "SYNC"
+    "SYNC",
+    "LIVE",
+    "TAPR",
+    "TAPT",
+    "TAPE"
   ],
   "blocks": [
     {
@@ -98,17 +102,18 @@
       "block_type": "function"
     },
     {
-      "key": "syn",
+      "key": "evt",
       "label": [
-        "u_sync_evt",
-        "(library cells)"
+        "Events and status",
+        "(function)"
       ],
       "width": 200,
       "row": 1,
-      "col": 2,
-      "row_name": "u_sync_evt (m_vlsit_afifo_cell_sync)",
-      "function": "One synchronizer for each event toggle, CDC-005.",
-      "source": "Section 4.1"
+      "col": 4,
+      "row_name": "Events and status (function)",
+      "function": "Detects the synchronized events and holds the live status copy",
+      "source": "Section 4.1",
+      "block_type": "function"
     },
     {
       "key": "tmr",
@@ -170,7 +175,7 @@
     },
     {
       "id": "EVT",
-      "src": "syn",
+      "src": "evt",
       "src_side": "L",
       "dst": "msg",
       "dst_side": "R"
@@ -279,18 +284,18 @@
       "pos": 0,
       "text": [
         "TRXB",
-        "SCL side"
+        "u_tgt_cdc"
       ]
     },
     {
       "id": "TEV",
-      "block": "syn",
+      "block": "evt",
       "side": "R",
       "dir": "in",
       "pos": 0,
       "text": [
         "TEV",
-        "Event toggles"
+        "Synced events"
       ]
     },
     {
@@ -301,7 +306,7 @@
       "pos": 0,
       "text": [
         "TTXB",
-        "SCL side"
+        "u_tgt_cdc"
       ]
     },
     {
@@ -313,6 +318,50 @@
       "text": [
         "SYNC",
         "synced lines"
+      ]
+    },
+    {
+      "id": "LIVE",
+      "block": "evt",
+      "side": "B",
+      "dir": "out",
+      "pos": -140,
+      "text": [
+        "LIVE",
+        "Live status"
+      ]
+    },
+    {
+      "id": "TAPR",
+      "block": "frx",
+      "side": "T",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "TAPR",
+        "Checker tap"
+      ]
+    },
+    {
+      "id": "TAPT",
+      "block": "ftx",
+      "side": "B",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "TAPT",
+        "Checker tap"
+      ]
+    },
+    {
+      "id": "TAPE",
+      "block": "evt",
+      "side": "B",
+      "dir": "out",
+      "pos": 140,
+      "text": [
+        "TAPE",
+        "Checker tap"
       ]
     }
   ],
@@ -336,8 +385,8 @@
       "id": "EVT",
       "name": "Bus events",
       "category": "Internal",
-      "active": "u_sync_evt starts",
-      "signals": "u_sync_evt -> Message builder: w_evt_sync"
+      "active": "Events and status starts",
+      "signals": "Events and status -> Message builder: w_evt"
     },
     {
       "id": "RQE",
@@ -411,24 +460,24 @@
     },
     {
       "id": "TRXB",
-      "name": "Received bytes, SCL side",
+      "name": "Receive crossing",
       "category": "Port",
       "active": "Peer",
-      "signals": "in: i_rx_push, i_rx_byte, i_clk_scl, i_rst_n_scl"
+      "signals": "in: i_rx_entry, i_rx_wsync; out: o_rx_rptr"
     },
     {
       "id": "TEV",
-      "name": "Event toggles",
+      "name": "Synchronized events",
       "category": "Port",
       "active": "Peer",
-      "signals": "in: i_event_toggle, i_tgt_state; out: o_start_toggle, o_tgt_en"
+      "signals": "in: i_evt_sync, i_mode_sync, i_busy_sync, i_val_sync, i_tgt_state; out: o_start_toggle, o_tgt_en"
     },
     {
       "id": "TTXB",
-      "name": "Bytes to send, SCL side",
+      "name": "Transmit crossing",
       "category": "Port",
       "active": "This module",
-      "signals": "in: i_tx_pop; out: o_tx_byte, o_tx_empty"
+      "signals": "in: i_tx_rsync; out: o_tx_mem, o_tx_base, o_tx_wgray"
     },
     {
       "id": "SYNC",
@@ -436,6 +485,34 @@
       "category": "Port",
       "active": "Peer",
       "signals": "in: i_scl_sync, i_sda_sync"
+    },
+    {
+      "id": "LIVE",
+      "name": "Live status",
+      "category": "Port",
+      "active": "This module",
+      "signals": "in: i_live_ack_sync; out: o_live, o_live_req"
+    },
+    {
+      "id": "TAPR",
+      "name": "Receive tap",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_tap_rx_pop, o_tap_rx_entry"
+    },
+    {
+      "id": "TAPT",
+      "name": "Transmit tap",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_tap_tx_wr, o_tap_tx_byte, o_tap_tx_flush"
+    },
+    {
+      "id": "TAPE",
+      "name": "Event tap",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_tap_evt"
     }
   ],
   "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",

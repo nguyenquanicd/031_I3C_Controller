@@ -1,0 +1,79 @@
+{
+  "signal": [
+    [
+      "Clock",
+      {
+        "name": "i_clk_core",
+        "wave": "p...|......"
+      }
+    ],
+    [
+      "Expected",
+      {
+        "name": "reg_exp_we",
+        "wave": "010.|......"
+      }
+    ],
+    [
+      "Expected",
+      {
+        "name": "w_exp_av",
+        "wave": "0.1.|..0..."
+      }
+    ],
+    [
+      "Core",
+      {
+        "name": "i_tap_rx_pop",
+        "wave": "0...|......"
+      }
+    ],
+    [
+      "Compare",
+      {
+        "name": "reg_wait",
+        "wave": "=..=|=.=...",
+        "data": [
+          "0",
+          "1",
+          "63",
+          "0"
+        ]
+      }
+    ],
+    [
+      "Compare",
+      {
+        "name": "reg_wait_err",
+        "wave": "0...|.10..."
+      }
+    ],
+    [
+      "Alarm",
+      {
+        "name": "o_err",
+        "wave": "0...|..10.."
+      }
+    ],
+    [
+      "State",
+      {
+        "name": "frame decoder",
+        "wave": "=...|..=...",
+        "data": [
+          "WR",
+          "LOST"
+        ]
+      }
+    ]
+  ],
+  "head": {
+    "text": "MWF-02: the core loses a byte"
+  },
+  "foot": {
+    "text": "The wait counter is cut out of the figure. The alarm comes 63 cycles after the expected entry, plus the output stages."
+  },
+  "config": {
+    "hscale": 1
+  }
+}

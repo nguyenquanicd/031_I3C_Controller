@@ -1,0 +1,93 @@
+{
+  "signal": [
+    [
+      "Clock",
+      {
+        "name": "i_clk_core",
+        "wave": "p.........."
+      }
+    ],
+    [
+      "Bus",
+      {
+        "name": "SCL",
+        "wave": "01........."
+      }
+    ],
+    [
+      "Bus",
+      {
+        "name": "reg_rise (parity bit)",
+        "wave": "0..10......"
+      }
+    ],
+    [
+      "Expected",
+      {
+        "name": "reg_exp_we",
+        "wave": "0...10....."
+      }
+    ],
+    [
+      "Expected",
+      {
+        "name": "w_exp_av",
+        "wave": "0....1..0.."
+      }
+    ],
+    [
+      "Core",
+      {
+        "name": "i_tap_rx_pop",
+        "wave": "0.....10..."
+      }
+    ],
+    [
+      "Core",
+      {
+        "name": "i_tap_rx_entry",
+        "wave": "x.....=x...",
+        "data": [
+          "B3"
+        ]
+      }
+    ],
+    [
+      "Core",
+      {
+        "name": "w_tap_av",
+        "wave": "0......10.."
+      }
+    ],
+    [
+      "Compare",
+      {
+        "name": "w_pair",
+        "wave": "0......10.."
+      }
+    ],
+    [
+      "Compare",
+      {
+        "name": "reg_cmp_vld",
+        "wave": "0.......10."
+      }
+    ],
+    [
+      "Alarm",
+      {
+        "name": "o_err",
+        "wave": "0.........."
+      }
+    ]
+  ],
+  "head": {
+    "text": "MWF-01: received byte, both sides agree"
+  },
+  "foot": {
+    "text": "One cell is one clock cycle. The order of the two entries can be the other way round."
+  },
+  "config": {
+    "hscale": 1
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "signal": [
+    [
+      "Clock",
+      {
+        "name": "i_clk_core",
+        "wave": "p........."
+      }
+    ],
+    [
+      "Bus",
+      {
+        "name": "SCL",
+        "wave": "0.1......."
+      }
+    ],
+    [
+      "Pad",
+      {
+        "name": "i_tgt_sda_oe",
+        "wave": "0........."
+      }
+    ],
+    [
+      "Decoder",
+      {
+        "name": "reg_h_wr",
+        "wave": "1........."
+      }
+    ],
+    [
+      "Decoder",
+      {
+        "name": "reg_rise",
+        "wave": "0...10...."
+      }
+    ],
+    [
+      "Decoder",
+      {
+        "name": "w_ack_rise",
+        "wave": "0....10..."
+      }
+    ],
+    [
+      "Decoder",
+      {
+        "name": "reg_ack_err",
+        "wave": "0....10..."
+      }
+    ],
+    [
+      "Alarm",
+      {
+        "name": "reg_step_err",
+        "wave": "0.....10.."
+      }
+    ],
+    [
+      "Alarm",
+      {
+        "name": "o_err",
+        "wave": "0......10."
+      }
+    ],
+    [
+      "State",
+      {
+        "name": "frame decoder",
+        "wave": "=.....==..",
+        "data": [
+          "ACK",
+          "SKIP",
+          "LOST"
+        ]
+      }
+    ]
+  ],
+  "head": {
+    "text": "MWF-03: private write without its acknowledge"
+  },
+  "foot": {
+    "text": "Without the fault the pad enable is 1 before the SCL rise of the ninth bit."
+  },
+  "config": {
+    "hscale": 1
+  }
+}

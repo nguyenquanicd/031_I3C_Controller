@@ -4,7 +4,7 @@
   "table_suffix": "",
   "layout": {
     "gap_h": 170,
-    "gap_v": 130,
+    "gap_v": 170,
     "margin": 40,
     "block_h": 60
   },
@@ -87,7 +87,7 @@
       ],
       "width": 220,
       "row": 0,
-      "col": 3,
+      "col": 4,
       "row_name": "u_ctrl_hdr (m_i3c_ctrl_hdr)",
       "function": "Controller HDR framing. It builds and checks HDR-DDR and HDR-BT words, parity and cyclic redundancy codes. It is absent when both HDR parameters are 0.",
       "source": "Section 14.2"
@@ -113,7 +113,7 @@
       ],
       "width": 220,
       "row": 1,
-      "col": 4,
+      "col": 5,
       "row_name": "u_ctrl_bit (m_i3c_ctrl_bit)",
       "function": "Bit engine. It makes SCL from the core clock, forms START, STOP and data bits with the programmed timing, follows I2C clock stretching and arbitration, and measures bus idle times.",
       "source": "Section 14.2"
@@ -126,7 +126,7 @@
       ],
       "width": 140,
       "row": 1,
-      "col": 5,
+      "col": 6,
       "row_name": "u_pad (m_i3c_pad)",
       "function": "Pad stage. It selects the engine that owns the bus, joins the output flops without glitches, and controls the pull-up, keeper, drive and filter of the pads.",
       "source": "Section 14.2"
@@ -141,7 +141,20 @@
       "row": 2,
       "col": 2,
       "row_name": "u_tgt_core (m_i3c_tgt_core)",
-      "function": "Core clock side of the target. It moves bytes between the queues and the target engines, raises interrupt, Hot-Join and role requests, and measures bus available and idle times.",
+      "function": "Core clock side of the target. It moves bytes between the queues and the crossing, raises interrupt, Hot-Join and role requests, and measures bus available and idle times.",
+      "source": "Section 14.2"
+    },
+    {
+      "key": "tgt_cdc",
+      "label": [
+        "u_tgt_cdc",
+        "(m_i3c_tgt_cdc)"
+      ],
+      "width": 200,
+      "row": 2,
+      "col": 3,
+      "row_name": "u_tgt_cdc (m_i3c_tgt_cdc)",
+      "function": "Crossing between the target engines on SCL and the target core side. It holds the byte FIFO on the receive side and all synchronizers of this path.",
       "source": "Section 14.2"
     },
     {
@@ -152,7 +165,7 @@
       ],
       "width": 200,
       "row": 2,
-      "col": 3,
+      "col": 4,
       "row_name": "u_tgt_sdr (m_i3c_tgt_sdr)",
       "function": "Target SDR engine clocked by SCL. It detects bus events, matches addresses, receives and sends bytes, and selects the source of the target output data.",
       "source": "Section 14.2"
@@ -165,7 +178,7 @@
       ],
       "width": 200,
       "row": 3,
-      "col": 3,
+      "col": 4,
       "row_name": "u_tgt_ccc (m_i3c_tgt_ccc)",
       "function": "Target command code handler. It decodes common command codes, takes part in dynamic address assignment and holds the assigned addresses.",
       "source": "Section 14.2"
@@ -178,7 +191,7 @@
       ],
       "width": 200,
       "row": 3,
-      "col": 4,
+      "col": 5,
       "row_name": "u_tgt_hdr (m_i3c_tgt_hdr)",
       "function": "Target HDR engine. It receives and sends HDR-DDR and HDR-BT words on both SCL edges. It is absent when both HDR parameters are 0.",
       "source": "Section 14.2"
@@ -249,8 +262,15 @@
       "dst_side": "B"
     },
     {
-      "id": "TBYTE",
+      "id": "TSCL",
       "src": "tgt_sdr",
+      "src_side": "L",
+      "dst": "tgt_cdc",
+      "dst_side": "R"
+    },
+    {
+      "id": "TBYTE",
+      "src": "tgt_cdc",
       "src_side": "L",
       "dst": "tgt_core",
       "dst_side": "R"
@@ -486,11 +506,18 @@
       "signals": "u_tgt_core -> u_ctrl_cmd: w_role_take_req; u_ctrl_cmd -> u_tgt_core: w_role_give_req, w_role_active"
     },
     {
-      "id": "TBYTE",
+      "id": "TSCL",
       "name": "Target bytes and bus events",
       "category": "custom",
-      "active": "u_tgt_sdr -> u_tgt_core",
-      "signals": "u_tgt_sdr -> u_tgt_core: w_rx_push, w_rx_byte, w_tx_pop, w_event_toggle, w_tgt_state; u_tgt_core -> u_tgt_sdr: w_tx_byte, w_tx_empty, w_start_toggle, w_tgt_en"
+      "active": "u_tgt_sdr -> u_tgt_cdc",
+      "signals": "u_tgt_sdr -> u_tgt_cdc: received byte with status, transmit pop, event toggles; u_tgt_cdc -> u_tgt_sdr: transmit byte, empty flag, live status"
+    },
+    {
+      "id": "TBYTE",
+      "name": "Received entries and synchronized events",
+      "category": "custom",
+      "active": "u_tgt_cdc -> u_tgt_core",
+      "signals": "u_tgt_cdc -> u_tgt_core: received entry, write pointer, event pulses, transmit read pointer; u_tgt_core -> u_tgt_cdc: read pointer, transmit bytes, live status"
     },
     {
       "id": "TPAD",

@@ -16,7 +16,7 @@ module m_i3c_mem #(
   // Parameter unit: word
   parameter logic [31:0] PARA_DEPTH = 32'd16,
   // Parameter Description: width of one word.
-  // Parameter values: 8 to 64; default is 32.
+  // Parameter values: 8 to 72, with the code of the safety builds; default is 32.
   // Parameter unit: bit
   parameter logic [31:0] PARA_WIDTH = 32'd32,
   // Parameter Description: storage type, 0 = flop array, 1 = SRAM macro.

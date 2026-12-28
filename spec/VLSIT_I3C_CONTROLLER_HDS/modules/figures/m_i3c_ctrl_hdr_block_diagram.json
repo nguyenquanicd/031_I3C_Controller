@@ -31,7 +31,8 @@
   "frame_interfaces": [
     "STRM",
     "CTL",
-    "HBIT"
+    "HBIT",
+    "INJH"
   ],
   "blocks": [
     {
@@ -147,6 +148,17 @@
         "HBIT",
         "Bit pairs"
       ]
+    },
+    {
+      "id": "INJH",
+      "block": "crc",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "INJH",
+        "Error injection"
+      ]
     }
   ],
   "nets": [],
@@ -192,6 +204,13 @@
       "category": "Port",
       "active": "This module",
       "signals": "in: i_pair_ready, i_pair_rdata; out: o_pair_valid, o_pair_data, o_pair_oe"
+    },
+    {
+      "id": "INJH",
+      "name": "Error injection",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_inj_hdr (also used by the parity check of the Word builder)"
     }
   ],
   "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",

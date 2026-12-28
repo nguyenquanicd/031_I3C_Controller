@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="640" viewBox="350 380 1390 640" font-family="Arial, Helvetica, sans-serif" font-size="18">
-<rect x="350" y="380" width="1390" height="640" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="640" viewBox="320 380 1420 640" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="320" y="380" width="1420" height="640" fill="#FFFFFF"/>
 <rect x="570" y="410" width="960" height="580" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
 <rect x="960" y="510" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
 <text x="1050" y="536" text-anchor="middle">Checksum unit</text>
@@ -16,6 +16,8 @@
 <rect x="970" y="890" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
 <text x="1050" y="916" text-anchor="middle">Byte packer</text>
 <text x="1050" y="938" text-anchor="middle">(function)</text>
+<text x="435" y="536" text-anchor="middle">INJT</text>
+<text x="435" y="558" text-anchor="middle">Error injection</text>
 <text x="1615" y="536" text-anchor="middle">HERR</text>
 <text x="1615" y="558" text-anchor="middle">Error</text>
 <text x="450" y="726" text-anchor="middle">HIN</text>
@@ -36,6 +38,8 @@
 <polygon points="970,920 958,926 958,914" fill="#000000" stroke="#000000" stroke-width="1"/>
 <path d="M 1130 920 L 1580 920" fill="none" stroke="#000000" stroke-width="2.0"/>
 <polygon points="1580,920 1568,926 1568,914" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 520 540 L 960 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="960,540 948,546 948,534" fill="#000000" stroke="#000000" stroke-width="1"/>
 <path d="M 1140 540 L 1580 540" fill="none" stroke="#000000" stroke-width="2.0"/>
 <polygon points="1580,540 1568,546 1568,534" fill="#000000" stroke="#000000" stroke-width="1"/>
 <path d="M 520 730 L 610 730" fill="none" stroke="#000000" stroke-width="2.0"/>

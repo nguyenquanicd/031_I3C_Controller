@@ -1,0 +1,355 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_tgt_cdc_block_diagram.drawio",
+  "table_suffix": "M_I3C_TGT_CDC",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 130,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_tgt_cdc",
+      "(m_i3c_tgt_cdc)"
+    ],
+    "block_label": [
+      "u_tgt_cdc",
+      "(m_i3c_tgt_cdc)"
+    ],
+    "block_row": [
+      "m_i3c_tgt_cdc",
+      "Clock domain crossing of the target core: every flop of the SCL domain and every synchronizer that m_i3c_tgt_core needs.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_tgt_cdc frame",
+    "Clock domain crossing of the target core: every flop of the SCL domain and every synchronizer that m_i3c_tgt_core needs.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "RXB",
+    "RXC",
+    "SYNC",
+    "TXB",
+    "TXC",
+    "LIVE",
+    "STS",
+    "TOSCL",
+    "INJ"
+  ],
+  "blocks": [
+    {
+      "key": "rxm",
+      "label": [
+        "Receive memory",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 0,
+      "col": 1,
+      "row_name": "Receive memory (function)",
+      "function": "Memory, write pointer and Gray write pointer of the receive crossing, CDC-003. The core reads the entry at its read pointer.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "s2c",
+      "label": [
+        "Synchronizers to the core",
+        "(m_vlsit_afifo_cell_sync)"
+      ],
+      "width": 260,
+      "row": 1,
+      "col": 1,
+      "row_name": "Synchronizers to the core (m_vlsit_afifo_cell_sync)",
+      "function": "Receive write pointer, transmit read pointer, event toggles, HDR mode, addressed level, SDA value flops and status acknowledge, one cell for each bit, CDC-003 to CDC-005. Instances: u_sync_rx_wr, u_sync_tx_rd, u_sync_evt, u_sync_mode, u_sync_busy, u_sync_val, u_sync_live_ack.",
+      "source": "Section 4.1",
+      "block_type": "instance"
+    },
+    {
+      "key": "lvs",
+      "label": [
+        "Live status register",
+        "(function)"
+      ],
+      "width": 220,
+      "row": 1,
+      "col": 0,
+      "row_name": "Live status register (function)",
+      "function": "Takes the status copy of the core after a request and answers with the acknowledge toggle.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "txr",
+      "label": [
+        "Transmit read side",
+        "(function)"
+      ],
+      "width": 220,
+      "row": 2,
+      "col": 1,
+      "row_name": "Transmit read side (function)",
+      "function": "Read pointer and byte selection of the transmit crossing, CDC-004. A load moves the read pointer to the start point of the core.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "s2s",
+      "label": [
+        "Synchronizers to SCL",
+        "(m_vlsit_afifo_cell_sync)"
+      ],
+      "width": 260,
+      "row": 2,
+      "col": 0,
+      "row_name": "Synchronizers to SCL (m_vlsit_afifo_cell_sync)",
+      "function": "Transmit write pointer, status request and the two error injection levels, one cell for each bit. Instances: u_sync_tx_wr, u_sync_live_req, u_sync_inj_par, u_sync_inj_hdr.",
+      "source": "Section 4.1",
+      "block_type": "instance"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "RXP",
+      "src": "rxm",
+      "src_side": "B",
+      "dst": "s2c",
+      "dst_side": "T"
+    },
+    {
+      "id": "TXP",
+      "src": "txr",
+      "src_side": "T",
+      "dst": "s2c",
+      "dst_side": "B"
+    },
+    {
+      "id": "TXS",
+      "src": "s2s",
+      "src_side": "R",
+      "dst": "txr",
+      "dst_side": "L"
+    },
+    {
+      "id": "LRQ",
+      "src": "s2s",
+      "src_side": "T",
+      "dst": "lvs",
+      "dst_side": "B"
+    },
+    {
+      "id": "LAK",
+      "src": "lvs",
+      "src_side": "R",
+      "dst": "s2c",
+      "dst_side": "L"
+    }
+  ],
+  "externals": [
+    {
+      "id": "RXB",
+      "block": "rxm",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "RXB",
+        "Received bytes"
+      ]
+    },
+    {
+      "id": "RXC",
+      "block": "rxm",
+      "side": "L",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "RXC",
+        "Receive entry"
+      ]
+    },
+    {
+      "id": "SYNC",
+      "block": "s2c",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "SYNC",
+        "To the core"
+      ]
+    },
+    {
+      "id": "TXB",
+      "block": "txr",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "TXB",
+        "Bytes to send"
+      ]
+    },
+    {
+      "id": "TXC",
+      "block": "txr",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "TXC",
+        "Transmit memory"
+      ]
+    },
+    {
+      "id": "LIVE",
+      "block": "lvs",
+      "side": "T",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "LIVE",
+        "Live status copy"
+      ]
+    },
+    {
+      "id": "STS",
+      "block": "lvs",
+      "side": "L",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "STS",
+        "Status in SCL"
+      ]
+    },
+    {
+      "id": "TOSCL",
+      "block": "s2s",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "TOSCL",
+        "From the core"
+      ]
+    },
+    {
+      "id": "INJ",
+      "block": "s2s",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "INJ",
+        "Error injection"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "RXP",
+      "name": "Receive write pointer",
+      "category": "Internal",
+      "active": "Receive memory starts",
+      "signals": "Receive memory -> Synchronizers to the core: reg_rx_wgray"
+    },
+    {
+      "id": "TXP",
+      "name": "Transmit read pointer",
+      "category": "Internal",
+      "active": "Transmit read side starts",
+      "signals": "Transmit read side -> Synchronizers to the core: reg_tx_rgray"
+    },
+    {
+      "id": "TXS",
+      "name": "Transmit write pointer",
+      "category": "Internal",
+      "active": "Synchronizers to SCL starts",
+      "signals": "Synchronizers to SCL -> Transmit read side: w_tx_wsync"
+    },
+    {
+      "id": "LRQ",
+      "name": "Status request",
+      "category": "Internal",
+      "active": "Synchronizers to SCL starts",
+      "signals": "Synchronizers to SCL -> Live status register: w_live_req_scl"
+    },
+    {
+      "id": "LAK",
+      "name": "Status acknowledge",
+      "category": "Internal",
+      "active": "Live status register starts",
+      "signals": "Live status register -> Synchronizers to the core: reg_live_ack"
+    },
+    {
+      "id": "RXB",
+      "name": "Received bytes",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_rx_push, i_rx_byte"
+    },
+    {
+      "id": "RXC",
+      "name": "Receive entry",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_rx_rptr; out: o_rx_entry"
+    },
+    {
+      "id": "SYNC",
+      "name": "To the core",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_event_toggle, i_tgt_hdr_mode, i_tgt_busy, i_tgt_sda; out: o_evt_sync, o_mode_sync, o_busy_sync, o_val_sync, o_rx_wsync, o_tx_rsync, o_live_ack_sync"
+    },
+    {
+      "id": "TXB",
+      "name": "Bytes to send",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_tx_pop, i_tx_load; out: o_tx_byte, o_tx_empty"
+    },
+    {
+      "id": "TXC",
+      "name": "Transmit memory",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_tx_mem, i_tx_base"
+    },
+    {
+      "id": "LIVE",
+      "name": "Live status copy",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_live"
+    },
+    {
+      "id": "STS",
+      "name": "Status in SCL",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_sts_vendor, o_sts_act_mode, o_sts_pend, o_sts_slept, o_sts_dly_nak, o_sts_acc_ok"
+    },
+    {
+      "id": "TOSCL",
+      "name": "From the core",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_tx_wgray, i_live_req"
+    },
+    {
+      "id": "INJ",
+      "name": "Error injection",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_inj_par, i_inj_hdr; out: o_inj_par_scl, o_inj_hdr_scl"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

@@ -1,0 +1,36 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_core",
+   "wave": "p......."
+  },
+  {
+   "name": "i_reg_wr_en",
+   "wave": "010....."
+  },
+  {
+   "name": "o_rep_sel",
+   "wave": "0.10...."
+  },
+  {
+   "name": "o_rep_addr",
+   "wave": "x.=.....",
+   "data": [
+    "address"
+   ]
+  },
+  {
+   "name": "i_rep_wr_en",
+   "wave": "0..10..."
+  }
+ ],
+ "head": {
+  "text": "MWF-02: replay of an access for the register copy"
+ },
+ "foot": {
+  "text": "The copy performs the write 2 cycles after the first block."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

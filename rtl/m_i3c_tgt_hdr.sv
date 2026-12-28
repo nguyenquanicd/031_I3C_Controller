@@ -3,7 +3,7 @@
  * Author       : VLSI Technology (user)
  * AI Flow      : VLSIT RTL Generator AI Automation Flow
  * AI Flow Page : https://github.com/nguyenquanicd/VLSIT_RTL_Generator_AI_Model
- * Date         : 2026-12-23
+ * Date         : 2026-12-27
  * Description  : HDR engine of the I3C target. Receives and sends HDR-DDR words and HDR-BT blocks
  *                in the SCL domain (section 7 of M09). SDA is sampled by one flop on the rising
  *                edge; all other flops use the falling edge and see both bits of a pair there
@@ -106,7 +106,10 @@ module m_i3c_tgt_hdr #(
   // Settings, quasi-static
   input  wire         i_cfg_ddr_en,
   input  wire         i_cfg_bt_en,
-  input  wire         i_cfg_end_crc
+  input  wire         i_cfg_end_crc,
+
+  // Error injection, level: 1 inverts one received check bit in front of its check
+  input  wire         i_inj_hdr
 );
 
   // The module is built only with the target role and an HDR mode
@@ -414,8 +417,11 @@ module m_i3c_tgt_hdr #(
 
     // Running parity of the first and of the second bits; the header bytes count as one word
     assign w_par      = reg_par ^ w_pair;
-    assign w_par_word = (w_par == 2'b01);
-    assign w_par_ctl  = ^w_par;
+
+    // Parity of a data word and of a control byte. The injected error is only here and in the
+    // checksum compare, because a header with an error is refused without a report
+    assign w_par_word = ((w_par ^ {1'b0, i_inj_hdr}) == 2'b01);
+    assign w_par_ctl  = ^{w_par, i_inj_hdr};
 
     // Shift register and parity registers; the DDR preamble of the header is not covered
     always_ff @(negedge i_clk_scl, negedge i_rst_n_scl) begin : p_ff_rx
@@ -449,7 +455,7 @@ module m_i3c_tgt_hdr #(
     assign w_head_end = w_end & reg_el[LPARA_EL_HEAD] & reg_idx_last;
     assign w_head_ok  = w_bt ? ((w_par == 2'b10) & (w_rx_byte[0] == w_hd_rnw)
                                 & ~w_rx_byte[2] & ~w_rx_byte[5])
-                             : (reg_pre_ok & w_par_word);
+                             : (reg_pre_ok & (w_par == 2'b01));
 
     // The end of the mode and a restart are handled where the decision is used: the SDR engine
     // stops
@@ -873,8 +879,8 @@ module m_i3c_tgt_hdr #(
 
     // Checksum result: compared in a write, answered by the controller in an HDR-BT read
     assign w_set_crc = w_end & w_go
-                     & ((reg_el[LPARA_EL_CR5] & ~reg_rnw & (w_rx[5:1] != reg_crc[4:0]))
-                      | (reg_el[LPARA_EL_CBY] & ~reg_rnw & (w_rx_byte != reg_crc_byte))
+                     & ((reg_el[LPARA_EL_CR5] & ~reg_rnw & ((w_rx[5:1] ^ {4'h0, i_inj_hdr}) != reg_crc[4:0]))
+                      | (reg_el[LPARA_EL_CBY] & ~reg_rnw & ((w_rx_byte ^ {7'h0, i_inj_hdr}) != reg_crc_byte))
                       | (reg_el[LPARA_EL_VFY] & reg_rnw & w_rx[6]));
 
     // Wrong parity or framing of received data

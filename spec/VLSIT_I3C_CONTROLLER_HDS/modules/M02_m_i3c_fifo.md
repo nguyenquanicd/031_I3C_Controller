@@ -1,7 +1,7 @@
 ---
 module: "m_i3c_fifo"
 top_specification: "../VLSIT_I3C_CONTROLLER_HDS.md"
-revision: "0.1"
+revision: "0.2"
 ---
 
 # M02. m_i3c_fifo module specification
@@ -15,7 +15,7 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 | Module | `m_i3c_fifo` |
 | Parent and instance names | m_i3c_host / u_fifo (one instance for each of the 8 queues) |
 | Purpose | Synchronous queue with a registered fill level and a prefetched output word. |
-| TOP requirements implemented | REQ-FUNC-001, REQ-IF-011 |
+| TOP requirements implemented | REQ-FUNC-001, REQ-IF-011, REQ-SAFE-004, REQ-SAFE-005 |
 | Clock and reset domains | CLK-CORE, `i_rst_n_core` |
 
 ## 2. Features
@@ -25,6 +25,8 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 | MF-01 | Depth and width by parameter | Power of two | REQ-FUNC-001 |
 | MF-02 | First word is visible without a read request | Always | REQ-CLK-002 |
 | MF-03 | Synchronous clear | Always | REQ-FUNC-001 |
+| MF-04 | Code over word and index (SM-05) | `PARA_ECC` = 1 | REQ-SAFE-004 |
+| MF-05 | Lockstep copy without storage | `PARA_COPY` = 1 | REQ-SAFE-005 |
 
 ## 3. Functions
 
@@ -34,6 +36,8 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 | MFN-02 | Pop | `i_pop` = 1 and not empty | Next word at the output, level - 1 | 1 | REQ-FUNC-001 |
 | MFN-03 | Blocked push | `i_push` = 1 and full | Nothing changes | 0 | REQ-FUNC-001 |
 | MFN-04 | Clear | `i_clr` = 1 | Level 0, output not valid | 1 | REQ-FUNC-001 |
+| MFN-05 | Correct one wrong bit | One stored bit is wrong | Correct word at the output, `o_ecc_event[0]` | 1 after the word | REQ-SAFE-004 |
+| MFN-06 | Report a wrong word | Two wrong bits or a wrong index | `o_ecc_event[1]` | 1 after the word | REQ-SAFE-004 |
 
 Latency counts cycles of the clock domain of the function.
 
@@ -47,6 +51,7 @@ Latency counts cycles of the clock domain of the function.
 | u_mem | instance (`m_i3c_mem`) | Stores the words. | See M03 | `w_wr_en`, `w_wr_addr`, `w_wr_data` (Write control); `w_rd_en`, `w_rd_addr` (Prefetch register) | `w_rd_data` (Prefetch register) |
 | Prefetch register | function | Reads ahead so that the first word is always at the output. It keeps one more word in reserve while a read runs. | Read pointer, 2 output words, 2 valid flags | `w_rd_data` (u_mem); `reg_empty` (Level counter); port group POP | `w_rd_en`, `w_rd_addr` (u_mem); `w_pop_ok` (Level counter); port group POP |
 | Level counter | function | Counts up at a push and down at a pop. Both together leave it unchanged. Full and empty are registered. | Level (log2 depth + 1), full, empty | `w_push_ok` (Write control); `w_pop_ok` (Prefetch register); port group LVL | `reg_full` (Write control); `reg_empty` (Prefetch register); port group LVL |
+| u_i3c_sfty_ecc_enc, u_i3c_sfty_ecc_dec | instance (`m_i3c_sfty_ecc`) | Make the code of a pushed word, and check and correct the read word. Only with `PARA_ECC` = 1. | None (syndrome register in this module) | `w_wr_idx` (Write control); `w_mem_word` (u_mem) | `w_wr_word` (u_mem); `w_rd_data` (Prefetch register); port group SAFE |
 
 The port groups are listed in section 5.2.
 
@@ -289,6 +294,12 @@ The port groups are listed in section 5.2.
 | `o_pop_data` | output | PARA_WIDTH | data, valid with o_valid | CLK-CORE | 0 | First word | Parent |
 | `o_level` | output | log2(PARA_DEPTH) + 1 | level | CLK-CORE | 0 | Number of stored words | Parent |
 | `i_clr` | input | 1 | pulse, 1 cycle | CLK-CORE | 0 | Empties the queue | Parent |
+| `i_mem_word` | input | 72 | data, valid with o_mem_use of the first copy | CLK-CORE | 0 | Word of the memory of the first copy, used only with `PARA_COPY` = 1 | Parent |
+| `o_mem_ctl` | output | 26 | level | CLK-CORE | 0 | {write, read, write address, read address, code} for the compare | Parent |
+| `o_mem_word` | output | 72 | data, valid with o_mem_use | CLK-CORE | 0 | Stored word in front of the check, with the test error | Parent |
+| `o_mem_use` | output | 1 | level | CLK-CORE | 0 | A word of the memory is used in this cycle | Parent |
+| `i_ecc_flip` | input | 2 | level | CLK-CORE | 0 | Test error: bits of the stored word to invert | Parent |
+| `o_ecc_event` | output | 2 | pulse, 1 cycle | CLK-CORE | 0 | {uncorrectable word, corrected word} | Parent |
 
 ### 5.2 Interface groups and protocol
 
@@ -297,6 +308,7 @@ The port groups are listed in section 5.2.
 | PUSH, Push port | `i_push`, `i_push_data`, `o_full` | Peer | A push is accepted when `o_full` is 0 |
 | POP, Pop port | `i_pop`, `o_valid`, `o_pop_data` | This module | A pop is accepted when `o_valid` is 1 |
 | LVL, Level and clear | `o_level`, `i_clr` | This module | Clear wins over push and pop |
+| SAFE, Code and lockstep | `i_mem_word`, `o_mem_ctl`, `o_mem_word`, `o_mem_use`, `i_ecc_flip`, `o_ecc_event` | This module | No handshake; 0 with `PARA_ECC` = 0 |
 
 ## 6. Parameters
 
@@ -306,6 +318,8 @@ The port groups are listed in section 5.2.
 | `PARA_WIDTH` | 32 | 8 to 64 | Word width |
 | `PARA_MEM_TYPE` | 0 | 0, 1 | Passed to u_mem; the latency at the ports does not change |
 | `PARA_GROUP` | 0 | 0, 1 | 1: data words stay hidden until the head word of their group is written in front of them (IBI queue) |
+| `PARA_ECC` | 0 | 0, 1 | 1: code of 7 bits (8 bits for 64-bit words) in each stored word |
+| `PARA_COPY` | 0 | 0, 1 | 1: copy of the lockstep; it has no memory and uses `i_mem_word`. Needs `PARA_ECC` = 1 |
 
 The port list does not change with a parameter. Ports of a removed function are tied to 0.
 
@@ -502,6 +516,9 @@ Area and power estimate: depth x width storage flops plus about 100 flops for ea
 - At full, a push is blocked even if a pop comes in the same cycle.
 - A word pushed into an empty queue reaches the output after 3 cycles.
 - Pointers return to 0 by dropping the carry, because the depth is a power of two.
+- With `PARA_ECC` = 1 the index in the code is the pointer with its carry bit, so a word from a wrong place or from the round before is found.
+- An uncorrectable word is passed on unchanged and reported one cycle later. The safety monitor then stops new commands.
+- The code adds no cycle. The correction is in the path from the storage to the output word.
 
 ## 12. Verification notes
 
@@ -511,6 +528,7 @@ Area and power estimate: depth x width storage flops plus about 100 flops for ea
 | MFN-02 | Simulation: TEST-001, TEST-021 | `i_pop` = 1 and not empty: next word at the output, level - 1 |
 | MFN-03 | Simulation: TEST-001, TEST-021 | `i_push` = 1 and full: nothing changes |
 | MFN-04 | Simulation: TEST-001, TEST-021 | `i_clr` = 1: level 0, output not valid |
+| MFN-05, MFN-06 | Simulation: TEST-025 | One and two wrong bits, wrong index: correction or report |
 | Corner cases of section 11 | Formal | Each statement holds |
 
 The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.

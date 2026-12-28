@@ -1,0 +1,46 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_core",
+   "wave": "p..........."
+  },
+  {
+   "name": "i_cfg_inj_arm",
+   "wave": "010........."
+  },
+  {
+   "name": "o_sts_inj",
+   "wave": "=.=.....=...",
+   "data": [
+    "000",
+    "001",
+    "010"
+   ]
+  },
+  {
+   "name": "i_cfg_sts",
+   "wave": "=.......=...",
+   "data": [
+    "0",
+    "0x040"
+   ]
+  },
+  {
+   "name": "o_sfty_alarm",
+   "wave": "=........=..",
+   "data": [
+    "01",
+    "10"
+   ]
+  }
+ ],
+ "head": {
+  "text": "MWF-03: test error of the pad monitor"
+ },
+ "foot": {
+  "text": "Shortened: the monitor waits four cycles with a wrong drive before it reports."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

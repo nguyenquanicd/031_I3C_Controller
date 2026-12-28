@@ -31,6 +31,9 @@ if {![info exists I3C_UNC]}    { set I3C_UNC    0.10 }
 # Target role of the build: the value of PARA_EN_TGT
 if {![info exists I3C_EN_TGT]} { set I3C_EN_TGT 1 }
 
+# Safety mechanisms of the build: the value of PARA_ASIL_TARGET
+if {![info exists I3C_ASIL]}   { set I3C_ASIL   0 }
+
 # Limits on a data path alone leave the clock latency out. Set this variable to {} for a tool
 # without the option, and then add the latency difference to the limits.
 if {![info exists I3C_DP]}     { set I3C_DP     {-ignore_clock_latency} }
@@ -79,8 +82,8 @@ set I3C_IO_CORE [expr {0.5 * $I3C_T_CORE}]
 
 # APB4
 set I3C_APB_IN  [get_ports {i_apb_psel i_apb_penable i_apb_pwrite i_apb_paddr* i_apb_pwdata*
-                            i_apb_pstrb* i_apb_pprot*}]
-set I3C_APB_OUT [get_ports {o_apb_pready o_apb_prdata* o_apb_pslverr}]
+                            i_apb_pstrb* i_apb_pprot* i_apb_addr_code* i_apb_wdata_code*}]
+set I3C_APB_OUT [get_ports {o_apb_pready o_apb_prdata* o_apb_pslverr o_apb_rdata_code*}]
 set_input_delay  -clock CLK_APB -max $I3C_IO_APB $I3C_APB_IN
 set_input_delay  -clock CLK_APB -min 0.0         $I3C_APB_IN
 set_output_delay -clock CLK_APB -max $I3C_IO_APB $I3C_APB_OUT
@@ -89,7 +92,8 @@ set_output_delay -clock CLK_APB -min 0.0         $I3C_APB_OUT
 # DMA, interrupts and reset requests
 set I3C_CORE_IN  [get_ports {i_dma_tx_ack i_dma_rx_ack i_dma_tgt_tx_ack i_dma_tgt_rx_ack}]
 set I3C_CORE_OUT [get_ports {o_int_hci o_int_tgt o_dma_tx_req o_dma_rx_req o_dma_tgt_tx_req
-                             o_dma_tgt_rx_req o_ctrl_rst_per_req o_ctrl_rst_chip_req}]
+                             o_dma_tgt_rx_req o_ctrl_rst_per_req o_ctrl_rst_chip_req
+                             o_sfty_alarm*}]
 set_input_delay  -clock CLK_CORE -max $I3C_IO_CORE $I3C_CORE_IN
 set_input_delay  -clock CLK_CORE -min 0.0          $I3C_CORE_IN
 set_output_delay -clock CLK_CORE -max $I3C_IO_CORE $I3C_CORE_OUT
@@ -213,21 +217,21 @@ if {$I3C_EN_TGT} {
   # 10. Pin domains to the core clock
   # -------------------------------------------------------------------------------------------
   # EXC-004: single toggles and levels into two-flop synchronizers, no check
-  set_false_path -to [get_pins {u_tgt_core/*u_sync_evt/*u_dont_touch_sync2ff/D
-                                u_tgt_core/*u_sync_mode/*u_dont_touch_sync2ff/D
-                                u_tgt_core/*u_sync_val/*u_dont_touch_sync2ff/D
-                                u_tgt_core/*u_sync_busy/*u_dont_touch_sync2ff/D
-                                u_tgt_core/*u_sync_live_ack/*u_dont_touch_sync2ff/D
+  set_false_path -to [get_pins {u_tgt_cdc/*u_sync_evt/*u_dont_touch_sync2ff/D
+                                u_tgt_cdc/*u_sync_mode/*u_dont_touch_sync2ff/D
+                                u_tgt_cdc/*u_sync_val/*u_dont_touch_sync2ff/D
+                                u_tgt_cdc/*u_sync_busy/*u_dont_touch_sync2ff/D
+                                u_tgt_cdc/*u_sync_live_ack/*u_dont_touch_sync2ff/D
                                 u_pad/*u_sync_oe/*u_dont_touch_sync2ff/D
                                 u_pad/*u_sync_flt/*u_dont_touch_sync2ff/D}]
 
   # EXC-003: Gray pointers and memory of the crossing FIFOs, one core period (CDC-003, CDC-004)
-  set I3C_PTR_S2C [get_pins {u_tgt_core/*u_sync_rx_wr/*u_dont_touch_sync2ff/D
-                             u_tgt_core/*u_sync_tx_rd/*u_dont_touch_sync2ff/D}]
+  set I3C_PTR_S2C [get_pins {u_tgt_cdc/*u_sync_rx_wr/*u_dont_touch_sync2ff/D
+                             u_tgt_cdc/*u_sync_tx_rd/*u_dont_touch_sync2ff/D}]
   set_max_delay {*}$I3C_DP $I3C_T_CORE -from [get_clocks CLK_SCL] -to $I3C_PTR_S2C
   set_false_path -hold -from [get_clocks CLK_SCL] -to $I3C_PTR_S2C
 
-  set I3C_MEM_RX [get_cells {u_tgt_core/gen_tgt?reg_rx_mem_reg*}]
+  set I3C_MEM_RX [get_cells {u_tgt_cdc/gen_tgt?reg_rx_mem_reg*}]
   set_max_delay {*}$I3C_DP $I3C_T_CORE -from $I3C_MEM_RX -to [get_clocks CLK_CORE]
   set_false_path -hold -from $I3C_MEM_RX -to [get_clocks CLK_CORE]
 
@@ -260,8 +264,8 @@ if {$I3C_EN_TGT} {
                  -to [get_clocks CLK_SCL]
 
   # EXC-003: write pointer of the transmit FIFO, and the request of the live status
-  set I3C_PTR_C2S [get_pins {u_tgt_core/*u_sync_tx_wr/*u_dont_touch_sync2ff/D
-                             u_tgt_core/*u_sync_live_req/*u_dont_touch_sync2ff/D}]
+  set I3C_PTR_C2S [get_pins {u_tgt_cdc/*u_sync_tx_wr/*u_dont_touch_sync2ff/D
+                             u_tgt_cdc/*u_sync_live_req/*u_dont_touch_sync2ff/D}]
   set_max_delay {*}$I3C_DP $I3C_T_CORE -from [get_clocks CLK_CORE] -to $I3C_PTR_C2S
   set_false_path -hold -from [get_clocks CLK_CORE] -to $I3C_PTR_C2S
 
@@ -280,6 +284,47 @@ if {$I3C_EN_TGT} {
                                u_csr/reg_i3c_t_req_*_reg*}]
   set_max_delay {*}$I3C_DP $I3C_T_C2S -from $I3C_LIVE_C2S -to [get_clocks {CLK_SCL CLK_SDA}]
   set_false_path -hold -from $I3C_LIVE_C2S -to [get_clocks {CLK_SCL CLK_SDA}]
+}
+
+if {$I3C_ASIL > 0} {
+
+  # -------------------------------------------------------------------------------------------
+  # 12. Safety monitor (EXC-012, EXC-013)
+  # -------------------------------------------------------------------------------------------
+  # EXC-012: lines and pad controls into the own synchronizers of the monitor (CDC-010), and single
+  # toggles and levels between CLK_APB and CLK_CORE (CDC-011, CDC-012), no check
+  set_false_path -to [get_pins {u_sfty_mon/*u_sync_pin/*u_dont_touch_sync2ff/D
+                                u_sfty_mon/*u_sync_acc/*u_dont_touch_sync2ff/D
+                                u_sfty_mon/*u_sync_apb_err/*u_dont_touch_sync2ff/D
+                                u_sfty_mon/*u_sync_err_ack/*u_dont_touch_sync2ff/D
+                                u_sfty_mon/*u_sync_rd/*u_dont_touch_sync2ff/D
+                                u_sfty_mon/*u_sync_inj/*u_dont_touch_sync2ff/D}]
+
+  # EXC-013: captured access, stable before its toggle has passed two flops: one core period
+  set I3C_ACC_A2C [get_cells {u_sfty_mon/gen_sfty?reg_acc_addr_reg* u_sfty_mon/gen_sfty?reg_acc_wr_reg*
+                            u_sfty_mon/gen_sfty?reg_acc_wdata_reg* u_sfty_mon/gen_sfty?reg_acc_strb_reg*
+                            u_sfty_mon/gen_sfty?reg_acc_prot_reg*}]
+  set_max_delay {*}$I3C_DP $I3C_T_CORE -from $I3C_ACC_A2C -to [get_clocks CLK_CORE]
+  set_false_path -hold -from $I3C_ACC_A2C -to [get_clocks CLK_CORE]
+
+  # EXC-013: read data of the register copy to the code flops: one APB period
+  set I3C_RCODE [get_cells {u_sfty_mon/gen_sfty?reg_rd_code_reg*}]
+  set_max_delay {*}$I3C_DP $I3C_T_APB -from [get_clocks CLK_CORE] -to $I3C_RCODE
+  set_false_path -hold -from [get_clocks CLK_CORE] -to $I3C_RCODE
+}
+
+if {$I3C_ASIL > 0 && $I3C_EN_TGT} {
+
+  # -------------------------------------------------------------------------------------------
+  # 13. Safety logic of the target
+  # -------------------------------------------------------------------------------------------
+  # EXC-012: lines and output enable into the own synchronizers of the bus checker (CDC-010),
+  # and the test errors of the target engines (CDC-002)
+  set_false_path -to [get_pins {u_sfty_tgt/*u_sync_scl/*u_dont_touch_sync2ff/D
+                                u_sfty_tgt/*u_sync_sda/*u_dont_touch_sync2ff/D
+                                u_sfty_tgt/*u_sync_oe/*u_dont_touch_sync2ff/D
+                                u_tgt_cdc/*u_sync_inj_par/*u_dont_touch_sync2ff/D
+                                u_tgt_cdc/*u_sync_inj_hdr/*u_dont_touch_sync2ff/D}]
 }
 
 ###############################################################################

@@ -29,7 +29,7 @@
             "Count or Default": "1",
             "Offset Stride": "4",
             "Maximum Count": "1",
-            "Reset Value": "0x00010000",
+            "Reset Value": "0x00010001",
             "Description": "I3C version register. Reports the major and minor version numbers of the IP.",
             "Bits": [
                 {
@@ -43,8 +43,8 @@
                     "Bit Name": "ver_minor",
                     "Bit Type": "ro",
                     "Bit Field": "[15:0]",
-                    "Reset Value": "0x0",
-                    "Description": "Minor version number of the IP. It increments for a backward-compatible change of the map or behavior.\n\nUsage: software reads it with the major number to log the exact revision\n\nValues:\n0x0000 minor version 0, version 1.0 (reset value).\n\nUnit: none.\n\nLimits: tied by library tie cells (m_vlsit_tie), not a register."
+                    "Reset Value": "0x1",
+                    "Description": "Minor version number of the IP. It increments for a backward-compatible change of the map or behavior.\n\nUsage: software reads it with the major number to log the exact revision\n\nValues:\n0x0001 minor version 1, version 1.1 (reset value).\n\nUnit: none.\n\nLimits: tied by library tie cells (m_vlsit_tie), not a register."
                 }
             ]
         },
@@ -898,8 +898,8 @@
                     "Bit Name": "cbp",
                     "Bit Type": "rw",
                     "Bit Field": "[15:8]",
-                    "Reset Value": "0xd",
-                    "Description": "Clock high time before a STOP. Time from the SCL rising edge to the SDA rising edge on an I3C bus.\n\nUsage: set before the bus is enabled; compute it from the core clock frequency\n\nValues:\n0x2 to 0xFF setup time;\n0xD reset value.\n\nUnit: core clock cycles.\n\nLimits: at least 19.2 ns; reset value is 21.7 ns at 600 MHz; change only while the bus and the target are disabled."
+                    "Reset Value": "0xD",
+                    "Description": "Clock high time before a STOP. Time from the SCL rising edge to the SDA rising edge on an I3C bus.\n\nUsage: set before the bus is enabled; compute it from the core clock frequency\n\nValues:\n0x2 to 0xFF setup time;\n0xC reset value.\n\nUnit: core clock cycles.\n\nLimits: at least 19.2 ns; reset value is 20 ns at 600 MHz; change only while the bus and the target are disabled."
                 },
                 {
                     "Bit Name": "cas",
@@ -1345,6 +1345,342 @@
                     "Bit Field": "[15:0]",
                     "Reset Value": "0x0",
                     "Description": "Number of data bytes that were moved by the last finished transfer.\n\nUsage: read after the done or error interrupt\n\nValues:\n0x0 reset value;\n0x1 to 0xFFFF number of bytes.\n\nUnit: byte.\n\nLimits: none."
+                }
+            ]
+        },
+        {
+            "Register Name": "i3c_sfty_cap",
+            "Offset": "0x0090",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00000000",
+            "Description": "Safety capability register. Reports the safety mechanisms of this build.",
+            "Bits": [
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:16]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "mech",
+                    "Bit Type": "ro",
+                    "Bit Field": "[15:8]",
+                    "Reset Value": "0x0",
+                    "Description": "Safety mechanisms that are built in, one bit for each mechanism.\n\nUsage: software reads it before the start-up test to know which mechanisms it has to test\n\nValues:\n0x00 no mechanism;\n0xEF set for ASIL B: all mechanisms except the lockstep of the target core;\n0xFF set for ASIL D.\n\nUnit: none.\n\nLimits: bit 0 APB code, 1 register copy, 2 queue code, 3 controller lockstep, 4 target lockstep, 5 target bus checker, 6 pad monitor, 7 watchdog; bits 4 and 5 are 0 without the target role; the value depends on the build."
+                },
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[7:2]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "target",
+                    "Bit Type": "ro",
+                    "Bit Field": "[1:0]",
+                    "Reset Value": "0x0",
+                    "Description": "Safety target of the build, equal to PARA_ASIL_TARGET.\n\nUsage: software reads it once at start-up\n\nValues:\n0x0 no safety mechanisms;\n0x1 set for ASIL B;\n0x2 set for ASIL D.\n\nUnit: none.\n\nLimits: the value depends on the build."
+                }
+            ]
+        },
+        {
+            "Register Name": "i3c_sfty_ctrl",
+            "Offset": "0x0094",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00030D00",
+            "Description": "Safety control register. Holds the lock and the limit of the progress watchdog.",
+            "Bits": [
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:20]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "wdg",
+                    "Bit Type": "rwi",
+                    "Bit Field": "[19:8]",
+                    "Reset Value": "0x30D",
+                    "Description": "Watchdog limit. A transfer, a request, a handoff or a held bus line without progress for this time raises the watchdog alarm.\n\nUsage: software sets it for the core clock frequency before it sets the lock\n\nValues:\n0x0 acts as 0x1;\n0x1 to 0xFFF limit;\n0x30D limit of 4 ms at 200 MHz (reset value).\n\nUnit: 1024 core clock cycles.\n\nLimits: the safety goals need a limit of at most 4 ms; larger than the longest legal pause of the bus; constant while the lock is set."
+                },
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[7:1]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "lock",
+                    "Bit Type": "rwi",
+                    "Bit Field": "[0]",
+                    "Reset Value": "0x0",
+                    "Description": "Lock of the safety settings. While it is 1, the watchdog limit and the alarm enables keep their values.\n\nUsage: software sets it after the start-up test and before it switches a role on\n\nValues:\n0x0 settings can be written (reset value);\n0x1 settings are locked.\n\nUnit: none.\n\nLimits: only a reset clears it; a write of 0 is undone by hardware."
+                }
+            ]
+        },
+        {
+            "Register Name": "i3c_sfty_en",
+            "Offset": "0x0098",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00000000",
+            "Description": "Safety alarm enable register. Selects the mechanisms that drive the alarm output and the safe state.",
+            "Bits": [
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:9]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "mech",
+                    "Bit Type": "rwi",
+                    "Bit Field": "[8:0]",
+                    "Reset Value": "0x0",
+                    "Description": "Alarm enables, one bit for each safety mechanism. An error of an enabled mechanism drives the alarm output and starts the safe state.\n\nUsage: software sets it after the start-up test and before it sets the lock\n\nValues:\n0x0 an error sets only the status bit (reset value);\n0x1 to 0x1FF the mechanisms with a bit of 1 raise the alarm.\n\nUnit: none.\n\nLimits: bit 0 APB code, 1 register copy, 2 queue code, 3 controller lockstep, 4 target lockstep, 5 target bus checker, 6 pad monitor, 7 watchdog, 8 queue overflow; constant while the lock is set; no effect for a mechanism that is not built in."
+                }
+            ]
+        },
+        {
+            "Register Name": "i3c_sfty_sts",
+            "Offset": "0x009c",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00000000",
+            "Description": "Safety status register. Records every detected error, enabled or not.",
+            "Bits": [
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:11]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "unf",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[10]",
+                    "Reset Value": "0x0",
+                    "Description": "Read of an empty queue. Software read a queue port while the queue was empty; it does not drive the alarm.\n\nUsage: software reads it to find the cause and writes 1 to clear it after the cause was served\n\nValues:\n0x0 the event has not occurred (reset value);\n0x1 the event has occurred.\n\nUnit: none.\n\nLimits: a new event wins over a clear in the same cycle."
+                },
+                {
+                    "Bit Name": "cor",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[9]",
+                    "Reset Value": "0x0",
+                    "Description": "Corrected queue word. The queue code corrected one wrong bit; it does not drive the alarm.\n\nUsage: software reads it to find the cause and writes 1 to clear it after the cause was served\n\nValues:\n0x0 the event has not occurred (reset value);\n0x1 the event has occurred.\n\nUnit: none.\n\nLimits: a new event wins over a clear in the same cycle."
+                },
+                {
+                    "Bit Name": "ovf",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[8]",
+                    "Reset Value": "0x0",
+                    "Description": "Queue overflow. A word was written into a full queue and is lost; present in every build.\n\nUsage: software reads it to find the cause and writes 1 to clear it after the cause was served\n\nValues:\n0x0 the event has not occurred (reset value);\n0x1 the event has occurred.\n\nUnit: none.\n\nLimits: a new event wins over a clear in the same cycle."
+                },
+                {
+                    "Bit Name": "wdg",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[7]",
+                    "Reset Value": "0x0",
+                    "Description": "Error detected by the safety mechanism: progress watchdog. The bit is set also when the alarm of the mechanism is not enabled.\n\nUsage: software reads it to find the cause and writes 1 to clear it after the cause was served\n\nValues:\n0x0 the event has not occurred (reset value);\n0x1 the event has occurred.\n\nUnit: none.\n\nLimits: a new event wins over a clear in the same cycle."
+                },
+                {
+                    "Bit Name": "pad",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[6]",
+                    "Reset Value": "0x0",
+                    "Description": "Error detected by the safety mechanism: pad monitor. The bit is set also when the alarm of the mechanism is not enabled.\n\nUsage: software reads it to find the cause and writes 1 to clear it after the cause was served\n\nValues:\n0x0 the event has not occurred (reset value);\n0x1 the event has occurred.\n\nUnit: none.\n\nLimits: a new event wins over a clear in the same cycle."
+                },
+                {
+                    "Bit Name": "chk",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[5]",
+                    "Reset Value": "0x0",
+                    "Description": "Error detected by the safety mechanism: target bus checker. The bit is set also when the alarm of the mechanism is not enabled.\n\nUsage: software reads it to find the cause and writes 1 to clear it after the cause was served\n\nValues:\n0x0 the event has not occurred (reset value);\n0x1 the event has occurred.\n\nUnit: none.\n\nLimits: a new event wins over a clear in the same cycle."
+                },
+                {
+                    "Bit Name": "tlk",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[4]",
+                    "Reset Value": "0x0",
+                    "Description": "Error detected by the safety mechanism: lockstep of the target core. The bit is set also when the alarm of the mechanism is not enabled.\n\nUsage: software reads it to find the cause and writes 1 to clear it after the cause was served\n\nValues:\n0x0 the event has not occurred (reset value);\n0x1 the event has occurred.\n\nUnit: none.\n\nLimits: a new event wins over a clear in the same cycle."
+                },
+                {
+                    "Bit Name": "lck",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[3]",
+                    "Reset Value": "0x0",
+                    "Description": "Error detected by the safety mechanism: lockstep of the controller logic. The bit is set also when the alarm of the mechanism is not enabled.\n\nUsage: software reads it to find the cause and writes 1 to clear it after the cause was served\n\nValues:\n0x0 the event has not occurred (reset value);\n0x1 the event has occurred.\n\nUnit: none.\n\nLimits: a new event wins over a clear in the same cycle."
+                },
+                {
+                    "Bit Name": "ecc",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[2]",
+                    "Reset Value": "0x0",
+                    "Description": "Error detected by the safety mechanism: queue code, uncorrectable word. The bit is set also when the alarm of the mechanism is not enabled.\n\nUsage: software reads it to find the cause and writes 1 to clear it after the cause was served\n\nValues:\n0x0 the event has not occurred (reset value);\n0x1 the event has occurred.\n\nUnit: none.\n\nLimits: a new event wins over a clear in the same cycle."
+                },
+                {
+                    "Bit Name": "csr",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[1]",
+                    "Reset Value": "0x0",
+                    "Description": "Error detected by the safety mechanism: register copy. The bit is set also when the alarm of the mechanism is not enabled.\n\nUsage: software reads it to find the cause and writes 1 to clear it after the cause was served\n\nValues:\n0x0 the event has not occurred (reset value);\n0x1 the event has occurred.\n\nUnit: none.\n\nLimits: a new event wins over a clear in the same cycle."
+                },
+                {
+                    "Bit Name": "apb",
+                    "Bit Type": "w1c",
+                    "Bit Field": "[0]",
+                    "Reset Value": "0x0",
+                    "Description": "Error detected by the safety mechanism: APB code. The bit is set also when the alarm of the mechanism is not enabled.\n\nUsage: software reads it to find the cause and writes 1 to clear it after the cause was served\n\nValues:\n0x0 the event has not occurred (reset value);\n0x1 the event has occurred.\n\nUnit: none.\n\nLimits: a new event wins over a clear in the same cycle."
+                }
+            ]
+        },
+        {
+            "Register Name": "i3c_sfty_inj",
+            "Offset": "0x00a0",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00000000",
+            "Description": "Safety error injection register. Starts one test error in front of the selected detector.",
+            "Bits": [
+                {
+                    "Bit Name": "key",
+                    "Bit Type": "wo",
+                    "Bit Field": "[31:24]",
+                    "Reset Value": "0x0",
+                    "Description": "Key of the injection. It must be written together with the arm bit.\n\nUsage: software writes it only during the test of a mechanism\n\nValues:\n0x0 refused (reset value);\n0x1 to 0x59 refused;\n0x5A the injection is accepted;\n0x5B to 0xFF refused.\n\nUnit: none.\n\nLimits: hardware clears it after each request; reads 0x0."
+                },
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[23:17]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "arm",
+                    "Bit Type": "wo",
+                    "Bit Field": "[16]",
+                    "Reset Value": "0x0",
+                    "Description": "Request of one error injection. Hardware applies the selected test error once.\n\nUsage: write 1 with the key, then poll the injection status\n\nValues:\n0x0 no request (reset value);\n0x1 request.\n\nUnit: none.\n\nLimits: accepted only with the key, a free bus and no waiting command; hardware clears it; reads 0x0."
+                },
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[15:13]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "two",
+                    "Bit Type": "rw",
+                    "Bit Field": "[12]",
+                    "Reset Value": "0x0",
+                    "Description": "Number of inverted bits of a queue word.\n\nUsage: written before or with the arm bit; used only with the queue code\n\nValues:\n0x0 one bit, the word is corrected (reset value);\n0x1 two bits, the alarm is raised.\n\nUnit: none.\n\nLimits: none."
+                },
+                {
+                    "Bit Name": "grp",
+                    "Bit Type": "rw",
+                    "Bit Field": "[11:8]",
+                    "Reset Value": "0x0",
+                    "Description": "Signal group of the selected mechanism in which the test error is placed.\n\nUsage: written before or with the arm bit\n\nValues:\n0x0 first group (reset value);\n0x1 to 0xF further groups.\n\nUnit: none.\n\nLimits: the groups of each mechanism are listed in the design specification; a group that does not exist gives no error."
+                },
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[7:4]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "sel",
+                    "Bit Type": "rw",
+                    "Bit Field": "[3:0]",
+                    "Reset Value": "0x0",
+                    "Description": "Selects the safety mechanism whose detector gets the test error.\n\nUsage: written before or with the arm bit\n\nValues:\n0x0 none (reset value);\n0x1 APB code;\n0x2 register copy;\n0x3 queue code;\n0x4 controller lockstep;\n0x5 target lockstep;\n0x6 target bus checker;\n0x7 pad monitor;\n0x8 watchdog;\n0x9 SDR parity check of the target;\n0xA HDR parity and CRC check of the target;\n0xB HDR parity and CRC check of the controller.\n\nUnit: none.\n\nLimits: other values act as 0x0."
+                }
+            ]
+        },
+        {
+            "Register Name": "i3c_sfty_inj_sts",
+            "Offset": "0x00a4",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00000000",
+            "Description": "Safety error injection status register. Shows the state of the last injection.",
+            "Bits": [
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:3]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "refused",
+                    "Bit Type": "ro",
+                    "Bit Field": "[2]",
+                    "Reset Value": "0x0",
+                    "Description": "Refused request. The last injection request was not accepted by hardware.\n\nUsage: read after a request\n\nValues:\n0x0 not refused (reset value);\n0x1 wrong key, bus not free or a command waiting.\n\nUnit: none.\n\nLimits: cleared by the next request."
+                },
+                {
+                    "Bit Name": "done",
+                    "Bit Type": "ro",
+                    "Bit Field": "[1]",
+                    "Reset Value": "0x0",
+                    "Description": "Injection done. The requested test error was applied in front of the detector.\n\nUsage: poll it after a request, then read the safety status\n\nValues:\n0x0 not applied (reset value);\n0x1 applied.\n\nUnit: none.\n\nLimits: cleared by the next request."
+                },
+                {
+                    "Bit Name": "armed",
+                    "Bit Type": "ro",
+                    "Bit Field": "[0]",
+                    "Reset Value": "0x0",
+                    "Description": "An injection waits for its moment, for example for the next read of a queue word.\n\nUsage: must read 0 before a role is switched on for normal use\n\nValues:\n0x0 not armed (reset value);\n0x1 armed.\n\nUnit: none.\n\nLimits: selecting mechanism 0 with key and arm ends a waiting injection."
+                }
+            ]
+        },
+        {
+            "Register Name": "i3c_sfty_cnt",
+            "Offset": "0x00a8",
+            "Repeat Mode": "NONE",
+            "Count or Default": "1",
+            "Offset Stride": "4",
+            "Maximum Count": "1",
+            "Reset Value": "0x00000000",
+            "Description": "Safety counter register. Counts the corrected queue words.",
+            "Bits": [
+                {
+                    "Bit Name": "reserved",
+                    "Bit Type": "ro",
+                    "Bit Field": "[31:8]",
+                    "Reset Value": "0x0",
+                    "Description": "This field is unused.\nRead-as-zero and write-ignored."
+                },
+                {
+                    "Bit Name": "cor",
+                    "Bit Type": "ro",
+                    "Bit Field": "[7:0]",
+                    "Reset Value": "0x0",
+                    "Description": "Number of corrected queue words since the corrected status bit was cleared.\n\nUsage: software reads it before it clears the status bit\n\nValues:\n0x0 none (reset value);\n0x1 to 0xFF number.\n\nUnit: word.\n\nLimits: stops at 0xFF; the clear of the corrected status bit clears it."
                 }
             ]
         },

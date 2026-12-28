@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="840" viewBox="300 280 1240 840" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="300" y="280" width="1240" height="840" fill="#FFFFFF"/>
+<rect x="530" y="410" width="770" height="580" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="1040" y="510" width="180" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1130" y="536" text-anchor="middle">Receive memory</text>
+<text x="1130" y="558" text-anchor="middle">(function)</text>
+<rect x="1000" y="700" width="260" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1130" y="726" text-anchor="middle">Synchronizers to the core</text>
+<text x="1130" y="748" text-anchor="middle">(m_vlsit_afifo_cell_sync)</text>
+<rect x="590" y="700" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="726" text-anchor="middle">Live status register</text>
+<text x="700" y="748" text-anchor="middle">(function)</text>
+<rect x="1020" y="890" width="220" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1130" y="916" text-anchor="middle">Transmit read side</text>
+<text x="1130" y="938" text-anchor="middle">(function)</text>
+<rect x="570" y="890" width="260" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="916" text-anchor="middle">Synchronizers to SCL</text>
+<text x="700" y="938" text-anchor="middle">(m_vlsit_afifo_cell_sync)</text>
+<text x="405" y="536" text-anchor="middle">RXC</text>
+<text x="405" y="558" text-anchor="middle">Receive entry</text>
+<text x="1430" y="536" text-anchor="middle">RXB</text>
+<text x="1430" y="558" text-anchor="middle">Received bytes</text>
+<text x="1415" y="726" text-anchor="middle">SYNC</text>
+<text x="1415" y="748" text-anchor="middle">To the core</text>
+<text x="700" y="1061" text-anchor="middle">INJ</text>
+<text x="700" y="1083" text-anchor="middle">Error injection</text>
+<text x="405" y="916" text-anchor="middle">TOSCL</text>
+<text x="405" y="938" text-anchor="middle">From the core</text>
+<text x="1130" y="1061" text-anchor="middle">TXC</text>
+<text x="1130" y="1083" text-anchor="middle">Transmit memory</text>
+<text x="1425" y="916" text-anchor="middle">TXB</text>
+<text x="1425" y="938" text-anchor="middle">Bytes to send</text>
+<text x="1278" y="451" text-anchor="end">u_tgt_cdc</text>
+<text x="1278" y="473" text-anchor="end">(m_i3c_tgt_cdc)</text>
+<text x="1163" y="602" text-anchor="middle">RXP</text>
+<text x="1163" y="792" text-anchor="middle">TXP</text>
+<text x="855" y="906" text-anchor="middle">TXS</text>
+<text x="733" y="792" text-anchor="middle">LRQ</text>
+<text x="835" y="716" text-anchor="middle">LAK</text>
+<text x="405" y="726" text-anchor="middle">STS</text>
+<text x="405" y="748" text-anchor="middle">Status in SCL</text>
+<text x="700" y="331" text-anchor="middle">LIVE</text>
+<text x="700" y="353" text-anchor="middle">Live status copy</text>
+<path d="M 590 730 L 480 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="480,730 492,724 492,736" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 360 L 700 700" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,700 694,688 706,688" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1040 540 L 706 540 A 6 6 0 0 0 694 540 L 480 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="480,540 492,534 492,546" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1350 540 L 1220 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1220,540 1232,534 1232,546" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1350 730 L 1260 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1260,730 1272,724 1272,736" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 1040 L 700 950" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,950 706,962 694,962" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 480 920 L 570 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="570,920 558,926 558,914" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1130 1040 L 1130 950" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1130,950 1136,962 1124,962" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1350 920 L 1240 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1240,920 1252,914 1252,926" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1130 570 L 1130 700" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1130,700 1124,688 1136,688" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1130 890 L 1130 760" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1130,760 1136,772 1124,772" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 830 920 L 1020 920" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1020,920 1008,926 1008,914" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 890 L 700 760" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,760 706,772 694,772" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 810 730 L 1000 730" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1000,730 988,736 988,724" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

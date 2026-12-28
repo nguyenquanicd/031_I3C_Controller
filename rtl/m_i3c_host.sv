@@ -87,11 +87,20 @@ module m_i3c_host #(
   // Parameter values: 0 or 1; default is 0.
   // Parameter unit: none
   parameter logic [31:0] PARA_MEM_TYPE = 32'd0,
+  // Parameter Description: 1 stores a code with each queue word and checks it at the read.
+  // Parameter values: 0 or 1; default is 0.
+  // Parameter unit: none
+  parameter logic [31:0] PARA_ECC = 32'd0,
+  // Parameter Description: 1 builds the second copy of the lockstep, without queue memories.
+  // Parameter values: 0 or 1, 1 only with PARA_ECC at 1; default is 0.
+  // Parameter unit: none
+  parameter logic [31:0] PARA_COPY = 32'd0,
   localparam logic [31:0] LPARA_W_WORD       = 32'd32,
   localparam logic [31:0] LPARA_W_IBI        = 32'd33,
   localparam logic [31:0] LPARA_W_CMD        = 32'd64,
   localparam logic [31:0] LPARA_MSG_DEPTH    = 32'd8,
   localparam logic [31:0] LPARA_THR_RST      = 32'd4,
+  localparam logic [31:0] LPARA_QUE_NUM      = 32'd8,
   localparam logic [31:0] LPARA_DEV_MAX      = 32'd32,
   localparam logic [31:0] LPARA_CMD_AW       = $clog2(PARA_CMD_DEPTH),
   localparam logic [31:0] LPARA_RESP_AW      = $clog2(PARA_RESP_DEPTH),
@@ -303,7 +312,20 @@ module m_i3c_host #(
 
   // Interrupts
   output logic                          o_int_hci,
-  output logic                          o_int_tgt
+  output logic                          o_int_tgt,
+
+  // Safety: words of the queue memories of the first copy, memory controls and memory words of the
+  // queues 0 cmd, 1 resp, 2 ibi, 3 tx, 4 rx, 5 tgt_tx, 6 tgt_rx, 7 tgt_msg
+  input  wire  [7:0][71:0]              i_mem_word,
+  output logic [7:0][25:0]              o_mem_ctl,
+  output logic [7:0][71:0]              o_mem_word,
+
+  // Safety: test error {two bits, queue}, its use, and the events {uncorrectable word, corrected
+  // word} and {read of an empty queue, word lost at a full queue}
+  input  wire  [8:0]                    i_inj_ecc,
+  output logic                          o_inj_ecc_use,
+  output logic [1:0]                    o_ecc_event,
+  output logic [1:0]                    o_que_event
 );
 
   // ---------------------------------------------------------------------------------------------
@@ -460,6 +482,14 @@ module m_i3c_host #(
   logic [7:0]  w_ibi_cnt_nxt;
   logic        w_ibi_up;
   logic        w_ibi_down;
+
+  // Safety
+  logic [7:0]      w_mem_use;
+  logic [7:0][1:0] w_ecc_flip;
+  logic [7:0][1:0] w_ecc_event;
+  logic [3:0]      w_que_ovf;
+  logic [4:0]      w_que_unf;
+  logic [1:0]      reg_que_event;
 
   // Thresholds and DMA
   logic [8:0]  reg_thr_tx;
@@ -638,14 +668,15 @@ module m_i3c_host #(
       logic [LPARA_RX_AW:0]   w_raw_rx;
       logic                   w_cmd_full;
       logic                   w_tx_full;
-      logic                   w_unused_full;
       logic [3:0]             w_unused_dat;
 
       // Command queue, one entry holds both words
       m_i3c_fifo #(
         .PARA_DEPTH    (PARA_CMD_DEPTH),
         .PARA_WIDTH    (LPARA_W_CMD),
-        .PARA_MEM_TYPE (PARA_MEM_TYPE)
+        .PARA_MEM_TYPE (PARA_MEM_TYPE),
+        .PARA_ECC      (PARA_ECC),
+        .PARA_COPY     (PARA_COPY)
       ) u_i3c_fifo_cmd (
         .i_clk_core   (i_clk_core),
         .i_rst_n_core (i_rst_n_core),
@@ -658,14 +689,22 @@ module m_i3c_host #(
         .o_valid      (o_cmd_valid),
         .o_pop_data   (o_cmd_data),
         .o_level      (w_raw_cmd),
-        .i_clr        (w_clr_cmd)
+        .i_clr        (w_clr_cmd),
+        .i_mem_word   (i_mem_word[0]),
+        .o_mem_ctl    (o_mem_ctl[0]),
+        .o_mem_word   (o_mem_word[0]),
+        .o_mem_use    (w_mem_use[0]),
+        .i_ecc_flip   (w_ecc_flip[0]),
+        .o_ecc_event  (w_ecc_event[0])
       );
 
       // Response queue
       m_i3c_fifo #(
         .PARA_DEPTH    (PARA_RESP_DEPTH),
         .PARA_WIDTH    (LPARA_W_WORD),
-        .PARA_MEM_TYPE (PARA_MEM_TYPE)
+        .PARA_MEM_TYPE (PARA_MEM_TYPE),
+        .PARA_ECC      (PARA_ECC),
+        .PARA_COPY     (PARA_COPY)
       ) u_i3c_fifo_resp (
         .i_clk_core   (i_clk_core),
         .i_rst_n_core (i_rst_n_core),
@@ -678,7 +717,13 @@ module m_i3c_host #(
         .o_valid      (w_resp_vld),
         .o_pop_data   (w_resp_word),
         .o_level      (w_raw_resp),
-        .i_clr        (w_clr_resp)
+        .i_clr        (w_clr_resp),
+        .i_mem_word   (i_mem_word[1]),
+        .o_mem_ctl    (o_mem_ctl[1]),
+        .o_mem_word   (o_mem_word[1]),
+        .o_mem_use    (w_mem_use[1]),
+        .i_ecc_flip   (w_ecc_flip[1]),
+        .o_ecc_event  (w_ecc_event[1])
       );
 
       // In-band interrupt queue. Bit 32 marks a status word, which is the head of its data words: a
@@ -687,6 +732,8 @@ module m_i3c_host #(
         .PARA_DEPTH    (PARA_IBI_DEPTH),
         .PARA_WIDTH    (LPARA_W_IBI),
         .PARA_MEM_TYPE (PARA_MEM_TYPE),
+        .PARA_ECC      (PARA_ECC),
+        .PARA_COPY     (PARA_COPY),
         .PARA_GROUP    (LPARA_IBI_GROUP)
       ) u_i3c_fifo_ibi (
         .i_clk_core   (i_clk_core),
@@ -700,14 +747,22 @@ module m_i3c_host #(
         .o_valid      (w_ibi_vld),
         .o_pop_data   (w_ibi_word),
         .o_level      (w_raw_ibi),
-        .i_clr        (w_clr_ibi)
+        .i_clr        (w_clr_ibi),
+        .i_mem_word   (i_mem_word[2]),
+        .o_mem_ctl    (o_mem_ctl[2]),
+        .o_mem_word   (o_mem_word[2]),
+        .o_mem_use    (w_mem_use[2]),
+        .i_ecc_flip   (w_ecc_flip[2]),
+        .o_ecc_event  (w_ecc_event[2])
       );
 
       // Transmit queue
       m_i3c_fifo #(
         .PARA_DEPTH    (PARA_TX_DEPTH),
         .PARA_WIDTH    (LPARA_W_WORD),
-        .PARA_MEM_TYPE (PARA_MEM_TYPE)
+        .PARA_MEM_TYPE (PARA_MEM_TYPE),
+        .PARA_ECC      (PARA_ECC),
+        .PARA_COPY     (PARA_COPY)
       ) u_i3c_fifo_tx (
         .i_clk_core   (i_clk_core),
         .i_rst_n_core (i_rst_n_core),
@@ -720,14 +775,22 @@ module m_i3c_host #(
         .o_valid      (o_tx_valid),
         .o_pop_data   (o_tx_data),
         .o_level      (w_raw_tx),
-        .i_clr        (w_clr_tx)
+        .i_clr        (w_clr_tx),
+        .i_mem_word   (i_mem_word[3]),
+        .o_mem_ctl    (o_mem_ctl[3]),
+        .o_mem_word   (o_mem_word[3]),
+        .o_mem_use    (w_mem_use[3]),
+        .i_ecc_flip   (w_ecc_flip[3]),
+        .o_ecc_event  (w_ecc_event[3])
       );
 
       // Receive queue
       m_i3c_fifo #(
         .PARA_DEPTH    (PARA_RX_DEPTH),
         .PARA_WIDTH    (LPARA_W_WORD),
-        .PARA_MEM_TYPE (PARA_MEM_TYPE)
+        .PARA_MEM_TYPE (PARA_MEM_TYPE),
+        .PARA_ECC      (PARA_ECC),
+        .PARA_COPY     (PARA_COPY)
       ) u_i3c_fifo_rx (
         .i_clk_core   (i_clk_core),
         .i_rst_n_core (i_rst_n_core),
@@ -740,7 +803,13 @@ module m_i3c_host #(
         .o_valid      (w_rx_vld),
         .o_pop_data   (w_rx_word),
         .o_level      (w_raw_rx),
-        .i_clr        (w_clr_rx)
+        .i_clr        (w_clr_rx),
+        .i_mem_word   (i_mem_word[4]),
+        .o_mem_ctl    (o_mem_ctl[4]),
+        .o_mem_word   (o_mem_word[4]),
+        .o_mem_use    (w_mem_use[4]),
+        .i_ecc_flip   (w_ecc_flip[4]),
+        .o_ecc_event  (w_ecc_event[4])
       );
 
       // Levels are brought to one common width
@@ -757,8 +826,9 @@ module m_i3c_host #(
         w_lvl_rx[LPARA_RX_AW:0]     = w_raw_rx;
       end
 
-      // The full flags of the two write ports are not needed: the queue itself drops the word
-      assign w_unused_full = &{1'b0, w_cmd_full, w_tx_full};
+      // Words that the queue drops at a full queue, and reads of an empty queue
+      assign w_que_ovf[1:0] = {reg_wr_data & w_tx_full & ~w_clr_tx, w_cmd_push & w_cmd_full & ~w_clr_cmd};
+      assign w_que_unf[2:0] = {reg_rd_data & ~w_rx_vld, reg_rd_ibi & ~w_ibi_vld, reg_rd_resp & ~w_resp_vld};
     end else begin : gen_no_ctrl_que
       // Without the controller role all queue outputs are 0
       assign o_cmd_valid = 1'b0;
@@ -780,6 +850,12 @@ module m_i3c_host #(
       assign w_lvl_ibi   = 9'h0;
       assign w_lvl_tx    = 9'h0;
       assign w_lvl_rx    = 9'h0;
+      assign w_que_ovf[1:0]   = 2'b00;
+      assign w_que_unf[2:0]   = 3'b000;
+      assign w_mem_use[4:0]   = 5'h0;
+      assign w_ecc_event[4:0] = 10'h0;
+      assign o_mem_ctl[4:0]   = 130'h0;
+      assign o_mem_word[4:0]  = 360'h0;
     end
   endgenerate
 
@@ -795,14 +871,15 @@ module m_i3c_host #(
       logic [LPARA_TRX_AW:0] w_raw_trx;
       logic                  w_ttx_full;
       logic                  w_msg_full;
-      logic                  w_unused_full;
       logic [2:0]            w_unused_dat;
 
       // Target transmit queue
       m_i3c_fifo #(
         .PARA_DEPTH    (PARA_TGT_TX_DEPTH),
         .PARA_WIDTH    (LPARA_W_WORD),
-        .PARA_MEM_TYPE (PARA_MEM_TYPE)
+        .PARA_MEM_TYPE (PARA_MEM_TYPE),
+        .PARA_ECC      (PARA_ECC),
+        .PARA_COPY     (PARA_COPY)
       ) u_i3c_fifo_tgt_tx (
         .i_clk_core   (i_clk_core),
         .i_rst_n_core (i_rst_n_core),
@@ -815,14 +892,22 @@ module m_i3c_host #(
         .o_valid      (o_tgt_tx_valid),
         .o_pop_data   (o_tgt_tx_data),
         .o_level      (w_raw_ttx),
-        .i_clr        (i_cfg_tgt_tx_rst)
+        .i_clr        (i_cfg_tgt_tx_rst),
+        .i_mem_word   (i_mem_word[5]),
+        .o_mem_ctl    (o_mem_ctl[5]),
+        .o_mem_word   (o_mem_word[5]),
+        .o_mem_use    (w_mem_use[5]),
+        .i_ecc_flip   (w_ecc_flip[5]),
+        .o_ecc_event  (w_ecc_event[5])
       );
 
       // Target receive queue
       m_i3c_fifo #(
         .PARA_DEPTH    (PARA_TGT_RX_DEPTH),
         .PARA_WIDTH    (LPARA_W_WORD),
-        .PARA_MEM_TYPE (PARA_MEM_TYPE)
+        .PARA_MEM_TYPE (PARA_MEM_TYPE),
+        .PARA_ECC      (PARA_ECC),
+        .PARA_COPY     (PARA_COPY)
       ) u_i3c_fifo_tgt_rx (
         .i_clk_core   (i_clk_core),
         .i_rst_n_core (i_rst_n_core),
@@ -835,14 +920,22 @@ module m_i3c_host #(
         .o_valid      (w_trx_vld),
         .o_pop_data   (w_trx_word),
         .o_level      (w_raw_trx),
-        .i_clr        (i_cfg_tgt_rx_rst)
+        .i_clr        (i_cfg_tgt_rx_rst),
+        .i_mem_word   (i_mem_word[6]),
+        .o_mem_ctl    (o_mem_ctl[6]),
+        .o_mem_word   (o_mem_word[6]),
+        .o_mem_use    (w_mem_use[6]),
+        .i_ecc_flip   (w_ecc_flip[6]),
+        .o_ecc_event  (w_ecc_event[6])
       );
 
       // Message queue: status entry and command bytes, always built from flops
       m_i3c_fifo #(
         .PARA_DEPTH    (LPARA_MSG_DEPTH),
         .PARA_WIDTH    (LPARA_W_CMD),
-        .PARA_MEM_TYPE (32'd0)
+        .PARA_MEM_TYPE (32'd0),
+        .PARA_ECC      (PARA_ECC),
+        .PARA_COPY     (PARA_COPY)
       ) u_i3c_fifo_tgt_msg (
         .i_clk_core   (i_clk_core),
         .i_rst_n_core (i_rst_n_core),
@@ -855,7 +948,13 @@ module m_i3c_host #(
         .o_valid      (w_msg_vld),
         .o_pop_data   (w_msg_word),
         .o_level      (w_lvl_msg),
-        .i_clr        (i_cfg_tgt_rx_rst)
+        .i_clr        (i_cfg_tgt_rx_rst),
+        .i_mem_word   (i_mem_word[7]),
+        .o_mem_ctl    (o_mem_ctl[7]),
+        .o_mem_word   (o_mem_word[7]),
+        .o_mem_use    (w_mem_use[7]),
+        .i_ecc_flip   (w_ecc_flip[7]),
+        .o_ecc_event  (w_ecc_event[7])
       );
 
       // Command bytes of the entry that software read last
@@ -881,8 +980,12 @@ module m_i3c_host #(
         w_lvl_trx[LPARA_TRX_AW:0]  = w_raw_trx;
       end
 
-      // The full flags of these two queues are not needed: the queue itself drops the word
-      assign w_unused_full = &{1'b0, w_ttx_full, w_msg_full};
+      // Words that a full queue drops
+      assign w_que_ovf[3:2] = {i_tgt_event[0] & w_msg_full & ~i_cfg_tgt_rx_rst,
+                               reg_wr_tgt_tx & w_ttx_full & ~i_cfg_tgt_tx_rst};
+
+      // Reads of an empty queue
+      assign w_que_unf[4:3] = {reg_rd_tgt_msg & ~w_msg_vld, reg_rd_tgt_rx & ~w_trx_vld};
     end else begin : gen_no_tgt_que
       // Without the target role all queue outputs are 0
       assign o_tgt_tx_valid = 1'b0;
@@ -896,11 +999,83 @@ module m_i3c_host #(
       assign w_lvl_ttx      = 9'h0;
       assign w_lvl_trx      = 9'h0;
       assign w_lvl_msg      = 4'h0;
+
+      // Safety outputs of the queues that do not exist
+      assign w_que_ovf[3:2]   = 2'b00;
+      assign w_que_unf[4:3]   = 2'b00;
+      assign w_mem_use[7:5]   = 3'h0;
+      assign w_ecc_event[7:5] = 6'h0;
+      assign o_mem_ctl[7:5]   = 78'h0;
+      assign o_mem_word[7:5]  = 216'h0;
     end
   endgenerate
 
   // The target receive queue takes a word while it is not full
   assign o_tgt_rx_ready = ~w_trx_full;
+
+  // ---------------------------------------------------------------------------------------------
+  // Events of the queues, and the test error of the queue code
+  // ---------------------------------------------------------------------------------------------
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_que_event
+    if (!i_rst_n_core)
+      reg_que_event <= 2'b00;
+    else
+      reg_que_event <= {|w_que_unf, |w_que_ovf};
+  end
+
+  // Port output
+  assign o_que_event = reg_que_event;
+
+  if (PARA_ECC != 32'd0) begin : gen_ecc
+    logic       reg_inj_used;
+    logic       w_unc_any;
+    logic       w_cor_any;
+    logic [1:0] reg_ecc_event;
+
+    // One word gets the test error: the flag blocks it until the request has ended
+    always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_inj_used
+      if (!i_rst_n_core)
+        reg_inj_used <= 1'b0;
+      else
+        reg_inj_used <= (|i_inj_ecc[7:0]) & (reg_inj_used | (|(w_mem_use & i_inj_ecc[7:0])));
+    end
+
+    // Inverted bits of each queue
+    for (genvar q = 0; q < LPARA_QUE_NUM; q++) begin : gen_flip
+      // One bit, or two bits for an error that cannot be corrected
+      assign w_ecc_flip[q] = {i_inj_ecc[8] & i_inj_ecc[q] & ~reg_inj_used, i_inj_ecc[q] & ~reg_inj_used};
+    end
+
+    // Events of all queues
+    always_comb begin : p_com_ecc_any
+      w_cor_any = 1'b0;
+      w_unc_any = 1'b0;
+      for (int q = 0; q < LPARA_QUE_NUM; q++) begin
+        w_cor_any = w_cor_any | w_ecc_event[q][0];
+        w_unc_any = w_unc_any | w_ecc_event[q][1];
+      end
+    end
+
+    // Registered events
+    always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_ecc_event
+      if (!i_rst_n_core)
+        reg_ecc_event <= 2'b00;
+      else
+        reg_ecc_event <= {w_unc_any, w_cor_any};
+    end
+
+    // Port outputs: events, and the mark that the test error was used
+    assign o_ecc_event   = reg_ecc_event;
+    assign o_inj_ecc_use = reg_inj_used;
+  end else begin : gen_no_ecc
+    logic w_unused_ecc;
+
+    // No code in this build
+    assign w_ecc_flip    = 16'h0;
+    assign o_ecc_event   = 2'b00;
+    assign o_inj_ecc_use = 1'b0;
+    assign w_unused_ecc  = &{1'b0, i_inj_ecc, w_mem_use, w_ecc_event};
+  end
 
   // Queue states used by other parts
   assign w_cmd_empty = (w_lvl_cmd == 9'h0) & ~reg_cmd_half;

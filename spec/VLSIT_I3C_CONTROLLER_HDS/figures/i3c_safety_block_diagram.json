@@ -1,0 +1,277 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "i3c_safety_block_diagram.drawio",
+  "table_suffix": "SAFETY",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 300,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "TOP",
+      "(m_i3c_top)"
+    ],
+    "block_label": [
+      "TOP",
+      "(m_i3c_top)"
+    ],
+    "block_row": [
+      "TOP (m_i3c_top)",
+      "I3C Basic and I2C controller and target.",
+      "Section 14.2"
+    ]
+  },
+  "frame_row": [
+    "TOP (m_i3c_top) frame",
+    "IP top, safety view. The main logic is drawn as groups of instances.",
+    "Section 14.2"
+  ],
+  "frame_interfaces": [
+    "CODE",
+    "ALARM",
+    "PINS"
+  ],
+  "blocks": [
+    {
+      "key": "main",
+      "label": [
+        "Main logic",
+        "(registers, host, engines)"
+      ],
+      "width": 240,
+      "row": 0,
+      "col": 1,
+      "row_name": "Main logic (registers, host, engines)",
+      "function": "u_csr, u_host, u_ctrl_cmd, u_ctrl_bit, u_ctrl_hdr and u_tgt_core. Its behaviour is described in section 10.",
+      "source": "Section 18.2"
+    },
+    {
+      "key": "eng",
+      "label": [
+        "Target engines",
+        "(SCL domain, u_tgt_cdc)"
+      ],
+      "width": 240,
+      "row": 0,
+      "col": 2,
+      "row_name": "Target engines (SCL domain, u_tgt_cdc)",
+      "function": "Crossing and engines in the SCL domain. They exist once and are watched by u_sfty_tgt.",
+      "source": "Section 18.2"
+    },
+    {
+      "key": "pad",
+      "label": [
+        "u_pad",
+        "(m_i3c_pad)"
+      ],
+      "width": 140,
+      "row": 0,
+      "col": 3,
+      "row_name": "u_pad (m_i3c_pad)",
+      "function": "Pad stage. It clears both output enables when the release input is 1.",
+      "source": "Section 18.2"
+    },
+    {
+      "key": "mon",
+      "label": [
+        "u_sfty_mon",
+        "(m_i3c_sfty_mon)"
+      ],
+      "width": 200,
+      "row": 1,
+      "col": 0,
+      "row_name": "u_sfty_mon (m_i3c_sfty_mon)",
+      "function": "APB code check, access replay, pad monitor, watchdog, alarm collector and test errors.",
+      "source": "Section 18.2"
+    },
+    {
+      "key": "dcls",
+      "label": [
+        "u_sfty_dcls",
+        "(m_i3c_sfty_dcls)"
+      ],
+      "width": 200,
+      "row": 1,
+      "col": 1,
+      "row_name": "u_sfty_dcls (m_i3c_sfty_dcls)",
+      "function": "Second copy of the main logic, 2 cycles behind, with comparators. With value 1 it has no copy of u_tgt_core.",
+      "source": "Section 18.2"
+    },
+    {
+      "key": "chk",
+      "label": [
+        "u_sfty_tgt",
+        "(m_i3c_sfty_tgt)"
+      ],
+      "width": 200,
+      "row": 1,
+      "col": 2,
+      "row_name": "u_sfty_tgt (m_i3c_sfty_tgt)",
+      "function": "Second decoder of the bus. It compares the traffic with the bytes that u_tgt_core moves.",
+      "source": "Section 18.2"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "CMP",
+      "src": "main",
+      "src_side": "B",
+      "dst": "dcls",
+      "dst_side": "T"
+    },
+    {
+      "id": "TGT",
+      "src": "main",
+      "src_side": "R",
+      "dst": "eng",
+      "dst_side": "L"
+    },
+    {
+      "id": "TPD",
+      "src": "eng",
+      "src_side": "R",
+      "dst": "pad",
+      "dst_side": "L"
+    },
+    {
+      "id": "ERR",
+      "src": "dcls",
+      "src_side": "L",
+      "dst": "mon",
+      "dst_side": "R"
+    },
+    {
+      "id": "STOP",
+      "src": "mon",
+      "src_side": "T",
+      "dst": "main",
+      "dst_side": "L"
+    },
+    {
+      "id": "CHK",
+      "src": "chk",
+      "src_side": "B",
+      "dst": "mon",
+      "dst_side": "B"
+    },
+    {
+      "id": "DEC",
+      "src": "pad",
+      "src_side": "B",
+      "dst": "chk",
+      "dst_side": "R"
+    }
+  ],
+  "externals": [
+    {
+      "id": "CODE",
+      "block": "mon",
+      "side": "L",
+      "dir": "in",
+      "pos": -15,
+      "text": [
+        "CODE",
+        "APB4 with codes"
+      ]
+    },
+    {
+      "id": "ALARM",
+      "block": "mon",
+      "side": "L",
+      "dir": "out",
+      "pos": 15,
+      "text": [
+        "ALARM",
+        "o_sfty_alarm[1:0]"
+      ]
+    },
+    {
+      "id": "PINS",
+      "block": "pad",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "PINS",
+        "SCL, SDA"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "CMP",
+      "name": "Inputs for the copy and outputs to compare",
+      "category": "custom",
+      "active": "Main logic -> u_sfty_dcls",
+      "signals": "Main logic -> u_sfty_dcls: all outputs to other blocks, all settings, all inputs from logic that exists once"
+    },
+    {
+      "id": "TGT",
+      "name": "Target bytes and events",
+      "category": "custom",
+      "active": "Main logic and target engines",
+      "signals": "As in Figure 5-1"
+    },
+    {
+      "id": "TPD",
+      "name": "Target pad request and pins",
+      "category": "custom",
+      "active": "Target engines -> u_pad",
+      "signals": "As in Figure 5-1"
+    },
+    {
+      "id": "ERR",
+      "name": "Errors of the copy and access replay",
+      "category": "custom",
+      "active": "u_sfty_dcls -> u_sfty_mon",
+      "signals": "u_sfty_dcls -> u_sfty_mon: errors csr, lck and tlk, access events and read data of the register copy; u_sfty_mon -> u_sfty_dcls: replayed access, reset of the copy, test errors"
+    },
+    {
+      "id": "STOP",
+      "name": "Stop and test errors",
+      "category": "custom",
+      "active": "u_sfty_mon -> main logic",
+      "signals": "u_sfty_mon -> u_ctrl_cmd: o_sfty_stop; u_sfty_mon -> u_pad: o_sfty_release; test errors to the queues, u_ctrl_hdr, u_tgt_sdr and u_tgt_hdr"
+    },
+    {
+      "id": "CHK",
+      "name": "Error of the bus checker",
+      "category": "custom",
+      "active": "u_sfty_tgt -> u_sfty_mon",
+      "signals": "u_sfty_tgt -> u_sfty_mon: error, test error used; u_sfty_mon -> u_sfty_tgt: test error"
+    },
+    {
+      "id": "DEC",
+      "name": "Lines for the bus checker",
+      "category": "custom",
+      "active": "u_pad -> u_sfty_tgt",
+      "signals": "SCL and SDA from the pins, SDA enable of the target. The taps of u_tgt_core also go to u_sfty_tgt. u_sfty_mon reads the same pins and the four pad controls"
+    },
+    {
+      "id": "CODE",
+      "name": "APB4 with codes",
+      "category": "standard protocol (APB4) with extension",
+      "active": "SoC -> IP",
+      "signals": "SoC -> IP: APB4 request, i_apb_addr_code, i_apb_wdata_code; IP -> SoC: o_apb_rdata_code"
+    },
+    {
+      "id": "ALARM",
+      "name": "Two-rail alarm",
+      "category": "custom",
+      "active": "IP -> SoC",
+      "signals": "o_sfty_alarm[1:0]"
+    },
+    {
+      "id": "PINS",
+      "name": "Pads",
+      "category": "standard protocol (I3C, I2C)",
+      "active": "IP -> pad ring",
+      "signals": "Section 6.5"
+    }
+  ],
+  "legend_note": "Safety blocks are not built with PARA_ASIL_TARGET = 0. Clocks and resets are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

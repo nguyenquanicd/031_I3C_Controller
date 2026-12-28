@@ -1,0 +1,434 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_sfty_tgt_block_diagram.drawio",
+  "table_suffix": "M_I3C_SFTY_TGT",
+  "layout": {
+    "gap_h": 190,
+    "gap_v": 140,
+    "margin": 40,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_sfty_tgt",
+      "(m_i3c_sfty_tgt)"
+    ],
+    "block_label": [
+      "u_sfty_tgt",
+      "(m_i3c_sfty_tgt)"
+    ],
+    "block_row": [
+      "m_i3c_sfty_tgt",
+      "Independent bus checker of the target: decodes the bus again and compares it with the target core.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_sfty_tgt frame",
+    "Independent bus checker of the target: decodes the bus again and compares it with the target core.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "PINS",
+    "CFG",
+    "TAPR",
+    "TAPT",
+    "RES",
+    "REQ",
+    "INJ",
+    "ALM"
+  ],
+  "blocks": [
+    {
+      "key": "smp",
+      "label": [
+        "Line sampler",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 0,
+      "row_name": "Line sampler",
+      "function": "Three synchronizers, edge, START and STOP detection.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "frm",
+      "label": [
+        "Frame decoder",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 1,
+      "row_name": "Frame decoder",
+      "function": "State machine of the SDR frame, address compare, acknowledge and pad enable check.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "cmp",
+      "label": [
+        "Entry compare",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 0,
+      "col": 2,
+      "row_name": "Entry compare",
+      "function": "Queue of expected entries, queue of core entries, wait limit.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "alm",
+      "label": [
+        "Alarm and injection",
+        "(function)"
+      ],
+      "width": 200,
+      "row": 1,
+      "col": 3,
+      "row_name": "Alarm and injection",
+      "function": "Collects the errors, uses an injected error once.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "stm",
+      "label": [
+        "Settings model",
+        "(function)"
+      ],
+      "width": 200,
+      "row": 2,
+      "col": 0,
+      "row_name": "Settings model (SM-08B)",
+      "function": "Own copy of addresses, groups, enables and limits.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "hdr",
+      "label": [
+        "HDR decoder",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 2,
+      "col": 1,
+      "row_name": "HDR decoder (SM-08B)",
+      "function": "State machine of HDR-DDR and HDR-BT messages.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "rep",
+      "label": [
+        "Reply check",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 1,
+      "col": 0,
+      "row_name": "Reply check (SM-08B)",
+      "function": "Address assignment, replies to command codes, requests.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "txc",
+      "label": [
+        "Sent byte check",
+        "(function)"
+      ],
+      "width": 200,
+      "row": 1,
+      "col": 2,
+      "row_name": "Sent byte check",
+      "function": "Copy of the transmit crossing against the bytes on SDA.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "LINE",
+      "src": "smp",
+      "src_side": "R",
+      "dst": "frm",
+      "dst_side": "L"
+    },
+    {
+      "id": "EXPS",
+      "src": "frm",
+      "src_side": "R",
+      "dst": "cmp",
+      "dst_side": "L"
+    },
+    {
+      "id": "CERR",
+      "src": "cmp",
+      "src_side": "R",
+      "dst": "alm",
+      "dst_side": "T"
+    },
+    {
+      "id": "SEG",
+      "src": "frm",
+      "src_side": "B",
+      "dst": "rep",
+      "dst_side": "T"
+    },
+    {
+      "id": "ACT",
+      "src": "rep",
+      "src_side": "B",
+      "dst": "stm",
+      "dst_side": "T"
+    },
+    {
+      "id": "HFRM",
+      "src": "frm",
+      "src_side": "B",
+      "dst": "hdr",
+      "dst_side": "T"
+    },
+    {
+      "id": "SBYT",
+      "src": "frm",
+      "src_side": "B",
+      "dst": "txc",
+      "dst_side": "L"
+    },
+    {
+      "id": "EXPH",
+      "src": "hdr",
+      "src_side": "R",
+      "dst": "cmp",
+      "dst_side": "B"
+    },
+    {
+      "id": "TERR",
+      "src": "txc",
+      "src_side": "R",
+      "dst": "alm",
+      "dst_side": "L"
+    }
+  ],
+  "externals": [
+    {
+      "id": "PINS",
+      "block": "smp",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "PINS",
+        "Pins, pad enable"
+      ]
+    },
+    {
+      "id": "CFG",
+      "block": "frm",
+      "side": "T",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CFG",
+        "Role, settings"
+      ]
+    },
+    {
+      "id": "TAPR",
+      "block": "cmp",
+      "side": "T",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "TAPR",
+        "Receive tap"
+      ]
+    },
+    {
+      "id": "TAPT",
+      "block": "txc",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "TAPT",
+        "Transmit tap"
+      ]
+    },
+    {
+      "id": "RES",
+      "block": "stm",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "RES",
+        "Settings of the core"
+      ]
+    },
+    {
+      "id": "REQ",
+      "block": "rep",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "REQ",
+        "Request"
+      ]
+    },
+    {
+      "id": "INJ",
+      "block": "alm",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "INJ",
+        "Error injection"
+      ]
+    },
+    {
+      "id": "ALM",
+      "block": "alm",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "ALM",
+        "Alarm"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "LINE",
+      "name": "Line events",
+      "category": "Internal",
+      "active": "Line sampler starts",
+      "signals": "Line sampler -> Frame decoder: reg_rise, reg_fall, reg_start, reg_stop, reg_sda, reg_oe"
+    },
+    {
+      "id": "EXPS",
+      "name": "Expected entries, SDR",
+      "category": "Internal",
+      "active": "Frame decoder starts",
+      "signals": "Frame decoder -> Entry compare: w_a_exp_vld, w_a_exp_tag, w_a_exp_data"
+    },
+    {
+      "id": "CERR",
+      "name": "Compare errors",
+      "category": "Internal",
+      "active": "Entry compare starts",
+      "signals": "Entry compare -> Alarm and injection: reg_cmp_err, reg_wait_err"
+    },
+    {
+      "id": "SEG",
+      "name": "Segment of a command",
+      "category": "Internal",
+      "active": "Frame decoder starts",
+      "signals": "Frame decoder -> Reply check (SM-08B): reg_kind, reg_code, reg_sh, w_ack_rise"
+    },
+    {
+      "id": "ACT",
+      "name": "Setting changes",
+      "category": "Internal",
+      "active": "Reply check (SM-08B) starts",
+      "signals": "Reply check (SM-08B) -> Settings model (SM-08B): reg_act_rstda, reg_act_aasa, reg_act_rstgrp, reg_act_event, reg_act_mwl, reg_act_mrl, reg_act_newda, reg_act_setgrp, w_daa_take"
+    },
+    {
+      "id": "HFRM",
+      "name": "HDR frame",
+      "category": "Internal",
+      "active": "Frame decoder starts",
+      "signals": "Frame decoder -> HDR decoder (SM-08B): w_st_hdr, reg_mode, w_restart, w_exit"
+    },
+    {
+      "id": "SBYT",
+      "name": "Sent byte",
+      "category": "Internal",
+      "active": "Frame decoder starts",
+      "signals": "Frame decoder -> Sent byte check: reg_byte_full, reg_sh"
+    },
+    {
+      "id": "EXPH",
+      "name": "Expected entries, HDR",
+      "category": "Internal",
+      "active": "HDR decoder (SM-08B) starts",
+      "signals": "HDR decoder (SM-08B) -> Entry compare: w_b_exp_vld, w_b_exp"
+    },
+    {
+      "id": "TERR",
+      "name": "Sent byte errors",
+      "category": "Internal",
+      "active": "Sent byte check starts",
+      "signals": "Sent byte check -> Alarm and injection: reg_txc_err, w_t_err"
+    },
+    {
+      "id": "PINS",
+      "name": "Pins and pad enable",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_pad_scl, i_pad_sda, i_tgt_sda_oe"
+    },
+    {
+      "id": "CFG",
+      "name": "Role and settings",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_role_sel, i_tgt_en, i_ent_on, i_ent_sa_vld, i_ent_sa, i_ent_pid, i_ent_bcr, i_ent_dcr, i_ent_nack_priv, i_ent_daa_ent, i_ent_daa_dasa, i_ent_daa_aasa, i_cfg_i2c_en, i_cfg_ddr_en, i_cfg_bt_en, i_cfg_ver_eff"
+    },
+    {
+      "id": "TAPR",
+      "name": "Receive tap",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_tap_rx_pop, i_tap_rx_entry, i_tap_evt"
+    },
+    {
+      "id": "TAPT",
+      "name": "Transmit tap",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_tap_tx_wr, i_tap_tx_byte, i_tap_tx_flush, i_tx_vt, i_tx_len"
+    },
+    {
+      "id": "RES",
+      "name": "Settings that the core holds",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_da_vld, i_da, i_grp_vld, i_grp, i_ibi_on, i_crr_on, i_hj_on, i_mrl, i_mwl"
+    },
+    {
+      "id": "REQ",
+      "name": "Request of the core",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_req_pend, i_req_type, i_req_vt, i_req_mdb_en, i_req_mdb, i_req_plen, i_req_data"
+    },
+    {
+      "id": "INJ",
+      "name": "Error injection",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_inj, i_inj_grp; out: o_inj_done"
+    },
+    {
+      "id": "ALM",
+      "name": "Alarm",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_err"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn. The blocks marked SM-08B exist only with PARA_FULL = 1. Not drawn: the error flag w_b_err of these blocks to Alarm and injection.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

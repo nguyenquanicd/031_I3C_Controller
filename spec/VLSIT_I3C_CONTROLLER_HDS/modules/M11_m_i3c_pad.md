@@ -1,7 +1,7 @@
 ---
 module: "m_i3c_pad"
 top_specification: "../VLSIT_I3C_CONTROLLER_HDS.md"
-revision: "0.1"
+revision: "0.2"
 ---
 
 # M11. m_i3c_pad module specification
@@ -34,6 +34,7 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 | MFN-02 | Drive as target | SCL edge or start request | SDA value through one XOR cell; enable through two XOR cells and the wait gate (PAD-10); the first-bit mark reaches the wait gate through one XOR cell | 6 gates after the flop | REQ-IF-002 |
 | MFN-03 | Change the role | Role select | Multiplexer switches while both enables are 0 | 2 | REQ-IF-003 |
 | MFN-04 | Release in reset | Reset | Enables 0 without a clock | 0 | REQ-RESET-001 |
+| MFN-05 | Release after an alarm | `i_sfty_release` = 1 | Both enables 0 at once, for both roles | 0 | REQ-SAFE-008 |
 
 Latency counts cycles of the clock domain of the function.
 
@@ -47,7 +48,7 @@ Latency counts cycles of the clock domain of the function.
 | u_cell_tgt | instance (`VLSIT_CELL_XOR2`) | Library XOR cells that join the two edge flops and the two start toggles (PAD-03, PAD-04). | None | `w_clk_scl` (u_cell_clk); port group TPAD | `w_tgt_sda_val`, `w_tgt_sda_en` (u_cell_role) |
 | Controller stage | function | Output flops of the controller. Value first, enable one cycle later, and the reverse at release (PAD-01). | Value (2), enable (2), delay flops (4) | port group CPAD | `reg_scl`, `reg_scl_oe`, `reg_sda`, `reg_sda_oe` (u_cell_role) |
 | u_cell_role | instance (`VLSIT_CELL_MUX2`) | Library multiplexers that pass one engine to the pads (PAD-06). | None | `reg_scl`, `reg_scl_oe`, `reg_sda`, `reg_sda_oe` (Controller stage); `w_tgt_sda_val`, `w_tgt_sda_en` (u_cell_tgt); `reg_role_sel` (Static control) | `w_scl_oe`, `w_sda_oe`, `w_scl_val`, `w_sda_val` (Scan gate) |
-| Scan gate | function | Last gate before the port. It forces both enables to 0 in scan mode. | None | `w_scl_oe`, `w_sda_oe`, `w_scl_val`, `w_sda_val` (u_cell_role) | port group PADO |
+| Scan gate | function | Last gate before the port. It forces both enables to 0 in scan mode and while `i_sfty_release` is 1. | None | `w_scl_oe`, `w_sda_oe`, `w_scl_val`, `w_sda_val` (u_cell_role) | port group PADO |
 | u_sync_pin | instance (`m_vlsit_afifo_cell_sync`) | Synchronizers of both pins, preset to 1 (CDC-002). | 4 flops | None | `w_scl_sync`, `w_sda_sync` (Static control); port group SYNC |
 | Static control | function | Holds drive select, pull-up, keeper and filter controls and lets them change only while the bus is free. | Controls (7), bus free flag | `w_scl_sync`, `w_sda_sync` (u_sync_pin); port group CFGP | `reg_role_sel` (u_cell_role); port group PADC |
 
@@ -516,6 +517,8 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `o_sts_flt_dis` | output | 1 bit | Status for the register block: filter bypass, SDA enable, SCL enable | u_csr `i_i3c_pad_sts_flt_dis` |
 | `o_sts_sda_oe` | output | 1 bit | Status for the register block: filter bypass, SDA enable, SCL enable | u_csr `i_i3c_pad_sts_sda_oe` |
 | `o_sts_scl_oe` | output | 1 bit | Status for the register block: filter bypass, SDA enable, SCL enable | u_csr `i_i3c_pad_sts_scl_oe` |
+| `o_sts_role` | output | 1 bit | Safety: role that drives the pads now, 1 = controller | u_sfty_mon `i_role_ctrl`, u_sfty_tgt `i_role_sel` |
+| `i_sfty_release` | input | 1 bit | Safety: 1 = both output enables are 0 | u_sfty_mon `o_sfty_release` |
 
 ## 6. Parameters
 
@@ -741,6 +744,7 @@ Area and power estimate: about 25 flops and 10 library cells, at the default par
 - A role change that arrives while an enable is 1 waits until both enables are 0.
 - Before oe falls, the open-drain pull-up is already on (PAD-05).
 - In scan mode the pads are released.
+- `i_sfty_release` acts in the same gate as the scan mode. It comes from a flop and changes only one input of the gate. The pull-up and keeper controls do not change.
 - The first-bit mark ends at the SCL rising edge that releases SDA, so the wait gate is closed before the next falling edge (PAD-10).
 - At an SCL rising edge the wait flag may fall while the value rises. The flag must reach the wait gate first (TOP EXC-008). Two buffers in the value input of the gate add margin; they are not in the path to the pad.
 
@@ -752,6 +756,7 @@ Area and power estimate: about 25 flops and 10 library cells, at the default par
 | MFN-02 | Simulation: TEST-013 | SCL edge or start request: SDA through one XOR cell |
 | MFN-03 | Simulation: TEST-013 | Role select: multiplexer switches while both enables are 0 |
 | MFN-04 | Simulation: TEST-014 | Reset: enables 0 without a clock |
+| MFN-05 | Simulation: TEST-028 | Error of the pad monitor: enables 0 |
 | Corner cases of section 11 | Formal | Each statement holds |
 
 The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.

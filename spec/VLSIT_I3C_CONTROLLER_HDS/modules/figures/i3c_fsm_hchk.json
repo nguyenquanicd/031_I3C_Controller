@@ -1,0 +1,241 @@
+{
+  "page_name": "FSM_HCHK",
+  "out_name": "i3c_fsm_hchk.drawio",
+  "function": "Checker HDR decoder",
+  "initial": "ENUM_ST_HCHK_SKIP",
+  "reset": {
+    "signal": "i_rst_n_core",
+    "active_level": "low"
+  },
+  "states": [
+    {
+      "name": "ENUM_ST_HCHK_SKIP",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_HCHK_PRE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_HCHK_HEAD",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_HCHK_TURN",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_HCHK_PAY",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_HCHK_CTL",
+      "conditional_exit": true,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_HCHK_SKIP",
+      "dst": "ENUM_ST_HCHK_SKIP",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_HCHK_PRE",
+      "dst": "ENUM_ST_HCHK_PRE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_HCHK_HEAD",
+      "dst": "ENUM_ST_HCHK_HEAD",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_HCHK_TURN",
+      "dst": "ENUM_ST_HCHK_TURN",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_HCHK_PAY",
+      "dst": "ENUM_ST_HCHK_PAY",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_HCHK_CTL",
+      "dst": "ENUM_ST_HCHK_CTL",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_HCHK_SKIP",
+      "dst": "ENUM_ST_HCHK_PRE",
+      "label": "DDR message",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_HCHK_SKIP",
+      "dst": "ENUM_ST_HCHK_HEAD",
+      "label": "BT message",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_HCHK_PRE",
+      "dst": "ENUM_ST_HCHK_HEAD",
+      "label": "first preamble",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_HCHK_PRE",
+      "dst": "ENUM_ST_HCHK_PAY",
+      "label": "next word",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_HCHK_HEAD",
+      "dst": "ENUM_ST_HCHK_TURN",
+      "label": "header right",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_HCHK_TURN",
+      "dst": "ENUM_ST_HCHK_PAY",
+      "label": "accepted, DDR",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_HCHK_TURN",
+      "dst": "ENUM_ST_HCHK_CTL",
+      "label": "accepted, BT",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_HCHK_PAY",
+      "dst": "ENUM_ST_HCHK_PRE",
+      "label": "word done",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_HCHK_PAY",
+      "dst": "ENUM_ST_HCHK_CTL",
+      "label": "block done",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_HCHK_CTL",
+      "dst": "ENUM_ST_HCHK_PAY",
+      "label": "next block",
+      "route_type": "curved"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "DDR message",
+      "expression": "w_h_init && !w_bt"
+    },
+    {
+      "label": "BT message",
+      "expression": "w_h_init && w_bt"
+    },
+    {
+      "label": "first preamble",
+      "expression": "reg_h_done && (w_done_state == ENUM_ST_HCHK_HEAD)"
+    },
+    {
+      "label": "next word",
+      "expression": "reg_h_done && (w_done_state == ENUM_ST_HCHK_PAY)"
+    },
+    {
+      "label": "header right",
+      "expression": "reg_h_done && (w_done_state == ENUM_ST_HCHK_TURN)"
+    },
+    {
+      "label": "accepted, DDR",
+      "expression": "reg_h_done && (w_done_state == ENUM_ST_HCHK_PAY)"
+    },
+    {
+      "label": "accepted, BT",
+      "expression": "reg_h_done && (w_done_state == ENUM_ST_HCHK_CTL)"
+    },
+    {
+      "label": "word done",
+      "expression": "reg_h_done && (w_done_state == ENUM_ST_HCHK_PRE)"
+    },
+    {
+      "label": "block done",
+      "expression": "reg_h_done && (w_done_state == ENUM_ST_HCHK_CTL)"
+    },
+    {
+      "label": "next block",
+      "expression": "reg_h_done && (w_done_state == ENUM_ST_HCHK_PAY)"
+    }
+  ],
+  "layout": {
+    "margin": 160,
+    "positions": {
+      "ENUM_ST_HCHK_SKIP": [
+        300,
+        300
+      ],
+      "ENUM_ST_HCHK_HEAD": [
+        1000,
+        300
+      ],
+      "ENUM_ST_HCHK_TURN": [
+        1700,
+        300
+      ],
+      "ENUM_ST_HCHK_PRE": [
+        650,
+        900
+      ],
+      "ENUM_ST_HCHK_PAY": [
+        1350,
+        900
+      ],
+      "ENUM_ST_HCHK_CTL": [
+        2050,
+        900
+      ]
+    }
+  },
+  "global_overrides": [
+    {
+      "id": "G1",
+      "source": "ANY STATE",
+      "destination": "ENUM_ST_HCHK_SKIP",
+      "expression": "!w_h_on || w_restart_amb",
+      "note": "No HDR mode that the target has, or a restart that is not certain."
+    },
+    {
+      "id": "G2",
+      "source": "ANY STATE",
+      "destination": "ENUM_ST_HCHK_PRE",
+      "expression": "w_h_on && !w_restart_amb && w_h_init && !w_bt",
+      "note": "Restart pattern or entry, HDR-DDR."
+    },
+    {
+      "id": "G3",
+      "source": "ANY STATE",
+      "destination": "ENUM_ST_HCHK_HEAD",
+      "expression": "w_h_on && !w_restart_amb && w_h_init && w_bt",
+      "note": "Restart pattern or entry, HDR-BT."
+    },
+    {
+      "id": "G4",
+      "source": "ANY STATE",
+      "destination": "ENUM_ST_HCHK_SKIP",
+      "expression": "w_h_on && !w_restart_amb && !w_h_init && ((w_turn && !w_turn_ok) || (!(w_turn && !w_turn_ok) && reg_h_done && (w_done_state == ENUM_ST_HCHK_SKIP)))",
+      "note": "Not accepted, message ended, wrong header, or lost."
+    }
+  ]
+}

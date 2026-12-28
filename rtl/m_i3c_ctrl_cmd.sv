@@ -124,6 +124,7 @@ module m_i3c_ctrl_cmd #(
   // HDR-BT start: abort, length, bytes 3 to 0, address, rate, options; result: done, error, length
   input  wire         i_bt_start,
   input  wire  [63:0] i_bt_cmd,
+  input  wire         i_sfty_stop,
   output logic [20:0] o_bt_result,
 
   // Control, busy flag and events
@@ -638,7 +639,7 @@ module m_i3c_ctrl_cmd #(
                       & ~(w_any_open & (reg_force | (~i_cfg_run & ~reg_bt)));
 
     // A command is taken from the queue, or an HDR-BT start that waits
-    assign w_load_bt = w_may_load & reg_bt_pend;
+    assign w_load_bt = w_may_load & reg_bt_pend & ~i_sfty_stop;
     // Normal command
     assign w_load    = w_may_load & (~reg_bt_pend & w_cmd_run & w_act & i_cmd_valid);
 
@@ -911,7 +912,7 @@ module m_i3c_ctrl_cmd #(
     // Conditions that end a transfer or let a command start
     assign w_abort   = w_cfg_abort | (reg_bt & i_bt_cmd[63]);
     assign w_kill    = ~i_bus_en | ~w_act;
-    assign w_cmd_run = i_cfg_run & i_bus_en & ~w_cfg_abort;
+    assign w_cmd_run = i_cfg_run & i_bus_en & ~w_cfg_abort & ~i_sfty_stop;
 
     // Nothing of the last frame is left
     assign w_seq_idle = (reg_fsm_seq_current_state == ENUM_ST_SEQ_IDLE);

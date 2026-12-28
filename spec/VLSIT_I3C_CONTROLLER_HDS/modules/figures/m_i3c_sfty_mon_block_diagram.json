@@ -1,0 +1,378 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_sfty_mon_block_diagram.drawio",
+  "table_suffix": "M_I3C_SFTY_MON",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 170,
+    "margin": 60,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_sfty_mon",
+      "(m_i3c_sfty_mon)"
+    ],
+    "block_label": [
+      "u_sfty_mon",
+      "(m_i3c_sfty_mon)"
+    ],
+    "block_row": [
+      "m_i3c_sfty_mon",
+      "Safety monitor with alarm collector.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_sfty_mon frame",
+    "Safety monitor with alarm collector.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "APB",
+    "REP",
+    "PADM",
+    "PRG",
+    "ALM",
+    "INJ",
+    "CFGI",
+    "CFG"
+  ],
+  "blocks": [
+    {
+      "key": "apb",
+      "label": [
+        "APB side",
+        "(function)"
+      ],
+      "width": 120,
+      "row": 0,
+      "col": 0,
+      "row_name": "APB side (function)",
+      "function": "Capture, code check and own request.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "rep",
+      "label": [
+        "Replay",
+        "(function)"
+      ],
+      "width": 100,
+      "row": 0,
+      "col": 1,
+      "row_name": "Replay (function)",
+      "function": "Access for the register copy and access check.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "pad",
+      "label": [
+        "Pad monitor",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 0,
+      "row_name": "Pad monitor (function)",
+      "function": "Lines and pad controls against the request.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "wdg",
+      "label": [
+        "Watchdog",
+        "(function)"
+      ],
+      "width": 120,
+      "row": 1,
+      "col": 1,
+      "row_name": "Watchdog (function)",
+      "function": "Time base and five timers.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "alm",
+      "label": [
+        "Alarm collector",
+        "(function)"
+      ],
+      "width": 160,
+      "row": 1,
+      "col": 2,
+      "row_name": "Alarm collector (function)",
+      "function": "Status, two rails, stop and release.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "inj",
+      "label": [
+        "Injection control",
+        "(function)"
+      ],
+      "width": 180,
+      "row": 2,
+      "col": 0,
+      "row_name": "Injection control (function)",
+      "function": "One test error with key.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "lock",
+      "label": [
+        "Settings lock",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 2,
+      "col": 2,
+      "row_name": "Settings lock (function)",
+      "function": "Two copies of the safety settings.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "REQ",
+      "src": "apb",
+      "src_side": "R",
+      "dst": "rep",
+      "dst_side": "L"
+    },
+    {
+      "id": "EACC",
+      "src": "rep",
+      "src_side": "R",
+      "dst": "alm",
+      "dst_side": "T"
+    },
+    {
+      "id": "LINE",
+      "src": "pad",
+      "src_side": "R",
+      "dst": "wdg",
+      "dst_side": "L"
+    },
+    {
+      "id": "EWDG",
+      "src": "wdg",
+      "src_side": "R",
+      "dst": "alm",
+      "dst_side": "L"
+    },
+    {
+      "id": "IPAD",
+      "src": "inj",
+      "src_side": "T",
+      "dst": "pad",
+      "dst_side": "B"
+    },
+    {
+      "id": "ENA",
+      "src": "lock",
+      "src_side": "T",
+      "dst": "alm",
+      "dst_side": "B"
+    }
+  ],
+  "externals": [
+    {
+      "id": "APB",
+      "block": "apb",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "APB",
+        "APB4 with codes"
+      ]
+    },
+    {
+      "id": "REP",
+      "block": "rep",
+      "side": "T",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "REP",
+        "Register copy"
+      ]
+    },
+    {
+      "id": "PADM",
+      "block": "pad",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "PADM",
+        "Pads and request"
+      ]
+    },
+    {
+      "id": "PRG",
+      "block": "wdg",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "PRG",
+        "Progress"
+      ]
+    },
+    {
+      "id": "ALM",
+      "block": "alm",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "ALM",
+        "Alarm and status"
+      ]
+    },
+    {
+      "id": "INJ",
+      "block": "inj",
+      "side": "B",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "INJ",
+        "Test errors"
+      ]
+    },
+    {
+      "id": "CFGI",
+      "block": "inj",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CFGI",
+        "Injection register"
+      ]
+    },
+    {
+      "id": "CFG",
+      "block": "lock",
+      "side": "B",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "CFG",
+        "Settings"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "REQ",
+      "name": "Request and access",
+      "category": "Internal",
+      "active": "APB side starts",
+      "signals": "APB side -> Replay: reg_acc_tgl, reg_acc_addr, reg_acc_wr, reg_acc_wdata, reg_acc_strb, reg_acc_prot; Replay -> APB side: read code"
+    },
+    {
+      "id": "EACC",
+      "name": "Access error",
+      "category": "Internal",
+      "active": "Replay starts",
+      "signals": "Replay -> Alarm collector: reg_err_acc"
+    },
+    {
+      "id": "LINE",
+      "name": "Levels of the lines",
+      "category": "Internal",
+      "active": "Pad monitor starts",
+      "signals": "Pad monitor -> Watchdog: w_scl, w_sda. The pad error goes to the alarm collector"
+    },
+    {
+      "id": "EWDG",
+      "name": "Time-out",
+      "category": "Internal",
+      "active": "Watchdog starts",
+      "signals": "Watchdog -> Alarm collector: reg_wdg_hit"
+    },
+    {
+      "id": "IPAD",
+      "name": "Test error of the pad monitor and the watchdog",
+      "category": "Internal",
+      "active": "Injection control starts",
+      "signals": "Injection control -> Pad monitor, Watchdog and APB side: reg_armed, reg_sel; use: reg_err_pad, reg_wdg_hit"
+    },
+    {
+      "id": "ENA",
+      "name": "Enables of both rails",
+      "category": "Internal",
+      "active": "Settings lock starts",
+      "signals": "Settings lock -> Alarm collector: reg_en_a, reg_en_b"
+    },
+    {
+      "id": "APB",
+      "name": "APB4 with codes",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_apb_psel, i_apb_penable, i_apb_pwrite, i_apb_paddr, i_apb_pwdata, i_apb_pstrb, i_apb_pprot, i_apb_pslverr, i_apb_addr_code, i_apb_wdata_code; out: o_apb_rdata_code"
+    },
+    {
+      "id": "REP",
+      "name": "Register copy",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_rep_sel, o_rep_wr, o_rep_addr, o_rep_wdata, o_rep_strb, o_rep_prot, o_rst_n_copy; in: i_reg_wr_en, i_reg_rd_en, i_rep_wr_en, i_rep_rd_en, i_rep_rdata"
+    },
+    {
+      "id": "PADM",
+      "name": "Pads and request",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_pad_scl, i_pad_sda, i_pad_scl_val, i_pad_scl_oe, i_pad_sda_val, i_pad_sda_oe, i_ctrl_hdr_done, i_ctrl_hdr_err, i_ctrl_scl, i_ctrl_scl_oe, i_ctrl_sda, i_ctrl_sda_oe, i_ctrl_busy, i_role_ctrl"
+    },
+    {
+      "id": "PRG",
+      "name": "Progress",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_ctrl_busy, i_bit_done, i_pair_done, i_role_state, i_tgt_en, i_req_pend"
+    },
+    {
+      "id": "ALM",
+      "name": "Alarm and status",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_sfty_stop, o_sfty_release, o_sfty_alarm, o_we_sts, o_sts_cnt; in: i_err_csr, i_err_lck, i_err_tlk, i_err_chk, i_ecc_event, i_que_event"
+    },
+    {
+      "id": "INJ",
+      "name": "Test errors",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_inj_csr, o_inj_ecc, o_inj_lck, o_inj_tlk, o_inj_chk, o_inj_grp, o_inj_tgt_par, o_inj_tgt_hdr, o_inj_ctrl_hdr, o_sts_inj, o_clr_inj"
+    },
+    {
+      "id": "CFGI",
+      "name": "Injection register",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_cfg_inj_key, i_cfg_inj_arm, i_cfg_inj_two, i_cfg_inj_grp, i_cfg_inj_sel"
+    },
+    {
+      "id": "CFG",
+      "name": "Settings",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_cfg_lock, i_cfg_wdg, i_cfg_en; out: o_we_lock, o_ld_wdg, o_ld_en"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

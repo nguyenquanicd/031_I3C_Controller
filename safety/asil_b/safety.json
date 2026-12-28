@@ -1,10 +1,10 @@
 {
  "meta": {
   "ip": "VLSIT_I3C",
-  "version": "0.1",
-  "date": "2026-12-27",
+  "version": "0.2",
+  "date": "2026-12-28",
   "asil": "B",
-  "source_spec": "VLSIT_I3C_CONTROLLER_HDS v0.5 and the RTL of 031_I3C_Controller",
+  "source_spec": "VLSIT_I3C_CONTROLLER_HDS v0.6 and the RTL of 031_I3C_Controller",
   "selected_config": "CFG-B",
   "development": "Safety Element out of Context",
   "source_rtl": {
@@ -29,7 +29,11 @@
     "PARA_TGT_TX_DEPTH": 64,
     "PARA_TGT_RX_DEPTH": 64,
     "PARA_MEM_TYPE": 0,
-    "LPARA_VERSION": 65536,
+    "PARA_ASIL_TARGET": 1,
+    "LPARA_VERSION": 65537,
+    "LPARA_ECC": 1,
+    "LPARA_CHK": 1,
+    "LPARA_FULL": 0,
     "LPARA_VER_W": 32,
     "LPARA_CDC_ON": 1,
     "LPARA_GRP_ALL": 4,
@@ -69,7 +73,7 @@
     "LPARA_IP_TYPE": 31,
     "LPARA_BCR_FIX": 3
    },
-   "files": 84
+   "files": 97
   },
   "abbreviations": [
    [
@@ -178,61 +182,61 @@
   {
    "id": "AOU-01",
    "topic": "Goals",
-   "status": "open",
+   "status": "confirmed",
    "text": "The integrator confirms SG-01 to SG-04, their ASIL, safe states and FTTI against the hazard analysis of the item. The IP detects and reports within the first half of the FTTI; the SoC reacts in the second half."
   },
   {
    "id": "AOU-02",
    "topic": "Failure budget",
-   "status": "open",
+   "status": "confirmed",
    "text": "The IP may use 10 % of the item target: 10 FIT for ASIL B and 1 FIT for ASIL D. All base failure rates are placeholders until the foundry supplies data."
   },
   {
    "id": "AOU-03",
    "topic": "End-to-end protection",
-   "status": "open",
+   "status": "confirmed",
    "text": "Software or the sensor protects SDR read data and I2C data on the bus by a CRC and a counter, because the bus standards define no check code for them. No credit is taken for it in the FMEDA."
   },
   {
    "id": "AOU-04",
    "topic": "APB code",
-   "status": "open",
+   "status": "confirmed",
    "text": "The SoC generates the code of APB address, control and write data, checks the code of the read data, and supervises PREADY with a time-out."
   },
   {
    "id": "AOU-05",
    "topic": "Environment",
-   "status": "open",
+   "status": "confirmed",
    "text": "The SoC monitors supply and temperature, and locks scan mode during operation."
   },
   {
    "id": "AOU-06",
    "topic": "Clock monitor",
-   "status": "open",
+   "status": "confirmed",
    "text": "The SoC detects a stopped or wrong i_clk_core and i_clk_apb within 0.11 ms with a coverage of at least 99 %, and tests the monitor at every power-up."
   },
   {
    "id": "AOU-07",
    "topic": "Reset monitor",
-   "status": "open",
+   "status": "confirmed",
    "text": "The SoC detects a stuck or unintended i_rst_n_core and i_rst_n_apb within 0.11 ms with a coverage of at least 99 %, and tests the monitor at every power-up."
   },
   {
    "id": "AOU-08",
    "topic": "Self-test",
-   "status": "open",
+   "status": "confirmed",
    "text": "The SoC runs LBIST, and MBIST for a build with RAM queues, on the IP at every power-up with a stuck-at coverage of at least 90 %."
   },
   {
    "id": "AOU-09",
    "topic": "Start-up test",
-   "status": "open",
+   "status": "confirmed",
    "text": "Software runs the error injection of every mechanism at every power-up, sets the lock, and keeps the stretch limit between 1 and 4000 us."
   },
   {
    "id": "AOU-10",
    "topic": "Alarm",
-   "status": "open",
+   "status": "confirmed",
    "text": "The SoC evaluates both rails of the alarm output and reaches the safe state of the item within the second half of the FTTI."
   }
  ],
@@ -491,21 +495,9 @@
    "verification": "simulation with fault injection, review"
   },
   {
-   "id": "HSR-04",
-   "level": "HSR",
-   "text": "ASIL B: a predicted signature shall cover all settings registers.",
-   "parents": [
-    "TSR-02"
-   ],
-   "mechanisms": [
-    "SM-04A"
-   ],
-   "verification": "simulation with fault injection, review"
-  },
-  {
    "id": "HSR-05",
    "level": "HSR",
-   "text": "ASIL D: a second register block shall be compared with the first one.",
+   "text": "A second register block shall be compared with the first one.",
    "parents": [
     "TSR-02"
    ],
@@ -618,9 +610,9 @@
     "TSR-08"
    ],
    "mechanisms": [
+    "SM-01",
     "SM-02",
     "SM-03",
-    "SM-04A",
     "SM-04B",
     "SM-05",
     "SM-06",
@@ -632,9 +624,9 @@
     "SM-11"
    ],
    "injection_for": [
+    "SM-01",
     "SM-02",
     "SM-03",
-    "SM-04A",
     "SM-04B",
     "SM-05",
     "SM-06",
@@ -686,8 +678,8 @@
    "rtl": [
     "m_i3c_top.u_csr/**"
    ],
-   "gates": 53690,
-   "flops": 1633,
+   "gates": 55237,
+   "flops": 1684,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -701,7 +693,7 @@
    "rtl": [
     "m_i3c_top.u_ctrl_cmd/**"
    ],
-   "gates": 12147,
+   "gates": 12149,
    "flops": 617,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
@@ -731,7 +723,7 @@
    "rtl": [
     "m_i3c_top.u_ctrl_hdr/**"
    ],
-   "gates": 6255,
+   "gates": 6262,
    "flops": 235,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
@@ -746,7 +738,7 @@
    "rtl": [
     "m_i3c_top.u_tgt_sdr/**"
    ],
-   "gates": 3085,
+   "gates": 3088,
    "flops": 122,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
@@ -770,14 +762,29 @@
   {
    "id": "TCORE",
    "name": "u_tgt_core",
-   "function": "target messages, requests, timers in the core domain; crossing FIFOs",
+   "function": "target messages, requests, timers in the core domain",
    "parent": "TOP",
    "module": "m_i3c_tgt_core",
    "rtl": [
     "m_i3c_top.u_tgt_core/**"
    ],
-   "gates": 11125,
-   "flops": 837,
+   "gates": 9603,
+   "flops": 703,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, estimate from the text of the RTL",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "TCDC",
+   "name": "u_tgt_cdc",
+   "function": "crossing between the SCL domain and the core clock: byte FIFOs, events, levels",
+   "parent": "TOP",
+   "module": "m_i3c_tgt_cdc",
+   "rtl": [
+    "m_i3c_top.u_tgt_cdc/**"
+   ],
+   "gates": 1648,
+   "flops": 138,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -791,7 +798,7 @@
    "rtl": [
     "m_i3c_top.u_tgt_hdr/**"
    ],
-   "gates": 5368,
+   "gates": 5387,
    "flops": 233,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
@@ -806,7 +813,7 @@
    "rtl": [
     "m_i3c_top.u_pad/**"
    ],
-   "gates": 515,
+   "gates": 516,
    "flops": 37,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
@@ -821,8 +828,8 @@
    "rtl": [
     "m_i3c_top.u_host"
    ],
-   "gates": 23864,
-   "flops": 1485,
+   "gates": 24061,
+   "flops": 1490,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -843,8 +850,8 @@
    "rtl": [
     "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_cmd"
    ],
-   "gates": 2126,
-   "flops": 147,
+   "gates": 2758,
+   "flops": 160,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -856,10 +863,10 @@
    "parent": "P_CMD",
    "module": "m_i3c_mem",
    "rtl": [
-    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_cmd.u_i3c_mem/**"
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_cmd.gen_ecc.gen_first.u_i3c_mem/**"
    ],
-   "gates": 6568,
-   "flops": 1088,
+   "gates": 7384,
+   "flops": 1224,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -880,8 +887,8 @@
    "rtl": [
     "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_resp"
    ],
-   "gates": 1281,
-   "flops": 83,
+   "gates": 1753,
+   "flops": 95,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -893,10 +900,10 @@
    "parent": "P_RESP",
    "module": "m_i3c_mem",
    "rtl": [
-    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_resp.u_i3c_mem/**"
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_resp.gen_ecc.gen_first.u_i3c_mem/**"
    ],
-   "gates": 3304,
-   "flops": 544,
+   "gates": 4018,
+   "flops": 663,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -917,8 +924,8 @@
    "rtl": [
     "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_ibi"
    ],
-   "gates": 1570,
-   "flops": 101,
+   "gates": 2028,
+   "flops": 113,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -930,10 +937,10 @@
    "parent": "P_IBI",
    "module": "m_i3c_mem",
    "rtl": [
-    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_ibi.u_i3c_mem/**"
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_ibi.gen_ecc.gen_first.u_i3c_mem/**"
    ],
-   "gates": 3406,
-   "flops": 561,
+   "gates": 4120,
+   "flops": 680,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -954,8 +961,8 @@
    "rtl": [
     "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_tx"
    ],
-   "gates": 1419,
-   "flops": 89,
+   "gates": 1930,
+   "flops": 103,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -967,10 +974,10 @@
    "parent": "P_TX",
    "module": "m_i3c_mem",
    "rtl": [
-    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_tx.u_i3c_mem/**"
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_tx.gen_ecc.gen_first.u_i3c_mem/**"
    ],
-   "gates": 12680,
-   "flops": 2080,
+   "gates": 15410,
+   "flops": 2535,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -991,8 +998,8 @@
    "rtl": [
     "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_rx"
    ],
-   "gates": 1419,
-   "flops": 89,
+   "gates": 1930,
+   "flops": 103,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -1004,10 +1011,10 @@
    "parent": "P_RX",
    "module": "m_i3c_mem",
    "rtl": [
-    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_rx.u_i3c_mem/**"
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_rx.gen_ecc.gen_first.u_i3c_mem/**"
    ],
-   "gates": 12680,
-   "flops": 2080,
+   "gates": 15410,
+   "flops": 2535,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -1028,8 +1035,8 @@
    "rtl": [
     "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_tx"
    ],
-   "gates": 1419,
-   "flops": 89,
+   "gates": 1930,
+   "flops": 103,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -1041,10 +1048,10 @@
    "parent": "P_TTX",
    "module": "m_i3c_mem",
    "rtl": [
-    "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_tx.u_i3c_mem/**"
+    "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_tx.gen_ecc.gen_first.u_i3c_mem/**"
    ],
-   "gates": 12680,
-   "flops": 2080,
+   "gates": 15410,
+   "flops": 2535,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -1065,8 +1072,8 @@
    "rtl": [
     "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_rx"
    ],
-   "gates": 1419,
-   "flops": 89,
+   "gates": 1930,
+   "flops": 103,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -1078,10 +1085,10 @@
    "parent": "P_TRX",
    "module": "m_i3c_mem",
    "rtl": [
-    "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_rx.u_i3c_mem/**"
+    "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_rx.gen_ecc.gen_first.u_i3c_mem/**"
    ],
-   "gates": 12680,
-   "flops": 2080,
+   "gates": 15410,
+   "flops": 2535,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -1102,8 +1109,8 @@
    "rtl": [
     "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg"
    ],
-   "gates": 2057,
-   "flops": 144,
+   "gates": 2670,
+   "flops": 156,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
@@ -1115,175 +1122,192 @@
    "parent": "P_MSG",
    "module": "m_i3c_mem",
    "rtl": [
-    "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg.u_i3c_mem/**"
+    "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg.gen_ecc.gen_first.u_i3c_mem/**"
    ],
-   "gates": 3496,
-   "flops": 576,
+   "gates": 3928,
+   "flops": 648,
    "mem_bits": 0,
    "size_basis": "RTL scan, estimate from the text of the RTL",
    "size_confidence": "assumed"
   },
   {
-   "id": "SFTY",
-   "name": "m_i3c_sfty (planned)",
-   "function": "wrapper of the safety mechanisms",
-   "parent": "TOP",
-   "planned": true
-  },
-  {
    "id": "S_APB",
-   "name": "u_sfty_apb",
-   "function": "checks and generates the code of the APB channel",
-   "parent": "SFTY",
-   "planned": true,
-   "sm": "SM-03",
-   "gates": 3000,
-   "flops": 250,
+   "name": "u_sfty_mon code units",
+   "function": "make and check the code of the APB channel",
+   "parent": "TOP",
+   "module": "m_i3c_sfty_ecc",
+   "rtl": [
+    "m_i3c_top.u_sfty_mon.gen_sfty.u_i3c_sfty_ecc_addr/**",
+    "m_i3c_top.u_sfty_mon.gen_sfty.u_i3c_sfty_ecc_wdata/**",
+    "m_i3c_top.u_sfty_mon.gen_sfty.u_i3c_sfty_ecc_rdata/**"
+   ],
+   "gates": 4457,
+   "flops": 0,
    "mem_bits": 0,
-   "size_basis": "planned: code trees and registers for address, control and two data directions",
-   "size_confidence": "assumed"
-  },
-  {
-   "id": "S_SIG",
-   "name": "u_sfty_sig",
-   "function": "predicted signature of the settings and register scan",
-   "parent": "SFTY",
-   "planned": true,
-   "sm": "SM-04A",
-   "gates": 3500,
-   "flops": 150,
-   "mem_bits": 0,
-   "size_basis": "planned: CRC unit, scan counter, signature",
-   "size_confidence": "assumed"
-  },
-  {
-   "id": "S_CSR",
-   "name": "u_sfty_csr",
-   "function": "second register block on the core clock and comparator",
-   "parent": "SFTY",
-   "planned": true,
-   "sm": "SM-04B",
-   "gates": 42952,
-   "flops": 1470,
-   "mem_bits": 0,
-   "size_basis": "planned: 80 % of the gates and 90 % of the flops of u_csr",
-   "size_confidence": "assumed"
+   "size_basis": "RTL scan, estimate from the text of the RTL",
+   "size_confidence": "assumed",
+   "sm": "SM-03"
   },
   {
    "id": "S_ECC",
-   "name": "u_sfty_ecc",
-   "function": "encoders and decoders of the queue words",
-   "parent": "SFTY",
-   "planned": true,
-   "sm": "SM-05",
-   "gates": 2500,
-   "flops": 150,
+   "name": "queue encoders, decoders",
+   "function": "encode, check and correct the queue words",
+   "parent": "HOSTP",
+   "module": "m_i3c_sfty_ecc",
+   "rtl": [
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_cmd.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_cmd.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_resp.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_resp.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_ibi.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_ibi.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_tx.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_tx.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_rx.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_host.gen_ctrl_que.u_i3c_fifo_rx.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_tx.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_tx.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_rx.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_rx.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg.gen_ecc.u_i3c_sfty_ecc_dec/**"
+   ],
+   "gates": 31366,
+   "flops": 0,
    "mem_bits": 0,
-   "size_basis": "planned: eight encoders and decoders with word index",
-   "size_confidence": "assumed"
+   "size_basis": "RTL scan, estimate from the text of the RTL",
+   "size_confidence": "assumed",
+   "sm": "SM-05"
   },
   {
-   "id": "S_CODE",
-   "name": "queue check bits",
-   "function": "check bits beside the queue words",
-   "parent": "HOSTP",
-   "planned": true,
-   "sm": "SM-05",
-   "gates": 14849,
-   "flops": 2440,
+   "id": "S_CSR",
+   "name": "u_csr_copy",
+   "function": "second register block on the core clock",
+   "parent": "TOP",
+   "module": "m_vlsit_csr_i3c",
+   "rtl": [
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_csr_copy/**"
+   ],
+   "gates": 54824,
+   "flops": 1640,
    "mem_bits": 0,
-   "size_basis": "planned: 7 check bits for 32 data bits",
-   "size_confidence": "assumed"
+   "size_basis": "RTL scan, estimate from the text of the RTL",
+   "size_confidence": "assumed",
+   "sm": "SM-04B"
   },
   {
    "id": "S_LCK",
    "name": "u_sfty_dcls",
-   "function": "second copy of the core-clock controller logic, comparator",
-   "parent": "SFTY",
-   "planned": true,
-   "sm": "SM-06",
-   "gates": 65458,
-   "flops": 3681,
+   "function": "second copy of the core-clock controller logic, delays, comparators",
+   "parent": "TOP",
+   "module": "m_i3c_sfty_dcls",
+   "rtl": [
+    "m_i3c_top.u_sfty_dcls",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_tie_version_copy/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_cmd",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_cmd.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_cmd.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_resp",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_resp.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_resp.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_ibi",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_ibi.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_ibi.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_tx",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_tx.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_tx.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_rx",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_rx.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_rx.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_tx",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_tx.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_tx.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_rx",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_rx.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_rx.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_msg",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_msg.gen_ecc.u_i3c_sfty_ecc_enc/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_msg.gen_ecc.u_i3c_sfty_ecc_dec/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_ctrl_cmd_copy/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_ctrl_bit_copy/**",
+    "m_i3c_top.u_sfty_dcls.gen_dcls.u_ctrl_hdr_copy/**"
+   ],
+   "gates": 124177,
+   "flops": 6146,
    "mem_bits": 0,
-   "size_basis": "planned: 110 % of the protected logic (copy, delay, comparator)",
-   "size_confidence": "assumed"
+   "size_basis": "RTL scan, estimate from the text of the RTL",
+   "size_confidence": "assumed",
+   "sm": "SM-06"
   },
   {
-   "id": "S_TLK",
-   "name": "u_sfty_tgt_dcls",
-   "function": "second copy of the core-clock part of u_tgt_core",
-   "parent": "SFTY",
-   "planned": true,
-   "sm": "SM-07",
-   "gates": 11014,
-   "flops": 829,
+   "id": "S_MON",
+   "name": "u_sfty_mon",
+   "function": "access replay, pad monitor, watchdog, alarm collector, injection control",
+   "parent": "TOP",
+   "module": "m_i3c_sfty_mon",
+   "rtl": [
+    "m_i3c_top.u_sfty_mon",
+    "m_i3c_top.u_sfty_mon.gen_sfty.u_dont_touch_rst_copy/**",
+    "m_i3c_top.u_sfty_mon.gen_sfty.u_sync_acc/**",
+    "m_i3c_top.u_sfty_mon.gen_sfty.u_sync_apb_err/**",
+    "m_i3c_top.u_sfty_mon.gen_sfty.u_sync_err_ack/**",
+    "m_i3c_top.u_sfty_mon.gen_sfty.u_sync_rd/**",
+    "m_i3c_top.u_sfty_mon.gen_sfty.u_sync_inj/**",
+    "m_i3c_top.u_sfty_mon.gen_sfty.gen_pin_sync[0].gen_line.u_sync_pin/**",
+    "m_i3c_top.u_sfty_mon.gen_sfty.gen_pin_sync[1].gen_line.u_sync_pin/**",
+    "m_i3c_top.u_sfty_mon.gen_sfty.gen_pin_sync[2].gen_drv.u_sync_pin/**",
+    "m_i3c_top.u_sfty_mon.gen_sfty.gen_pin_sync[3].gen_drv.u_sync_pin/**",
+    "m_i3c_top.u_sfty_mon.gen_sfty.gen_pin_sync[4].gen_drv.u_sync_pin/**",
+    "m_i3c_top.u_sfty_mon.gen_sfty.gen_pin_sync[5].gen_drv.u_sync_pin/**"
+   ],
+   "gates": 5959,
+   "flops": 433,
    "mem_bits": 0,
-   "size_basis": "planned: 110 % of the core-clock part",
-   "size_confidence": "assumed"
+   "size_basis": "RTL scan, estimate from the text of the RTL",
+   "size_confidence": "assumed",
+   "sm": "SM-11"
   },
   {
    "id": "S_CKA",
-   "name": "u_sfty_tgt_chk (B)",
-   "function": "core-clock SDR and I2C frame checker",
-   "parent": "SFTY",
-   "planned": true,
-   "sm": "SM-08A",
-   "gates": 10990,
-   "flops": 538,
+   "name": "u_sfty_tgt",
+   "function": "core-clock decoder of SDR and I2C frames",
+   "parent": "TOP",
+   "module": "m_i3c_sfty_tgt",
+   "rtl": [
+    "m_i3c_top.u_sfty_tgt/**"
+   ],
+   "gates": 6597,
+   "flops": 522,
    "mem_bits": 0,
-   "size_basis": "planned: 60 % of the target engines plus own sampler and compare",
+   "size_basis": "RTL scan, estimate from the text of the RTL",
+   "size_confidence": "assumed",
+   "sm": "SM-08A"
+  },
+  {
+   "id": "S_TLK",
+   "name": "u_tgt_core_copy",
+   "function": "second copy of u_tgt_core",
+   "parent": "TOP",
+   "planned": true,
+   "sm": "SM-07",
+   "gates": 9603,
+   "flops": 703,
+   "mem_bits": 0,
+   "size_basis": "scan of the build with PARA_ASIL_TARGET = 2",
    "size_confidence": "assumed"
   },
   {
    "id": "S_CKB",
-   "name": "u_sfty_tgt_chk (D)",
-   "function": "core-clock frame, CCC, HDR and request checker",
-   "parent": "SFTY",
+   "name": "u_sfty_tgt (value 2)",
+   "function": "core-clock decoder of frames, command codes, HDR and requests",
+   "parent": "TOP",
    "planned": true,
    "sm": "SM-08B",
-   "gates": 16317,
-   "flops": 764,
+   "gates": 14299,
+   "flops": 927,
    "mem_bits": 0,
-   "size_basis": "planned: 100 % of the target engines plus own sampler and compare",
-   "size_confidence": "assumed"
-  },
-  {
-   "id": "S_PAD",
-   "name": "u_sfty_pad",
-   "function": "own synchronizers, compare of driven and seen level, release",
-   "parent": "SFTY",
-   "planned": true,
-   "sm": "SM-09",
-   "gates": 1500,
-   "flops": 120,
-   "mem_bits": 0,
-   "size_basis": "planned estimate",
-   "size_confidence": "assumed"
-  },
-  {
-   "id": "S_WDG",
-   "name": "u_sfty_wdg",
-   "function": "progress timers for transfers, requests and handoff",
-   "parent": "SFTY",
-   "planned": true,
-   "sm": "SM-10",
-   "gates": 1500,
-   "flops": 200,
-   "mem_bits": 0,
-   "size_basis": "planned estimate",
-   "size_confidence": "assumed"
-  },
-  {
-   "id": "S_ALM",
-   "name": "u_sfty_alm",
-   "function": "alarm status, two-rail output, safe state, injection control",
-   "parent": "SFTY",
-   "planned": true,
-   "sm": "SM-11",
-   "gates": 1500,
-   "flops": 120,
-   "mem_bits": 0,
-   "size_basis": "planned estimate, with the injection registers and lock",
+   "size_basis": "scan of the build with PARA_ASIL_TARGET = 2",
    "size_confidence": "assumed"
   }
  ],
@@ -1296,28 +1320,24 @@
   },
   {
    "from": "CSR",
-   "to": "M_CMD",
+   "to": "Q_CMD",
    "label": "o_i3c_cmd_port_data",
-   "kind": "data"
-  },
-  {
-   "from": "CSR",
-   "to": "M_TX",
-   "label": "o_i3c_data_port_data",
-   "kind": "data"
-  },
-  {
-   "from": "CSR",
-   "to": "Q_TTX",
-   "label": "o_i3c_t_ctrl_tx_rst",
    "kind": "data",
    "draw": false
   },
   {
    "from": "CSR",
-   "to": "M_TTX",
-   "label": "o_i3c_t_tx_port_data",
-   "kind": "data"
+   "to": "Q_TX",
+   "label": "o_i3c_data_port_data",
+   "kind": "data",
+   "draw": false
+  },
+  {
+   "from": "CSR",
+   "to": "Q_TTX",
+   "label": "o_i3c_t_ctrl_tx_rst +1",
+   "kind": "data",
+   "draw": false
   },
   {
    "from": "CSR",
@@ -1389,63 +1409,56 @@
   {
    "from": "HOST",
    "to": "Q_CMD",
-   "label": "w_clr_cmd +1",
+   "label": "reg_cmd_word0 +3",
    "kind": "control",
    "draw": false
   },
   {
    "from": "HOST",
-   "to": "M_CMD",
-   "label": "reg_cmd_word0",
-   "kind": "data",
-   "draw": false
-  },
-  {
-   "from": "HOST",
    "to": "Q_RESP",
-   "label": "reg_rd_resp +1",
+   "label": "reg_rd_resp +2",
    "kind": "control",
    "draw": false
   },
   {
    "from": "HOST",
    "to": "Q_IBI",
-   "label": "reg_rd_ibi +1",
+   "label": "reg_rd_ibi +2",
    "kind": "control",
    "draw": false
   },
   {
    "from": "HOST",
    "to": "Q_TX",
-   "label": "reg_wr_data +1",
+   "label": "reg_wr_data +2",
    "kind": "control",
    "draw": false
   },
   {
    "from": "HOST",
    "to": "Q_RX",
-   "label": "reg_rd_data +1",
+   "label": "reg_rd_data +2",
    "kind": "control",
    "draw": false
   },
   {
    "from": "HOST",
    "to": "Q_TTX",
-   "label": "reg_wr_tgt_tx",
+   "label": "reg_wr_tgt_tx +1",
    "kind": "control",
    "draw": false
   },
   {
    "from": "HOST",
    "to": "Q_TRX",
-   "label": "reg_rd_tgt_rx",
+   "label": "reg_rd_tgt_rx +1",
    "kind": "control",
    "draw": false
   },
   {
    "from": "HOST",
    "to": "Q_MSG",
-   "label": "reg_rd_tgt_msg",
+   "label": "reg_rd_tgt_msg +1",
    "kind": "control",
    "draw": false
   },
@@ -1506,14 +1519,14 @@
   {
    "from": "Q_CMD",
    "to": "HOST",
-   "label": "o_full +1",
+   "label": "o_full +2",
    "kind": "control",
    "draw": false
   },
   {
    "from": "Q_CMD",
    "to": "M_CMD",
-   "label": "reg_rd_ptr +2",
+   "label": "reg_rd_ptr +3",
    "kind": "data",
    "draw": false
   },
@@ -1532,13 +1545,13 @@
   {
    "from": "Q_RESP",
    "to": "HOST",
-   "label": "o_level +2",
+   "label": "o_level +3",
    "kind": "control"
   },
   {
    "from": "Q_RESP",
    "to": "M_RESP",
-   "label": "reg_rd_ptr +2",
+   "label": "reg_rd_ptr +3",
    "kind": "data",
    "draw": false
   },
@@ -1558,13 +1571,13 @@
   {
    "from": "Q_IBI",
    "to": "HOST",
-   "label": "o_full +3",
+   "label": "o_full +4",
    "kind": "control"
   },
   {
    "from": "Q_IBI",
    "to": "M_IBI",
-   "label": "reg_rd_ptr +2",
+   "label": "reg_rd_ptr +3",
    "kind": "data",
    "draw": false
   },
@@ -1584,14 +1597,14 @@
   {
    "from": "Q_TX",
    "to": "HOST",
-   "label": "o_full +1",
+   "label": "o_full +2",
    "kind": "control",
    "draw": false
   },
   {
    "from": "Q_TX",
    "to": "M_TX",
-   "label": "reg_rd_ptr +2",
+   "label": "reg_rd_ptr +3",
    "kind": "data",
    "draw": false
   },
@@ -1610,13 +1623,13 @@
   {
    "from": "Q_RX",
    "to": "HOST",
-   "label": "o_full +3",
+   "label": "o_full +4",
    "kind": "control"
   },
   {
    "from": "Q_RX",
    "to": "M_RX",
-   "label": "reg_rd_ptr +2",
+   "label": "reg_rd_ptr +3",
    "kind": "data",
    "draw": false
   },
@@ -1629,14 +1642,14 @@
   {
    "from": "Q_TTX",
    "to": "HOST",
-   "label": "o_full +1",
+   "label": "o_full +2",
    "kind": "control",
    "draw": false
   },
   {
    "from": "Q_TTX",
    "to": "M_TTX",
-   "label": "reg_rd_ptr +2",
+   "label": "reg_rd_ptr +3",
    "kind": "data",
    "draw": false
   },
@@ -1655,13 +1668,13 @@
   {
    "from": "Q_TRX",
    "to": "HOST",
-   "label": "o_full +3",
+   "label": "o_full +4",
    "kind": "control"
   },
   {
    "from": "Q_TRX",
    "to": "M_TRX",
-   "label": "reg_rd_ptr +2",
+   "label": "reg_rd_ptr +3",
    "kind": "data",
    "draw": false
   },
@@ -1674,13 +1687,13 @@
   {
    "from": "Q_MSG",
    "to": "HOST",
-   "label": "o_full +3",
+   "label": "o_full +4",
    "kind": "control"
   },
   {
    "from": "Q_MSG",
    "to": "M_MSG",
-   "label": "reg_rd_ptr +2",
+   "label": "reg_rd_ptr +3",
    "kind": "data",
    "draw": false
   },
@@ -1714,15 +1727,9 @@
   {
    "from": "CCMD",
    "to": "Q_RESP",
-   "label": "o_resp_valid",
+   "label": "o_resp_data +1",
    "kind": "data",
    "draw": false
-  },
-  {
-   "from": "CCMD",
-   "to": "M_RESP",
-   "label": "o_resp_data",
-   "kind": "data"
   },
   {
    "from": "CCMD",
@@ -1730,12 +1737,6 @@
    "label": "o_ibi_data +1",
    "kind": "data",
    "draw": false
-  },
-  {
-   "from": "CCMD",
-   "to": "M_IBI",
-   "label": "o_ibi_data",
-   "kind": "data"
   },
   {
    "from": "CCMD",
@@ -1747,15 +1748,9 @@
   {
    "from": "CCMD",
    "to": "Q_RX",
-   "label": "o_rx_valid",
+   "label": "o_rx_data +1",
    "kind": "data",
    "draw": false
-  },
-  {
-   "from": "CCMD",
-   "to": "M_RX",
-   "label": "o_rx_data",
-   "kind": "data"
   },
   {
    "from": "CCMD",
@@ -1814,7 +1809,7 @@
   },
   {
    "from": "TSDR",
-   "to": "TCORE",
+   "to": "TCDC",
    "label": "o_event_toggle +7",
    "kind": "data"
   },
@@ -1873,28 +1868,16 @@
   {
    "from": "TCORE",
    "to": "Q_TRX",
-   "label": "o_tgt_rx_valid",
+   "label": "o_tgt_rx_data +1",
    "kind": "data",
    "draw": false
-  },
-  {
-   "from": "TCORE",
-   "to": "M_TRX",
-   "label": "o_tgt_rx_data",
-   "kind": "data"
   },
   {
    "from": "TCORE",
    "to": "Q_MSG",
-   "label": "o_tgt_event",
+   "label": "o_tgt_event +1",
    "kind": "data",
    "draw": false
-  },
-  {
-   "from": "TCORE",
-   "to": "M_MSG",
-   "label": "o_tgt_msg",
-   "kind": "data"
   },
   {
    "from": "TCORE",
@@ -1906,15 +1889,22 @@
   {
    "from": "TCORE",
    "to": "TSDR",
-   "label": "o_ent_nack_priv +15",
-   "kind": "data"
+   "label": "o_ent_nack_priv +13",
+   "kind": "data",
+   "draw": false
   },
   {
    "from": "TCORE",
    "to": "TCCC",
-   "label": "o_da_pre_addr +25",
+   "label": "o_da_pre_addr +19",
    "kind": "data",
    "draw": false
+  },
+  {
+   "from": "TCORE",
+   "to": "TCDC",
+   "label": "o_live +5",
+   "kind": "data"
   },
   {
    "from": "TCORE",
@@ -1927,6 +1917,32 @@
    "from": "TCORE",
    "to": "SOC",
    "label": "o_ctrl_rst_chip_req +1",
+   "kind": "data",
+   "draw": false
+  },
+  {
+   "from": "TCDC",
+   "to": "TSDR",
+   "label": "Q +2",
+   "kind": "data"
+  },
+  {
+   "from": "TCDC",
+   "to": "TCCC",
+   "label": "o_sts_acc_ok +5",
+   "kind": "data",
+   "draw": false
+  },
+  {
+   "from": "TCDC",
+   "to": "TCORE",
+   "label": "Q +1",
+   "kind": "data"
+  },
+  {
+   "from": "TCDC",
+   "to": "THDR",
+   "label": "Q",
    "kind": "data",
    "draw": false
   },
@@ -2009,12 +2025,6 @@
   },
   {
    "from": "CSR",
-   "to": "S_SIG",
-   "label": "settings, writes",
-   "kind": "data"
-  },
-  {
-   "from": "CSR",
    "to": "S_CSR",
    "label": "writes, settings",
    "kind": "data"
@@ -2027,14 +2037,8 @@
   },
   {
    "from": "S_ECC",
-   "to": "S_CODE",
-   "label": "check bits",
-   "kind": "data"
-  },
-  {
-   "from": "S_CODE",
-   "to": "S_ECC",
-   "label": "stored check bits",
+   "to": "HOST",
+   "label": "checked words",
    "kind": "data"
   },
   {
@@ -2099,99 +2103,129 @@
   },
   {
    "from": "BUS",
-   "to": "S_PAD",
+   "to": "S_MON",
    "label": "SCL, SDA levels",
    "kind": "data"
   },
   {
    "from": "PAD",
-   "to": "S_PAD",
+   "to": "S_MON",
    "label": "driven levels",
    "kind": "data"
   },
   {
-   "from": "S_PAD",
+   "from": "S_MON",
    "to": "PAD",
    "label": "release",
    "kind": "control"
   },
   {
    "from": "CCMD",
-   "to": "S_WDG",
+   "to": "S_MON",
    "label": "progress events",
    "kind": "control"
   },
   {
    "from": "TCORE",
-   "to": "S_WDG",
+   "to": "S_MON",
    "label": "request events",
    "kind": "control"
   },
   {
    "from": "S_APB",
-   "to": "S_ALM",
-   "label": "alarm",
-   "kind": "alarm"
-  },
-  {
-   "from": "S_SIG",
-   "to": "S_ALM",
+   "to": "S_MON",
    "label": "alarm",
    "kind": "alarm"
   },
   {
    "from": "S_CSR",
-   "to": "S_ALM",
+   "to": "S_MON",
    "label": "alarm",
    "kind": "alarm"
   },
   {
    "from": "S_ECC",
-   "to": "S_ALM",
+   "to": "S_MON",
    "label": "alarm",
    "kind": "alarm"
   },
   {
    "from": "S_LCK",
-   "to": "S_ALM",
+   "to": "S_MON",
    "label": "alarm",
    "kind": "alarm"
   },
   {
    "from": "S_TLK",
-   "to": "S_ALM",
+   "to": "S_MON",
    "label": "alarm",
    "kind": "alarm"
   },
   {
    "from": "S_CKA",
-   "to": "S_ALM",
+   "to": "S_MON",
    "label": "alarm",
    "kind": "alarm"
   },
   {
    "from": "S_CKB",
-   "to": "S_ALM",
+   "to": "S_MON",
    "label": "alarm",
    "kind": "alarm"
   },
   {
-   "from": "S_PAD",
-   "to": "S_ALM",
-   "label": "alarm",
-   "kind": "alarm"
-  },
-  {
-   "from": "S_WDG",
-   "to": "S_ALM",
-   "label": "alarm",
-   "kind": "alarm"
-  },
-  {
-   "from": "S_ALM",
+   "from": "S_MON",
    "to": "SOC",
    "label": "two-rail alarm",
    "kind": "alarm"
+  },
+  {
+   "from": "CSR",
+   "to": "M_CMD",
+   "label": "words, through encoder",
+   "kind": "data"
+  },
+  {
+   "from": "CSR",
+   "to": "M_TX",
+   "label": "words, through encoder",
+   "kind": "data"
+  },
+  {
+   "from": "CCMD",
+   "to": "M_RX",
+   "label": "words, through encoder",
+   "kind": "data"
+  },
+  {
+   "from": "CCMD",
+   "to": "M_RESP",
+   "label": "words, through encoder",
+   "kind": "data"
+  },
+  {
+   "from": "CCMD",
+   "to": "M_IBI",
+   "label": "words, through encoder",
+   "kind": "data"
+  },
+  {
+   "from": "TCORE",
+   "to": "M_TRX",
+   "label": "words, through encoder",
+   "kind": "data"
+  },
+  {
+   "from": "CSR",
+   "to": "M_TTX",
+   "label": "words, through encoder",
+   "kind": "data"
+  },
+  {
+   "from": "TCORE",
+   "to": "M_MSG",
+   "label": "words, through encoder",
+   "kind": "data"
   }
  ],
  "mechanisms": [
@@ -2210,12 +2244,22 @@
    "effects": "inside u_tgt_sdr, u_tgt_hdr and u_ctrl_hdr; counted there",
    "rtl_status": "implemented",
    "rtl_evidence": [
-    "m_i3c_tgt_sdr.sv:603",
-    "m_i3c_ctrl_hdr.sv:470",
-    "m_i3c_tgt_core.sv:778"
+    "m_i3c_tgt_sdr.sv:167",
+    "m_i3c_ctrl_hdr.sv:110",
+    "m_i3c_tgt_hdr.sv:112"
    ],
    "injection": {
-    "status": "absent"
+    "status": "implemented",
+    "scope": "detector",
+    "control": "i3c_sfty_inj.sel = 9, 0xA, 0xB",
+    "stimulus": "inverts one received check bit in front of the checker of the SDR target, the HDR target or the HDR controller",
+    "expected": "parity or CRC event in i3c_t_irq_raw, or response error 1 or 2",
+    "restore": "the control clears itself after the frame; software clears the event",
+    "guard": "accepted only with the key 0x5A, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_mon)",
+    "hardware": "gates in u_tgt_sdr, u_tgt_hdr and u_ctrl_hdr",
+    "evidence": [
+     "m_i3c_sfty_mon.sv:168"
+    ]
    }
   },
   {
@@ -2233,8 +2277,8 @@
    "effects": "inside u_ctrl_cmd and u_ctrl_bit; counted there",
    "rtl_status": "partial",
    "rtl_evidence": [
-    "m_i3c_ctrl_cmd.sv:1076",
-    "m_i3c_ctrl_bit.sv:876"
+    "m_i3c_ctrl_cmd.sv:196",
+    "m_i3c_ctrl_bit.sv:132"
    ],
    "rtl_note": "The value 0 switches the stretch time-out off, the reset value of 25 ms is longer than the FTTI of SG-01, SG-02 and SG-04, and the target role has no time-out.",
    "injection": {
@@ -2247,8 +2291,7 @@
     "guard": "needs a software command on a bus that is reserved for the test; a wrong limit ends a transfer with an error, so it is always indicated",
     "hardware": "none; uses the functional limit register",
     "evidence": [
-     "m_i3c_ctrl_cmd.sv:195",
-     "m_i3c_ctrl_cmd.sv:1076"
+     "m_i3c_ctrl_cmd.sv:196"
     ]
    }
   },
@@ -2256,75 +2299,65 @@
    "id": "SM-03",
    "name": "APB code",
    "type": "information redundancy",
-   "principle": "Error detecting code over address, control and data between the SoC and the registers. Each read source supplies its own code, which passes a separate read multiplexer.",
-   "alarm": "alm_apb",
+   "principle": "Error detecting code over address, control and data between the SoC and the registers. The code of the read data is made from the register copy, so it does not share the read multiplexer.",
+   "alarm": "i3c_sfty_sts.apb, o_sfty_alarm",
    "dc_rf": 0.99,
    "dc_latent": 0.99,
    "fdti_ms": 0.001,
    "frti_ms": 0.01,
    "dc_basis": "ISO 26262-5 Annex D, high class; user to confirm in the own copy of the standard",
    "confidence": "literature",
-   "effects": "u_sfty_apb",
-   "rtl_status": "absent",
+   "effects": "u_sfty_mon",
+   "rtl_status": "implemented",
+   "rtl_evidence": [
+    "m_i3c_sfty_mon.sv:359",
+    "m_i3c_sfty_mon.sv:374",
+    "m_i3c_sfty_mon.sv:410"
+   ],
    "injection": {
-    "status": "planned",
+    "status": "implemented",
     "scope": "detector",
-    "control": "SFTY_INJ.apb",
+    "control": "i3c_sfty_inj.sel = 1",
     "stimulus": "inverts one code bit before the checker",
-    "expected": "alm_apb status and the alarm output",
+    "expected": "i3c_sfty_sts.apb status and the alarm output",
     "restore": "the control clears itself after one injected error; software clears the status bit",
-    "guard": "accepted only after the unlock key, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_alm)",
-    "hardware": "gates in u_sfty_apb; control register in u_sfty_alm"
-   }
-  },
-  {
-   "id": "SM-04A",
-   "name": "Register signature",
-   "type": "information redundancy",
-   "principle": "Signature predicted from the checked write address and data, compared with a scan over the settings registers.",
-   "alarm": "alm_sig",
-   "dc_rf": 0.9,
-   "dc_latent": 0.9,
-   "fdti_ms": 0.05,
-   "frti_ms": 0.01,
-   "dc_basis": "ISO 26262-5 Annex D, medium class; user to confirm in the own copy of the standard",
-   "confidence": "literature",
-   "effects": "u_sfty_sig",
-   "rtl_status": "absent",
-   "injection": {
-    "status": "planned",
-    "scope": "detector",
-    "control": "SFTY_INJ.sig",
-    "stimulus": "inverts one bit of the predicted signature",
-    "expected": "alm_sig within one scan",
-    "restore": "the control clears itself after one injected error; software clears the status bit",
-    "guard": "accepted only after the unlock key, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_alm)",
-    "hardware": "gates in u_sfty_sig; control register in u_sfty_alm"
+    "guard": "accepted only with the key 0x5A, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_mon)",
+    "hardware": "gates in u_sfty_mon; control register i3c_sfty_inj",
+    "evidence": [
+     "m_i3c_sfty_mon.sv:160"
+    ]
    }
   },
   {
    "id": "SM-04B",
    "name": "Register copy",
    "type": "hardware redundancy",
-   "principle": "Second register block on the core clock with an own request crossing. The settings are compared all the time, status bits after a short filter.",
-   "alarm": "alm_csr",
+   "principle": "Second register block on the core clock with an own request crossing. The settings are compared all the time; a difference of 32 cycles is an error. The accesses are replayed and checked as well.",
+   "alarm": "i3c_sfty_sts.csr, o_sfty_alarm",
    "dc_rf": 0.99,
    "dc_latent": 0.99,
    "fdti_ms": 0.001,
    "frti_ms": 0.01,
    "dc_basis": "ISO 26262-5 Annex D, high class; user to confirm in the own copy of the standard",
    "confidence": "literature",
-   "effects": "u_sfty_csr",
-   "rtl_status": "absent",
+   "effects": "u_sfty_dcls",
+   "rtl_status": "implemented",
+   "rtl_evidence": [
+    "m_i3c_sfty_dcls.sv:940",
+    "m_i3c_sfty_dcls.sv:2187"
+   ],
    "injection": {
-    "status": "planned",
+    "status": "implemented",
     "scope": "detector",
-    "control": "SFTY_INJ.csr",
+    "control": "i3c_sfty_inj.sel = 2",
     "stimulus": "inverts one bit of the copy before the comparator",
-    "expected": "alm_csr",
+    "expected": "i3c_sfty_sts.csr, o_sfty_alarm",
     "restore": "the control clears itself after one injected error; software clears the status bit",
-    "guard": "accepted only after the unlock key, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_alm)",
-    "hardware": "gates in u_sfty_csr; control register in u_sfty_alm"
+    "guard": "accepted only with the key 0x5A, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_mon)",
+    "hardware": "gates in u_sfty_dcls; control register i3c_sfty_inj",
+    "evidence": [
+     "m_i3c_sfty_mon.sv:161"
+    ]
    }
   },
   {
@@ -2332,32 +2365,74 @@
    "name": "Queue ECC with word index",
    "type": "information redundancy",
    "principle": "SECDED code over each queue word and its index. The word is encoded before the write and checked at the user of the word; it holds for flop and RAM storage.",
-   "alarm": "alm_ecc, corrected-error counter",
+   "alarm": "i3c_sfty_sts.ecc, i3c_sfty_cnt.cor",
    "dc_rf": 0.99,
    "dc_latent": 0.99,
    "fdti_ms": 0.001,
    "frti_ms": 0.01,
    "dc_basis": "ISO 26262-5 Annex D, high class; user to confirm in the own copy of the standard",
    "confidence": "literature",
-   "effects": "u_sfty_ecc and the check bits",
-   "rtl_status": "absent",
+   "effects": "encoders, decoders and the check bits",
+   "rtl_status": "implemented",
+   "rtl_evidence": [
+    "m_i3c_fifo.sv:285",
+    "m_i3c_fifo.sv:339"
+   ],
    "injection": {
-    "status": "planned",
+    "status": "implemented",
     "scope": "detector",
-    "control": "SFTY_INJ.ecc, SFTY_INJ.ecc_bits",
+    "control": "i3c_sfty_inj.sel = 3, two, grp",
     "stimulus": "flips one or two bits of the code word between encoder and storage",
-    "expected": "one bit: corrected and counted; two bits: alm_ecc",
+    "expected": "one bit: corrected and counted; two bits: i3c_sfty_sts.ecc",
     "restore": "the control clears itself after one injected error; software clears the status bit",
-    "guard": "accepted only after the unlock key, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_alm)",
-    "hardware": "gates in u_sfty_ecc; control register in u_sfty_alm"
+    "guard": "accepted only with the key 0x5A, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_mon)",
+    "hardware": "gates in the queue control; control register i3c_sfty_inj",
+    "evidence": [
+     "m_i3c_sfty_mon.sv:162"
+    ]
    }
   },
   {
    "id": "SM-06",
    "name": "Lockstep of the controller logic",
    "type": "hardware redundancy",
-   "principle": "Delayed copy of u_host, the queue control, u_ctrl_cmd, u_ctrl_bit and u_ctrl_hdr. All inputs and outputs belong to the core clock; synchronizers stay outside.",
-   "alarm": "alm_lck",
+   "principle": "Copy, 2 cycles behind, of u_host, the queue control, u_ctrl_cmd, u_ctrl_bit and u_ctrl_hdr. All inputs and outputs belong to the core clock; synchronizers stay outside.",
+   "alarm": "i3c_sfty_sts.lck, o_sfty_alarm",
+   "dc_rf": 0.99,
+   "dc_latent": 0.99,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.01,
+   "dc_basis": "ISO 26262-5 Annex D, high class; user to confirm in the own copy of the standard",
+   "confidence": "literature",
+   "effects": "u_sfty_dcls",
+   "rtl_status": "implemented",
+   "rtl_evidence": [
+    "m_i3c_sfty_dcls.sv:1633",
+    "m_i3c_sfty_dcls.sv:1840",
+    "m_i3c_sfty_dcls.sv:1944",
+    "m_i3c_sfty_dcls.sv:2017",
+    "m_i3c_sfty_dcls.sv:2188"
+   ],
+   "injection": {
+    "status": "implemented",
+    "scope": "detector",
+    "control": "i3c_sfty_inj.sel = 4, grp",
+    "stimulus": "inverts one comparator input of the selected signal group",
+    "expected": "i3c_sfty_sts.lck, o_sfty_alarm",
+    "restore": "the control clears itself after one injected error; software clears the status bit",
+    "guard": "accepted only with the key 0x5A, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_mon)",
+    "hardware": "gates in u_sfty_dcls; control register i3c_sfty_inj",
+    "evidence": [
+     "m_i3c_sfty_mon.sv:163"
+    ]
+   }
+  },
+  {
+   "id": "SM-07",
+   "name": "Lockstep of the target core",
+   "type": "hardware redundancy",
+   "principle": "Copy of u_tgt_core, 2 cycles behind. The part in the SCL domain is the module u_tgt_cdc.",
+   "alarm": "i3c_sfty_sts.tlk, o_sfty_alarm",
    "dc_rf": 0.99,
    "dc_latent": 0.99,
    "fdti_ms": 0.001,
@@ -2369,37 +2444,12 @@
    "injection": {
     "status": "planned",
     "scope": "detector",
-    "control": "SFTY_INJ.lck, SFTY_INJ.lck_grp",
-    "stimulus": "inverts one comparator input of the selected signal group",
-    "expected": "alm_lck",
-    "restore": "the control clears itself after one injected error; software clears the status bit",
-    "guard": "accepted only after the unlock key, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_alm)",
-    "hardware": "gates in u_sfty_dcls; control register in u_sfty_alm"
-   }
-  },
-  {
-   "id": "SM-07",
-   "name": "Lockstep of the target core",
-   "type": "hardware redundancy",
-   "principle": "Delayed copy of the core-clock part of u_tgt_core. The part in the SCL domain moves to a module of its own first.",
-   "alarm": "alm_tlk",
-   "dc_rf": 0.99,
-   "dc_latent": 0.99,
-   "fdti_ms": 0.001,
-   "frti_ms": 0.01,
-   "dc_basis": "ISO 26262-5 Annex D, high class; user to confirm in the own copy of the standard",
-   "confidence": "literature",
-   "effects": "u_sfty_tgt_dcls",
-   "rtl_status": "absent",
-   "injection": {
-    "status": "planned",
-    "scope": "detector",
-    "control": "SFTY_INJ.tlk",
+    "control": "i3c_sfty_inj.sel = 5, grp",
     "stimulus": "inverts one comparator input",
-    "expected": "alm_tlk",
+    "expected": "i3c_sfty_sts.tlk, o_sfty_alarm",
     "restore": "the control clears itself after one injected error; software clears the status bit",
-    "guard": "accepted only after the unlock key, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_alm)",
-    "hardware": "gates in u_sfty_tgt_dcls; control register in u_sfty_alm"
+    "guard": "accepted only with the key 0x5A, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_mon)",
+    "hardware": "gates in u_sfty_dcls; control register i3c_sfty_inj"
    }
   },
   {
@@ -2407,24 +2457,30 @@
    "name": "Target bus checker, SDR",
    "type": "diverse redundancy",
    "principle": "Samples SCL and SDA with the core clock, decodes SDR and I2C frames again and compares address, direction, data and length with the target messages.",
-   "alarm": "alm_chk",
+   "alarm": "i3c_sfty_sts.chk, o_sfty_alarm",
    "dc_rf": 0.9,
    "dc_latent": 0.9,
    "fdti_ms": 0.5,
    "frti_ms": 0.01,
    "dc_basis": "ISO 26262-5 Annex D, medium class; user to confirm in the own copy of the standard",
    "confidence": "literature",
-   "effects": "u_sfty_tgt_chk (B)",
-   "rtl_status": "absent",
+   "effects": "u_sfty_tgt",
+   "rtl_status": "implemented",
+   "rtl_evidence": [
+    "m_i3c_sfty_tgt.sv:1293"
+   ],
    "injection": {
-    "status": "planned",
+    "status": "implemented",
     "scope": "detector",
-    "control": "SFTY_INJ.chk",
+    "control": "i3c_sfty_inj.sel = 6",
     "stimulus": "inverts one bit of the decoded byte before the compare",
-    "expected": "alm_chk at the next target message",
+    "expected": "i3c_sfty_sts.chk at the next target message",
     "restore": "the control clears itself after one injected error; software clears the status bit",
-    "guard": "accepted only after the unlock key, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_alm)",
-    "hardware": "gates in u_sfty_tgt_chk; control register in u_sfty_alm"
+    "guard": "accepted only with the key 0x5A, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_mon)",
+    "hardware": "gates in u_sfty_tgt; control register i3c_sfty_inj",
+    "evidence": [
+     "m_i3c_sfty_mon.sv:165"
+    ]
    }
   },
   {
@@ -2432,24 +2488,24 @@
    "name": "Target bus checker, full",
    "type": "diverse redundancy",
    "principle": "As SM-08A, and also command codes, dynamic addresses, HDR modes, requests and acknowledge bits.",
-   "alarm": "alm_chk",
+   "alarm": "i3c_sfty_sts.chk, o_sfty_alarm",
    "dc_rf": 0.99,
    "dc_latent": 0.99,
    "fdti_ms": 0.5,
    "frti_ms": 0.01,
    "dc_basis": "ISO 26262-5 Annex D, high class; user to confirm in the own copy of the standard; an independent second decoder with compare",
    "confidence": "literature",
-   "effects": "u_sfty_tgt_chk (D)",
+   "effects": "u_sfty_tgt",
    "rtl_status": "absent",
    "injection": {
     "status": "planned",
     "scope": "detector",
-    "control": "SFTY_INJ.chk, SFTY_INJ.chk_grp",
+    "control": "i3c_sfty_inj.sel = 6, grp",
     "stimulus": "inverts one bit of the selected result before the compare",
-    "expected": "alm_chk at the next target message",
+    "expected": "i3c_sfty_sts.chk at the next target message",
     "restore": "the control clears itself after one injected error; software clears the status bit",
-    "guard": "accepted only after the unlock key, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_alm)",
-    "hardware": "gates in u_sfty_tgt_chk; control register in u_sfty_alm"
+    "guard": "accepted only with the key 0x5A, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_mon)",
+    "hardware": "gates in u_sfty_tgt; control register i3c_sfty_inj"
    }
   },
   {
@@ -2457,49 +2513,62 @@
    "name": "Pad monitor",
    "type": "monitoring",
    "principle": "Own synchronizers read SCL and SDA back, compare them with the driven level and detect a drive outside the active role. An alarm releases both lines.",
-   "alarm": "alm_pad",
+   "alarm": "i3c_sfty_sts.pad, o_sfty_alarm",
    "dc_rf": 0.9,
    "dc_latent": 0.9,
    "fdti_ms": 0.01,
    "frti_ms": 0.01,
    "dc_basis": "ISO 26262-5 Annex D, medium class; user to confirm in the own copy of the standard",
    "confidence": "literature",
-   "effects": "u_sfty_pad",
-   "rtl_status": "absent",
+   "effects": "u_sfty_mon",
+   "rtl_status": "implemented",
+   "rtl_evidence": [
+    "m_i3c_sfty_mon.sv:616",
+    "m_i3c_pad.sv:429"
+   ],
    "injection": {
-    "status": "planned",
+    "status": "implemented",
     "scope": "detector",
-    "control": "SFTY_INJ.pad",
+    "control": "i3c_sfty_inj.sel = 7",
     "stimulus": "inverts the expected level before the compare",
-    "expected": "alm_pad and release of both lines",
+    "expected": "i3c_sfty_sts.pad and release of both lines",
     "restore": "the control clears itself after one injected error; software clears the status bit",
-    "guard": "accepted only after the unlock key, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_alm)",
-    "hardware": "gates in u_sfty_pad; control register in u_sfty_alm"
+    "guard": "accepted only with the key 0x5A, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_mon)",
+    "hardware": "gates in u_sfty_mon; control register i3c_sfty_inj",
+    "evidence": [
+     "m_i3c_sfty_mon.sv:166"
+    ]
    }
   },
   {
    "id": "SM-10",
    "name": "Progress watchdog",
    "type": "time-out",
-   "principle": "Timers restart at each byte or event of a transfer, request and handoff. The lock keeps them on, with a limit of at most 4 ms.",
-   "alarm": "alm_wdg",
+   "principle": "Timers restart at each byte or event of a transfer, request and handoff. The lock keeps them on, with a limit that software sets to at most 4 ms (reset value 1.33 ms at 600 MHz).",
+   "alarm": "i3c_sfty_sts.wdg, o_sfty_alarm",
    "dc_rf": 0.9,
    "dc_latent": 0.9,
    "fdti_ms": 4,
    "frti_ms": 0.01,
    "dc_basis": "ISO 26262-5 Annex D, medium class; user to confirm in the own copy of the standard",
    "confidence": "literature",
-   "effects": "u_sfty_wdg",
-   "rtl_status": "absent",
+   "effects": "u_sfty_mon",
+   "rtl_status": "implemented",
+   "rtl_evidence": [
+    "m_i3c_sfty_mon.sv:730"
+   ],
    "injection": {
-    "status": "planned",
+    "status": "implemented",
     "scope": "detector",
-    "control": "SFTY_INJ.wdg",
+    "control": "i3c_sfty_inj.sel = 8",
     "stimulus": "holds the progress event back before the timer",
-    "expected": "alm_wdg within the limit",
+    "expected": "i3c_sfty_sts.wdg within the limit",
     "restore": "the control clears itself after one injected error; software clears the status bit",
-    "guard": "accepted only after the unlock key, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_alm)",
-    "hardware": "gates in u_sfty_wdg; control register in u_sfty_alm"
+    "guard": "accepted only with the key 0x5A, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_mon)",
+    "hardware": "gates in u_sfty_mon; control register i3c_sfty_inj",
+    "evidence": [
+     "m_i3c_sfty_mon.sv:167"
+    ]
    }
   },
   {
@@ -2514,17 +2583,23 @@
    "frti_ms": 0.01,
    "dc_basis": "ISO 26262-5 Annex D, medium class; user to confirm in the own copy of the standard; the two rails show a stuck output",
    "confidence": "literature",
-   "effects": "u_sfty_alm",
-   "rtl_status": "absent",
+   "effects": "u_sfty_mon",
+   "rtl_status": "implemented",
+   "rtl_evidence": [
+    "m_i3c_sfty_mon.sv:895"
+   ],
    "injection": {
-    "status": "planned",
+    "status": "implemented",
     "scope": "detector",
-    "control": "each bit of SFTY_INJ in turn",
+    "control": "each value of i3c_sfty_inj.sel in turn",
     "stimulus": "an error in front of each detector, one after the other",
     "expected": "one status bit and one alarm for each",
     "restore": "the control clears itself after one injected error; software clears the status bit",
-    "guard": "accepted only after the unlock key, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_alm)",
-    "hardware": "gates in u_sfty_alm; control register in u_sfty_alm"
+    "guard": "accepted only with the key 0x5A, with the bus free and no command waiting; one-shot, clears itself; the armed bit is readable, and an unintended injection raises the alarm of the mechanism itself (see the rows of u_sfty_mon)",
+    "hardware": "gates in u_sfty_mon; control register i3c_sfty_inj",
+    "evidence": [
+     "m_i3c_sfty_mon.sv:159"
+    ]
    }
   },
   {
@@ -2541,6 +2616,7 @@
    "confidence": "literature",
    "effects": "outside the IP; counted by the integrator",
    "rtl_status": "external",
+   "rtl_evidence": [],
    "aou": "AOU-06",
    "location": "integration"
   },
@@ -2558,6 +2634,7 @@
    "confidence": "literature",
    "effects": "outside the IP; counted by the integrator",
    "rtl_status": "external",
+   "rtl_evidence": [],
    "aou": "AOU-07",
    "location": "integration"
   },
@@ -2575,6 +2652,7 @@
    "confidence": "literature",
    "effects": "outside the IP; counted by the integrator",
    "rtl_status": "external",
+   "rtl_evidence": [],
    "aou": "AOU-08",
    "location": "integration"
   }
@@ -2851,6 +2929,7 @@
     "BUS",
     "PAD",
     "TSDR",
+    "TCDC",
     "TCORE",
     "M_TRX",
     "Q_TRX",
@@ -2908,6 +2987,7 @@
     "M_TTX",
     "Q_TTX",
     "TCORE",
+    "TCDC",
     "TSDR",
     "PAD",
     "BUS"
@@ -3033,11 +3113,6 @@
      "to": "CSR"
     },
     {
-     "sm": "SM-04A",
-     "from": "CSR",
-     "to": "CBIT"
-    },
-    {
      "sm": "SM-04B",
      "from": "CSR",
      "to": "CBIT"
@@ -3054,11 +3129,6 @@
     "CCMD"
    ],
    "spans": [
-    {
-     "sm": "SM-04A",
-     "from": "CSR",
-     "to": "HOST"
-    },
     {
      "sm": "SM-04B",
      "from": "CSR",
@@ -3136,16 +3206,10 @@
    "f_safe_basis": "",
    "sm_rf": [
     {
-     "sm": "SM-04A"
-    },
-    {
      "sm": "SM-04B"
     }
    ],
    "sm_latent": [
-    {
-     "sm": "SM-04A"
-    },
     {
      "sm": "SM-04B"
     },
@@ -3172,9 +3236,6 @@
    "f_safe_basis": "",
    "sm_rf": [
     {
-     "sm": "SM-04A"
-    },
-    {
      "sm": "SM-04B"
     },
     {
@@ -3182,9 +3243,6 @@
     }
    ],
    "sm_latent": [
-    {
-     "sm": "SM-04A"
-    },
     {
      "sm": "SM-04B"
     },
@@ -3348,9 +3406,6 @@
    "f_safe_basis": "",
    "sm_rf": [
     {
-     "sm": "SM-04A"
-    },
-    {
      "sm": "SM-04B"
     }
    ],
@@ -3373,9 +3428,6 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [
-    {
-     "sm": "SM-04A"
-    },
     {
      "sm": "SM-04B"
     },
@@ -7269,7 +7321,7 @@
    "subpart": "messages, words",
    "type": "permanent",
    "mode": "wrong word, length or status",
-   "share": 0.5,
+   "share": 0.55,
    "local_effect": "software gets a wrong message",
    "goal_effect": "wrong data",
    "goals": [
@@ -7310,7 +7362,7 @@
    "subpart": "request, role",
    "type": "permanent",
    "mode": "request lost, late or unintended",
-   "share": 0.2,
+   "share": 0.22,
    "local_effect": "no or wrong IBI or handoff",
    "goal_effect": "lost or unintended event",
    "goals": [
@@ -7346,7 +7398,7 @@
    "subpart": "addresses, timers, switch-on",
    "type": "permanent",
    "mode": "wrong setting or time",
-   "share": 0.2,
+   "share": 0.23,
    "local_effect": "target joins at a wrong time",
    "goal_effect": "unintended drive or answer",
    "goals": [
@@ -7373,45 +7425,10 @@
   {
    "id": "FM-148",
    "block": "TCORE",
-   "subpart": "SCL-side crossing",
-   "type": "permanent",
-   "mode": "byte lost, repeated or changed",
-   "share": 0.1,
-   "local_effect": "wrong byte crosses the domains",
-   "goal_effect": "wrong data",
-   "goals": [
-    "SG-01"
-   ],
-   "violation": "single",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [
-    {
-     "sm": "SM-08A"
-    },
-    {
-     "sm": "SM-08B"
-    }
-   ],
-   "sm_latent": [
-    {
-     "sm": "SM-08A"
-    },
-    {
-     "sm": "SM-08B"
-    },
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-149",
-   "block": "TCORE",
    "subpart": "messages, words",
    "type": "transient",
    "mode": "wrong word, length or status",
-   "share": 0.5,
+   "share": 0.55,
    "local_effect": "software gets a wrong message",
    "goal_effect": "wrong data",
    "goals": [
@@ -7434,12 +7451,12 @@
    "sm_latent": []
   },
   {
-   "id": "FM-150",
+   "id": "FM-149",
    "block": "TCORE",
    "subpart": "request, role",
    "type": "transient",
    "mode": "request lost, late or unintended",
-   "share": 0.2,
+   "share": 0.22,
    "local_effect": "no or wrong IBI or handoff",
    "goal_effect": "lost or unintended event",
    "goals": [
@@ -7460,12 +7477,12 @@
    "sm_latent": []
   },
   {
-   "id": "FM-151",
+   "id": "FM-150",
    "block": "TCORE",
    "subpart": "addresses, timers, switch-on",
    "type": "transient",
    "mode": "wrong setting or time",
-   "share": 0.2,
+   "share": 0.23,
    "local_effect": "target joins at a wrong time",
    "goal_effect": "unintended drive or answer",
    "goals": [
@@ -7483,12 +7500,89 @@
    "sm_latent": []
   },
   {
+   "id": "FM-151",
+   "block": "TCDC",
+   "subpart": "byte crossing",
+   "type": "permanent",
+   "mode": "byte lost, repeated or changed",
+   "share": 0.7,
+   "local_effect": "wrong byte crosses the domains",
+   "goal_effect": "wrong data",
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-08A"
+    },
+    {
+     "sm": "SM-08B"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-08A"
+    },
+    {
+     "sm": "SM-08B"
+    },
+    {
+     "sm": "SM-14"
+    }
+   ]
+  },
+  {
    "id": "FM-152",
-   "block": "TCORE",
-   "subpart": "SCL-side crossing",
+   "block": "TCDC",
+   "subpart": "events, levels",
+   "type": "permanent",
+   "mode": "event lost, repeated or late",
+   "share": 0.3,
+   "local_effect": "message limits or settings are wrong",
+   "goal_effect": "wrong or lost message",
+   "goals": [
+    "SG-02",
+    "SG-04"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-08A"
+    },
+    {
+     "sm": "SM-08B"
+    },
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-08A"
+    },
+    {
+     "sm": "SM-08B"
+    },
+    {
+     "sm": "SM-10"
+    },
+    {
+     "sm": "SM-14"
+    }
+   ]
+  },
+  {
+   "id": "FM-153",
+   "block": "TCDC",
+   "subpart": "byte crossing",
    "type": "transient",
    "mode": "byte lost, repeated or changed",
-   "share": 0.1,
+   "share": 0.7,
    "local_effect": "wrong byte crosses the domains",
    "goal_effect": "wrong data",
    "goals": [
@@ -7508,7 +7602,36 @@
    "sm_latent": []
   },
   {
-   "id": "FM-153",
+   "id": "FM-154",
+   "block": "TCDC",
+   "subpart": "events, levels",
+   "type": "transient",
+   "mode": "event lost, repeated or late",
+   "share": 0.3,
+   "local_effect": "message limits or settings are wrong",
+   "goal_effect": "wrong or lost message",
+   "goals": [
+    "SG-02",
+    "SG-04"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-08A"
+    },
+    {
+     "sm": "SM-08B"
+    },
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "sm_latent": []
+  },
+  {
+   "id": "FM-155",
    "block": "THDR",
    "subpart": "data, checksum",
    "type": "permanent",
@@ -7536,78 +7659,6 @@
     },
     {
      "sm": "SM-08B"
-    },
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-154",
-   "block": "THDR",
-   "subpart": "header",
-   "type": "permanent",
-   "mode": "wrong address or direction",
-   "share": 0.25,
-   "local_effect": "answers a wrong header",
-   "goal_effect": "unintended transfer",
-   "goals": [
-    "SG-02"
-   ],
-   "violation": "single",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [
-    {
-     "sm": "SM-01"
-    },
-    {
-     "sm": "SM-08B"
-    }
-   ],
-   "sm_latent": [
-    {
-     "sm": "SM-01"
-    },
-    {
-     "sm": "SM-08B"
-    },
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-155",
-   "block": "THDR",
-   "subpart": "drive",
-   "type": "permanent",
-   "mode": "SDA driven at a wrong time",
-   "share": 0.15,
-   "local_effect": "bus conflict",
-   "goal_effect": "disturbed bus",
-   "goals": [
-    "SG-03"
-   ],
-   "violation": "single",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [
-    {
-     "sm": "SM-09"
-    },
-    {
-     "sm": "SM-08B",
-     "dc": 0.9
-    }
-   ],
-   "sm_latent": [
-    {
-     "sm": "SM-09"
-    },
-    {
-     "sm": "SM-08B",
-     "dc": 0.9
     },
     {
      "sm": "SM-14"
@@ -7617,6 +7668,78 @@
   {
    "id": "FM-156",
    "block": "THDR",
+   "subpart": "header",
+   "type": "permanent",
+   "mode": "wrong address or direction",
+   "share": 0.25,
+   "local_effect": "answers a wrong header",
+   "goal_effect": "unintended transfer",
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-08B"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-08B"
+    },
+    {
+     "sm": "SM-14"
+    }
+   ]
+  },
+  {
+   "id": "FM-157",
+   "block": "THDR",
+   "subpart": "drive",
+   "type": "permanent",
+   "mode": "SDA driven at a wrong time",
+   "share": 0.15,
+   "local_effect": "bus conflict",
+   "goal_effect": "disturbed bus",
+   "goals": [
+    "SG-03"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-09"
+    },
+    {
+     "sm": "SM-08B",
+     "dc": 0.9
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-09"
+    },
+    {
+     "sm": "SM-08B",
+     "dc": 0.9
+    },
+    {
+     "sm": "SM-14"
+    }
+   ]
+  },
+  {
+   "id": "FM-158",
+   "block": "THDR",
    "subpart": "data, checksum",
    "type": "transient",
    "mode": "wrong byte or missed error",
@@ -7640,7 +7763,7 @@
    "sm_latent": []
   },
   {
-   "id": "FM-157",
+   "id": "FM-159",
    "block": "THDR",
    "subpart": "header",
    "type": "transient",
@@ -7665,7 +7788,7 @@
    "sm_latent": []
   },
   {
-   "id": "FM-158",
+   "id": "FM-160",
    "block": "THDR",
    "subpart": "drive",
    "type": "transient",
@@ -7691,7 +7814,7 @@
    "sm_latent": []
   },
   {
-   "id": "FM-159",
+   "id": "FM-161",
    "block": "PAD",
    "subpart": "output stage",
    "type": "permanent",
@@ -7713,76 +7836,6 @@
    "sm_latent": [
     {
      "sm": "SM-09"
-    },
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-160",
-   "block": "PAD",
-   "subpart": "synchronizers",
-   "type": "permanent",
-   "mode": "wrong level for the engines",
-   "share": 0.3,
-   "local_effect": "wrong bit is sampled",
-   "goal_effect": "wrong data",
-   "goals": [
-    "SG-01"
-   ],
-   "violation": "single",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [
-    {
-     "sm": "SM-09"
-    }
-   ],
-   "sm_latent": [
-    {
-     "sm": "SM-09"
-    },
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-161",
-   "block": "PAD",
-   "subpart": "clock select",
-   "type": "permanent",
-   "mode": "SCL or SDA clock missing for the target",
-   "share": 0.2,
-   "local_effect": "target does not follow the bus",
-   "goal_effect": "lost transfer",
-   "goals": [
-    "SG-04"
-   ],
-   "violation": "single",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [
-    {
-     "sm": "SM-08A"
-    },
-    {
-     "sm": "SM-08B"
-    },
-    {
-     "sm": "SM-10"
-    }
-   ],
-   "sm_latent": [
-    {
-     "sm": "SM-08A"
-    },
-    {
-     "sm": "SM-08B"
-    },
-    {
-     "sm": "SM-10"
     },
     {
      "sm": "SM-14"
@@ -7792,6 +7845,76 @@
   {
    "id": "FM-162",
    "block": "PAD",
+   "subpart": "synchronizers",
+   "type": "permanent",
+   "mode": "wrong level for the engines",
+   "share": 0.3,
+   "local_effect": "wrong bit is sampled",
+   "goal_effect": "wrong data",
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-09"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-09"
+    },
+    {
+     "sm": "SM-14"
+    }
+   ]
+  },
+  {
+   "id": "FM-163",
+   "block": "PAD",
+   "subpart": "clock select",
+   "type": "permanent",
+   "mode": "SCL or SDA clock missing for the target",
+   "share": 0.2,
+   "local_effect": "target does not follow the bus",
+   "goal_effect": "lost transfer",
+   "goals": [
+    "SG-04"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-08A"
+    },
+    {
+     "sm": "SM-08B"
+    },
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-08A"
+    },
+    {
+     "sm": "SM-08B"
+    },
+    {
+     "sm": "SM-10"
+    },
+    {
+     "sm": "SM-14"
+    }
+   ]
+  },
+  {
+   "id": "FM-164",
+   "block": "PAD",
    "subpart": "static options",
    "type": "permanent",
    "mode": "pull-up, keeper or drive strength wrong",
@@ -7821,7 +7944,7 @@
    ]
   },
   {
-   "id": "FM-163",
+   "id": "FM-165",
    "block": "PAD",
    "subpart": "output stage",
    "type": "transient",
@@ -7843,7 +7966,7 @@
    "sm_latent": []
   },
   {
-   "id": "FM-164",
+   "id": "FM-166",
    "block": "PAD",
    "subpart": "synchronizers",
    "type": "transient",
@@ -7865,7 +7988,7 @@
    "sm_latent": []
   },
   {
-   "id": "FM-165",
+   "id": "FM-167",
    "block": "PAD",
    "subpart": "clock select",
    "type": "transient",
@@ -7893,7 +8016,7 @@
    "sm_latent": []
   },
   {
-   "id": "FM-166",
+   "id": "FM-168",
    "block": "PAD",
    "subpart": "static options",
    "type": "transient",
@@ -7916,55 +8039,10 @@
    "sm_latent": []
   },
   {
-   "id": "FM-167",
-   "block": "S_APB",
-   "subpart": "code logic",
-   "type": "permanent",
-   "mode": "error is not detected",
-   "share": 0.7,
-   "local_effect": "mechanism is lost",
-   "goal_effect": "only with a second fault",
-   "goals": [
-    "SG-01",
-    "SG-02"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-168",
-   "block": "S_APB",
-   "subpart": "code logic",
-   "type": "permanent",
-   "mode": "false alarm",
-   "share": 0.3,
-   "local_effect": "alarm without a fault",
-   "goal_effect": "safe state is entered; only availability",
-   "goals": [
-    "SG-04"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
    "id": "FM-169",
    "block": "S_APB",
    "subpart": "code logic",
-   "type": "transient",
+   "type": "permanent",
    "mode": "error is not detected",
    "share": 0.7,
    "local_effect": "mechanism is lost",
@@ -7977,13 +8055,17 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": []
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    }
+   ]
   },
   {
    "id": "FM-170",
    "block": "S_APB",
    "subpart": "code logic",
-   "type": "transient",
+   "type": "permanent",
    "mode": "false alarm",
    "share": 0.3,
    "local_effect": "alarm without a fault",
@@ -7995,12 +8077,16 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": []
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    }
+   ]
   },
   {
    "id": "FM-171",
-   "block": "S_SIG",
-   "subpart": "signature",
+   "block": "S_CSR",
+   "subpart": "copy",
    "type": "permanent",
    "mode": "error is not detected",
    "share": 0.7,
@@ -8022,8 +8108,8 @@
   },
   {
    "id": "FM-172",
-   "block": "S_SIG",
-   "subpart": "signature",
+   "block": "S_CSR",
+   "subpart": "copy",
    "type": "permanent",
    "mode": "false alarm",
    "share": 0.3,
@@ -8044,8 +8130,8 @@
   },
   {
    "id": "FM-173",
-   "block": "S_SIG",
-   "subpart": "signature",
+   "block": "S_CSR",
+   "subpart": "copy",
    "type": "transient",
    "mode": "error is not detected",
    "share": 0.7,
@@ -8063,8 +8149,8 @@
   },
   {
    "id": "FM-174",
-   "block": "S_SIG",
-   "subpart": "signature",
+   "block": "S_CSR",
+   "subpart": "copy",
    "type": "transient",
    "mode": "false alarm",
    "share": 0.3,
@@ -8081,8 +8167,8 @@
   },
   {
    "id": "FM-175",
-   "block": "S_CSR",
-   "subpart": "copy, comparator",
+   "block": "S_ECC",
+   "subpart": "encoder, decoder",
    "type": "permanent",
    "mode": "error is not detected",
    "share": 0.7,
@@ -8104,8 +8190,8 @@
   },
   {
    "id": "FM-176",
-   "block": "S_CSR",
-   "subpart": "copy, comparator",
+   "block": "S_ECC",
+   "subpart": "encoder, decoder",
    "type": "permanent",
    "mode": "false alarm",
    "share": 0.3,
@@ -8126,9 +8212,9 @@
   },
   {
    "id": "FM-177",
-   "block": "S_CSR",
+   "block": "S_LCK",
    "subpart": "copy, comparator",
-   "type": "transient",
+   "type": "permanent",
    "mode": "error is not detected",
    "share": 0.7,
    "local_effect": "mechanism is lost",
@@ -8141,13 +8227,17 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": []
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    }
+   ]
   },
   {
    "id": "FM-178",
-   "block": "S_CSR",
+   "block": "S_LCK",
    "subpart": "copy, comparator",
-   "type": "transient",
+   "type": "permanent",
    "mode": "false alarm",
    "share": 0.3,
    "local_effect": "alarm without a fault",
@@ -8159,13 +8249,17 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": []
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    }
+   ]
   },
   {
    "id": "FM-179",
-   "block": "S_ECC",
-   "subpart": "encoder, decoder",
-   "type": "permanent",
+   "block": "S_LCK",
+   "subpart": "copy, comparator",
+   "type": "transient",
    "mode": "error is not detected",
    "share": 0.7,
    "local_effect": "mechanism is lost",
@@ -8178,17 +8272,13 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
+   "sm_latent": []
   },
   {
    "id": "FM-180",
-   "block": "S_ECC",
-   "subpart": "encoder, decoder",
-   "type": "permanent",
+   "block": "S_LCK",
+   "subpart": "copy, comparator",
+   "type": "transient",
    "mode": "false alarm",
    "share": 0.3,
    "local_effect": "alarm without a fault",
@@ -8200,17 +8290,13 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
+   "sm_latent": []
   },
   {
    "id": "FM-181",
-   "block": "S_ECC",
-   "subpart": "encoder, decoder",
-   "type": "transient",
+   "block": "S_TLK",
+   "subpart": "copy",
+   "type": "permanent",
    "mode": "error is not detected",
    "share": 0.7,
    "local_effect": "mechanism is lost",
@@ -8223,13 +8309,17 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": []
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    }
+   ]
   },
   {
    "id": "FM-182",
-   "block": "S_ECC",
-   "subpart": "encoder, decoder",
-   "type": "transient",
+   "block": "S_TLK",
+   "subpart": "copy",
+   "type": "permanent",
    "mode": "false alarm",
    "share": 0.3,
    "local_effect": "alarm without a fault",
@@ -8241,13 +8331,17 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": []
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    }
+   ]
   },
   {
    "id": "FM-183",
-   "block": "S_CODE",
-   "subpart": "check bits",
-   "type": "permanent",
+   "block": "S_TLK",
+   "subpart": "copy",
+   "type": "transient",
    "mode": "error is not detected",
    "share": 0.7,
    "local_effect": "mechanism is lost",
@@ -8260,17 +8354,13 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
+   "sm_latent": []
   },
   {
    "id": "FM-184",
-   "block": "S_CODE",
-   "subpart": "check bits",
-   "type": "permanent",
+   "block": "S_TLK",
+   "subpart": "copy",
+   "type": "transient",
    "mode": "false alarm",
    "share": 0.3,
    "local_effect": "alarm without a fault",
@@ -8282,17 +8372,13 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
+   "sm_latent": []
   },
   {
    "id": "FM-185",
-   "block": "S_CODE",
-   "subpart": "check bits",
-   "type": "transient",
+   "block": "S_CKA",
+   "subpart": "decoder, compare",
+   "type": "permanent",
    "mode": "error is not detected",
    "share": 0.7,
    "local_effect": "mechanism is lost",
@@ -8305,13 +8391,17 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": []
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    }
+   ]
   },
   {
    "id": "FM-186",
-   "block": "S_CODE",
-   "subpart": "check bits",
-   "type": "transient",
+   "block": "S_CKA",
+   "subpart": "decoder, compare",
+   "type": "permanent",
    "mode": "false alarm",
    "share": 0.3,
    "local_effect": "alarm without a fault",
@@ -8323,13 +8413,17 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": []
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    }
+   ]
   },
   {
    "id": "FM-187",
-   "block": "S_LCK",
-   "subpart": "copy, comparator",
-   "type": "permanent",
+   "block": "S_CKA",
+   "subpart": "decoder, compare",
+   "type": "transient",
    "mode": "error is not detected",
    "share": 0.7,
    "local_effect": "mechanism is lost",
@@ -8342,17 +8436,13 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
+   "sm_latent": []
   },
   {
    "id": "FM-188",
-   "block": "S_LCK",
-   "subpart": "copy, comparator",
-   "type": "permanent",
+   "block": "S_CKA",
+   "subpart": "decoder, compare",
+   "type": "transient",
    "mode": "false alarm",
    "share": 0.3,
    "local_effect": "alarm without a fault",
@@ -8364,17 +8454,13 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
+   "sm_latent": []
   },
   {
    "id": "FM-189",
-   "block": "S_LCK",
-   "subpart": "copy, comparator",
-   "type": "transient",
+   "block": "S_CKB",
+   "subpart": "decoder, compare",
+   "type": "permanent",
    "mode": "error is not detected",
    "share": 0.7,
    "local_effect": "mechanism is lost",
@@ -8387,13 +8473,17 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": []
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    }
+   ]
   },
   {
    "id": "FM-190",
-   "block": "S_LCK",
-   "subpart": "copy, comparator",
-   "type": "transient",
+   "block": "S_CKB",
+   "subpart": "decoder, compare",
+   "type": "permanent",
    "mode": "false alarm",
    "share": 0.3,
    "local_effect": "alarm without a fault",
@@ -8405,13 +8495,17 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": []
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    }
+   ]
   },
   {
    "id": "FM-191",
-   "block": "S_TLK",
-   "subpart": "copy, comparator",
-   "type": "permanent",
+   "block": "S_CKB",
+   "subpart": "decoder, compare",
+   "type": "transient",
    "mode": "error is not detected",
    "share": 0.7,
    "local_effect": "mechanism is lost",
@@ -8424,17 +8518,13 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
+   "sm_latent": []
   },
   {
    "id": "FM-192",
-   "block": "S_TLK",
-   "subpart": "copy, comparator",
-   "type": "permanent",
+   "block": "S_CKB",
+   "subpart": "decoder, compare",
+   "type": "transient",
    "mode": "false alarm",
    "share": 0.3,
    "local_effect": "alarm without a fault",
@@ -8446,384 +8536,40 @@
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
+   "sm_latent": []
   },
   {
    "id": "FM-193",
-   "block": "S_TLK",
-   "subpart": "copy, comparator",
-   "type": "transient",
+   "block": "S_MON",
+   "subpart": "replay, pad monitor, watchdog",
+   "type": "permanent",
    "mode": "error is not detected",
-   "share": 0.7,
+   "share": 0.45,
    "local_effect": "mechanism is lost",
    "goal_effect": "only with a second fault",
    "goals": [
     "SG-01",
-    "SG-02"
+    "SG-02",
+    "SG-03",
+    "SG-04"
    ],
    "violation": "multiple",
    "f_safe": 0,
    "f_safe_basis": "",
    "sm_rf": [],
-   "sm_latent": []
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    }
+   ]
   },
   {
    "id": "FM-194",
-   "block": "S_TLK",
-   "subpart": "copy, comparator",
-   "type": "transient",
-   "mode": "false alarm",
-   "share": 0.3,
-   "local_effect": "alarm without a fault",
-   "goal_effect": "safe state is entered; only availability",
-   "goals": [
-    "SG-04"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": []
-  },
-  {
-   "id": "FM-195",
-   "block": "S_CKA",
-   "subpart": "decoder, compare",
-   "type": "permanent",
-   "mode": "error is not detected",
-   "share": 0.7,
-   "local_effect": "mechanism is lost",
-   "goal_effect": "only with a second fault",
-   "goals": [
-    "SG-01",
-    "SG-02"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-196",
-   "block": "S_CKA",
-   "subpart": "decoder, compare",
-   "type": "permanent",
-   "mode": "false alarm",
-   "share": 0.3,
-   "local_effect": "alarm without a fault",
-   "goal_effect": "safe state is entered; only availability",
-   "goals": [
-    "SG-04"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-197",
-   "block": "S_CKA",
-   "subpart": "decoder, compare",
-   "type": "transient",
-   "mode": "error is not detected",
-   "share": 0.7,
-   "local_effect": "mechanism is lost",
-   "goal_effect": "only with a second fault",
-   "goals": [
-    "SG-01",
-    "SG-02"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": []
-  },
-  {
-   "id": "FM-198",
-   "block": "S_CKA",
-   "subpart": "decoder, compare",
-   "type": "transient",
-   "mode": "false alarm",
-   "share": 0.3,
-   "local_effect": "alarm without a fault",
-   "goal_effect": "safe state is entered; only availability",
-   "goals": [
-    "SG-04"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": []
-  },
-  {
-   "id": "FM-199",
-   "block": "S_CKB",
-   "subpart": "decoder, compare",
-   "type": "permanent",
-   "mode": "error is not detected",
-   "share": 0.7,
-   "local_effect": "mechanism is lost",
-   "goal_effect": "only with a second fault",
-   "goals": [
-    "SG-01",
-    "SG-02"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-200",
-   "block": "S_CKB",
-   "subpart": "decoder, compare",
-   "type": "permanent",
-   "mode": "false alarm",
-   "share": 0.3,
-   "local_effect": "alarm without a fault",
-   "goal_effect": "safe state is entered; only availability",
-   "goals": [
-    "SG-04"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-201",
-   "block": "S_CKB",
-   "subpart": "decoder, compare",
-   "type": "transient",
-   "mode": "error is not detected",
-   "share": 0.7,
-   "local_effect": "mechanism is lost",
-   "goal_effect": "only with a second fault",
-   "goals": [
-    "SG-01",
-    "SG-02"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": []
-  },
-  {
-   "id": "FM-202",
-   "block": "S_CKB",
-   "subpart": "decoder, compare",
-   "type": "transient",
-   "mode": "false alarm",
-   "share": 0.3,
-   "local_effect": "alarm without a fault",
-   "goal_effect": "safe state is entered; only availability",
-   "goals": [
-    "SG-04"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": []
-  },
-  {
-   "id": "FM-203",
-   "block": "S_PAD",
-   "subpart": "readback, release",
-   "type": "permanent",
-   "mode": "error is not detected",
-   "share": 0.7,
-   "local_effect": "mechanism is lost",
-   "goal_effect": "only with a second fault",
-   "goals": [
-    "SG-01",
-    "SG-02"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-204",
-   "block": "S_PAD",
-   "subpart": "readback, release",
-   "type": "permanent",
-   "mode": "false alarm",
-   "share": 0.3,
-   "local_effect": "alarm without a fault",
-   "goal_effect": "safe state is entered; only availability",
-   "goals": [
-    "SG-04"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-205",
-   "block": "S_PAD",
-   "subpart": "readback, release",
-   "type": "transient",
-   "mode": "error is not detected",
-   "share": 0.7,
-   "local_effect": "mechanism is lost",
-   "goal_effect": "only with a second fault",
-   "goals": [
-    "SG-01",
-    "SG-02"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": []
-  },
-  {
-   "id": "FM-206",
-   "block": "S_PAD",
-   "subpart": "readback, release",
-   "type": "transient",
-   "mode": "false alarm",
-   "share": 0.3,
-   "local_effect": "alarm without a fault",
-   "goal_effect": "safe state is entered; only availability",
-   "goals": [
-    "SG-04"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": []
-  },
-  {
-   "id": "FM-207",
-   "block": "S_WDG",
-   "subpart": "timers",
-   "type": "permanent",
-   "mode": "error is not detected",
-   "share": 0.7,
-   "local_effect": "mechanism is lost",
-   "goal_effect": "only with a second fault",
-   "goals": [
-    "SG-01",
-    "SG-02"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-208",
-   "block": "S_WDG",
-   "subpart": "timers",
-   "type": "permanent",
-   "mode": "false alarm",
-   "share": 0.3,
-   "local_effect": "alarm without a fault",
-   "goal_effect": "safe state is entered; only availability",
-   "goals": [
-    "SG-04"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": [
-    {
-     "sm": "SM-14"
-    }
-   ]
-  },
-  {
-   "id": "FM-209",
-   "block": "S_WDG",
-   "subpart": "timers",
-   "type": "transient",
-   "mode": "error is not detected",
-   "share": 0.7,
-   "local_effect": "mechanism is lost",
-   "goal_effect": "only with a second fault",
-   "goals": [
-    "SG-01",
-    "SG-02"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": []
-  },
-  {
-   "id": "FM-210",
-   "block": "S_WDG",
-   "subpart": "timers",
-   "type": "transient",
-   "mode": "false alarm",
-   "share": 0.3,
-   "local_effect": "alarm without a fault",
-   "goal_effect": "safe state is entered; only availability",
-   "goals": [
-    "SG-04"
-   ],
-   "violation": "multiple",
-   "f_safe": 0,
-   "f_safe_basis": "",
-   "sm_rf": [],
-   "sm_latent": []
-  },
-  {
-   "id": "FM-211",
-   "block": "S_ALM",
+   "block": "S_MON",
    "subpart": "alarm path",
    "type": "permanent",
    "mode": "alarm is lost",
-   "share": 0.6,
+   "share": 0.2,
    "local_effect": "a detected fault is not reported",
    "goal_effect": "only with a second fault",
    "goals": [
@@ -8846,9 +8592,9 @@
    ]
   },
   {
-   "id": "FM-212",
-   "block": "S_ALM",
-   "subpart": "alarm path",
+   "id": "FM-195",
+   "block": "S_MON",
+   "subpart": "all parts",
    "type": "permanent",
    "mode": "false alarm",
    "share": 0.25,
@@ -8871,12 +8617,12 @@
    ]
   },
   {
-   "id": "FM-213",
-   "block": "S_ALM",
+   "id": "FM-196",
+   "block": "S_MON",
    "subpart": "injection control",
    "type": "permanent",
    "mode": "unintended injection",
-   "share": 0.15,
+   "share": 0.1,
    "local_effect": "the mechanism reports an error",
    "goal_effect": "alarm and safe state; never silent",
    "goals": [
@@ -8896,12 +8642,33 @@
    ]
   },
   {
-   "id": "FM-214",
-   "block": "S_ALM",
+   "id": "FM-197",
+   "block": "S_MON",
+   "subpart": "replay, pad monitor, watchdog",
+   "type": "transient",
+   "mode": "error is not detected",
+   "share": 0.45,
+   "local_effect": "mechanism is lost",
+   "goal_effect": "only with a second fault",
+   "goals": [
+    "SG-01",
+    "SG-02",
+    "SG-03",
+    "SG-04"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": []
+  },
+  {
+   "id": "FM-198",
+   "block": "S_MON",
    "subpart": "alarm path",
    "type": "transient",
    "mode": "alarm is lost",
-   "share": 0.6,
+   "share": 0.2,
    "local_effect": "a detected fault is not reported",
    "goal_effect": "only with a second fault",
    "goals": [
@@ -8917,9 +8684,9 @@
    "sm_latent": []
   },
   {
-   "id": "FM-215",
-   "block": "S_ALM",
-   "subpart": "alarm path",
+   "id": "FM-199",
+   "block": "S_MON",
+   "subpart": "all parts",
    "type": "transient",
    "mode": "false alarm",
    "share": 0.25,
@@ -8935,12 +8702,12 @@
    "sm_latent": []
   },
   {
-   "id": "FM-216",
-   "block": "S_ALM",
+   "id": "FM-200",
+   "block": "S_MON",
    "subpart": "injection control",
    "type": "transient",
    "mode": "unintended injection",
-   "share": 0.15,
+   "share": 0.1,
    "local_effect": "the mechanism reports an error",
    "goal_effect": "alarm and safe state; never silent",
    "goals": [
@@ -8962,7 +8729,7 @@
   },
   {
    "id": "CFG-RTL",
-   "name": "As built",
+   "name": "Mechanisms off",
    "mechanisms": [
     "SM-01",
     "SM-02",
@@ -8970,8 +8737,7 @@
     "SM-13",
     "SM-14"
    ],
-   "note": "RTL of today with the SoC monitors",
-   "as_built": true
+   "note": "behavior of PARA_ASIL_TARGET = 0 with the SoC monitors, on the size of this build"
   },
   {
    "id": "CFG-BL",
@@ -8980,7 +8746,7 @@
     "SM-01",
     "SM-02",
     "SM-03",
-    "SM-04A",
+    "SM-04B",
     "SM-05",
     "SM-08A",
     "SM-09",
@@ -8999,7 +8765,7 @@
     "SM-01",
     "SM-02",
     "SM-03",
-    "SM-04A",
+    "SM-04B",
     "SM-05",
     "SM-06",
     "SM-08A",
@@ -9010,7 +8776,8 @@
     "SM-13",
     "SM-14"
    ],
-   "note": "proposed for PARA_ASIL_TARGET = ASIL B"
+   "note": "PARA_ASIL_TARGET = 1",
+   "as_built": true
   },
   {
    "id": "CFG-D",
@@ -9031,7 +8798,7 @@
     "SM-13",
     "SM-14"
    ],
-   "note": "proposed for PARA_ASIL_TARGET = ASIL D"
+   "note": "PARA_ASIL_TARGET = 2"
   }
  ],
  "dfa": [
@@ -9109,7 +8876,7 @@
   }
  ],
  "fault_reaction": {
-  "collector": "u_sfty_alm",
+  "collector": "u_sfty_mon",
   "reaction": "latches the alarm, stops new commands, releases SCL and SDA",
   "output": "o_sfty_alarm[1:0]"
  },
@@ -9124,69 +8891,62 @@
   },
   {
    "id": "FI-02",
-   "target": "settings registers and write decoder",
-   "fault_model": "bit flip and stuck-at",
-   "sm": "SM-04A",
-   "criterion": "alarm within FDTI and measured coverage not below the FMEDA value"
-  },
-  {
-   "id": "FI-03",
    "target": "register block and its copy",
    "fault_model": "bit flip and stuck-at",
    "sm": "SM-04B",
    "criterion": "alarm within FDTI and measured coverage not below the FMEDA value"
   },
   {
-   "id": "FI-04",
+   "id": "FI-03",
    "target": "queue words and pointers",
    "fault_model": "one and two bit flips, wrong index",
    "sm": "SM-05",
    "criterion": "alarm within FDTI and measured coverage not below the FMEDA value"
   },
   {
-   "id": "FI-05",
+   "id": "FI-04",
    "target": "host, queue control, controller engines",
    "fault_model": "bit flip and stuck-at",
    "sm": "SM-06",
    "criterion": "alarm within FDTI and measured coverage not below the FMEDA value"
   },
   {
-   "id": "FI-06",
+   "id": "FI-05",
    "target": "core-clock part of u_tgt_core",
    "fault_model": "bit flip and stuck-at",
    "sm": "SM-07",
    "criterion": "alarm within FDTI and measured coverage not below the FMEDA value"
   },
   {
-   "id": "FI-07",
+   "id": "FI-06",
    "target": "u_tgt_sdr, SCL side of u_tgt_core",
    "fault_model": "bit flip and stuck-at",
    "sm": "SM-08A",
    "criterion": "alarm within FDTI and measured coverage not below the FMEDA value"
   },
   {
-   "id": "FI-08",
+   "id": "FI-07",
    "target": "u_tgt_sdr, u_tgt_ccc, u_tgt_hdr",
    "fault_model": "bit flip and stuck-at",
    "sm": "SM-08B",
    "criterion": "alarm within FDTI and measured coverage not below the FMEDA value"
   },
   {
-   "id": "FI-09",
+   "id": "FI-08",
    "target": "u_pad output stage and line shorts",
    "fault_model": "stuck-at, short to ground",
    "sm": "SM-09",
    "criterion": "alarm within FDTI and measured coverage not below the FMEDA value"
   },
   {
-   "id": "FI-10",
+   "id": "FI-09",
    "target": "state machines",
    "fault_model": "state held",
    "sm": "SM-10",
    "criterion": "alarm within FDTI and measured coverage not below the FMEDA value"
   },
   {
-   "id": "FI-11",
+   "id": "FI-10",
    "target": "alarm rails",
    "fault_model": "stuck-at",
    "sm": "SM-11",
@@ -9207,20 +8967,14 @@
    "impact": "SPFM and LFM can change"
   },
   {
-   "id": "OI-03",
-   "text": "The queue drops a push at full without a status (ERR-002 of the design specification; reg_full in m_i3c_fifo.sv).",
-   "owner": "designer",
-   "impact": "software overflow is silent; the lockstep does not see it because both copies behave the same"
-  },
-  {
    "id": "OI-04",
-   "text": "i3c_tm_str.limit = 0 switches the stretch time-out off (m_i3c_ctrl_bit.sv:876), and its reset value of 25 000 us (m_vlsit_csr_i3c.sv:2864) is longer than the 10 ms FTTI of SG-01, SG-02 and SG-04.",
-   "owner": "designer, integrator",
-   "impact": "SM-02 is credited for SG-03 only"
+   "text": "i3c_tm_str.limit = 0 switches the stretch time-out off, and its reset value of 25 000 us is longer than the 10 ms FTTI of SG-01, SG-02 and SG-04.",
+   "owner": "integrator",
+   "impact": "SM-02 is credited for SG-03 only; SM-10 covers a blocked bus in all builds with safety mechanisms"
   },
   {
    "id": "OI-05",
-   "text": "The interrupt force bits set the event bits directly (m_i3c_host.sv:1031).",
+   "text": "The interrupt force bits set the event bits directly.",
    "owner": "software",
    "impact": "they test the interrupt path only, not a detector"
   },
@@ -9240,7 +8994,31 @@
    "id": "OI-08",
    "text": "In the ASIL B set three failure modes have no mechanism: settings and replies of u_tgt_ccc, and addresses and timers of u_tgt_core.",
    "owner": "designer, integrator",
-   "impact": "accepted residual, or SM-08B and SM-07 (REC-11)"
+   "impact": "accepted residual; a product that uses the target role at ASIL B takes PARA_ASIL_TARGET = 2 (REC-11)"
+  },
+  {
+   "id": "OI-09",
+   "text": "The register i3c_sfty_ctrl.wdg allows a limit above 4 ms (up to 7.0 ms at 600 MHz, more at a lower clock).",
+   "owner": "integrator",
+   "impact": "software has to set the limit to at most 4 ms before the lock; the hardware does not limit it"
+  },
+  {
+   "id": "OI-10",
+   "text": "A transient fault that changes a state in one lockstep copy leaves a lasting difference.",
+   "owner": "software",
+   "impact": "the alarm clears only after a reset of the IP"
+  },
+  {
+   "id": "OI-11",
+   "text": "The bus checker of the target gives up on HDR messages whose bits it cannot sample safely. In block simulation it lost 20 to 55 messages of the HDR test at a core clock of 200 to 240 MHz and 3 at 600 MHz.",
+   "owner": "safety analysis",
+   "impact": "the coverage of SM-08B for HDR holds near 600 MHz only; fault injection has to give the value for a lower clock"
+  },
+  {
+   "id": "OI-12",
+   "text": "The margin of the SPFM for transient faults is small: 99.10 % against 99 % for ASIL D with RAM queues of the largest depth.",
+   "owner": "safety analysis",
+   "impact": "repeat the calculation with synthesis sizes and foundry failure rates"
   }
  ],
  "recommendations": [
@@ -9257,15 +9035,14 @@
    ],
    "alternative": "Software reads back every setting and adds a CRC to the queue data; medium coverage at most.",
    "verification": "fault injection campaign for the mechanism, start-up test in simulation, regression with the parameter off",
-   "status": "proposed"
+   "status": "done"
   },
   {
    "id": "REC-02",
    "priority": "must",
    "finding": "Settings registers are not checked after the write.",
-   "change": "Add SM-04A for ASIL B and SM-04B for ASIL D, selected by a parameter.",
+   "change": "Add SM-04B for both levels. It replaces the signature SM-04A of the first proposal.",
    "mechanisms": [
-    "SM-04A",
     "SM-04B"
    ],
    "blocks": [
@@ -9273,7 +9050,7 @@
    ],
    "alternative": "Periodic software readback within half of the FTTI; costs bus time.",
    "verification": "fault injection campaign for the mechanism, start-up test in simulation, regression with the parameter off",
-   "status": "proposed"
+   "status": "done"
   },
   {
    "id": "REC-03",
@@ -9295,7 +9072,7 @@
    ],
    "alternative": "Parity: detects an odd number of wrong bits only.",
    "verification": "fault injection campaign for the mechanism, start-up test in simulation, regression with the parameter off",
-   "status": "proposed"
+   "status": "done"
   },
   {
    "id": "REC-04",
@@ -9321,7 +9098,7 @@
    ],
    "alternative": "Monitors without a copy: CFG-BL shows the result.",
    "verification": "fault injection campaign for the mechanism, start-up test in simulation, regression with the parameter off",
-   "status": "proposed"
+   "status": "done"
   },
   {
    "id": "REC-05",
@@ -9336,7 +9113,7 @@
    ],
    "alternative": "Keep the module and accept the coverage of SM-08B and SM-10 only.",
    "verification": "fault injection campaign for the mechanism, start-up test in simulation, regression with the parameter off",
-   "status": "proposed"
+   "status": "done"
   },
   {
    "id": "REC-06",
@@ -9355,7 +9132,7 @@
    ],
    "alternative": "Lockstep in the SCL domain; not possible for the event detector, which uses SDA as a clock.",
    "verification": "fault injection campaign for the mechanism, start-up test in simulation, regression with the parameter off",
-   "status": "proposed"
+   "status": "done"
   },
   {
    "id": "REC-07",
@@ -9370,7 +9147,7 @@
    ],
    "alternative": "Monitor in the pad ring of the SoC.",
    "verification": "fault injection campaign for the mechanism, start-up test in simulation, regression with the parameter off",
-   "status": "proposed"
+   "status": "done"
   },
   {
    "id": "REC-08",
@@ -9388,7 +9165,7 @@
    ],
    "alternative": "Software timer for every transfer.",
    "verification": "fault injection campaign for the mechanism, start-up test in simulation, regression with the parameter off",
-   "status": "proposed"
+   "status": "done"
   },
   {
    "id": "REC-09",
@@ -9403,7 +9180,7 @@
    ],
    "alternative": "Use the functional interrupts; they share the logic that they report on.",
    "verification": "fault injection campaign for the mechanism, start-up test in simulation, regression with the parameter off",
-   "status": "proposed"
+   "status": "done"
   },
   {
    "id": "REC-10",
@@ -9420,7 +9197,7 @@
    ],
    "alternative": "Test with a second device that sends a wrong check bit.",
    "verification": "fault injection campaign for the mechanism, start-up test in simulation, regression with the parameter off",
-   "status": "proposed",
+   "status": "done",
    "injection_for": [
     "SM-01"
    ]
@@ -9440,39 +9217,74 @@
    ],
    "alternative": "The controller reads the target status and address back periodically over the bus.",
    "verification": "fault injection campaign for the mechanism, start-up test in simulation, regression with the parameter off",
-   "status": "proposed"
+   "status": "done"
   }
  ],
  "rtl_candidates": {
-  "SC-001": "Rejected: reg_tmr_flag is a timer end flag (m_i3c_ctrl_bit.sv:239, 653), no redundancy.",
-  "SC-002": "Rejected: i_cfg_lock is the handoff lock time and LOCK a role state (m_i3c_ctrl_bit.sv:133, 157).",
-  "SC-003": "SM-01",
-  "SC-004": "SM-01",
-  "SC-007": "SM-01",
-  "SC-010": "SM-01",
-  "SC-011": "SM-01",
-  "SC-012": "SM-01",
-  "SC-013": "SM-01",
-  "SC-005": "Rejected: sig_en is an interrupt signal enable (m_i3c_host.sv:166, 171).",
-  "SC-006": "Rejected as fault detection: forces interrupt bits (m_i3c_host.sv, o_we_irq_raw); tests only the interrupt path.",
-  "SC-008": "Rejected: w_flush_safe selects a safe moment for a FIFO flush (m_i3c_tgt_core.sv:418).",
-  "SC-009": "Rejected: w_chk_type is the kind of the pending request (m_i3c_tgt_core.sv:1052).",
-  "SC-014": "Rejected: crc32 selects the bus checksum, sig_en is an enable; the check itself is SM-01.",
-  "SC-015": "Same as SC-006.",
-  "SC-016": "Wires of the bus parity event; see SM-01. dat_da_par is the address parity bit that software writes.",
-  "SC-017": "Same as SC-002.",
-  "SC-018": "Same as SC-014.",
-  "SC-019": "Same as SC-006.",
-  "SC-020": "Same as SC-016.",
-  "SC-021": "Same as SC-002."
+  "SC-001": "SM-06",
+  "SC-002": "SM-05",
+  "SC-003": "SM-09",
+  "SC-004": "Rejected: simulation model of metastability, not in the synthesis branch.",
+  "SC-005": "Rejected: word in a comment, no parity logic.",
+  "SC-006": "Rejected: reg_tmr_flag is a timer end flag, no redundancy.",
+  "SC-007": "Rejected: i_cfg_lock is the handoff lock time and LOCK a role state.",
+  "SC-008": "SM-01",
+  "SC-009": "SM-01",
+  "SC-010": "SM-05",
+  "SC-011": "Rejected: sig_en is an interrupt signal enable.",
+  "SC-012": "SM-05",
+  "SC-013": "Two functions: the interrupt force bits test the interrupt path only (OI-05); i_inj_ecc is the test error of SM-05.",
+  "SC-014": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-015": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-016": "SM-05",
+  "SC-017": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-018": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-019": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-020": "SM-11",
+  "SC-021": "SM-03",
+  "SC-022": "SM-11",
+  "SC-023": "SM-10",
+  "SC-024": "SM-08A",
+  "SC-025": "SM-08A",
+  "SC-026": "SM-08A",
+  "SC-027": "SM-01",
+  "SC-028": "SM-01",
+  "SC-029": "SM-01",
+  "SC-030": "Rejected: w_flush_safe selects a safe moment for a FIFO flush.",
+  "SC-031": "Rejected: w_chk_type is the kind of the pending request.",
+  "SC-032": "SM-01",
+  "SC-033": "SM-01",
+  "SC-034": "SM-01",
+  "SC-035": "SM-01",
+  "SC-036": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-037": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-038": "SM-05",
+  "SC-039": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-040": "SM-06",
+  "SC-041": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-042": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-043": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-044": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-045": "SM-05",
+  "SC-046": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-047": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr.",
+  "SC-048": "Wires, registers or the copy of a function that another module holds; see the candidates of m_i3c_sfty_mon, m_i3c_fifo, m_i3c_tgt_sdr and m_i3c_ctrl_hdr."
  },
- "rtl_findings": {},
+ "rtl_findings": {
+  "RF-001": "DFI-01",
+  "RF-002": "DFI-01",
+  "RF-003": "DFI-01",
+  "RF-004": "DFI-01",
+  "RF-005": "DFI-01",
+  "RF-006": "SM-05",
+  "RF-007": "Not a detector: the comment of the synchronizer cell names parity as an example of its reset value"
+ },
  "sections": {
-  "summary_vi": "**Kết quả là ước tính (ESTIMATE), không phải chứng nhận.** FIT là giá trị giữ chỗ, kích thước ước tính từ RTL, độ phủ lấy theo mức điển hình và chưa có chiến dịch tiêm lỗi.\n\n- RTL hiện tại (`CFG-RTL`) không đạt ASIL B và không đạt ASIL D: SPFM chỉ vài phần trăm vì hàng đợi, thanh ghi và FSM không có bảo vệ.\n- Bộ ASIL B (`CFG-B`) đạt mọi ngưỡng ASIL B ở cả sáu cấu hình hàng đợi (flop hoặc RAM, độ sâu nhỏ nhất, mặc định, lớn nhất).\n- Kết quả đạt có tính cả ba cơ chế do SoC thực hiện: giám sát clock (SM-12), giám sát reset (SM-13), LBIST/MBIST (SM-14). Xem AOU-06, AOU-07, AOU-08. Khi không tính chúng, bộ D không đạt vì thiếu LFM; bộ B cũng không đạt ở độ sâu nhỏ nhất.\n- Rủi ro chính: các cơ chế SM-03 đến SM-11 chưa có trong RTL; dữ liệu SDR đọc về và I2C cần phần mềm bảo vệ đầu cuối; ở bộ B, địa chỉ động, cài đặt và trả lời của lệnh CCC phía target chưa có cơ chế nào (OI-08, REC-11); vai trò target cần clock lõi chạy đủ nhanh để SM-08 và SM-09 lấy mẫu bus.",
-  "scope": "The element is `m_i3c_top` with both roles, all HDR modes, handoff and Hot-Join built in. It is analysed as a Safety Element out of Context. The RTL was only read. The size of each block comes from a scan of the RTL text with the synthesis branch selected.\n\nThe queues can be built from flops or RAM, with a depth parameter. This model uses the default build (flops, depth 16 and 64). Section FMEDA lists the result for the other builds. The storage of the target messages and the crossing FIFOs are always flops.",
-  "mechanisms": "The set for ASIL B uses SM-04A and SM-08A. The set for ASIL D replaces them by SM-04B and SM-08B and adds SM-07. All other mechanisms are the same.\n\nThe lockstep covers only logic of the core clock, with the synchronizers outside. The SCL and SDA domain is covered by a second, independent decoder that samples the bus with the core clock.\n\nMechanisms that exist today: SM-01 is complete, but software cannot test it in silicon. SM-02 is partial.",
-  "fmeda": "No safe fraction is claimed. Each failure mode counts in full. A fault of a mission block that a mechanism detects is reported, so it is not latent.\n\nResult for each queue build, with the same model and the same inputs:\n\n| Storage | Depth, command / data | Set | SPFM perm. | SPFM trans. | LFM | PMHF (FIT) | Added area | Verdict |\n|---|---|---|---|---|---|---|---|---|\n| flop | 4 / 8 | ASIL B | 94.34 % | 95.39 % | 93.85 % | 0.3590 | 60.55 % | PASS (estimate) |\n| flop | 16 / 64 | ASIL B | 95.40 % | 97.01 % | 94.62 % | 0.4040 | 50.95 % | PASS (estimate) |\n| flop | 128 / 256 | ASIL B | 97.23 % | 98.43 % | 95.96 % | 0.6042 | 35.68 % | PASS (estimate) |\n| RAM | 4 / 8 | ASIL B | 94.47 % | 95.39 % | 93.95 % | 0.3592 | 59.25 % | PASS (estimate) |\n| RAM | 16 / 64 | ASIL B | 95.17 % | 97.26 % | 94.44 % | 0.4175 | 53.45 % | PASS (estimate) |\n| RAM | 128 / 256 | ASIL B | 96.55 % | 98.59 % | 95.46 % | 0.6843 | 41.87 % | PASS (estimate) |\n| flop | 4 / 8 | ASIL D | 99.43 % | 99.42 % | 94.46 % | 0.0513 | 97.41 % | PASS (estimate) |\n| flop | 16 / 64 | ASIL D | 99.39 % | 99.33 % | 94.97 % | 0.0963 | 78.08 % | PASS (estimate) |\n| flop | 128 / 256 | ASIL D | 99.30 % | 99.23 % | 96.01 % | 0.2965 | 48.24 % | PASS (estimate) |\n| RAM | 4 / 8 | ASIL D | 99.43 % | 99.42 % | 94.52 % | 0.0514 | 94.87 % | PASS (estimate) |\n| RAM | 16 / 64 | ASIL D | 99.40 % | 99.31 % | 94.85 % | 0.1097 | 82.92 % | PASS (estimate) |\n| RAM | 128 / 256 | ASIL D | 99.33 % | 99.22 % | 95.60 % | 0.3765 | 60.12 % | PASS (estimate) |\n\nAt a small depth the unprotected share is larger, because the queues are smaller and the control logic keeps its size. At a large depth the queue storage dominates the residual rate.",
-  "configs": "`CFG-BL` leaves out the lockstep of the controller logic only. It fails the ASIL B gates in all six queue builds, so the lockstep is part of the ASIL B set.",
+  "summary_vi": "**Kết quả là ước tính (ESTIMATE), không phải chứng nhận.** FIT là giá trị giữ chỗ, kích thước ước tính từ RTL, độ phủ lấy theo mức điển hình và chưa có chiến dịch tiêm lỗi.\n\n- Các cơ chế SM-03 đến SM-11 đã có trong RTL (`PARA_ASIL_TARGET` = 1). Chúng chưa được kiểm chứng.\n- Bộ ASIL B (`CFG-B`) đạt ở 6/6 cấu hình hàng đợi (flop hoặc RAM; độ sâu nhỏ nhất, mặc định, lớn nhất). SPFM thấp nhất 97.39 %.\n- Khi tắt các cơ chế (`CFG-RTL`), IP không đạt ASIL B và không đạt ASIL D.\n- Kết quả có tính ba cơ chế do SoC thực hiện: giám sát clock (SM-12), giám sát reset (SM-13), LBIST/MBIST (SM-14). Xem AOU-06, AOU-07, AOU-08.\n- Rủi ro còn lại: dữ liệu SDR đọc về và I2C cần phần mềm bảo vệ đầu cuối; ở bộ B, cài đặt và trả lời của lệnh CCC phía target chưa có cơ chế riêng (OI-08); vai trò target cần clock lõi chạy đủ nhanh để SM-08 và SM-09 lấy mẫu bus.",
+  "scope": "The element is `m_i3c_top` with both roles, all HDR modes, handoff and Hot-Join built in. It is analysed as a Safety Element out of Context. The size of each block comes from a scan of the RTL text with the synthesis branch selected and `PARA_ASIL_TARGET` = 1.\n\nThe queues can be built from flops or RAM, with a depth parameter. This model uses the default build (flops, depth 16 and 64). Section FMEDA lists the result for the other builds. The storage of the target messages and the crossing FIFOs are always flops.",
+  "mechanisms": "Both sets use the register copy SM-04B. The signature SM-04A of the first proposal is not built, because the lockstep copy needs the settings in any case. The set for ASIL B uses SM-08A. The set for ASIL D replaces it by SM-08B and adds SM-07.\n\nThe lockstep covers only logic of the core clock, with the synchronizers outside. The SCL and SDA domain is covered by a second, independent decoder that samples the bus with the core clock.\n\nAll mechanisms of the selected set exist in the RTL. SM-02 is partial, because software can switch it off. No mechanism has been verified yet.",
+  "fmeda": "No safe fraction is claimed. Each failure mode counts in full. A fault of a mission block that a mechanism detects is reported, so it is not latent. The queue storage includes the check bits.\n\nResult for each queue build, with the same model and the same inputs:\n\n| Storage | Depth, command / data | Set | SPFM perm. | SPFM trans. | LFM | PMHF (FIT) | Added area | Verdict |\n|---|---|---|---|---|---|---|---|---|\n| flop | 4 / 8 | ASIL B | 97.39 % | 96.95 % | 93.18 % | 0.2941 | 140.89 % | PASS (estimate) |\n| flop | 16 / 64 | ASIL B | 97.64 % | 97.71 % | 94.02 % | 0.3485 | 100.89 % | PASS (estimate) |\n| flop | 128 / 256 | ASIL B | 98.17 % | 98.51 % | 95.94 % | 0.5889 | 44.92 % | PASS (estimate) |\n| RAM | 4 / 8 | ASIL B | 97.42 % | 96.95 % | 93.27 % | 0.2942 | 135.47 % | PASS (estimate) |\n| RAM | 16 / 64 | ASIL B | 97.58 % | 97.85 % | 93.81 % | 0.3649 | 110.72 % | PASS (estimate) |\n| RAM | 128 / 256 | ASIL B | 97.96 % | 98.61 % | 95.14 % | 0.6852 | 66.47 % | PASS (estimate) |\n| flop | 4 / 8 | ASIL D | 99.57 % | 99.50 % | 93.35 % | 0.0544 | 162.83 % | PASS (estimate) |\n| flop | 16 / 64 | ASIL D | 99.50 % | 99.33 % | 94.09 % | 0.1088 | 116.44 % | PASS (estimate) |\n| flop | 128 / 256 | ASIL D | 99.31 % | 99.13 % | 95.88 % | 0.3493 | 51.78 % | PASS (estimate) |\n| RAM | 4 / 8 | ASIL D | 99.57 % | 99.50 % | 93.43 % | 0.0545 | 156.57 % | PASS (estimate) |\n| RAM | 16 / 64 | ASIL D | 99.52 % | 99.30 % | 93.90 % | 0.1252 | 127.79 % | PASS (estimate) |\n| RAM | 128 / 256 | ASIL D | 99.39 % | 99.10 % | 95.12 % | 0.4455 | 76.62 % | PASS (estimate) |\n\nThe added area is the share of the safety hardware in the sizes of the RTL scan. The scan counts large parity trees and wide compares without the sharing that synthesis finds, so synthesis has to confirm it.",
+  "configs": "`CFG-BL` leaves out the lockstep of the controller logic only. It fails the ASIL B gates in 5 of the six queue builds. `CFG-RTL` shows the build with all mechanisms of the IP switched off.",
   "verification": "Every coverage value has to be confirmed by a fault injection campaign. The start-up test of each mechanism has to run in simulation before it is written as software."
  }
 }

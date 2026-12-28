@@ -1,0 +1,50 @@
+{
+ "signal": [
+  {
+   "name": "i_clk_core",
+   "wave": "p..........."
+  },
+  {
+   "name": "setting, main",
+   "wave": "=.=.........",
+   "data": [
+    "old",
+    "new"
+   ]
+  },
+  {
+   "name": "setting, copy",
+   "wave": "=...=.......",
+   "data": [
+    "old",
+    "new"
+   ]
+  },
+  {
+   "name": "difference",
+   "wave": "0.1.0......."
+  },
+  {
+   "name": "time counter",
+   "wave": "=..=.=......",
+   "data": [
+    "0",
+    "1",
+    "0"
+   ]
+  },
+  {
+   "name": "o_err_csr",
+   "wave": "0..........."
+  }
+ ],
+ "head": {
+  "text": "MWF-02: software write reaches both register blocks"
+ },
+ "foot": {
+  "text": "The difference ends long before the limit of 32 cycles, so there is no error."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

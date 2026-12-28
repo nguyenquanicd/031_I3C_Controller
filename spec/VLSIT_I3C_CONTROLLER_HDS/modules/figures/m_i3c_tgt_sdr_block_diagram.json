@@ -35,7 +35,8 @@
     "TPAD",
     "THDR",
     "TCCC",
-    "CFGT"
+    "CFGT",
+    "INJP"
   ],
   "blocks": [
     {
@@ -216,6 +217,17 @@
         "CFGT",
         "Settings"
       ]
+    },
+    {
+      "id": "INJP",
+      "block": "shf",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "INJP",
+        "Error injection"
+      ]
     }
   ],
   "nets": [],
@@ -296,6 +308,13 @@
       "category": "Port",
       "active": "Peer",
       "signals": "in: i_cfg_tgt"
+    },
+    {
+      "id": "INJP",
+      "name": "Error injection",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_inj_par"
     }
   ],
   "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1070" height="530" viewBox="280 360 1070 530" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="280" y="360" width="1070" height="530" fill="#FFFFFF"/>
+<rect x="570" y="390" width="550" height="470" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="630" y="510" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">Code rows</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="940" y="510" width="120" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1000" y="536" text-anchor="middle">Correction</text>
+<text x="1000" y="558" text-anchor="middle">(function)</text>
+<rect x="630" y="740" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="766" text-anchor="middle">Classification</text>
+<text x="700" y="788" text-anchor="middle">(function)</text>
+<text x="445" y="536" text-anchor="middle">DATA</text>
+<text x="445" y="558" text-anchor="middle">Data and code</text>
+<text x="1098" y="431" text-anchor="end">u_i3c_sfty_ecc</text>
+<text x="1098" y="453" text-anchor="end">(m_i3c_sfty_ecc)</text>
+<text x="795" y="526" text-anchor="middle">SYN</text>
+<text x="738" y="602" text-anchor="middle">COLS</text>
+<text x="415" y="766" text-anchor="middle">REGSY</text>
+<text x="415" y="788" text-anchor="middle">Registered syndrome</text>
+<text x="1205" y="766" text-anchor="middle">FLAG</text>
+<text x="1205" y="788" text-anchor="middle">Flags</text>
+<text x="1245" y="536" text-anchor="middle">CODE</text>
+<text x="1245" y="558" text-anchor="middle">Code and word</text>
+<path d="M 520 770 L 630 770" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="630,770 618,776 618,764" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 770 770 L 1170 770" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1170,770 1158,776 1158,764" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1060 540 L 1170 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1170,540 1158,546 1158,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 520 540 L 630 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="630,540 618,546 618,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 770 540 L 940 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="940,540 928,546 928,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 570 L 700 740" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,740 694,728 706,728" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

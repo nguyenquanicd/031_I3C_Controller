@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1830" height="620" viewBox="320 380 1830 620" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="320" y="380" width="1830" height="620" fill="#FFFFFF"/>
+<rect x="560" y="410" width="1410" height="560" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="970" y="510" width="240" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1090" y="536" text-anchor="middle">Main logic</text>
+<text x="1090" y="558" text-anchor="middle">(registers, host, engines)</text>
+<rect x="1380" y="510" width="240" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1500" y="536" text-anchor="middle">Target engines</text>
+<text x="1500" y="558" text-anchor="middle">(SCL domain, u_tgt_cdc)</text>
+<rect x="1790" y="510" width="140" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1860" y="536" text-anchor="middle">u_pad</text>
+<text x="1860" y="558" text-anchor="middle">(m_i3c_pad)</text>
+<rect x="600" y="870" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="700" y="896" text-anchor="middle">u_sfty_mon</text>
+<text x="700" y="918" text-anchor="middle">(m_i3c_sfty_mon)</text>
+<rect x="990" y="870" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1090" y="896" text-anchor="middle">u_sfty_dcls</text>
+<text x="1090" y="918" text-anchor="middle">(m_i3c_sfty_dcls)</text>
+<rect x="1400" y="870" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1500" y="896" text-anchor="middle">u_sfty_tgt</text>
+<text x="1500" y="918" text-anchor="middle">(m_i3c_sfty_tgt)</text>
+<text x="445" y="941" text-anchor="middle">ALARM</text>
+<text x="445" y="963" text-anchor="middle">o_sfty_alarm[1:0]</text>
+<text x="2070" y="536" text-anchor="middle">PINS</text>
+<text x="2070" y="558" text-anchor="middle">SCL, SDA</text>
+<text x="1948" y="451" text-anchor="end">TOP</text>
+<text x="1948" y="473" text-anchor="end">(m_i3c_top)</text>
+<text x="1123" y="602" text-anchor="middle">CMP</text>
+<text x="1235" y="526" text-anchor="middle">TGT</text>
+<text x="1645" y="526" text-anchor="middle">TPD</text>
+<text x="825" y="886" text-anchor="middle">ERR</text>
+<text x="662" y="552" text-anchor="middle">STOP</text>
+<text x="825" y="936" text-anchor="middle">CHK</text>
+<text x="1893" y="602" text-anchor="middle">DEC</text>
+<text x="455" y="851" text-anchor="middle">CODE</text>
+<text x="455" y="873" text-anchor="middle">APB4 with codes</text>
+<path d="M 510 890 L 600 890" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="600,890 588,896 588,884" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 600 910 L 510 910" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="510,910 522,904 522,916" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1930 540 L 2020 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2020,540 2008,546 2008,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1090 570 L 1090 870" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1090,870 1084,858 1096,858" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1210 540 L 1380 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1380,540 1368,546 1368,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1620 540 L 1790 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1790,540 1778,546 1778,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 990 900 L 800 900" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="800,900 812,894 812,906" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1860 570 L 1860 900 L 1600 900" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1600,900 1612,894 1612,906" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 870 L 700 540 L 970 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="970,540 958,546 958,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1500 930 L 1500 950 L 700 950 L 700 930" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,930 706,942 694,942" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

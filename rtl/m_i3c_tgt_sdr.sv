@@ -3,7 +3,7 @@
  * Author       : VLSI Technology (user)
  * AI Flow      : VLSIT RTL Generator AI Automation Flow
  * AI Flow Page : https://github.com/nguyenquanicd/VLSIT_RTL_Generator_AI_Model
- * Date         : 2026-12-23
+ * Date         : 2026-12-27
  * Description  : SDR and I2C frame engine of the target. SCL is the only clock of a frame: SDA is
  *                sampled on the SCL rising edge, state and SDA change on the falling edge.
  *                Both edges are needed, because the release of an acknowledge and of the end of
@@ -71,7 +71,7 @@ module m_i3c_tgt_sdr #(
   input  wire              i_rst_n_scl,
   input  wire              i_sda_pin,
 
-  // Bytes to and from the crossing FIFOs of u_tgt_core. Push is used by the next SCL rising edge,
+  // Bytes to and from the crossing FIFOs of u_tgt_cdc. Push is used by the next SCL rising edge,
   // pop and load by the next SCL falling edge.
   output logic             o_rx_push,
   output logic [11:0]      o_rx_byte,
@@ -161,7 +161,10 @@ module m_i3c_tgt_sdr #(
   input  wire              i_cfg_i2c_en,
   input  wire              i_cfg_ddr_en,
   input  wire              i_cfg_bt_en,
-  input  wire              i_cfg_flt_keep
+  input  wire              i_cfg_flt_keep,
+
+  // Error injection, level: 1 inverts the received parity bit in front of its check
+  input  wire              i_inj_par
 );
 
   // The module is built only with the target role
@@ -600,7 +603,7 @@ module m_i3c_tgt_sdr #(
         reg_req_acked <= 1'b0;
       end else begin
         reg_sh        <= reg_cnt_ninth ? reg_sh : {reg_sh[6:0], i_sda_pin};
-        reg_par_err   <= reg_cnt_ninth & (i_sda_pin == (^reg_sh));
+        reg_par_err   <= reg_cnt_ninth & ((i_sda_pin ^ i_inj_par) == (^reg_sh));
         reg_nak       <= i_sda_pin;
         reg_req_lost  <= reg_req_run & w_req_lost;
         reg_req_acked <= w_in_ack & ~i_sda_pin;

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1860" height="860" viewBox="260 280 1860 860" font-family="Arial, Helvetica, sans-serif" font-size="18">
+<rect x="260" y="280" width="1860" height="860" fill="#FFFFFF"/>
+<rect x="560" y="410" width="1410" height="600" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<rect x="620" y="510" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="536" text-anchor="middle">Line sampler</text>
+<text x="700" y="558" text-anchor="middle">(function)</text>
+<rect x="990" y="510" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1070" y="536" text-anchor="middle">Frame decoder</text>
+<text x="1070" y="558" text-anchor="middle">(function)</text>
+<rect x="1360" y="510" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1440" y="536" text-anchor="middle">Entry compare</text>
+<text x="1440" y="558" text-anchor="middle">(function)</text>
+<rect x="1730" y="710" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1830" y="736" text-anchor="middle">Alarm and injection</text>
+<text x="1830" y="758" text-anchor="middle">(function)</text>
+<rect x="600" y="910" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="936" text-anchor="middle">Settings model</text>
+<text x="700" y="958" text-anchor="middle">(function)</text>
+<rect x="990" y="910" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1070" y="936" text-anchor="middle">HDR decoder</text>
+<text x="1070" y="958" text-anchor="middle">(function)</text>
+<rect x="620" y="710" width="160" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="700" y="736" text-anchor="middle">Reply check</text>
+<text x="700" y="758" text-anchor="middle">(function)</text>
+<rect x="1340" y="710" width="200" height="60" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="1440" y="736" text-anchor="middle">Sent byte check</text>
+<text x="1440" y="758" text-anchor="middle">(function)</text>
+<text x="1830" y="1081" text-anchor="middle">INJ</text>
+<text x="1830" y="1103" text-anchor="middle">Error injection</text>
+<text x="2055" y="736" text-anchor="middle">ALM</text>
+<text x="2055" y="758" text-anchor="middle">Alarm</text>
+<text x="1440" y="331" text-anchor="middle">TAPR</text>
+<text x="1440" y="353" text-anchor="middle">Receive tap</text>
+<text x="1070" y="331" text-anchor="middle">CFG</text>
+<text x="1070" y="353" text-anchor="middle">Role, settings</text>
+<text x="465" y="736" text-anchor="middle">REQ</text>
+<text x="465" y="758" text-anchor="middle">Request</text>
+<text x="420" y="536" text-anchor="middle">PINS</text>
+<text x="420" y="558" text-anchor="middle">Pins, pad enable</text>
+<text x="400" y="936" text-anchor="middle">RES</text>
+<text x="400" y="958" text-anchor="middle">Settings of the core</text>
+<text x="1440" y="1081" text-anchor="middle">TAPT</text>
+<text x="1440" y="1103" text-anchor="middle">Transmit tap</text>
+<text x="1948" y="451" text-anchor="end">u_sfty_tgt</text>
+<text x="1948" y="473" text-anchor="end">(m_i3c_sfty_tgt)</text>
+<text x="820" y="526" text-anchor="middle">LINE</text>
+<text x="1190" y="526" text-anchor="middle">EXPS</text>
+<text x="1560" y="526" text-anchor="middle">CERR</text>
+<text x="705" y="676" text-anchor="middle">SEG</text>
+<text x="733" y="802" text-anchor="middle">ACT</text>
+<text x="1032" y="742" text-anchor="middle">HFRM</text>
+<text x="1130" y="768" text-anchor="middle">SBYT</text>
+<text x="1282" y="602" text-anchor="middle">EXPH</text>
+<text x="1580" y="726" text-anchor="middle">TERR</text>
+<path d="M 1830 1060 L 1830 770" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1830,770 1836,782 1824,782" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1930 740 L 2020 740" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="2020,740 2008,746 2008,734" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1440 360 L 1440 510" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1440,510 1434,498 1446,498" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1070 360 L 1070 510" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1070,510 1064,498 1076,498" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 510 740 L 620 740" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="620,740 608,746 608,734" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 510 540 L 620 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="620,540 608,546 608,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 510 940 L 600 940" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="600,940 588,946 588,934" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1440 1060 L 1440 770" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1440,770 1446,782 1434,782" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 780 540 L 990 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="990,540 978,546 978,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1150 540 L 1360 540" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1360,540 1348,546 1348,534" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 700 770 L 700 910" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,910 694,898 706,898" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1070 570 L 1070 910" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1070,910 1064,898 1076,898" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1540 740 L 1730 740" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1730,740 1718,746 1718,734" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1130 570 L 1130 740 L 1340 740" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1340,740 1328,746 1328,734" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1010 570 L 1010 690 L 700 690 L 700 710" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="700,710 694,698 706,698" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1520 540 L 1830 540 L 1830 710" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1830,710 1824,698 1836,698" fill="#000000" stroke="#000000" stroke-width="1"/>
+<path d="M 1150 940 L 1320 940 L 1320 746 A 6 6 0 0 1 1320 734 L 1320 590 L 1440 590 L 1440 570" fill="none" stroke="#000000" stroke-width="2.0"/>
+<polygon points="1440,570 1446,582 1434,582" fill="#000000" stroke="#000000" stroke-width="1"/>
+</svg>

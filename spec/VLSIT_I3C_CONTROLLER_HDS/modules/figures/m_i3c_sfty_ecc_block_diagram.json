@@ -1,0 +1,190 @@
+{
+  "page_name": "BLOCK_DIAGRAM",
+  "out_name": "m_i3c_sfty_ecc_block_diagram.drawio",
+  "table_suffix": "M_I3C_SFTY_ECC",
+  "layout": {
+    "gap_h": 170,
+    "gap_v": 170,
+    "margin": 60,
+    "block_h": 60
+  },
+  "top": {
+    "frame_label": [
+      "u_i3c_sfty_ecc",
+      "(m_i3c_sfty_ecc)"
+    ],
+    "block_label": [
+      "u_i3c_sfty_ecc",
+      "(m_i3c_sfty_ecc)"
+    ],
+    "block_row": [
+      "m_i3c_sfty_ecc",
+      "Code generator and checker, combinational.",
+      "Section 1"
+    ]
+  },
+  "frame_row": [
+    "m_i3c_sfty_ecc frame",
+    "Code generator and checker, combinational.",
+    "Section 1"
+  ],
+  "frame_interfaces": [
+    "DATA",
+    "CODE",
+    "REGSY",
+    "FLAG"
+  ],
+  "blocks": [
+    {
+      "key": "row",
+      "label": [
+        "Code rows",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 0,
+      "col": 0,
+      "row_name": "Code rows (function)",
+      "function": "One parity tree for each code bit, with the fixed inversion.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "cor",
+      "label": [
+        "Correction",
+        "(function)"
+      ],
+      "width": 120,
+      "row": 0,
+      "col": 1,
+      "row_name": "Correction (function)",
+      "function": "Inverts the data bit that the syndrome names.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    },
+    {
+      "key": "cls",
+      "label": [
+        "Classification",
+        "(function)"
+      ],
+      "width": 140,
+      "row": 1,
+      "col": 0,
+      "row_name": "Classification (function)",
+      "function": "Correctable or not, from the registered syndrome.",
+      "source": "Section 4.1",
+      "block_type": "function"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "SYN",
+      "src": "row",
+      "src_side": "R",
+      "dst": "cor",
+      "dst_side": "L"
+    },
+    {
+      "id": "COLS",
+      "src": "row",
+      "src_side": "B",
+      "dst": "cls",
+      "dst_side": "T"
+    }
+  ],
+  "externals": [
+    {
+      "id": "DATA",
+      "block": "row",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "DATA",
+        "Data and code"
+      ]
+    },
+    {
+      "id": "CODE",
+      "block": "cor",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "CODE",
+        "Code and word"
+      ]
+    },
+    {
+      "id": "REGSY",
+      "block": "cls",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "REGSY",
+        "Registered syndrome"
+      ]
+    },
+    {
+      "id": "FLAG",
+      "block": "cls",
+      "side": "R",
+      "dir": "out",
+      "pos": 0,
+      "text": [
+        "FLAG",
+        "Flags"
+      ]
+    }
+  ],
+  "nets": [],
+  "interfaces": [
+    {
+      "id": "SYN",
+      "name": "Syndrome",
+      "category": "Internal",
+      "active": "Code rows starts",
+      "signals": "Code rows -> Correction: o_syn"
+    },
+    {
+      "id": "COLS",
+      "name": "Columns",
+      "category": "Internal",
+      "active": "Code rows starts",
+      "signals": "Code rows -> Classification: w_col"
+    },
+    {
+      "id": "DATA",
+      "name": "Data and code",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_data, i_code"
+    },
+    {
+      "id": "CODE",
+      "name": "Code and word",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_code, o_syn, o_word"
+    },
+    {
+      "id": "REGSY",
+      "name": "Registered syndrome",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_syn"
+    },
+    {
+      "id": "FLAG",
+      "name": "Flags",
+      "category": "Port",
+      "active": "This module",
+      "signals": "out: o_cor, o_unc"
+    }
+  ],
+  "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
+  "library_sha256": "15DFB183E267D2A94F8CAB316E01EB3D2E9D2F9C006DC816790A394F4123506C"
+}

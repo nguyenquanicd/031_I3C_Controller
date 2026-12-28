@@ -4,9 +4,9 @@
 |---|---|
 | Document | `verification/bug_report.md` |
 | IP | I3C controller and target, `m_i3c_top`, RTL of commit c4a0403 |
-| Version | 0.5 |
-| Date | 2026-12-27 |
-| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. The engineer decided to fix BUG-028 (2026-12-26); it is fixed in commit c4a0403 and closed. |
+| Version | 0.6 |
+| Date | 2026-12-28 |
+| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. The engineer decided to fix BUG-028 (2026-12-26); it is fixed in commit c4a0403 and closed. BUG-029 and BUG-030 are open until the safety tests have run |
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | `verification/dv_spec.md`, `verification/logs/` |
 
@@ -15,6 +15,8 @@
 BUG-025 to BUG-027 were found on 2026-12-25 and 2026-12-26 with the independent I3C models of T25 to T32. The engineer decided on 2026-12-26 to fix all three as proposed. The line numbers in their rows Root-cause analysis are those of commit 2531053, before the fix.
 
 BUG-028 was found on 2026-12-26 when the pad order runs of T22 were repeated on the final RTL. The engineer decided on 2026-12-26 to fix it as proposed.
+
+BUG-029 and BUG-030 come from the safety analysis (OI-03, OI-04) and are recorded as PD-001 and PD-002 in `rtl_ip_report.md`. The engineer approved their treatment with plan version 1 on 2026-12-27. The RTL is changed, but the tests of the change have not been run.
 
 Errors of the tests themselves (for example a missing register setting) were corrected in the tests and are not listed.
 
@@ -52,6 +54,8 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | BUG-026 | Target reset pattern has an SCL low phase between repeated START and STOP | High | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-027 | Target loses the frame when the clock is fast directly after the first acknowledge | High | Specification defect | Fix RTL | Fix RTL | Closed |
 | BUG-028 | STOP set-up margin is smaller than the output skew that the constraints allow | Low | Specification defect | Fix RTL | Fix RTL | Closed |
+| BUG-029 | Push into a full queue is lost without a status | Low | RTL defect | Fix RTL | Fix RTL | Open, fix not yet tested |
+| BUG-030 | Stretch time-out can be switched off and its reset value is longer than the safety time | Low | Specification defect | Ignore (waive) | Ignore (waive) | Open, watchdog not yet tested |
 
 ## 2. Summary
 
@@ -827,6 +831,64 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Date | 2026-12-26 |
 | Resolution | Reset value of `i3c_tm_start.cbp` changed from 12 to 13 in the CSR workbook, CSR RTL regenerated, HDS timing table changed (DEC-038). The same 18 runs of T22: 17 pass and 1 fails before the fix (`logs/pad_order_before_bug028.log`, commit 4be2db5), 18 pass after it (`logs/pad_order.log`). Fixed in commit c4a0403. |
 | Status | Closed |
+
+---
+
+### BUG-029 Push into a full queue is lost without a status
+
+| Field | Value |
+|---|---|
+| ID | BUG-029 |
+| Title | Push into a full queue is lost without a status |
+| Level | IP |
+| Found by | Safety analysis, OI-03; source ID `rtl_ip_report.md#PD-001` |
+| Testcase | None yet; TEST-023 is planned |
+| Seed | Not applicable |
+| Log | None; found by reading the RTL |
+| Reproduction | Write more words into a queue than its depth, or read an empty queue. |
+| Symptom | The word is dropped, or the read returns no valid word, and no status bit shows it. |
+| Expected | A lost word is indicated. |
+| Root-cause analysis | `rtl/m_i3c_fifo.sv:83` of commit d2fee53 blocks the push at full and has no event output. The HDS documented the loss. |
+| Evidence | RTL text of commit d2fee53 |
+| Classification | RTL defect |
+| Confidence | FACT for the RTL behavior |
+| Severity | Low |
+| Proposed action | Fix RTL: status bits in every build; with `PARA_ASIL_TARGET` above 0 the overflow can also raise the alarm. |
+| Conclusion | Software that ignores the queue level loses data without a trace. |
+| Engineer Confirmation | Fix RTL |
+| Engineer | VLSI Technology |
+| Date | 2026-12-27 |
+| Resolution | `i3c_sfty_sts.ovf` and `i3c_sfty_sts.unf` added. Not committed and not tested; the bug closes after TEST-023. |
+| Status | Open |
+
+---
+
+### BUG-030 Stretch time-out can be switched off and its reset value is longer than the safety time
+
+| Field | Value |
+|---|---|
+| ID | BUG-030 |
+| Title | Stretch time-out can be switched off and its reset value is longer than the safety time |
+| Level | IP |
+| Found by | Safety analysis, OI-04; source ID `rtl_ip_report.md#PD-002` |
+| Testcase | None yet; TEST-028 is planned |
+| Seed | Not applicable |
+| Log | None; found by reading the RTL and the register map |
+| Reproduction | Write 0 to `i3c_tm_str.limit`, or keep the reset value, and hold SCL low from outside. |
+| Symptom | Without the limit the hold is not reported; with the reset value it is reported after 25 ms. |
+| Expected | A blocked bus is reported within the assumed FTTI of 10 ms. |
+| Root-cause analysis | `rtl/m_i3c_ctrl_bit.sv:876`: limit 0 switches the time-out off. This suits I2C buses and is documented. |
+| Evidence | RTL text of commit d2fee53, CSR workbook |
+| Classification | Specification defect |
+| Confidence | FACT for the RTL behavior; the FTTI is an assumption |
+| Severity | Low |
+| Proposed action | Ignore (waive): keep the register and its reset value. In builds with `PARA_ASIL_TARGET` above 0 the watchdog SM-10 reports the blocked bus. |
+| Conclusion | Without the safety mechanisms, software has to set the limit. |
+| Engineer Confirmation | Ignore (waive) |
+| Engineer | VLSI Technology |
+| Date | 2026-12-27 |
+| Resolution | Plan version 1 keeps the register; SM-10 is built in `m_i3c_sfty_mon`. Risk: with value 0 the time-out depends on software. Reopen if TEST-028 shows that the watchdog misses a held line. Not tested yet. |
+| Status | Open |
 
 ---
 

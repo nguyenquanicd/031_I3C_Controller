@@ -33,6 +33,7 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 | MFN-01 | Receive a byte | Write to an own address | Byte pushed at the ninth bit | Same SCL edge | REQ-FUNC-004 |
 | MFN-02 | Send a byte | Read from an own address | SDA after SCL falls | 12 ns at the pad | REQ-IF-010 |
 | MFN-03 | Drop after an error | Wrong parity | Error mark, no more bytes | Same SCL edge | REQ-FUNC-004 |
+| MFN-04 | Error injection | `i_inj_par` = 1 at the ninth bit of a byte with parity | The parity check fails, handled as in MFN-03 | Same SCL edge | REQ-FUNC-004 |
 | MFN-04 | Bus events | SDA edge | Event toggle | One SDA edge | REQ-FUNC-004 |
 | MFN-05 | Filter control | First 7'h7E header acknowledged | Filter bypass request | SCL rising edge of the acknowledge bit (DEC-036) | REQ-IF-008 |
 
@@ -44,7 +45,7 @@ Latency counts cycles of the clock domain of the function.
 
 | Block | Type | Function | State elements | Inputs (from) | Outputs (to) |
 |---|---|---|---|---|---|
-| Shift register | function | Shifts received bits in on the rising edge and sent bits out on the falling edge. The next byte is loaded one bit early (DP-005). | Shift in (8), shift out (9), bit count (4) | `w_load`, `w_dir` (SDR engine); port group TBYTE | `w_bit_last`, `w_byte_last`, `w_par_err` (SDR engine); port group TBYTE |
+| Shift register | function | Shifts received bits in on the rising edge and sent bits out on the falling edge. The next byte is loaded one bit early (DP-005). | Shift in (8), shift out (9), bit count (4) | `w_load`, `w_dir` (SDR engine); port group TBYTE; port group INJP | `w_bit_last`, `w_byte_last`, `w_par_err` (SDR engine); port group TBYTE |
 | Bus event detector | function | Finds START, STOP, HDR restart, HDR exit and target reset patterns from SDA edges, as in TOP section 7.2. | Toggles (5), edge count (4), SCL copy (1) | port group PINS; port group TEVT | `w_start_seen`, `w_stop_seen`, `w_exit_seen` (SDR engine); port group TEVT |
 | SDR engine | function | State machine of the frame (section 7). | State (3), direction, match index | `w_start_seen`, `w_stop_seen`, `w_exit_seen` (Bus event detector); `w_bit_last`, `w_byte_last`, `w_par_err` (Shift register); `w_addr_match`, `w_match_idx`, `w_hdr_7e` (Address match) | `w_load`, `w_dir` (Shift register); `w_ack_en`, `w_read_en`, `w_src_sel` (Output select); `w_cmp_en` (Address match) |
 | Output select | function | Selects SDA value and enable from the SDR engine, the command code engine or the HDR engine, one flop for each SCL edge. | Value flops (2), enable flops (2), wait flag (1), first-bit mark (2) | `w_ack_en`, `w_read_en`, `w_src_sel` (SDR engine); port group THDR | port group TPAD; port group THDR |
@@ -94,7 +95,8 @@ The port groups are listed in section 5.2.
     "TPAD",
     "THDR",
     "TCCC",
-    "CFGT"
+    "CFGT",
+    "INJP"
   ],
   "blocks": [
     {
@@ -275,6 +277,17 @@ The port groups are listed in section 5.2.
         "CFGT",
         "Settings"
       ]
+    },
+    {
+      "id": "INJP",
+      "block": "shf",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "INJP",
+        "Error injection"
+      ]
     }
   ],
   "nets": [],
@@ -355,6 +368,13 @@ The port groups are listed in section 5.2.
       "category": "Port",
       "active": "Peer",
       "signals": "in: i_cfg_tgt"
+    },
+    {
+      "id": "INJP",
+      "name": "Error injection",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_inj_par"
     }
   ],
   "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
@@ -370,16 +390,16 @@ The port groups are listed in section 5.2.
 
 | Port | Direction | Width | Signal type | Clock domain | Reset value | Function | Connected to |
 |---|---|---|---|---|---|---|---|
-| `o_rx_push` | output | 1 | pulse, 1 SCL cycle | CLK-SCL | 0 | A byte was received | u_tgt_core `i_rx_push` |
-| `o_rx_byte` | output | 8 + 4 | data, valid with rx_push | CLK-SCL | 0 | Byte, first and last mark, parity and address flags | u_tgt_core `i_rx_byte` |
-| `o_tx_pop` | output | 1 | pulse, 1 SCL cycle | CLK-SCL | 0 | The byte was sent | u_tgt_core `i_tx_pop` |
-| `o_event_toggle` | output | 12 | level, each change is one event | CLK-SCL or CLK-SDA | 0 | Toggles for START, STOP, patterns, address and request results | u_tgt_core `i_event_toggle` |
+| `o_rx_push` | output | 1 | pulse, 1 SCL cycle | CLK-SCL | 0 | A byte was received | u_tgt_cdc `i_rx_push` |
+| `o_rx_byte` | output | 8 + 4 | data, valid with rx_push | CLK-SCL | 0 | Byte, first and last mark, parity and address flags | u_tgt_cdc `i_rx_byte` |
+| `o_tx_pop` | output | 1 | pulse, 1 SCL cycle | CLK-SCL | 0 | The byte was sent | u_tgt_cdc `i_tx_pop` |
+| `o_event_toggle` | output | 12 | level, each change is one event | CLK-SCL or CLK-SDA | 0 | Toggles for START, STOP, patterns, address and request results | u_tgt_cdc `i_event_toggle` |
 | `o_tgt_state` | output | Fields | data, stable after its toggle | CLK-SCL | 0 | Address, length limits, enables and group addresses | u_tgt_core `i_tgt_state` |
-| `i_tx_byte` | input | 8 + 1 | data, valid when tx_empty is 0 | CLK-SCL | 0 | Next byte and its last mark | u_tgt_core `o_tx_byte` |
-| `i_tx_empty` | input | 1 | level | CLK-SCL | 1 | No byte is ready | u_tgt_core `o_tx_empty` |
+| `i_tx_byte` | input | 8 + 1 | data, valid when tx_empty is 0 | CLK-SCL | 0 | Next byte and its last mark | u_tgt_cdc `o_tx_byte` |
+| `i_tx_empty` | input | 1 | level | CLK-SCL | 1 | No byte is ready | u_tgt_cdc `o_tx_empty` |
 | `i_start_toggle` | input | 1 | level, each change is one request | CLK-CORE | 0 | Asks to pull SDA low for a START | u_tgt_core `o_start_toggle` |
 | `i_tgt_en` | input | 1 | static | CLK-CORE | 0 | Target enable | u_tgt_core `o_tgt_en` |
-| `o_tgt_sda` | output | 2 | level | CLK-SCL | 0 | Value of SDA from the rising-edge and the falling-edge flop | u_pad `i_tgt_sda` |
+| `o_tgt_sda` | output | 2 | level | CLK-SCL | 0 | Value of SDA from the rising-edge and the falling-edge flop | u_pad `i_tgt_sda`, u_tgt_cdc `i_tgt_sda` |
 | `o_tgt_sda_oe` | output | 2 | level | CLK-SCL | 0 | Enable of SDA from the two flops | u_pad `i_tgt_sda_oe` |
 | `o_tgt_flt_dis` | output | 1 | level | CLK-SCL | 0 | The target asks to bypass the spike filter | u_pad `i_tgt_flt_dis` |
 | `o_start_set` | output | 1 | level | CLK-CORE | 0 | Feed-through of start_toggle | u_pad `i_start_set` |
@@ -409,6 +429,7 @@ The port groups are listed in section 5.2.
 | `i_hdr_tx_pop` | input | 1 | pulse, 1 SCL cycle | CLK-SCL | 0 | Takes the byte | u_tgt_hdr `o_hdr_tx_pop` |
 | `i_hdr_crc_err` | input | 1 | level | CLK-SCL | 0 | The checksum or a parity was wrong | u_tgt_hdr `o_hdr_crc_err` |
 | `i_cfg_tgt` | input | Fields | static | CLK-SCL | Workbook | Static addresses, enables of modes and virtual targets | u_csr |
+| `i_inj_par` | input | 1 | level | CLK-SCL | 0 | Error injection: 1 inverts the received parity bit in front of its check | u_tgt_cdc `o_inj_par_scl` |
 
 "Fields" means one port for each register field, with the width given in the workbook.
 
@@ -423,6 +444,7 @@ The port groups are listed in section 5.2.
 | THDR, HDR engine | `o_hdr_active`, `o_hdr_mode_sel`, `o_hdr_tx_byte`, `o_hdr_sda_in`, `o_hdr_restart`, `i_hdr_tx_pop`, `i_hdr_sda_pair`, `i_hdr_oe`, `i_hdr_rx_push`, `i_hdr_rx_byte`, `i_hdr_crc_err` | This module | Active level, bytes on SCL edges |
 | TCCC, Command code engine | `o_ccc_valid`, `o_ccc_byte`, `o_ccc_start`, `o_ccc_hdr`, `i_ccc_tx_byte`, `i_ccc_ack`, `i_dyn_addr`, `i_grp_addr`, `i_ccc_state` | This module | One pulse for each byte |
 | CFGT, Settings | `i_cfg_tgt` | Peer | Quasi-static, CDC-006 |
+| INJP, Error injection | `i_inj_par` | Peer | Level, synchronized to SCL; 0 in normal operation |
 
 ### 5.3 As-built ports
 
@@ -432,10 +454,10 @@ The table is read from the port list of the RTL. Direction and range are those o
 
 | Port | Direction | Range | Port group | Connected to |
 |---|---|---|---|---|
-| `o_tx_load` | output | 1 bit | Bytes to and from the crossing FIFOs of u_tgt_core. Push is used by the next SCL rising edge, pop and load by the next SCL falling edge | u_tgt_core `i_tx_load` |
-| `i_tx_vt` | input | [1:0] | Bytes to and from the crossing FIFOs of u_tgt_core. Push is used by the next SCL rising edge, pop and load by the next SCL falling edge | u_tgt_core `o_tx_vt` |
-| `o_tgt_hdr_mode` | output | [1:0] | Events and state for the core | u_tgt_core `i_tgt_hdr_mode` |
-| `o_tgt_busy` | output | 1 bit | Events and state for the core | u_tgt_core `i_tgt_busy` |
+| `o_tx_load` | output | 1 bit | Bytes to and from the crossing FIFOs of u_tgt_cdc. Push is used by the next SCL rising edge, pop and load by the next SCL falling edge | u_tgt_cdc `i_tx_load` |
+| `i_tx_vt` | input | [1:0] | Bytes to and from the crossing FIFOs of u_tgt_cdc. Push is used by the next SCL rising edge, pop and load by the next SCL falling edge | u_tgt_core `o_tx_vt` |
+| `o_tgt_hdr_mode` | output | [1:0] | Events and state for the core | u_tgt_cdc `i_tgt_hdr_mode` |
+| `o_tgt_busy` | output | 1 bit | Events and state for the core | u_tgt_cdc `i_tgt_busy` |
 | `i_req_pend` | input | 1 bit | Requests of the core: enable, start request, and the request for the next header | u_tgt_core `o_req_pend` |
 | `i_req_type` | input | [1:0] | Requests of the core: enable, start request, and the request for the next header | u_tgt_core `o_req_type` |
 | `i_req_vt` | input | [1:0] | Requests of the core: enable, start request, and the request for the next header | u_tgt_core `o_req_vt` |
@@ -892,6 +914,7 @@ Area and power estimate: about 100 flops, at the default parameters. Flops hold 
 - If no byte is ready, the address is not acknowledged. Inside an I3C read the end mark is sent. Inside an I2C read SDA is released, so the controller reads 0xFF; the underflow is reported (DEC-005).
 - SCL is never driven.
 - The first-bit mark `o_tgt_one_n` is set when a transmission starts with a 1 and ends when SDA is released on the SCL rising edge (PAD-10). This also holds when only one half period is driven, as in an HDR-BT control byte.
+- The error injection inverts the ninth bit only at the input of the parity check; the byte is not changed. An injected error in a command code is a parity error of that code, so the target then ignores the bus as after a real one.
 
 ## 12. Verification notes
 
@@ -900,6 +923,7 @@ Area and power estimate: about 100 flops, at the default parameters. Flops hold 
 | MFN-01 | Simulation: TEST-004, TEST-022 | Write to an own address: byte pushed at the ninth bit |
 | MFN-02 | Simulation: TEST-015 | Read from an own address: SDA after SCL falls |
 | MFN-03 | Simulation: TEST-004, TEST-022 | Wrong parity: error mark, no more bytes |
+| MFN-04 | Formal comparison of the module with the level at 0 and at 1 | Only the parity error flop differs |
 | MFN-04 | Simulation: TEST-004, TEST-022 | SDA edge: event toggle |
 | MFN-05 | Simulation: TEST-011 | First 7'h7E header acknowledged: filter bypass request |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |

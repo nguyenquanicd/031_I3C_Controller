@@ -10,11 +10,11 @@
   [
    "SCL side",
    {
-    "name": "i_rx_push",
+    "name": "i_rx_push (u_tgt_cdc)",
     "wave": "01.....|0."
    },
    {
-    "name": "i_rx_byte",
+    "name": "i_rx_byte (u_tgt_cdc)",
     "wave": "x=.....|x.",
     "data": [
      "B3"

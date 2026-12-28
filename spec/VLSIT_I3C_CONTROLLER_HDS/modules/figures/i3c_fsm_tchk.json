@@ -1,0 +1,274 @@
+{
+  "page_name": "FSM_TCHK",
+  "out_name": "i3c_fsm_tchk.drawio",
+  "function": "Checker frame decoder",
+  "initial": "ENUM_ST_TCHK_IDLE",
+  "reset": {
+    "signal": "i_rst_n_core",
+    "active_level": "low"
+  },
+  "states": [
+    {
+      "name": "ENUM_ST_TCHK_IDLE",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TCHK_ADDR",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TCHK_ACK",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TCHK_WR",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TCHK_RD",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TCHK_SKIP",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TCHK_HDR",
+      "conditional_exit": true,
+      "hold_conditions": []
+    },
+    {
+      "name": "ENUM_ST_TCHK_LOST",
+      "conditional_exit": true,
+      "hold_conditions": []
+    }
+  ],
+  "transitions": [
+    {
+      "src": "ENUM_ST_TCHK_IDLE",
+      "dst": "ENUM_ST_TCHK_IDLE",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCHK_ADDR",
+      "dst": "ENUM_ST_TCHK_ADDR",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCHK_ACK",
+      "dst": "ENUM_ST_TCHK_ACK",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCHK_WR",
+      "dst": "ENUM_ST_TCHK_WR",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCHK_RD",
+      "dst": "ENUM_ST_TCHK_RD",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCHK_SKIP",
+      "dst": "ENUM_ST_TCHK_SKIP",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCHK_HDR",
+      "dst": "ENUM_ST_TCHK_HDR",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCHK_LOST",
+      "dst": "ENUM_ST_TCHK_LOST",
+      "label": "",
+      "route_type": "curved"
+    },
+    {
+      "src": "ENUM_ST_TCHK_IDLE",
+      "dst": "ENUM_ST_TCHK_ADDR",
+      "label": "START",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCHK_ADDR",
+      "dst": "ENUM_ST_TCHK_ACK",
+      "label": "8 bits",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCHK_ACK",
+      "dst": "ENUM_ST_TCHK_WR",
+      "label": "write or command",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCHK_ACK",
+      "dst": "ENUM_ST_TCHK_RD",
+      "label": "read",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCHK_ACK",
+      "dst": "ENUM_ST_TCHK_SKIP",
+      "label": "no acknowledge",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCHK_ACK",
+      "dst": "ENUM_ST_TCHK_HDR",
+      "label": "unsafe header",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCHK_WR",
+      "dst": "ENUM_ST_TCHK_SKIP",
+      "label": "parity error",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCHK_WR",
+      "dst": "ENUM_ST_TCHK_HDR",
+      "label": "HDR entry",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCHK_RD",
+      "dst": "ENUM_ST_TCHK_SKIP",
+      "label": "read ended",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCHK_HDR",
+      "dst": "ENUM_ST_TCHK_SKIP",
+      "label": "exit pattern",
+      "route_type": "straight"
+    },
+    {
+      "src": "ENUM_ST_TCHK_LOST",
+      "dst": "ENUM_ST_TCHK_IDLE",
+      "label": "STOP of the core",
+      "route_type": "straight"
+    }
+  ],
+  "condition_aliases": [
+    {
+      "label": "START",
+      "expression": "w_start"
+    },
+    {
+      "label": "8 bits",
+      "expression": "w_bit_last"
+    },
+    {
+      "label": "write or command",
+      "expression": "w_ack_rise && (reg_ack_state == ENUM_ST_TCHK_WR)"
+    },
+    {
+      "label": "read",
+      "expression": "w_ack_rise && (reg_ack_state == ENUM_ST_TCHK_RD)"
+    },
+    {
+      "label": "no acknowledge",
+      "expression": "w_ack_rise && (reg_ack_state == ENUM_ST_TCHK_SKIP)"
+    },
+    {
+      "label": "unsafe header",
+      "expression": "w_ack_rise && (reg_ack_state == ENUM_ST_TCHK_HDR)"
+    },
+    {
+      "label": "parity error",
+      "expression": "w_bit_t && (w_wr_state == ENUM_ST_TCHK_SKIP)"
+    },
+    {
+      "label": "HDR entry",
+      "expression": "w_bit_t && (w_wr_state == ENUM_ST_TCHK_HDR)"
+    },
+    {
+      "label": "read ended",
+      "expression": "w_rd_none || w_i2c_unf"
+    },
+    {
+      "label": "exit pattern",
+      "expression": "w_exit"
+    },
+    {
+      "label": "STOP of the core",
+      "expression": "i_tap_evt[1]"
+    }
+  ],
+  "layout": {
+    "margin": 160,
+    "positions": {
+      "ENUM_ST_TCHK_IDLE": [
+        300,
+        300
+      ],
+      "ENUM_ST_TCHK_ADDR": [
+        806,
+        300
+      ],
+      "ENUM_ST_TCHK_ACK": [
+        1312,
+        300
+      ],
+      "ENUM_ST_TCHK_WR": [
+        1940,
+        700
+      ],
+      "ENUM_ST_TCHK_RD": [
+        1200,
+        960
+      ],
+      "ENUM_ST_TCHK_SKIP": [
+        1900,
+        1300
+      ],
+      "ENUM_ST_TCHK_HDR": [
+        2700,
+        300
+      ],
+      "ENUM_ST_TCHK_LOST": [
+        300,
+        760
+      ]
+    }
+  },
+  "global_overrides": [
+    {
+      "id": "G1",
+      "source": "ANY STATE",
+      "destination": "ENUM_ST_TCHK_LOST",
+      "expression": "i_role_sel || (i_tgt_en && w_lost)",
+      "note": "The controller role has the pads, or the checker cannot follow the frame."
+    },
+    {
+      "id": "G2",
+      "source": "ANY STATE",
+      "destination": "ENUM_ST_TCHK_IDLE",
+      "expression": "!i_role_sel && (!i_tgt_en || (!w_lost && w_stop))",
+      "note": "Target off, or STOP on the bus."
+    },
+    {
+      "id": "G3",
+      "source": "ANY STATE",
+      "destination": "ENUM_ST_TCHK_ADDR",
+      "expression": "!i_role_sel && i_tgt_en && !w_lost && !w_stop && w_start",
+      "note": "START or repeated START."
+    }
+  ]
+}

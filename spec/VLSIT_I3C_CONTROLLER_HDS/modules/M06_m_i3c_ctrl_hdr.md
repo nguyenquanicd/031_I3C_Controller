@@ -33,6 +33,7 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 | MFN-01 | Send a word or block | Byte available | Bit pairs to the bit engine | 2 to the first pair | REQ-FUNC-006 |
 | MFN-02 | Receive and check | Read accepted | Bytes to the command engine | 2 after the last pair | REQ-FUNC-006 |
 | MFN-03 | Report an error | Parity or checksum wrong | Error code with the done pulse | 1 | REQ-FUNC-006 |
+| MFN-04 | Error injection | `i_inj_hdr` = 1 while a read runs | The next parity or checksum check fails, reported as in MFN-03 | 1 | REQ-FUNC-006 |
 
 Latency counts cycles of the clock domain of the function.
 
@@ -42,8 +43,8 @@ Latency counts cycles of the clock domain of the function.
 
 | Block | Type | Function | State elements | Inputs (from) | Outputs (to) |
 |---|---|---|---|---|---|
-| Checksum unit | function | Computes CRC-5 over 16 bits, or CRC-16 and CRC-32 over 8 bits, one step for each cycle (DP-004). | Checksum (32) | `w_crc_clr`, `w_crc_en` (HDR engine) | `w_crc_ok`, `reg_crc` (HDR engine) |
-| Word builder | function | Joins bytes into words, adds preamble and parity, and splits received words into bytes. | Word (20), byte count (16) | `w_word_next` (HDR engine); port group STRM | `w_word_ready`, `w_par_err`, `w_last_word` (HDR engine); port group STRM |
+| Checksum unit | function | Computes CRC-5 over 16 bits, or CRC-16 and CRC-32 over 8 bits, one step for each cycle (DP-004). | Checksum (32) | `w_crc_clr`, `w_crc_en` (HDR engine); port group INJH | `w_crc_ok`, `reg_crc` (HDR engine) |
+| Word builder | function | Joins bytes into words, adds preamble and parity, and splits received words into bytes. | Word (20), byte count (16) | `w_word_next` (HDR engine); port group STRM; port group INJH | `w_word_ready`, `w_par_err`, `w_last_word` (HDR engine); port group STRM |
 | HDR engine | function | State machine of the frame (section 7). | State (3) | `w_crc_ok`, `reg_crc` (Checksum unit); `w_word_ready`, `w_par_err`, `w_last_word` (Word builder); `w_word_done` (Pair shifter); port group CTL | `w_crc_clr`, `w_crc_en` (Checksum unit); `w_word_next` (Word builder); `w_shift_load`, `w_patt_sel` (Pair shifter); port group CTL |
 | Pair shifter | function | Shifts two bits for each SCL period in both directions and keeps the enable for each half. | Shift register (20), count (4) | `w_shift_load`, `w_patt_sel` (HDR engine); port group HBIT | `w_word_done` (HDR engine); port group HBIT |
 
@@ -87,7 +88,8 @@ The port groups are listed in section 5.2.
   "frame_interfaces": [
     "STRM",
     "CTL",
-    "HBIT"
+    "HBIT",
+    "INJH"
   ],
   "blocks": [
     {
@@ -203,6 +205,17 @@ The port groups are listed in section 5.2.
         "HBIT",
         "Bit pairs"
       ]
+    },
+    {
+      "id": "INJH",
+      "block": "crc",
+      "side": "R",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "INJH",
+        "Error injection"
+      ]
     }
   ],
   "nets": [],
@@ -248,6 +261,13 @@ The port groups are listed in section 5.2.
       "category": "Port",
       "active": "This module",
       "signals": "in: i_pair_ready, i_pair_rdata; out: o_pair_valid, o_pair_data, o_pair_oe"
+    },
+    {
+      "id": "INJH",
+      "name": "Error injection",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_inj_hdr (also used by the parity check of the Word builder)"
     }
   ],
   "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
@@ -282,6 +302,7 @@ The port groups are listed in section 5.2.
 | `o_pair_oe` | output | 2 | data, valid with pair_valid | CLK-CORE | 0 | SDA enable for the two halves | u_ctrl_bit `i_pair_oe` |
 | `i_pair_ready` | input | 1 | level | CLK-CORE | 0 | The pair is accepted | u_ctrl_bit `o_pair_ready` |
 | `i_pair_rdata` | input | 2 | data, valid with pair_ready | CLK-CORE | 0 | SDA sampled in the two halves of the last period | u_ctrl_bit `o_pair_rdata` |
+| `i_inj_hdr` | input | 1 | level | CLK-CORE | 0 | Error injection: 1 inverts one received check bit in front of the parity and checksum checks | Parent, injection level of the safety monitor |
 
 ### 5.2 Interface groups and protocol
 
@@ -290,6 +311,7 @@ The port groups are listed in section 5.2.
 | STRM, Byte stream | `i_hdr_tx_valid`, `i_hdr_tx_data`, `o_hdr_tx_ready`, `o_hdr_rx_valid`, `o_hdr_rx_data`, `i_hdr_rx_ready` | Peer | Valid and ready |
 | CTL, Transfer control | `i_hdr_start`, `i_hdr_mode`, `i_hdr_cmd`, `i_hdr_len`, `o_hdr_done`, `o_hdr_err` | Peer | Start pulse, one done pulse with the error |
 | HBIT, Bit pairs | `o_pair_valid`, `o_pair_data`, `o_pair_oe`, `i_pair_ready`, `i_pair_rdata` | This module | Valid and ready, one pair for each SCL period |
+| INJH, Error injection | `i_inj_hdr` | Peer | Level; 0 in normal operation |
 
 ### 5.3 As-built ports
 
@@ -736,6 +758,9 @@ Area and power estimate: about 150 flops, at the default parameters. Flops hold 
 - An early end by the target goes to the checksum state at once, and the bytes that were not sent are not covered.
 - With HDR-BT and a length of 0 there is no checksum block.
 - A missing byte stalls SCL only at the points that REF-003 section 6.2.3.4.7 allows.
+- The error injection acts only on received check bits, so it has an effect only in reads. In HDR-DDR it inverts parity bit 0 of a data word and bit 0 of the received CRC-5. In HDR-BT it enters the parity of the control byte and inverts bit 0 of each received checksum byte.
+- A level that is held from the start of a read gives a parity error at the first word or block. It gives a checksum error when it rises after the last parity check.
+- The injection does not touch the data bytes. A real error in the inverted bit is hidden while the level is 1.
 
 ## 12. Verification notes
 
@@ -744,6 +769,7 @@ Area and power estimate: about 150 flops, at the default parameters. Flops hold 
 | MFN-01 | Simulation: TEST-007 | Byte available: bit pairs to the bit engine |
 | MFN-02 | Simulation: TEST-007 | Read accepted: bytes to the command engine |
 | MFN-03 | Simulation: TEST-007 | Parity or checksum wrong: error code with the done pulse |
+| MFN-04 | Simulation of the engine pair (controller and target) outside the test list of the IP | HDR-DDR and HDR-BT reads with CRC-5, CRC-16 and CRC-32: error code 2 for parity, 1 for the checksum; a write is not affected |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |
 
 The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.

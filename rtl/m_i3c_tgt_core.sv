@@ -3,15 +3,16 @@
  * Author       : VLSI Technology (user)
  * AI Flow      : VLSIT RTL Generator AI Automation Flow
  * AI Flow Page : https://github.com/nguyenquanicd/VLSIT_RTL_Generator_AI_Model
- * Date         : 2026-12-23
+ * Date         : 2026-12-27
  * Description  : Core clock side of the target: receive and transmit crossing, message entries,
  *                events, target requests, bus timers, target reset and the identity of the target.
- *                The SCL side of both crossing FIFOs is in this module too (DEC-012, option A).
- *                CDC-003: receive FIFO, 4 entries, written on the SCL rising edge, Gray pointers.
- *                CDC-004: transmit FIFO, 4 entries, read on the SCL falling edge. Bytes that a
+ *                Only the core clock is used here. The SCL side of the crossings and every
+ *                synchronizer are in m_i3c_tgt_cdc, so this module can run in lockstep.
+ *                CDC-003: receive FIFO, 4 entries, memory in m_i3c_tgt_cdc, read pointer here.
+ *                CDC-004: transmit FIFO, 4 entries, memory and write pointer here. Bytes that a
  *                message left over are skipped: the read pointer jumps to a start point that the
  *                core sets when the message is closed.
- *                CDC-005: event toggles, two flops and an edge detect. DP-001, DP-002: long times
+ *                CDC-005: edge detect of the synchronized event toggles. DP-001, DP-002: long times
  *                use a prescaler and registered zero flags. The live status for GETSTATUS crosses
  *                with a request and acknowledge toggle, so no byte is torn.
  *                DEC-009: the standby settings are sampled when i_cfg_sc_en leaves 0 and replace
@@ -44,7 +45,6 @@ module m_i3c_tgt_core #(
   localparam logic [31:0] LPARA_GRP_MAX   = 32'd16,
   localparam logic [31:0] LPARA_GRP_USED  = PARA_GRP_NUM * PARA_VTGT_NUM,
   localparam logic [31:0] LPARA_BYTE      = 32'd8,
-  localparam logic [31:0] LPARA_EVT_NUM   = 32'd12,
   localparam logic [31:0] LPARA_EV_START  = 32'd0,
   localparam logic [31:0] LPARA_EV_STOP   = 32'd1,
   localparam logic [31:0] LPARA_EV_RST    = 32'd2,
@@ -66,11 +66,9 @@ module m_i3c_tgt_core #(
   localparam logic [31:0] LPARA_BCR_ROLE  = 32'd3,
   localparam logic [31:0] LPARA_SC_JOIN   = 32'd3
 ) (
-  // Clocks and resets
+  // Clock and reset
   input  wire                            i_clk_core,
   input  wire                            i_rst_n_core,
-  input  wire                            i_clk_scl,
-  input  wire                            i_rst_n_scl,
 
   // Target queues of u_host
   input  wire                            i_tgt_tx_valid,
@@ -88,23 +86,25 @@ module m_i3c_tgt_core #(
   input  wire                            i_role_give_req,
   input  wire                            i_role_active,
 
-  // Received bytes, written by the SCL rising edge
-  input  wire                            i_rx_push,
-  input  wire  [11:0]                    i_rx_byte,
+  // Receive crossing: read pointer, entry at the pointer, synchronized Gray write pointer
+  output logic [1:0]                     o_rx_rptr,
+  input  wire  [11:0]                    i_rx_entry,
+  input  wire  [2:0]                     i_rx_wsync,
 
-  // Bytes to send, taken by the SCL falling edge
-  input  wire                            i_tx_pop,
-  input  wire                            i_tx_load,
-  output logic [8:0]                     o_tx_byte,
-  output logic                           o_tx_empty,
+  // Transmit crossing: memory, start point, Gray write pointer, synchronized Gray read pointer
+  output logic [3:0][8:0]                o_tx_mem,
+  output logic [2:0]                     o_tx_base,
+  output logic [2:0]                     o_tx_wgray,
+  input  wire  [2:0]                     i_tx_rsync,
   output logic [1:0]                     o_tx_vt,
   output logic [15:0]                    o_tx_len,
 
-  // Events and state of the SCL side
-  input  wire  [11:0]                    i_event_toggle,
-  input  wire  [1:0]                     i_tgt_hdr_mode,
-  input  wire                            i_tgt_busy,
-  input  wire  [1:0]                     i_tgt_sda,
+  // Events and state of the SCL side: the first four are synchronized, the others are stable when
+  // their event arrives
+  input  wire  [11:0]                    i_evt_sync,
+  input  wire  [1:0]                     i_mode_sync,
+  input  wire                            i_busy_sync,
+  input  wire  [1:0]                     i_val_sync,
   input  wire  [3:0][7:0]                i_dyn_addr,
   input  wire  [15:0][7:0]               i_grp_addr,
   input  wire                            i_ccc_ibi_on,
@@ -132,13 +132,10 @@ module m_i3c_tgt_core #(
   output logic                           o_da_pre_toggle,
   output logic [6:0]                     o_da_pre_addr,
 
-  // Live status, registered in the SCL domain
-  output logic [7:0]                     o_sts_vendor,
-  output logic [1:0]                     o_sts_act_mode,
-  output logic [3:0]                     o_sts_pend,
-  output logic                           o_sts_slept,
-  output logic                           o_sts_dly_nak,
-  output logic                           o_sts_acc_ok,
+  // Live status for the SCL domain: held copy, request toggle, synchronized acknowledge toggle
+  output logic [16:0]                    o_live,
+  output logic                           o_live_req,
+  input  wire                            i_live_ack_sync,
 
   // Effective identity and options for the SCL side
   output logic [3:0]                     o_ent_on,
@@ -260,7 +257,16 @@ module m_i3c_tgt_core #(
 
   // Target reset requests
   output logic                           o_ctrl_rst_per_req,
-  output logic                           o_ctrl_rst_chip_req
+  output logic                           o_ctrl_rst_chip_req,
+
+  // Taps for the target checker: entry taken from the receive crossing, byte {last, data} written
+  // into the transmit crossing, drop of all unsent bytes, event pulses
+  output logic                           o_tap_rx_pop,
+  output logic [11:0]                    o_tap_rx_entry,
+  output logic                           o_tap_tx_wr,
+  output logic [8:0]                     o_tap_tx_byte,
+  output logic                           o_tap_tx_flush,
+  output logic [11:0]                    o_tap_evt
 );
 
   // The module is built only with the target role
@@ -324,14 +330,8 @@ module m_i3c_tgt_core #(
     } crr_res_type_def;
 
     // Receive crossing
-    logic [3:0][11:0] reg_rx_mem;
-    logic [2:0]       reg_rx_wptr;
-    logic [2:0]       w_rx_wptr_nxt;
-    logic [2:0]       reg_rx_wgray;
-    logic [2:0]       w_rx_wsync;
     logic [2:0]       reg_rx_rptr;
     logic             w_rx_avail;
-    logic [11:0]      w_rx_entry;
     rx_tag_type_def   w_rx_tag;
     logic             w_rx_pop;
     logic             w_rx_block;
@@ -376,7 +376,6 @@ module m_i3c_tgt_core #(
     msg_err_type_def  reg_err;
 
     // Events
-    logic [11:0]      w_evt_sync;
     logic [11:0]      reg_evt_last;
     logic [11:0]      w_evt;
     logic [11:0]      reg_tgt_event;
@@ -387,11 +386,6 @@ module m_i3c_tgt_core #(
     logic [2:0]       reg_tx_wptr;
     logic [2:0]       w_tx_wptr_nxt;
     logic [2:0]       reg_tx_wgray;
-    logic [2:0]       w_tx_wsync;
-    logic [2:0]       reg_tx_rptr;
-    logic [2:0]       w_tx_rptr_nxt;
-    logic [2:0]       reg_tx_rgray;
-    logic [2:0]       w_tx_rsync;
     logic [2:0]       w_tx_rbin;
     logic [2:0]       w_tx_rcore;
     logic [2:0]       reg_tx_base;
@@ -438,7 +432,6 @@ module m_i3c_tgt_core #(
     logic             reg_idle_ok;
     logic             w_safe;
     logic             w_scl_fall;
-    logic [1:0]       w_val_sync;
 
     // Switch-on
     logic             w_sc_on;
@@ -516,10 +509,8 @@ module m_i3c_tgt_core #(
     logic [15:0]      reg_mrl;
     logic [15:0]      reg_mwl;
     logic             reg_max_we;
-    logic [1:0]       w_mode_sync;
     logic             reg_left_hdr;
     logic [1:0]       w_mode_now;
-    logic             w_busy_sync;
 
     // Target reset and role
     logic             w_rst_per;
@@ -538,62 +529,15 @@ module m_i3c_tgt_core #(
     logic [16:0]      w_live;
     logic [16:0]      reg_live;
     logic             reg_live_req;
-    logic             w_live_req_scl;
-    logic             reg_live_ack;
-    logic             w_live_ack_sync;
-    logic [16:0]      reg_live_scl;
 
     // --------------------------------------------------------------------------------------------
     // Receive crossing, CDC-003
     // --------------------------------------------------------------------------------------------
 
-    // Write side, SCL rising edge. The core reads faster than SCL writes, so it never fills up.
-    assign w_rx_wptr_nxt = reg_rx_wptr + {2'b00, i_rx_push};
-
-    // Memory and write pointer
-    always_ff @(posedge i_clk_scl, negedge i_rst_n_scl) begin : p_ff_rx_wr
-      if (!i_rst_n_scl) begin
-        reg_rx_mem   <= 48'd0;
-        reg_rx_wptr  <= 3'd0;
-        reg_rx_wgray <= 3'd0;
-      end else if (i_rx_push) begin
-        reg_rx_mem[reg_rx_wptr[1:0]] <= i_rx_byte;
-        reg_rx_wptr                  <= w_rx_wptr_nxt;
-        reg_rx_wgray                 <= w_rx_wptr_nxt ^ {1'b0, w_rx_wptr_nxt[2:1]};
-      end
-    end
-
-    for (genvar b = 0; b < 32'd3; b++) begin : gen_ptr_sync
-      // Write pointer of the receive FIFO to the core
-      m_vlsit_afifo_cell_sync u_sync_rx_wr (
-        .i_clk_dst   (i_clk_core),
-        .i_rst_n_dst (i_rst_n_core),
-        .i_d         (reg_rx_wgray[b]),
-        .o_q         (w_rx_wsync[b])
-      );
-
-      // Write pointer of the transmit FIFO to the SCL domain
-      m_vlsit_afifo_cell_sync u_sync_tx_wr (
-        .i_clk_dst   (i_clk_scl),
-        .i_rst_n_dst (i_rst_n_scl),
-        .i_d         (reg_tx_wgray[b]),
-        .o_q         (w_tx_wsync[b])
-      );
-
-      // Read pointer of the transmit FIFO to the core
-      m_vlsit_afifo_cell_sync u_sync_tx_rd (
-        .i_clk_dst   (i_clk_core),
-        .i_rst_n_dst (i_rst_n_core),
-        .i_d         (reg_tx_rgray[b]),
-        .o_q         (w_tx_rsync[b])
-      );
-    end
-
     // Read side: one entry per cycle. A completed word, a message that is being closed, and a new
     // message while the last one is still open hold the entry back.
-    assign w_rx_avail = ((reg_rx_rptr ^ {1'b0, reg_rx_rptr[2:1]}) != w_rx_wsync);
-    assign w_rx_entry = reg_rx_mem[reg_rx_rptr[1:0]];
-    assign w_rx_tag   = rx_tag_type_def'(w_rx_entry[11:8]);
+    assign w_rx_avail = ((reg_rx_rptr ^ {1'b0, reg_rx_rptr[2:1]}) != i_rx_wsync);
+    assign w_rx_tag   = rx_tag_type_def'(i_rx_entry[11:8]);
     assign w_rx_block = reg_rx_valid | (|reg_close) | ((w_rx_tag == ENUM_TAG_OPEN) & reg_open);
     assign w_rx_pop   = w_rx_avail & ~w_rx_block;
 
@@ -604,6 +548,9 @@ module m_i3c_tgt_core #(
       else
         reg_rx_rptr <= reg_rx_rptr + {2'b00, w_rx_pop};
     end
+
+    // The memory and its read multiplexer are in m_i3c_tgt_cdc
+    assign o_rx_rptr = reg_rx_rptr[1:0];
 
     // Kind of the entry. The last byte of a cut HDR-DDR write carries the end of its message.
     assign w_rx_last  = (w_rx_tag == ENUM_TAG_LAST) | (w_rx_tag == ENUM_TAG_LERR);
@@ -649,7 +596,7 @@ module m_i3c_tgt_core #(
         if (reg_rx_valid)
           reg_word <= 32'd0;
         else if (w_pop_data)
-          reg_word[{reg_idx, 3'b000} +: LPARA_BYTE] <= w_rx_entry[7:0];
+          reg_word[{reg_idx, 3'b000} +: LPARA_BYTE] <= i_rx_entry[7:0];
       end
     end
 
@@ -661,26 +608,16 @@ module m_i3c_tgt_core #(
     // Events, CDC-005
     // --------------------------------------------------------------------------------------------
 
-    for (genvar b = 0; b < LPARA_EVT_NUM; b++) begin : gen_evt_sync
-      // One synchronizer for each toggle
-      m_vlsit_afifo_cell_sync u_sync_evt (
-        .i_clk_dst   (i_clk_core),
-        .i_rst_n_dst (i_rst_n_core),
-        .i_d         (i_event_toggle[b]),
-        .o_q         (w_evt_sync[b])
-      );
-    end
-
     // Last value for the edge detect
     always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_evt
       if (!i_rst_n_core)
         reg_evt_last <= 12'd0;
       else
-        reg_evt_last <= w_evt_sync;
+        reg_evt_last <= i_evt_sync;
     end
 
     // One pulse for each change
-    assign w_evt = w_evt_sync ^ reg_evt_last;
+    assign w_evt = i_evt_sync ^ reg_evt_last;
 
     // --------------------------------------------------------------------------------------------
     // Message builder
@@ -706,7 +643,7 @@ module m_i3c_tgt_core #(
     assign w_is_hdr = reg_type[2];
 
     // Status flags of an end entry; a last byte has only the framing error
-    assign w_end_flags = w_rx_last ? {3'b000, w_rx_tag == ENUM_TAG_LERR, 1'b0} : w_rx_entry[4:0];
+    assign w_end_flags = w_rx_last ? {3'b000, w_rx_tag == ENUM_TAG_LERR, 1'b0} : i_rx_entry[4:0];
 
     // Message registers. Closing takes four cycles: last word, its result, length, entry.
     always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_msg
@@ -725,8 +662,8 @@ module m_i3c_tgt_core #(
         reg_frame_dly <= {reg_frame_dly[1:0], w_frame_evt};
         reg_frame     <= reg_frame_dly[2] | (reg_frame & ~w_frame_now);
         reg_open      <= (reg_open | w_pop_open) & ~reg_close[3] & ~i_cfg_rx_rst;
-        reg_type      <= w_pop_open ? w_rx_entry[3:0] : reg_type;
-        reg_vt        <= w_pop_open ? w_rx_entry[5:4] : reg_vt;
+        reg_type      <= w_pop_open ? i_rx_entry[3:0] : reg_type;
+        reg_vt        <= w_pop_open ? i_rx_entry[5:4] : reg_vt;
         reg_cmd_idx   <= w_pop_open ? 2'd0 : (reg_cmd_idx + {1'b0, w_pop_cmd});
         reg_flags     <= w_pop_open ? 5'd0 : (w_pop_end ? w_end_flags : reg_flags);
         reg_end_seen  <= ~w_pop_open & (reg_end_seen | w_pop_end);
@@ -734,7 +671,7 @@ module m_i3c_tgt_core #(
         if (w_pop_open)
           reg_cmd <= 32'd0;
         else if (w_pop_cmd)
-          reg_cmd[{reg_cmd_idx, 3'b000} +: LPARA_BYTE] <= w_rx_entry[7:0];
+          reg_cmd[{reg_cmd_idx, 3'b000} +: LPARA_BYTE] <= i_rx_entry[7:0];
       end
     end
 
@@ -797,7 +734,7 @@ module m_i3c_tgt_core #(
     // Read pointer of the SCL domain in binary. After a jump of the start point the old pointer
     // does
     // not count, until the SCL domain has loaded the start point.
-    assign w_tx_rbin  = {w_tx_rsync[2], ^w_tx_rsync[2:1], ^w_tx_rsync};
+    assign w_tx_rbin  = {i_tx_rsync[2], ^i_tx_rsync[2:1], ^i_tx_rsync};
     assign w_tx_rcore = reg_tx_jump ? reg_tx_base : w_tx_rbin;
     assign w_tx_occ   = reg_tx_wptr - w_tx_rcore;
     assign w_tx_full  = w_tx_occ[2];
@@ -899,23 +836,10 @@ module m_i3c_tgt_core #(
       end
     end
 
-    // Read side, SCL falling edge
-    assign w_tx_rptr_nxt = i_tx_load ? reg_tx_base : (reg_tx_rptr + {2'b00, i_tx_pop});
-
-    // Read pointer
-    always_ff @(negedge i_clk_scl, negedge i_rst_n_scl) begin : p_ff_tx_rd
-      if (!i_rst_n_scl) begin
-        reg_tx_rptr  <= 3'd0;
-        reg_tx_rgray <= 3'd0;
-      end else begin
-        reg_tx_rptr  <= w_tx_rptr_nxt;
-        reg_tx_rgray <= w_tx_rptr_nxt ^ {1'b0, w_tx_rptr_nxt[2:1]};
-      end
-    end
-
-    // Head of the FIFO; target and length are stable while the FIFO holds a byte
-    assign o_tx_byte  = reg_tx_mem[reg_tx_rptr[1:0]];
-    assign o_tx_empty = (reg_tx_rgray == w_tx_wsync);
+    // Write side for m_i3c_tgt_cdc; target and length are stable while the FIFO holds a byte
+    assign o_tx_mem   = reg_tx_mem;
+    assign o_tx_base  = reg_tx_base;
+    assign o_tx_wgray = reg_tx_wgray;
     assign o_tx_vt    = reg_tx_vt;
     assign o_tx_len   = reg_tx_len;
 
@@ -1082,7 +1006,7 @@ module m_i3c_tgt_core #(
     // SCL
     // side must be 0, because the start request only switches the driver on.
     assign w_cond_ok = ((reg_req_type == ENUM_REQ_HJ) ? reg_idle_ok : reg_aval_ok) & ~reg_line_busy
-                       & reg_req_pend & (w_val_sync[1] == w_val_sync[0]);
+                       & reg_req_pend & (i_val_sync[1] == i_val_sync[0]);
 
     // Pull SDA low, or give the request up
     assign w_pull    = (reg_fsm_req_current_state == ENUM_ST_REQ_COND) & w_cond_ok & w_high
@@ -1093,7 +1017,7 @@ module m_i3c_tgt_core #(
 
     // Result from the SCL side. The end of the frame without a result means that the header was not
     // used, or that the controller ended the payload early.
-    assign w_res_code  = req_res_type_def'(w_rx_entry[2:0]);
+    assign w_res_code  = req_res_type_def'(i_rx_entry[2:0]);
     assign w_res_lost  = w_pop_req & (w_res_code == ENUM_RES_LOST);
     assign w_res_final = w_pop_req & ((w_res_code == ENUM_RES_DONE) | (w_res_code == ENUM_RES_NACK));
     assign w_sent_end  = w_in_sent & w_frame_now & ~reg_skip;
@@ -1237,44 +1161,17 @@ module m_i3c_tgt_core #(
     // State of the SCL side for the registers
     // --------------------------------------------------------------------------------------------
 
-    // Levels that change slowly
-    for (genvar b = 0; b < 32'd2; b++) begin : gen_lvl_sync
-      // HDR mode of the bus
-      m_vlsit_afifo_cell_sync u_sync_mode (
-        .i_clk_dst   (i_clk_core),
-        .i_rst_n_dst (i_rst_n_core),
-        .i_d         (i_tgt_hdr_mode[b]),
-        .o_q         (w_mode_sync[b])
-      );
-
-      // SDA value flops of the SCL side
-      m_vlsit_afifo_cell_sync u_sync_val (
-        .i_clk_dst   (i_clk_core),
-        .i_rst_n_dst (i_rst_n_core),
-        .i_d         (i_tgt_sda[b]),
-        .o_q         (w_val_sync[b])
-      );
-    end
-
     // The SCL side leaves the HDR mode with the first SCL falling edge after the exit pattern, the
     // next frame. The exit event reports SDR at once, and holds until the SCL side has followed.
     always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_left_hdr
       if (!i_rst_n_core)
         reg_left_hdr <= 1'b0;
       else
-        reg_left_hdr <= w_evt[LPARA_EV_EXIT[3:0]] | (reg_left_hdr & (|w_mode_sync));
+        reg_left_hdr <= w_evt[LPARA_EV_EXIT[3:0]] | (reg_left_hdr & (|i_mode_sync));
     end
 
     // Mode of the bus as the core knows it
-    assign w_mode_now = reg_left_hdr ? 2'd0 : w_mode_sync;
-
-    // Target is addressed
-    m_vlsit_afifo_cell_sync u_sync_busy (
-      .i_clk_dst   (i_clk_core),
-      .i_rst_n_dst (i_rst_n_core),
-      .i_d         (i_tgt_busy),
-      .o_q         (w_busy_sync)
-    );
+    assign w_mode_now = reg_left_hdr ? 2'd0 : i_mode_sync;
 
     // The reset action ends with the first START after a STOP, or with the switch-off
     assign w_act_end = reg_tgt_clr | (reg_scl_last & i_scl_sync & reg_sda_last & ~i_sda_sync
@@ -1390,7 +1287,7 @@ module m_i3c_tgt_core #(
     assign o_csr_crr_on     = reg_crr_on;
     assign o_csr_ibi_on     = reg_ibi_on;
     assign o_csr_act        = reg_tgt_en;
-    assign o_csr_busy       = w_busy_sync & reg_line_busy;
+    assign o_csr_busy       = i_busy_sync & reg_line_busy;
     assign o_csr_req_result = reg_result;
     assign o_csr_req_pend   = ~w_in_idle | reg_ask_sw | reg_req_pend;
     assign o_csr_max_we     = reg_max_we;
@@ -1468,22 +1365,6 @@ module m_i3c_tgt_core #(
     // Live status for the SCL domain
     // --------------------------------------------------------------------------------------------
 
-    // Request toggle to the SCL domain
-    m_vlsit_afifo_cell_sync u_sync_live_req (
-      .i_clk_dst   (i_clk_scl),
-      .i_rst_n_dst (i_rst_n_scl),
-      .i_d         (reg_live_req),
-      .o_q         (w_live_req_scl)
-    );
-
-    // Acknowledge toggle to the core
-    m_vlsit_afifo_cell_sync u_sync_live_ack (
-      .i_clk_dst   (i_clk_core),
-      .i_rst_n_dst (i_rst_n_core),
-      .i_d         (reg_live_ack),
-      .o_q         (w_live_ack_sync)
-    );
-
     // The held copy changes only after the SCL domain has taken the last one
     assign w_live = {i_cfg_vendor, i_cfg_act_mode, i_cfg_pend, i_cfg_sc_slept, i_cfg_sc_dly_nak, w_acc_ok};
 
@@ -1492,25 +1373,15 @@ module m_i3c_tgt_core #(
       if (!i_rst_n_core) begin
         reg_live     <= 17'd0;
         reg_live_req <= 1'b0;
-      end else if ((w_live != reg_live) & (reg_live_req == w_live_ack_sync)) begin
+      end else if ((w_live != reg_live) & (reg_live_req == i_live_ack_sync)) begin
         reg_live     <= w_live;
         reg_live_req <= ~reg_live_req;
       end
     end
 
-    // SCL side of the status
-    always_ff @(posedge i_clk_scl, negedge i_rst_n_scl) begin : p_ff_live_scl
-      if (!i_rst_n_scl) begin
-        reg_live_scl <= 17'd0;
-        reg_live_ack <= 1'b0;
-      end else begin
-        reg_live_scl <= (w_live_req_scl ^ reg_live_ack) ? reg_live : reg_live_scl;
-        reg_live_ack <= w_live_req_scl;
-      end
-    end
-
-    // Fields for u_tgt_ccc
-    assign {o_sts_vendor, o_sts_act_mode, o_sts_pend, o_sts_slept, o_sts_dly_nak, o_sts_acc_ok} = reg_live_scl;
+    // Copy and request for m_i3c_tgt_cdc
+    assign o_live     = reg_live;
+    assign o_live_req = reg_live_req;
 
     // --------------------------------------------------------------------------------------------
     // Identity
@@ -1644,6 +1515,22 @@ module m_i3c_tgt_core #(
                              i_cfg_sc_gcap1, i_cfg_sc_gcap2, i_cfg_sc_clr_da, i_cfg_sc_per_time,
                              i_cfg_sc_chip_time};
     end
+
+    // --------------------------------------------------------------------------------------------
+    // Taps for the target checker
+    // --------------------------------------------------------------------------------------------
+
+    // Entry taken from the receive crossing
+    assign o_tap_rx_pop   = w_rx_pop;
+    assign o_tap_rx_entry = i_rx_entry;
+
+    // Byte written into the transmit crossing, and drop of all unsent bytes
+    assign o_tap_tx_wr    = w_tx_wr;
+    assign o_tap_tx_byte  = {w_left_one, reg_tx_word[7:0]};
+    assign o_tap_tx_flush = w_flush;
+
+    // Event pulses
+    assign o_tap_evt      = w_evt;
   end else begin : gen_no_tgt
     // Without the target role the outputs keep the idle value
     assign o_tgt_tx_ready      = 1'b0;
@@ -1652,8 +1539,10 @@ module m_i3c_tgt_core #(
     assign o_tgt_event         = 12'h0;
     assign o_tgt_msg           = 64'h0;
     assign o_role_take_req     = 1'b0;
-    assign o_tx_byte           = 9'h0;
-    assign o_tx_empty          = 1'b0;
+    assign o_rx_rptr           = 2'h0;
+    assign o_tx_mem            = 36'h0;
+    assign o_tx_base           = 3'h0;
+    assign o_tx_wgray          = 3'h0;
     assign o_tx_vt             = 2'h0;
     assign o_tx_len            = 16'h0;
     assign o_tgt_en            = 1'b0;
@@ -1669,12 +1558,8 @@ module m_i3c_tgt_core #(
     assign o_daa_ok            = 1'b0;
     assign o_da_pre_toggle     = 1'b0;
     assign o_da_pre_addr       = 7'h0;
-    assign o_sts_vendor        = 8'h0;
-    assign o_sts_act_mode      = 2'h0;
-    assign o_sts_pend          = 4'h0;
-    assign o_sts_slept         = 1'b0;
-    assign o_sts_dly_nak       = 1'b0;
-    assign o_sts_acc_ok        = 1'b0;
+    assign o_live              = 17'h0;
+    assign o_live_req          = 1'b0;
     assign o_ent_on            = 4'h0;
     assign o_ent_sa_vld        = 4'h0;
     assign o_ent_sa            = 28'h0;
@@ -1721,6 +1606,12 @@ module m_i3c_tgt_core #(
     assign o_sc_event          = 6'h0;
     assign o_ctrl_rst_per_req  = 1'b0;
     assign o_ctrl_rst_chip_req = 1'b0;
+    assign o_tap_rx_pop        = 1'b0;
+    assign o_tap_rx_entry      = 12'h0;
+    assign o_tap_tx_wr         = 1'b0;
+    assign o_tap_tx_byte       = 9'h0;
+    assign o_tap_tx_flush      = 1'b0;
+    assign o_tap_evt           = 12'h0;
   end
 
 endmodule

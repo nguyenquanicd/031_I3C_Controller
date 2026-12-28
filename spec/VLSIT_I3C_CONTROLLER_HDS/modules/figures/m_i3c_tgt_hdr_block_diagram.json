@@ -33,7 +33,8 @@
     "HOUT",
     "HBYTE",
     "HERR",
-    "CFGH"
+    "CFGH",
+    "INJT"
   ],
   "blocks": [
     {
@@ -192,6 +193,17 @@
         "CFGH",
         "Settings"
       ]
+    },
+    {
+      "id": "INJT",
+      "block": "crc",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "INJT",
+        "Error injection"
+      ]
     }
   ],
   "nets": [],
@@ -258,6 +270,13 @@
       "category": "Port",
       "active": "Peer",
       "signals": "in: i_cfg_hdr"
+    },
+    {
+      "id": "INJT",
+      "name": "Error injection",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_inj_hdr (also used by the parity checks of the HDR engine)"
     }
   ],
   "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",

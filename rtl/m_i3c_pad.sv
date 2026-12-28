@@ -84,6 +84,10 @@ module m_i3c_pad #(
   output logic [1:0] o_pad_drv_sel,
   output logic       o_pad_flt_dis,
 
+  // Safety: role that drives the pads, and release of both lines after an alarm
+  output logic       o_sts_role,
+  input  wire        i_sfty_release,
+
   // Scan
   input  wire        i_dft_scan_mode,
   input  wire        i_dft_scan_en,
@@ -123,6 +127,7 @@ module m_i3c_pad #(
   logic       w_scl_oe;
   logic       w_sda_val;
   logic       w_sda_oe;
+  logic       w_release;
 
   // ---------------------------------------------------------------------------------------------
   // Clocks and reset of the pin domains: the scan clock and reset replace them in scan mode
@@ -418,11 +423,12 @@ module m_i3c_pad #(
     .Z  (o_pad_flt_dis)
   );
 
-  // Scan gate: both enables are 0 in scan mode
+  // Scan gate: both enables are 0 in scan mode, and while the safe state releases the lines
   assign o_pad_scl    = w_scl_val;
   assign o_pad_sda    = w_sda_val;
-  assign o_pad_scl_oe = w_scl_oe & ~i_dft_scan_mode;
-  assign o_pad_sda_oe = w_sda_oe & ~i_dft_scan_mode;
+  assign w_release    = i_dft_scan_mode | i_sfty_release;
+  assign o_pad_scl_oe = w_scl_oe & ~w_release;
+  assign o_pad_sda_oe = w_sda_oe & ~w_release;
 
   // Static pad options
   assign o_pad_scl_pu_en = reg_pu[0];
@@ -432,6 +438,7 @@ module m_i3c_pad #(
   assign o_pad_drv_sel   = reg_drv_sel;
 
   // Status in the core domain
+  assign o_sts_role    = reg_role_sel;
   assign o_sts_scl_oe  = reg_role_sel & reg_oe[0];
   assign o_sts_sda_oe  = reg_role_sel ? reg_oe[1] : w_tgt_oe_core;
   assign o_sts_flt_dis = reg_flt_dis & (reg_role_sel | reg_was_ctrl | w_tgt_flt_sync);

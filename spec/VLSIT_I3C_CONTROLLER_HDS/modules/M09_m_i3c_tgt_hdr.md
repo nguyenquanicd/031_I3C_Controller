@@ -33,6 +33,7 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 | MFN-01 | Receive words | Write to an own address | Bytes pushed | Half an SCL period | REQ-FUNC-006 |
 | MFN-02 | Send words | Read from an own address | SDA on both edges | 12 ns at the pad | REQ-IF-010 |
 | MFN-03 | Report an error | Parity or checksum wrong | `o_hdr_crc_err`, engine waits for a pattern | One SCL period | REQ-FUNC-006 |
+| MFN-04 | Error injection | `i_inj_hdr` = 1 while a write runs | The next parity or checksum check fails, reported as in MFN-03 | One SCL period | REQ-FUNC-006 |
 
 Latency counts cycles of the clock domain of the function.
 
@@ -42,7 +43,7 @@ Latency counts cycles of the clock domain of the function.
 
 | Block | Type | Function | State elements | Inputs (from) | Outputs (to) |
 |---|---|---|---|---|---|
-| Checksum unit | function | Computes the checksum over two bits for each SCL period. | Checksum (32) | `w_crc_en`, `w_crc_clr` (HDR engine) | `w_crc_ok` (HDR engine); port group HERR |
+| Checksum unit | function | Computes the checksum over two bits for each SCL period. | Checksum (32) | `w_crc_en`, `w_crc_clr` (HDR engine); port group INJT | `w_crc_ok` (HDR engine); port group HERR |
 | Pair sampler | function | Samples SDA on each edge and joins two bits in the falling-edge domain. | Edge flops (2), pair (2) | port group HIN | `reg_pair` (HDR engine) |
 | HDR engine | function | State machine of the frame (section 7). | State (3), bit count (5) | `w_crc_ok` (Checksum unit); `reg_pair` (Pair sampler); `w_tx_word` (Byte packer) | `w_crc_en`, `w_crc_clr` (Checksum unit); `w_pair_out`, `w_pair_en` (Output former); `w_word_last`, `w_word_data` (Byte packer) |
 | Output former | function | One value flop and one enable flop for each edge, joined by library XOR cells in the pad stage (PAD-03). | Value (2), enable (2) | `w_pair_out`, `w_pair_en` (HDR engine) | port group HOUT |
@@ -90,7 +91,8 @@ The port groups are listed in section 5.2.
     "HOUT",
     "HBYTE",
     "HERR",
-    "CFGH"
+    "CFGH",
+    "INJT"
   ],
   "blocks": [
     {
@@ -249,6 +251,17 @@ The port groups are listed in section 5.2.
         "CFGH",
         "Settings"
       ]
+    },
+    {
+      "id": "INJT",
+      "block": "crc",
+      "side": "L",
+      "dir": "in",
+      "pos": 0,
+      "text": [
+        "INJT",
+        "Error injection"
+      ]
     }
   ],
   "nets": [],
@@ -315,6 +328,13 @@ The port groups are listed in section 5.2.
       "category": "Port",
       "active": "Peer",
       "signals": "in: i_cfg_hdr"
+    },
+    {
+      "id": "INJT",
+      "name": "Error injection",
+      "category": "Port",
+      "active": "Peer",
+      "signals": "in: i_inj_hdr (also used by the parity checks of the HDR engine)"
     }
   ],
   "legend_note": "Dashed boxes are logic written in this module, solid boxes are instances. Clock and reset reach every block and are not drawn.",
@@ -344,6 +364,7 @@ The port groups are listed in section 5.2.
 | `o_hdr_tx_pop` | output | 1 | pulse, 1 SCL cycle | CLK-SCL | 0 | Takes the byte | u_tgt_sdr `i_hdr_tx_pop` |
 | `o_hdr_crc_err` | output | 1 | level | CLK-SCL | 0 | The checksum or a parity was wrong | u_tgt_sdr `i_hdr_crc_err` |
 | `i_cfg_hdr` | input | Fields | static | CLK-SCL | Workbook | Mode enables, address, checksum type support | u_csr |
+| `i_inj_hdr` | input | 1 | level | CLK-SCL | 0 | Error injection: 1 inverts one received check bit in front of the parity and checksum checks | u_tgt_cdc `o_inj_hdr_scl` |
 
 "Fields" means one port for each register field, with the width given in the workbook.
 
@@ -356,6 +377,7 @@ The port groups are listed in section 5.2.
 | HBYTE, Bytes | `o_hdr_rx_push`, `o_hdr_rx_byte`, `i_hdr_tx_byte`, `o_hdr_tx_pop` | This module | One pulse for each byte, no back-pressure |
 | HERR, Error | `o_hdr_crc_err` | This module | Level until the next header |
 | CFGH, Settings | `i_cfg_hdr` | Peer | Quasi-static, CDC-006 |
+| INJT, Error injection | `i_inj_hdr` | Peer | Level, synchronized to SCL; 0 in normal operation |
 
 ### 5.3 As-built ports
 
@@ -812,6 +834,10 @@ Area and power estimate: about 120 flops, at the default parameters. Flops hold 
 - A byte that is not accepted by the crossing FIFO is lost and reported as overflow.
 - A read without a ready byte is not accepted.
 - A wrong parity stops the data at once; the checksum is not compared.
+- The error injection acts only on received check bits, so it has an effect only in writes. In HDR-DDR it inverts one parity bit of a data word and bit 0 of the received CRC-5. In HDR-BT it enters the parity of the control byte and inverts bit 0 of each received checksum byte.
+- The parity of the command word or header is not injected, because a header with wrong parity is refused without an error report.
+- A level that is held from the start of a write gives a parity error at the first word or block. It gives a checksum error when it rises after the last parity check.
+- The injection does not touch the data bytes. A real error in the inverted bit is hidden while the level is 1.
 
 ## 12. Verification notes
 
@@ -820,6 +846,7 @@ Area and power estimate: about 120 flops, at the default parameters. Flops hold 
 | MFN-01 | Simulation: TEST-007 | Write to an own address: bytes pushed |
 | MFN-02 | Simulation: TEST-015 | Read from an own address: SDA on both edges |
 | MFN-03 | Simulation: TEST-007 | Parity or checksum wrong: `o_hdr_crc_err`, engine waits for a pattern |
+| MFN-04 | Simulation of the engine pair (controller and target) outside the test list of the IP | HDR-DDR and HDR-BT writes with CRC-5, CRC-16 and CRC-32: `o_hdr_crc_err` and the parity or checksum mark of the end entry; a read is not affected |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |
 
 The test IDs are in TOP section 15.2. The tests and their results are in `verification/dv_spec.md` of the IP.
