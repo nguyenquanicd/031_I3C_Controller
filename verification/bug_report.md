@@ -3,10 +3,10 @@
 | Item | Value |
 |---|---|
 | Document | `verification/bug_report.md` |
-| IP | I3C controller and target, `m_i3c_top`, RTL of commit c4a0403 |
-| Version | 0.7 |
-| Date | 2026-12-28 |
-| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. The engineer decided to fix BUG-028 (2026-12-26); it is fixed in commit c4a0403 and closed. BUG-029 and BUG-030 are open until the safety tests have run. The engineer decided on BUG-031 to BUG-035 on 2026-12-28; they are fixed in commit 1fa67cc and closed on 2026-12-29 |
+| IP | I3C controller and target, `m_i3c_top`, RTL of commit 1fa67cc |
+| Version | 0.8 |
+| Date | 2026-12-29 |
+| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. The engineer decided to fix BUG-028 (2026-12-26); it is fixed in commit c4a0403 and closed. The engineer decided on BUG-029 (fix) and BUG-030 (waive) on 2026-12-27; both are closed on 2026-12-29 after T34 and T37 passed. The engineer decided on BUG-031 to BUG-035 on 2026-12-28; they are fixed in commit 1fa67cc and closed on 2026-12-29 |
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | `verification/dv_spec.md`, `verification/logs/` |
 
@@ -16,7 +16,7 @@ BUG-025 to BUG-027 were found on 2026-12-25 and 2026-12-26 with the independent 
 
 BUG-028 was found on 2026-12-26 when the pad order runs of T22 were repeated on the final RTL. The engineer decided on 2026-12-26 to fix it as proposed.
 
-BUG-029 and BUG-030 come from the safety analysis (OI-03, OI-04) and are recorded as PD-001 and PD-002 in `rtl_ip_report.md`. The engineer approved their treatment with plan version 1 on 2026-12-27. The RTL is changed, but the tests of the change have not been run.
+BUG-029 and BUG-030 come from the safety analysis (OI-03, OI-04) and are recorded as PD-001 and PD-002 in `rtl_ip_report.md`. The engineer approved their treatment with plan version 1 on 2026-12-27. The RTL was changed in commit a3c61a4. T34 and T37 were extended for the two bugs and passed on 2026-12-29; the engineer asked to close both bugs after these runs.
 
 BUG-031 to BUG-035 were found on 2026-12-28 with the new tests T35 to T39. The engineer decided on 2026-12-28 to fix all five as proposed: BUG-031, BUG-032 and BUG-035 in the RTL and the specification, BUG-033 and BUG-034 in the documents. The line numbers in their rows Root-cause analysis are those of commit ae8a203, before the fix.
 
@@ -56,8 +56,8 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | BUG-026 | Target reset pattern has an SCL low phase between repeated START and STOP | High | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-027 | Target loses the frame when the clock is fast directly after the first acknowledge | High | Specification defect | Fix RTL | Fix RTL | Closed |
 | BUG-028 | STOP set-up margin is smaller than the output skew that the constraints allow | Low | Specification defect | Fix RTL | Fix RTL | Closed |
-| BUG-029 | Push into a full queue is lost without a status | Low | RTL defect | Fix RTL | Fix RTL | Open |
-| BUG-030 | Stretch time-out can be switched off and its reset value is longer than the safety time | Low | Specification defect | Ignore (waive) | Ignore (waive) | Open |
+| BUG-029 | Push into a full queue is lost without a status | Low | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-030 | Stretch time-out can be switched off and its reset value is longer than the safety time | Low | Specification defect | Ignore (waive) | Ignore (waive) | Closed |
 | BUG-031 | Queue code takes some words from a wrong place for a correctable word | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-032 | Pad monitor misses a line that is stuck at one level while the level toggles | Medium | Specification defect | Fix RTL | Fix RTL | Closed |
 | BUG-033 | Workbook gives an old reset value for the component version | Low | Specification defect | Update document | Update document | Closed |
@@ -75,7 +75,7 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Low | 11 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 35 |
-| Closed | 33 |
+| Closed | 35 |
 
 ---
 
@@ -849,14 +849,14 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Title | Push into a full queue is lost without a status |
 | Level | IP |
 | Found by | Safety analysis, OI-03; source ID `rtl_ip_report.md#PD-001` |
-| Testcase | None yet; TEST-023 is planned |
-| Seed | Not applicable |
-| Log | None; found by reading the RTL |
+| Testcase | T34 (`verification/tests/t34_sfty_events.svh`), TEST-023 |
+| Seed | 1, 2 and 3 |
+| Log | `a0_t34_s1.log` to `a2_t34_s3.log` (work folder); the bug was found by reading the RTL |
 | Reproduction | Write more words into a queue than its depth, or read an empty queue. |
 | Symptom | The word is dropped, or the read returns no valid word, and no status bit shows it. |
 | Expected | A lost word is indicated. |
 | Root-cause analysis | `rtl/m_i3c_fifo.sv:83` of commit d2fee53 blocks the push at full and has no event output. The HDS documented the loss. |
-| Evidence | RTL text of commit d2fee53 |
+| Evidence | RTL text of commit d2fee53. After the fix: T34 passes with seeds 1, 2 and 3 at `PARA_ASIL_TARGET` 0 (77 checks), 1 and 2 (82 checks each), runs a0_t34_s1 to a2_t34_s3. With the planted fault "queue overflow is not recorded" the earlier version of T34 fails, so the check can see the defect |
 | Classification | RTL defect |
 | Confidence | FACT for the RTL behavior |
 | Severity | Low |
@@ -865,8 +865,8 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer Confirmation | Fix RTL |
 | Engineer | VLSI Technology |
 | Date | 2026-12-27 |
-| Resolution | `i3c_sfty_sts.ovf` and `i3c_sfty_sts.unf` added. Not committed and not tested; the bug closes after TEST-023. |
-| Status | Open |
+| Resolution | `i3c_sfty_sts.ovf` and `i3c_sfty_sts.unf` added in commit a3c61a4. T34 confirms the bits in every build. Closed on 2026-12-29. |
+| Status | Closed |
 
 ---
 
@@ -878,14 +878,14 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Title | Stretch time-out can be switched off and its reset value is longer than the safety time |
 | Level | IP |
 | Found by | Safety analysis, OI-04; source ID `rtl_ip_report.md#PD-002` |
-| Testcase | None yet; TEST-028 is planned |
-| Seed | Not applicable |
-| Log | None; found by reading the RTL and the register map |
+| Testcase | T37 (`verification/tests/t37_pad_wdg.svh`), TEST-028 |
+| Seed | 1, 2 and 3 |
+| Log | `a0_t37_s1.log` to `a2_t37_s3.log` (work folder); the bug was found by reading the RTL and the register map |
 | Reproduction | Write 0 to `i3c_tm_str.limit`, or keep the reset value, and hold SCL low from outside. |
 | Symptom | Without the limit the hold is not reported; with the reset value it is reported after 25 ms. |
 | Expected | A blocked bus is reported within the assumed FTTI of 10 ms. |
 | Root-cause analysis | `rtl/m_i3c_ctrl_bit.sv:876`: limit 0 switches the time-out off. This suits I2C buses and is documented. |
-| Evidence | RTL text of commit d2fee53, CSR workbook |
+| Evidence | RTL text of commit d2fee53, CSR workbook. T37 passes with seeds 1, 2 and 3 at `PARA_ASIL_TARGET` 0 (6 checks, no watchdog in this build), 1 and 2 (80 checks each), runs a0_t37_s1 to a2_t37_s3. At 1 and 2 it sets the stretch limit to 0 and holds SCL low inside a transfer; the watchdog ends the transfer |
 | Classification | Specification defect |
 | Confidence | FACT for the RTL behavior; the FTTI is an assumption |
 | Severity | Low |
@@ -894,8 +894,8 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer Confirmation | Ignore (waive) |
 | Engineer | VLSI Technology |
 | Date | 2026-12-27 |
-| Resolution | Plan version 1 keeps the register; SM-10 is built in `m_i3c_sfty_mon`. Risk: with value 0 the time-out depends on software. Reopen if TEST-028 shows that the watchdog misses a held line. Not tested yet. |
-| Status | Open |
+| Resolution | Plan version 1 keeps the register; SM-10 is built in `m_i3c_sfty_mon`. Risk: with value 0 the time-out depends on software. T37 confirms that the watchdog reports the held line with limit 0. Remaining risks: a build with `PARA_ASIL_TARGET` = 0 has no watchdog, so software has to set the limit; at 1 and 2 software has to enable the watchdog, set its limit and lock the settings. Closed on 2026-12-29. |
+| Status | Closed |
 
 ---
 

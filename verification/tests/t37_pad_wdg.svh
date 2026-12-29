@@ -30,6 +30,11 @@ task t37_pad_wdg;
     end
     // A pause shorter than the limit is legal
     sf_allow(0); ext_pu = 1; reset_all(); wr(0, A_CONFIG, 32'h2); wr(0, A_SFTY_CTRL, 32'h400); wr(0, A_HC_CTRL, 32'h8000_0000); poll(0, A_HC_STATE, 4, 4, 100, ok); #2us; tb_scl_low = 1; #(2.9 * lim); tb_scl_low = 0; #2us; sf_sts("no event for a pause below the limit", 0, 0); ext_pu = 0;
+    // BUG-030: the stretch time-out is off (limit 0) and SCL is held low inside a transfer; only the watchdog can end it
+    sf_allow(0); pair_up(); lines_on = 0; chk_off = 1; rd(0, A_TM_STR, v); chk("reset value of the stretch limit is not 0", v != 0, $sformatf("%h", v)); wr(0, A_TM_STR, 0); rd(0, A_TM_STR, v); eq("stretch time-out off", v, 0);
+    wr(0, A_SFTY_CTRL, 32'h400); wr(1, A_SFTY_CTRL, 32'h400); wr(0, A_SFTY_EN, 32'h80); wr(1, A_SFTY_EN, 32'h80); sf_allow(11'h0FE, 1); d[0].sf.df_ok = 1; d[1].sf.df_ok = 1;
+    put_tx(0, 0, '{8'h1, 8'h2}); cmd(0, c_reg(1, 0, 0, 0, 0, 0, 1), 32'h0002_0000); @(negedge sda); sf_clear(); tb_scl_low = 1; sf_wait(0, 7, 8 * lim, ok, t); chk("SCL held low in a transfer is found with the stretch time-out off", ok && t > 3.9 * lim && t < 6.1 * lim, $sformatf("%0.0f ns", t));
+    #20; sf_al("alarm for the held SCL", 0, 1); chk("lines released with SCL held low", !p_scl_oe[0] && !p_sda_oe[0]); tb_scl_low = 0; #100; d[0].sf.df_ok = 0; d[1].sf.df_ok = 0;
   end
   // Lock: the settings keep their values until the next reset
   sf_allow(0); reset_all(); chk_off = 0; wr(0, A_SFTY_CTRL, 32'h0001_2300); rd(0, A_SFTY_CTRL, v); eq("limit before the lock", v, 32'h0001_2300); wr(0, A_SFTY_EN, 32'h055); rd(0, A_SFTY_EN, v); eq("enables before the lock", v, 32'h055);
