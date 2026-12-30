@@ -1,8 +1,12 @@
 // Test ID, priority: T40, high. Purpose: the design as controller of a target of another vendor (NXP), so that a shared misreading of the standard can be seen.
 // Specification trace: REQ-FUNC-001, REQ-FUNC-002, REQ-FUNC-008. Build: NXP_DIR and +define+I3C_NXP; not part of the default build.
 // Sequence: ENTDAA -> writes and reads of the 16 registers -> direct reads of identity, limits and status -> event commands -> interrupt -> RSTDAA -> SETDASA.
-// Oracle: the registers and the address of the NXP target, and its identity parameters. Checks: data both ways, lengths, address, codes, no contention.
+// Oracle: the registers and the address of the NXP target, and its identity parameters.
+// Checks: data both ways, lengths, address, codes, no contention.
+// Config: design A is controller, the NXP core is the target, design B is off. Reset before the first access.
+// Defect: even parity in place of odd parity of write data (result in logs/negative.md).
 // Replay: sim.exe +TEST=40 +SEED=1. Any failed check, assertion or time-out makes the run fail.
+// Waveform: full dump with +WAVE; no file in waveforms_sim, because the build needs the vendor core.
 task t40_ext_target;
   logic ok, a; logic [31:0] v; logic [7:0] b[], e[]; int n, x; int dly[7] = '{0, 200, 500, 1000, 1500, 3000, 10000}; tname = "T40";
   reset_all(); nx.power_on(); wr(0, A_DAT, dat(DB0, 7'h2A, 3'b001, 0)); ctrl_on(0, 1); wr(0, A_QUE_THR, 32'h0110_0101); #5us;

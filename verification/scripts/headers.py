@@ -1,7 +1,8 @@
 """headers.py [--check]: writes the reproducibility fields of every testcase header (R-281).
 
 The fields Config, Defect, Replay and Waveform follow the hand-written lines Checks of tests/tNN_*.svh. Defect comes from the
-fault table of negative.py and Replay from the runner, so that header, fault run and command cannot differ. With --check
+fault table of negative.py and Replay from the runner, so that header, fault run and command cannot differ. The headers of
+tests that are not in CFG (T34 and later) are written by hand: only the presence of the fields is checked. With --check
 nothing is written and the exit code is 1 when a header is missing or out of date."""
 import re, sys
 from pathlib import Path
@@ -42,7 +43,11 @@ def main():
     for f in sorted((V / 'tests').glob('t[0-9][0-9]_*.svh')):
         t = int(f.name[1:3]); raw = f.read_bytes().decode('utf-8'); nl = '\r\n' if '\r\n' in raw else '\n'; L = raw.replace('\r\n', '\n').split('\n')
         n = next(i for i, l in enumerate(L) if not l.startswith('//')); head = [l for l in L[:n] if not re.match(r'// (Config|Defect|Replay|Waveform): ', l)]
-        if not any(l.startswith('// Checks: ') for l in head) or not any(n % 100 == t for n in FAULTS): print(f.name, 'has no Checks line or no fault'); bad += 1; continue
+        if not any(l.startswith('// Checks: ') for l in head) or (t in CFG and not any(n % 100 == t for n in FAULTS)): print(f.name, 'has no Checks line or no fault'); bad += 1; continue
+        if t not in CFG:
+            m = [k for k in ('Config', 'Defect', 'Replay', 'Waveform') if not any(l.startswith('// %s: ' % k) for l in L[:n])]
+            if m: print(f.name, 'has no', ', '.join(m)); bad += 1
+            continue
         new = nl.join(head + fields(t) + L[n:])
         if new != raw:
             bad += '--check' in sys.argv; print(f.name, 'out of date' if '--check' in sys.argv else 'written')

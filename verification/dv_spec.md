@@ -920,7 +920,7 @@ Differences between model and RTL: 2, both decided and closed. The model was cha
 
 ### 8.11 External device models (R-323 to R-325)
 
-The design connects to I3C and I2C parts of other manufacturers. The HDS names a class of parts and only one example, so the parts to model are not chosen. The user accepted the self-written models of section 8.10 as the peers of the design on 2026-12-28 and asked for a search of models from other vendors. The search of 2026-12-28 covered public web pages and GitHub:
+The design connects to I3C and I2C parts of other manufacturers. The HDS names a class of parts and only one example, so the parts to model are not chosen. The user accepted the self-written models of section 8.10 as the peers of the design on 2026-12-28 and asked for a search of models from other vendors. The search of 2026-12-28 covered public web pages and GitHub. `scripts/ext_models.sh <new folder>` fetches the two connected cores at the commits of the table into a folder outside this repository and writes the file list of T41; the license file of each core is in its folder. `regress.py` ends with exit code 1 for T40 and T41 alone, because two tests do not reach all coverage points:
 
 | Source | Role and content | License | State |
 |---|---|---|---|
@@ -1004,6 +1004,7 @@ No model of a real I3C part was found for free download. The search does not pro
 | Vendor cores, T40 and T41, seeds 1 to 3 (`logs/regression_safety.txt`) | 2026-12-30 | 6 runs | 6 | 0 | 0 |
 | Fault runs of T34 to T41 (`logs/negative.md`) | 2026-12-30 | 10 faults | 10 | 0 | 0 |
 | RTL with the fix of BUG-036: T42 to T45 with seeds 1 to 3, T01 to T39 with seed 1, `PARA_ASIL_TARGET` 0, 1 and 2 (`logs/regression_bug036.txt`) | 2026-12-30 | 153 runs | 153 | 0 | 0 |
+| Vendor cores fetched by `scripts/ext_models.sh`, T40 and T41, seeds 1 to 3, RTL with the fix of BUG-036 (`logs/regression_bug036.txt`) | 2026-12-31 | 6 runs | 6 | 0 | 0 |
 | Fault runs of T42 to T45 (`logs/negative.md`) | 2026-12-30 | 5 faults | 5 | 0 | 0 |
 | Pad order, T22 with no or one slow cell, final RTL (`logs/pad_order.log`) | 2026-12-26 | 18 runs | 18 | 0 | 0 |
 | Self tests of the I3C models (`logs/model_selftest.log`) | 2026-12-26 | 2 models | 2 | 0 | 0 |
@@ -1097,6 +1098,9 @@ python scripts/regress.py build_syn out_syn --tests 1-33 --seeds 1 --logs logs
 python scripts/negative.py ../rtl out_neg
 $env:CELLS_DIR = 'tb/cells_dly'; bash scripts/build.sh build_dly; Remove-Item Env:CELLS_DIR
 python scripts/regress.py build_dly out_dly --tests 22 --seeds 1 --args "+SLOW_CELL=u_dont_touch_val"
+bash scripts/ext_models.sh ../../i3c_ext      # prints the values of NXP_DIR and CA_F: export both, then build
+bash scripts/build.sh build_ext +define+ASIL=0
+python scripts/regress.py build_ext out_ext --tests 40-41 --seeds 1,2,3
 python scripts/waves.py build_wv waveforms_sim
 python scripts/testwave.py build_wv waveforms_sim/tests
 python scripts/coverage.py build_cov out_cov

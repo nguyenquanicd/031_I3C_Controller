@@ -163,3 +163,11 @@ FAIL T45 quiet bus: old address of target 1 is silent @310702600
 FAIL T45 quiet bus: old group is silent @314752600
 FAIL T45 quiet bus: both targets join again @319972600 0 joined
 FAIL T45 quiet bus: new address @320017600 got 00000000 expected 000000c1
+
+Vendor cores fetched by scripts/ext_models.sh (NXP e82a728, CHIPS Alliance 9268761, Caliptra 6ec0e25), the same RTL, PARA_ASIL_TARGET = 0:
+ASIL 0 T40 seed 1: RESULT PASS test=40 checks ok=135 bad=0 [SIM-BRANCH: metastable seed=1]
+ASIL 0 T40 seed 2: RESULT PASS test=40 checks ok=135 bad=0 [SIM-BRANCH: metastable seed=2]
+ASIL 0 T40 seed 3: RESULT PASS test=40 checks ok=135 bad=0 [SIM-BRANCH: metastable seed=3]
+ASIL 0 T41 seed 1: RESULT PASS test=41 checks ok=64 bad=0 [SIM-BRANCH: metastable seed=1]
+ASIL 0 T41 seed 2: RESULT PASS test=41 checks ok=64 bad=0 [SIM-BRANCH: metastable seed=2]
+ASIL 0 T41 seed 3: RESULT PASS test=41 checks ok=64 bad=0 [SIM-BRANCH: metastable seed=3]

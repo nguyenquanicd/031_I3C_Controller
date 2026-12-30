@@ -1,8 +1,12 @@
 // Test ID, priority: T41, high. Purpose: the design as target of a controller of another vendor (CHIPS Alliance), so that a shared misreading of the standard can be seen.
 // Specification trace: REQ-FUNC-004, REQ-FUNC-008, REQ-FUNC-011. Build: CA_F and +define+I3C_CA; not part of the default build.
 // Sequence: ENTDAA -> identity -> writes and reads of 1 to 64 bytes -> DISEC and ENEC -> interrupt with payload.
-// Oracle: the queues of the foreign controller and the registers of the design. Checks: identity, address, data both ways, lengths, codes, no contention.
+// Oracle: the queues of the foreign controller and the registers of the design.
+// Checks: identity, address, data both ways, lengths, codes, no contention.
+// Config: the CHIPS Alliance core is the controller, design B is the target, design A is off. Reset before the first access.
+// Defect: interrupt without its mandatory byte (result in logs/negative.md).
 // Replay: sim.exe +TEST=41 +SEED=1. Any failed check, assertion or time-out makes the run fail.
+// Waveform: full dump with +WAVE; no file in waveforms_sim, because the build needs the vendor core.
 task ca_resp(input string id, input int tid, input int len);
   logic [31:0] v; ca.resp(v, 400); chk(id, v != '1 && v[31:28] == 0 && v[27:24] == 4'(tid) && (len < 0 || v[15:0] == 16'(len)), $sformatf("response %h", v));
 endtask
