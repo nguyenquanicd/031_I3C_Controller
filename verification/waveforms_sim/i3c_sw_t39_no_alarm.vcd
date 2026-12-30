@@ -1,0 +1,107 @@
+$comment test T39, Traffic with the lowest target clock (200 MHz): no event and no alarm $end
+$timescale 1ps $end
+$scope module i3c_wave $end
+$var wire 1 n0 scl $end
+$var wire 1 n1 sda $end
+$var wire 1 n2 b_sda_oe $end
+$var wire 1 n3 b_sts $end
+$var wire 1 n4 b_alarm $end
+$var wire 1 n5 b_stop $end
+$var wire 1 n6 b_release $end
+$upscope $end
+$enddefinitions $end
+#6796010
+$dumpvars
+1n0
+0n1
+0n2
+0n3
+1n4
+0n5
+0n6
+$end
+#6896010
+0n0
+#7249500
+1n1
+#7496490
+1n0
+#7896810
+0n0
+#8497290
+1n0
+#8897610
+0n0
+#9498090
+1n0
+#9898410
+0n0
+#10498890
+1n0
+#10899210
+0n0
+#11499690
+1n0
+#11900010
+0n0
+#12500490
+1n0
+#12900810
+0n0
+#13204386
+0n1
+#13501290
+1n0
+#13901610
+0n0
+#14502090
+1n0
+#14902410
+0n0
+#14952500
+1n2
+#15502890
+1n0
+#15553500
+0n2
+#15903210
+0n0
+#16503690
+1n0
+#16904010
+0n0
+#16944042
+1n0
+#16984074
+0n0
+#17024106
+1n0
+#17064138
+0n0
+#17104170
+1n0
+#17144202
+0n0
+#17184234
+1n0
+#17224266
+0n0
+#17239278
+1n1
+#17264298
+1n0
+#17304330
+0n0
+#17344362
+1n0
+#17384394
+0n0
+#17424426
+1n0
+#17464458
+0n0
+#17479470
+0n1
+#17504490
+1n0
+#17544522

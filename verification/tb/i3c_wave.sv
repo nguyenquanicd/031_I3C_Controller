@@ -29,4 +29,15 @@ module i3c_wave;
   wire [2:0] b_req_st = `BT.u_tgt_core.gen_tgt.reg_fsm_req_current_state; wire [2:0] b_req_res = `BT.u_tgt_core.o_csr_req_result;
   wire b_en = tb_i3c_top.d[1].dut.w_t_ctrl_en, b_hj = tb_i3c_top.d[1].dut.w_t_irq_raw_hj, b_addr = tb_i3c_top.d[1].dut.w_t_irq_raw_addr, b_ibi_on = `BT.u_tgt_core.o_csr_ibi_on, b_da = `BT.u_tgt_core.o_csr_da_vld[0];
   wire b_exit = `BT.u_tgt_sdr.gen_tgt.w_exit_seen, b_rst = tb_i3c_top.rst_per[1], b_patt = `BT.u_tgt_sdr.o_ccc_rst_patt; wire e_lines = tb_i3c_top.lines_on;
+`ifdef I3C_WAVE_SFTY
+  // Probes of the safety mechanisms (T34 to T39, scripts/sftywaves.py); needs +define+ASIL=1 or 2
+  wire [1:0] a_alarm = tb_i3c_top.d[0].alarm; wire [10:0] a_evt = tb_i3c_top.d[0].dut.u_sfty_mon.o_we_sts, a_sts = tb_i3c_top.d[0].dut.u_sfty_mon.i_cfg_sts; wire [8:0] a_sen = tb_i3c_top.d[0].dut.u_sfty_mon.i_cfg_en; wire a_stop = tb_i3c_top.d[0].dut.u_sfty_mon.o_sfty_stop, a_release = tb_i3c_top.d[0].dut.u_sfty_mon.o_sfty_release;
+  wire a_dif_lck = tb_i3c_top.d[0].dif_lck, a_dif_tlk = tb_i3c_top.d[0].dif_tlk; wire [2:0] a_inj = tb_i3c_top.d[0].dut.u_sfty_mon.o_sts_inj; wire [3:0] a_inj_sel = tb_i3c_top.d[0].dut.u_sfty_mon.i_cfg_inj_sel, a_inj_grp = tb_i3c_top.d[0].dut.u_sfty_mon.i_cfg_inj_grp; wire [7:0] a_cor_cnt = tb_i3c_top.d[0].dut.u_sfty_mon.o_sts_cnt;
+  wire [11:0] a_wdg0 = tb_i3c_top.d[0].dut.u_sfty_mon.gen_sfty.reg_wdg_cnt[0], a_wdg1 = tb_i3c_top.d[0].dut.u_sfty_mon.gen_sfty.reg_wdg_cnt[1]; wire [4:0] a_wdg_run = tb_i3c_top.d[0].dut.u_sfty_mon.gen_sfty.reg_wdg_run; wire a_err_pad = tb_i3c_top.d[0].dut.u_sfty_mon.gen_sfty.reg_err_pad;
+  wire [1:0] b_alarm = tb_i3c_top.d[1].alarm; wire [10:0] b_evt = tb_i3c_top.d[1].dut.u_sfty_mon.o_we_sts, b_sts = tb_i3c_top.d[1].dut.u_sfty_mon.i_cfg_sts; wire [8:0] b_sen = tb_i3c_top.d[1].dut.u_sfty_mon.i_cfg_en; wire b_stop = tb_i3c_top.d[1].dut.u_sfty_mon.o_sfty_stop, b_release = tb_i3c_top.d[1].dut.u_sfty_mon.o_sfty_release;
+  wire b_dif_lck = tb_i3c_top.d[1].dif_lck, b_dif_tlk = tb_i3c_top.d[1].dif_tlk; wire [2:0] b_inj = tb_i3c_top.d[1].dut.u_sfty_mon.o_sts_inj; wire [3:0] b_inj_sel = tb_i3c_top.d[1].dut.u_sfty_mon.i_cfg_inj_sel, b_inj_grp = tb_i3c_top.d[1].dut.u_sfty_mon.i_cfg_inj_grp; wire [7:0] b_cor_cnt = tb_i3c_top.d[1].dut.u_sfty_mon.o_sts_cnt;
+  wire [11:0] b_wdg0 = tb_i3c_top.d[1].dut.u_sfty_mon.gen_sfty.reg_wdg_cnt[0], b_wdg1 = tb_i3c_top.d[1].dut.u_sfty_mon.gen_sfty.reg_wdg_cnt[1]; wire [4:0] b_wdg_run = tb_i3c_top.d[1].dut.u_sfty_mon.gen_sfty.reg_wdg_run; wire b_err_pad = tb_i3c_top.d[1].dut.u_sfty_mon.gen_sfty.reg_err_pad;
+  wire [6:0] a_adr_code = tb_i3c_top.d[0].adr_code, a_dat_code = tb_i3c_top.d[0].dat_code; wire a_x_adr = |tb_i3c_top.d[0].sf.x_adr, a_x_dat = |tb_i3c_top.d[0].sf.x_dat;
+  wire t_scl_low = tb_i3c_top.tb_scl_low, t_sda_low = tb_i3c_top.tb_sda_low, t_scl_high = tb_i3c_top.stk_scl, t_sda_high = tb_i3c_top.stk_sda, t_copy = tb_i3c_top.f_copy, t_que = tb_i3c_top.fgo; wire [3:0] t_que_sel = 4'(tb_i3c_top.fq);
+`endif
 endmodule

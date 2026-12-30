@@ -1,0 +1,119 @@
+{
+ "signal": [
+  {
+   "name": "time (ns)",
+   "wave": "================",
+   "data": [
+    "0",
+    "5",
+    "14",
+    "15",
+    "22",
+    "24",
+    "45",
+    "50",
+    "90",
+    "95",
+    "135",
+    "140",
+    "180",
+    "485",
+    "494",
+    "496"
+   ]
+  },
+  {},
+  [
+   "APB",
+   {
+    "name": "access",
+    "wave": "==....========..",
+    "data": [
+     "-",
+     "W 0A0",
+     "-",
+     "R 0A4",
+     "-",
+     "R 0A4",
+     "-",
+     "R 09C",
+     "-",
+     "W 09C"
+    ]
+   }
+  ],
+  [
+   "Request",
+   {
+    "name": "sel",
+    "wave": "=.=.............",
+    "data": [
+     "2",
+     "4"
+    ]
+   },
+   {
+    "name": "grp",
+    "wave": "=.=.............",
+    "data": [
+     "15",
+     "0"
+    ]
+   },
+   {
+    "name": "state",
+    "wave": "=..==...........",
+    "data": [
+     "done",
+     "waits",
+     "done"
+    ]
+   }
+  ],
+  [
+   "Mechanism",
+   {
+    "name": "copies differ",
+    "wave": "0..............."
+   },
+   {
+    "name": "status bits",
+    "wave": "=....=........=.",
+    "data": [
+     "0",
+     "8",
+     "0"
+    ]
+   }
+  ],
+  [
+   "Alarm",
+   {
+    "name": "o_sfty_alarm",
+    "wave": "=....=.........=",
+    "data": [
+     "idle 01",
+     "ERROR 10",
+     "idle 01"
+    ]
+   },
+   {
+    "name": "stop",
+    "wave": "0....1.........0"
+   },
+   {
+    "name": "release",
+    "wave": "0....1.........0"
+   }
+  ]
+ ],
+ "head": {
+  "text": "T38 simulated, PARA_ASIL_TARGET = 2: Start-up test of the lockstep (sel 4): request, status bit 3, alarm, clear"
+ },
+ "foot": {
+  "text": "Window 90.058 to 90.573 us, one cell for each event, not to scale. Request to status bit 3 8.3 ns."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

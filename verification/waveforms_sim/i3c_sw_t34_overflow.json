@@ -1,0 +1,72 @@
+{
+ "signal": [
+  {
+   "name": "time (ns)",
+   "wave": "=======",
+   "data": [
+    "0",
+    "5",
+    "21",
+    "45",
+    "250",
+    "259",
+    "261"
+   ]
+  },
+  {},
+  [
+   "APB",
+   {
+    "name": "access",
+    "wave": "==.==..",
+    "data": [
+     "-",
+     "W 1108",
+     "-",
+     "W 09C"
+    ]
+   }
+  ],
+  [
+   "Mechanism",
+   {
+    "name": "status bits",
+    "wave": "=.=..=.",
+    "data": [
+     "0",
+     "100",
+     "0"
+    ]
+   }
+  ],
+  [
+   "Alarm",
+   {
+    "name": "o_sfty_alarm",
+    "wave": "=.=...=",
+    "data": [
+     "idle 01",
+     "ERROR 10",
+     "idle 01"
+    ]
+   },
+   {
+    "name": "stop",
+    "wave": "0.1...0"
+   },
+   {
+    "name": "release",
+    "wave": "0......"
+   }
+  ]
+ ],
+ "head": {
+  "text": "T34 simulated, PARA_ASIL_TARGET = 2: Queue overflow with its alarm enable: status bit 8, alarm, no release"
+ },
+ "foot": {
+  "text": "Window 13.788 to 14.069 us, one cell for each event, not to scale. APB access to alarm 15.9 ns."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

@@ -16,10 +16,11 @@ def rng(s):
     return o
 def main():
     p = argparse.ArgumentParser(); p.add_argument('build'); p.add_argument('out'); p.add_argument('--tests', default='1-39'); p.add_argument('--seeds', default='1'); p.add_argument('--timeout', type=int, default=900, help='seconds for one run; 3600 on a loaded machine'); p.add_argument('--jobs', type=int, default=6); p.add_argument('--args', default=''); p.add_argument('--logs', default='', help='folder for one merged log per seed and branch')
-    a = p.parse_args(); out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True); exe = str(pathlib.Path(a.build).resolve() / 'sim.exe')
+    p.add_argument('--reuse', default='', help='folder with tNN_sS.log of finished runs: only merge them'); a = p.parse_args(); out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True); exe = str(pathlib.Path(a.build).resolve() / 'sim.exe')
     env = dict(os.environ); env['PATH'] = os.environ.get('GXX_BIN', 'C:/msys64/ucrt64/bin') + os.pathsep + env['PATH']
     def run(ts):
         t, s = ts; d = out / f't{t:02d}_s{s}'; d.mkdir(exist_ok=True)
+        if a.reuse: return t, s, (pathlib.Path(a.reuse) / f't{t:02d}_s{s}.log').read_text(encoding='utf-8')
         try: r = subprocess.run([exe, f'+TEST={t}', f'+SEED={s}', *a.args.split()], cwd=d, env=env, capture_output=True, text=True, timeout=a.timeout).stdout
         except subprocess.TimeoutExpired as e: r = (e.stdout if isinstance(e.stdout, str) else (e.stdout or b'').decode(errors='replace')) + '\nRESULT FAIL timeout'
         (d / 'sim.log').write_text(r, encoding='utf-8'); return t, s, r

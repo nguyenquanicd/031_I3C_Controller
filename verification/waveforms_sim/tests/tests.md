@@ -37,3 +37,9 @@ Written by `scripts/testwave.py`. The hashes are the first 16 digits of SHA-256,
 | T31 | `tests/t31_ref_handoff.svh` | d454e3cd809194bc | [t31_bus.vcd](t31_bus.vcd) | b58aee882628c7b5 | 4.4 to 112.7 us | RESULT PASS test=31 checks ok=22 bad=0 |
 | T32 | `tests/t32_ref_filter.svh` | e0be78f935c0927c | [t32_bus.vcd](t32_bus.vcd) | ac6d196fe6afb2c2 | 18.8 to 105.5 us | RESULT PASS test=32 checks ok=15 bad=0 |
 | T33 | `tests/t33_ref_host.svh` | 7ad23993620135c9 | [t33_bus.vcd](t33_bus.vcd) | 7b340cc914fa9536 | 363.1 to 865.7 us (cut at the size limit) | RESULT PASS test=33 checks ok=163 bad=0 |
+| T34 | `tests/t34_sfty_events.svh` | 6457ae20ecea348b | [t34_bus.vcd](t34_bus.vcd) | 030964af21fec3cb | 18.9 to 137.5 us | RESULT PASS test=34 checks ok=82 bad=0 |
+| T35 | `tests/t35_apb_code.svh` | 613492b95916592b | [t35_bus.vcd](t35_bus.vcd) | 7d54bbee48957279 | 0.0 to 105.9 us | RESULT PASS test=35 checks ok=348 bad=0 |
+| T36 | `tests/t36_queue_code.svh` | 445db4b0acc6ead8 | [t36_bus.vcd](t36_bus.vcd) | 8d13eb280d26a6f0 | 4.6 to 1350.5 us (cut at the size limit) | RESULT PASS test=36 checks ok=276 bad=0 |
+| T37 | `tests/t37_pad_wdg.svh` | d1800a5871007d8a | [t37_bus.vcd](t37_bus.vcd) | eeba7593aa020b34 | 4.9 to 417.5 us | RESULT PASS test=37 checks ok=80 bad=0 |
+| T38 | `tests/t38_inject.svh` | 08ac1c08614f6f96 | [t38_bus.vcd](t38_bus.vcd) | 99861b3136c3c27a | 4.6 to 1608.5 us | RESULT PASS test=38 checks ok=684 bad=0 |
+| T39 | `tests/t39_tgt_clocks.svh` | f43e3a248ec7d694 | [t39_bus.vcd](t39_bus.vcd) | 28b112e74e8c45a2 | 4.9 to 666.3 us (cut at the size limit) | RESULT PASS test=39 checks ok=261 bad=0 |

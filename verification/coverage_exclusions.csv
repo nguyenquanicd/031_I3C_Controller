@@ -1,0 +1,1371 @@
+id,metric,module,instance,line,object,bits,points,hit,class,result,proof
+EX-0001,toggle,m_i3c_ctrl_bit,dut*,253,gen_ctrl.w_edge_num,2,2,1,CONST,constant 1,const.json
+EX-0002,toggle,m_i3c_ctrl_cmd,dut*,106,i_tx_level,7-8,4,0,CONST,constant 0,const.json
+EX-0003,toggle,m_i3c_ctrl_cmd,dut*,116,o_resp_data,16-23,16,0,CONST,constant 0,const.json
+EX-0004,toggle,m_i3c_ctrl_cmd,dut*,134,o_cmd_event,4,2,0,CONST,constant 0,const.json
+EX-0005,toggle,m_i3c_ctrl_cmd,dut*,135,o_sc_event,4-6 8-12,16,0,CONST,constant 0,const.json
+EX-0006,toggle,m_i3c_ctrl_cmd,dut*,319,gen_ctrl.w_xfr_prog,3,2,0,CONST,constant 0,const.json
+EX-0007,toggle,m_i3c_ctrl_cmd,dut*,495,gen_ctrl.reg_dis_evt,2 4-7,10,0,CONST,constant 0,const.json
+EX-0008,toggle,m_i3c_ctrl_cmd,dut*,501,gen_ctrl.reg_ibi_word,16-23 25-29,26,0,CONST,constant 0,const.json
+EX-0009,toggle,m_i3c_ctrl_cmd,dut*,515,gen_ctrl.reg_resp_data,16-23,16,0,CONST,constant 0,const.json
+EX-0010,toggle,m_i3c_ctrl_cmd,dut*,518,gen_ctrl.reg_cmd_evt,4,2,0,CONST,constant 0,const.json
+EX-0011,toggle,m_i3c_ctrl_cmd,dut*,613,gen_ctrl.w_ibi_word,16-23 25-29,26,0,CONST,constant 0,const.json
+EX-0012,toggle,m_i3c_ctrl_cmd,dut*,630,gen_ctrl.w_unused_in,,2,0,CONST,constant 0,const.json
+EX-0013,toggle,m_i3c_ctrl_hdr,dut*,159,gen_hdr.w_bt_ctl,2 5,4,0,CONST,constant 0,const.json
+EX-0014,toggle,m_i3c_ctrl_hdr,dut*,275,gen_hdr.w_ctl_tx,0,2,1,CONST,constant 1,const.json
+EX-0015,toggle,m_i3c_ctrl_hdr,dut*,276,gen_hdr.w_cbc_tx,0-2 4 7,10,0,CONST,constant 0,const.json
+EX-0016,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_cmd,55,i_push_head,,2,1,CONST,constant 1,const.json
+EX-0017,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_cmd,71,i_mem_word,0-71,144,0,CONST,constant 0,const.json
+EX-0018,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_cmd,72,o_mem_ctl,12-15 20-23,16,0,CONST,constant 0,const.json
+EX-0019,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_cmd,88,w_dat_block,,2,0,CONST,constant 0,const.json
+EX-0020,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_cmd,184,gen_plain.w_unused_head,,2,0,CONST,constant 0,const.json
+EX-0021,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_cmd,277,gen_ecc.w_unused_ecc,,2,0,CONST,constant 0,const.json
+EX-0022,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_ibi,71,i_mem_word,0-71,144,0,CONST,constant 0,const.json
+EX-0023,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_ibi,72,o_mem_ctl,7 12-15 20-23,18,0,CONST,constant 0,const.json
+EX-0024,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_ibi,73,o_mem_word,40-71,64,0,CONST,constant 0,const.json
+EX-0025,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_ibi,277,gen_ecc.w_unused_ecc,,2,0,CONST,constant 0,const.json
+EX-0026,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_resp,54,i_push_data,16-23,16,0,CONST,constant 0,const.json
+EX-0027,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_resp,55,i_push_head,,2,1,CONST,constant 1,const.json
+EX-0028,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_resp,71,i_mem_word,0-71,144,0,CONST,constant 0,const.json
+EX-0029,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_resp,72,o_mem_ctl,7 12-15 20-23,18,0,CONST,constant 0,const.json
+EX-0030,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_resp,73,o_mem_word,39-71,66,0,CONST,constant 0,const.json
+EX-0031,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_resp,88,w_dat_block,,2,0,CONST,constant 0,const.json
+EX-0032,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_resp,91,w_wr_word,16-23,16,0,CONST,constant 0,const.json
+EX-0033,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_resp,184,gen_plain.w_unused_head,,2,0,CONST,constant 0,const.json
+EX-0034,toggle,m_i3c_fifo,dut.u_host.gen_ctrl_que.u_i3c_fifo_resp,277,gen_ecc.w_unused_ecc,,2,0,CONST,constant 0,const.json
+EX-0035,toggle,m_i3c_fifo,dut.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg,54,i_push_data,16-19 22-23,12,0,CONST,constant 0,const.json
+EX-0036,toggle,m_i3c_fifo,dut.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg,55,i_push_head,,2,1,CONST,constant 1,const.json
+EX-0037,toggle,m_i3c_fifo,dut.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg,71,i_mem_word,0-71,144,0,CONST,constant 0,const.json
+EX-0038,toggle,m_i3c_fifo,dut.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg,72,o_mem_ctl,11-15 19-23,20,0,CONST,constant 0,const.json
+EX-0039,toggle,m_i3c_fifo,dut.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg,88,w_dat_block,,2,0,CONST,constant 0,const.json
+EX-0040,toggle,m_i3c_fifo,dut.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg,91,w_wr_word,16-19 22-23,12,0,CONST,constant 0,const.json
+EX-0041,toggle,m_i3c_fifo,dut.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg,184,gen_plain.w_unused_head,,2,0,CONST,constant 0,const.json
+EX-0042,toggle,m_i3c_fifo,dut.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg,277,gen_ecc.w_unused_ecc,,2,0,CONST,constant 0,const.json
+EX-0043,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_cmd,55,i_push_head,,2,1,CONST,constant 1,const.json
+EX-0044,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_cmd,72,o_mem_ctl,12-15 20-23,16,0,CONST,constant 0,const.json
+EX-0045,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_cmd,88,w_dat_block,,2,0,CONST,constant 0,const.json
+EX-0046,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_cmd,184,gen_plain.w_unused_head,,2,0,CONST,constant 0,const.json
+EX-0047,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_cmd,277,gen_ecc.w_unused_ecc,,2,0,CONST,constant 0,const.json
+EX-0048,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_ibi,71,i_mem_word,40-71,64,0,CONST,constant 0,const.json
+EX-0049,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_ibi,72,o_mem_ctl,7 12-15 20-23,18,0,CONST,constant 0,const.json
+EX-0050,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_ibi,73,o_mem_word,40-71,64,0,CONST,constant 0,const.json
+EX-0051,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_ibi,277,gen_ecc.w_unused_ecc,,2,0,CONST,constant 0,const.json
+EX-0052,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_resp,54,i_push_data,16-23,16,0,CONST,constant 0,const.json
+EX-0053,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_resp,55,i_push_head,,2,1,CONST,constant 1,const.json
+EX-0054,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_resp,71,i_mem_word,39-71,66,0,CONST,constant 0,const.json
+EX-0055,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_resp,72,o_mem_ctl,7 12-15 20-23,18,0,CONST,constant 0,const.json
+EX-0056,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_resp,73,o_mem_word,39-71,66,0,CONST,constant 0,const.json
+EX-0057,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_resp,88,w_dat_block,,2,0,CONST,constant 0,const.json
+EX-0058,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_resp,91,w_wr_word,16-23,16,0,CONST,constant 0,const.json
+EX-0059,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_resp,184,gen_plain.w_unused_head,,2,0,CONST,constant 0,const.json
+EX-0060,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_ctrl_que.u_i3c_fifo_resp,277,gen_ecc.w_unused_ecc,,2,0,CONST,constant 0,const.json
+EX-0061,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_msg,54,i_push_data,16-19 22-23,12,0,CONST,constant 0,const.json
+EX-0062,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_msg,55,i_push_head,,2,1,CONST,constant 1,const.json
+EX-0063,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_msg,72,o_mem_ctl,11-15 19-23,20,0,CONST,constant 0,const.json
+EX-0064,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_msg,88,w_dat_block,,2,0,CONST,constant 0,const.json
+EX-0065,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_msg,91,w_wr_word,16-19 22-23,12,0,CONST,constant 0,const.json
+EX-0066,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_msg,184,gen_plain.w_unused_head,,2,0,CONST,constant 0,const.json
+EX-0067,toggle,m_i3c_fifo,dut.u_sfty_dcls.gen_dcls.u_host_copy.gen_tgt_que.u_i3c_fifo_tgt_msg,277,gen_ecc.w_unused_ecc,,2,0,CONST,constant 0,const.json
+EX-0068,toggle,m_i3c_fifo,dut*x,55,i_push_head,,4,2,CONST,constant 1,const.json
+EX-0069,toggle,m_i3c_fifo,dut*x,71,i_mem_word,39-71,132,0,CONST,constant 0,const.json
+EX-0070,toggle,m_i3c_fifo,dut*x,72,o_mem_ctl,7 14-15 22-23,20,0,CONST,constant 0,const.json
+EX-0071,toggle,m_i3c_fifo,dut*x,73,o_mem_word,39-71,132,0,CONST,constant 0,const.json
+EX-0072,toggle,m_i3c_fifo,dut*x,88,w_dat_block,,4,0,CONST,constant 0,const.json
+EX-0073,toggle,m_i3c_fifo,dut*x,184,gen_plain.w_unused_head,,4,0,CONST,constant 0,const.json
+EX-0074,toggle,m_i3c_fifo,dut*x,277,gen_ecc.w_unused_ecc,,4,0,CONST,constant 0,const.json
+EX-0075,toggle,m_i3c_host,dut.u_host,197,o_sts_dbg_que,13-15 21-23,12,0,CONST,constant 0,const.json
+EX-0076,toggle,m_i3c_host,dut.u_host,198,o_sts_dbg_buf,15,2,0,CONST,constant 0,const.json
+EX-0077,toggle,m_i3c_host,dut.u_host,199,o_sts_tgt_lvl,7,2,0,CONST,constant 0,const.json
+EX-0078,toggle,m_i3c_host,dut.u_host,247,o_tx_level,7-8,4,0,CONST,constant 0,const.json
+EX-0079,toggle,m_i3c_host,dut.u_host,255,i_resp_data,16-23,16,0,CONST,constant 0,const.json
+EX-0080,toggle,m_i3c_host,dut.u_host,272,i_cmd_event,4,2,0,CONST,constant 0,const.json
+EX-0081,toggle,m_i3c_host,dut.u_host,273,i_sc_event_ctrl,4-6 8-12,16,0,CONST,constant 0,const.json
+EX-0082,toggle,m_i3c_host,dut.u_host,301,i_tgt_msg,16-19 22-23,12,0,CONST,constant 0,const.json
+EX-0083,toggle,m_i3c_host,dut.u_host,320,o_mem_ctl,[0][12] [0][13] [0][14] [0][15] [0][20] [0][21] [0][22] [0][23] [1][7] [1][12] [1][13] [1][14] [1][15] [1][20] [1][21] [1][22] [1][23] [2][7] [2][12] [2][13] [2][14] [2][15] [2][20] [2][21] [2][22] [2][23] [3][7] [3][14] [3][15] [3][22] [3][23] [4][7] [4][14] [4][15] [4][22] [4][23] [5][7] [5][14] [5][15] [5][22] [5][23] [6][7] [6][14] [6][15] [6][22] [6][23] [7][11] [7][12] [7][13] [7][14] [7][15] [7][19] [7][20] [7][21] [7][22] [7][23],112,0,CONST,constant 0,const.json
+EX-0084,toggle,m_i3c_host,dut.u_host,469,w_lvl_cmd,5-8,8,0,CONST,constant 0,const.json
+EX-0085,toggle,m_i3c_host,dut.u_host,470,w_lvl_resp,5-8,8,0,CONST,constant 0,const.json
+EX-0086,toggle,m_i3c_host,dut.u_host,471,w_lvl_ibi,5-8,8,0,CONST,constant 0,const.json
+EX-0087,toggle,m_i3c_host,dut.u_host,472,w_lvl_tx,7-8,4,0,CONST,constant 0,const.json
+EX-0088,toggle,m_i3c_host,dut.u_host,473,w_lvl_rx,7-8,4,0,CONST,constant 0,const.json
+EX-0089,toggle,m_i3c_host,dut.u_host,474,w_lvl_ttx,7-8,4,0,CONST,constant 0,const.json
+EX-0090,toggle,m_i3c_host,dut.u_host,475,w_lvl_trx,7-8,4,0,CONST,constant 0,const.json
+EX-0091,toggle,m_i3c_host,dut.u_host,511,w_sc_event,8 12,4,0,CONST,constant 0,const.json
+EX-0092,toggle,m_i3c_host,dut.u_host,518,w_match,16-31,32,0,CONST,constant 0,const.json
+EX-0093,toggle,m_i3c_host,dut.u_host,519,reg_match,16-31,32,0,CONST,constant 0,const.json
+EX-0094,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,197,o_sts_dbg_que,13-15 21-23,12,0,CONST,constant 0,const.json
+EX-0095,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,198,o_sts_dbg_buf,15,2,0,CONST,constant 0,const.json
+EX-0096,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,199,o_sts_tgt_lvl,7,2,0,CONST,constant 0,const.json
+EX-0097,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,247,o_tx_level,7-8,4,0,CONST,constant 0,const.json
+EX-0098,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,255,i_resp_data,16-23,16,0,CONST,constant 0,const.json
+EX-0099,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,272,i_cmd_event,4,2,0,CONST,constant 0,const.json
+EX-0100,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,273,i_sc_event_ctrl,4-6 8-12,16,0,CONST,constant 0,const.json
+EX-0101,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,301,i_tgt_msg,16-19 22-23,12,0,CONST,constant 0,const.json
+EX-0102,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,320,o_mem_ctl,[0][12] [0][13] [0][14] [0][15] [0][20] [0][21] [0][22] [0][23] [1][7] [1][12] [1][13] [1][14] [1][15] [1][20] [1][21] [1][22] [1][23] [2][7] [2][12] [2][13] [2][14] [2][15] [2][20] [2][21] [2][22] [2][23] [3][7] [3][14] [3][15] [3][22] [3][23] [4][7] [4][14] [4][15] [4][22] [4][23] [5][7] [5][14] [5][15] [5][22] [5][23] [6][7] [6][14] [6][15] [6][22] [6][23] [7][11] [7][12] [7][13] [7][14] [7][15] [7][19] [7][20] [7][21] [7][22] [7][23],112,0,CONST,constant 0,const.json
+EX-0103,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,325,i_inj_ecc,0-8,18,0,CONST,constant 0,const.json
+EX-0104,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,469,w_lvl_cmd,5-8,8,0,CONST,constant 0,const.json
+EX-0105,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,470,w_lvl_resp,5-8,8,0,CONST,constant 0,const.json
+EX-0106,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,471,w_lvl_ibi,5-8,8,0,CONST,constant 0,const.json
+EX-0107,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,472,w_lvl_tx,7-8,4,0,CONST,constant 0,const.json
+EX-0108,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,473,w_lvl_rx,7-8,4,0,CONST,constant 0,const.json
+EX-0109,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,474,w_lvl_ttx,7-8,4,0,CONST,constant 0,const.json
+EX-0110,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,475,w_lvl_trx,7-8,4,0,CONST,constant 0,const.json
+EX-0111,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,511,w_sc_event,8 12,4,0,CONST,constant 0,const.json
+EX-0112,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,518,w_match,16-31,32,0,CONST,constant 0,const.json
+EX-0113,toggle,m_i3c_host,dut.u_sfty_dcls.gen_dcls.u_host_copy,519,reg_match,16-31,32,0,CONST,constant 0,const.json
+EX-0114,toggle,m_i3c_mem,dut.u_host.gen_ctrl_que.u_i3c_fifo_resp.gen_ecc.gen_first.u_i3c_mem,37,i_wr_data,16-23,16,0,CONST,constant 0,const.json
+EX-0115,toggle,m_i3c_mem,dut.u_host.gen_tgt_que.u_i3c_fifo_tgt_msg.gen_ecc.gen_first.u_i3c_mem,37,i_wr_data,16-19 22-23,12,0,CONST,constant 0,const.json
+EX-0116,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,192,i_csr_da,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6],28,0,CONST,constant 0,const.json
+EX-0117,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,193,i_csr_da_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0118,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,195,i_csr_grp,[4][0] [4][1] [4][2] [4][3] [4][4] [4][5] [4][6] [5][0] [5][1] [5][2] [5][3] [5][4] [5][5] [5][6] [6][0] [6][1] [6][2] [6][3] [6][4] [6][5] [6][6] [7][0] [7][1] [7][2] [7][3] [7][4] [7][5] [7][6] [8][0] [8][1] [8][2] [8][3] [8][4] [8][5] [8][6] [9][0] [9][1] [9][2] [9][3] [9][4] [9][5] [9][6] [10][0] [10][1] [10][2] [10][3] [10][4] [10][5] [10][6] [11][0] [11][1] [11][2] [11][3] [11][4] [11][5] [11][6] [12][0] [12][1] [12][2] [12][3] [12][4] [12][5] [12][6] [13][0] [13][1] [13][2] [13][3] [13][4] [13][5] [13][6] [14][0] [14][1] [14][2] [14][3] [14][4] [14][5] [14][6] [15][0] [15][1] [15][2] [15][3] [15][4] [15][5] [15][6],168,0,CONST,constant 0,const.json
+EX-0119,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,196,i_csr_grp_vld,4-15,24,0,CONST,constant 0,const.json
+EX-0120,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,210,i_csr_sc_action,4-7,8,0,CONST,constant 0,const.json
+EX-0121,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,225,i_sts_sfty_cap,0,2,0,CONST,constant 0,const.json
+EX-0122,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,225,i_sts_sfty_cap,1-9,18,9,CONST,constant 1,const.json
+EX-0123,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,229,i_tgt_msg,16-19 22-23,12,0,CONST,constant 0,const.json
+EX-0124,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,272,i_mem_ctl,[0][12] [0][13] [0][14] [0][15] [0][20] [0][21] [0][22] [0][23] [1][7] [1][12] [1][13] [1][14] [1][15] [1][20] [1][21] [1][22] [1][23] [2][7] [2][12] [2][13] [2][14] [2][15] [2][20] [2][21] [2][22] [2][23] [3][7] [3][14] [3][15] [3][22] [3][23] [4][7] [4][14] [4][15] [4][22] [4][23] [5][7] [5][14] [5][15] [5][22] [5][23] [6][7] [6][14] [6][15] [6][22] [6][23] [7][11] [7][12] [7][13] [7][14] [7][15] [7][19] [7][20] [7][21] [7][22] [7][23],112,0,CONST,constant 0,const.json
+EX-0125,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,317,i_dyn_addr,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],32,0,CONST,constant 0,const.json
+EX-0126,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,318,i_grp_addr,[4][0] [4][1] [4][2] [4][3] [4][4] [4][5] [4][6] [4][7] [5][0] [5][1] [5][2] [5][3] [5][4] [5][5] [5][6] [5][7] [6][0] [6][1] [6][2] [6][3] [6][4] [6][5] [6][6] [6][7] [7][0] [7][1] [7][2] [7][3] [7][4] [7][5] [7][6] [7][7] [8][0] [8][1] [8][2] [8][3] [8][4] [8][5] [8][6] [8][7] [9][0] [9][1] [9][2] [9][3] [9][4] [9][5] [9][6] [9][7] [10][0] [10][1] [10][2] [10][3] [10][4] [10][5] [10][6] [10][7] [11][0] [11][1] [11][2] [11][3] [11][4] [11][5] [11][6] [11][7] [12][0] [12][1] [12][2] [12][3] [12][4] [12][5] [12][6] [12][7] [13][0] [13][1] [13][2] [13][3] [13][4] [13][5] [13][6] [13][7] [14][0] [14][1] [14][2] [14][3] [14][4] [14][5] [14][6] [14][7] [15][0] [15][1] [15][2] [15][3] [15][4] [15][5] [15][6] [15][7],192,0,CONST,constant 0,const.json
+EX-0127,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,353,gen_dcls.w_d_csr_da,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6],28,0,CONST,constant 0,const.json
+EX-0128,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,354,gen_dcls.w_d_csr_da_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0129,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,356,gen_dcls.w_d_csr_grp,[4][0] [4][1] [4][2] [4][3] [4][4] [4][5] [4][6] [5][0] [5][1] [5][2] [5][3] [5][4] [5][5] [5][6] [6][0] [6][1] [6][2] [6][3] [6][4] [6][5] [6][6] [7][0] [7][1] [7][2] [7][3] [7][4] [7][5] [7][6] [8][0] [8][1] [8][2] [8][3] [8][4] [8][5] [8][6] [9][0] [9][1] [9][2] [9][3] [9][4] [9][5] [9][6] [10][0] [10][1] [10][2] [10][3] [10][4] [10][5] [10][6] [11][0] [11][1] [11][2] [11][3] [11][4] [11][5] [11][6] [12][0] [12][1] [12][2] [12][3] [12][4] [12][5] [12][6] [13][0] [13][1] [13][2] [13][3] [13][4] [13][5] [13][6] [14][0] [14][1] [14][2] [14][3] [14][4] [14][5] [14][6] [15][0] [15][1] [15][2] [15][3] [15][4] [15][5] [15][6],168,0,CONST,constant 0,const.json
+EX-0130,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,357,gen_dcls.w_d_csr_grp_vld,4-15,24,0,CONST,constant 0,const.json
+EX-0131,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,371,gen_dcls.w_d_csr_sc_action,4-7,8,0,CONST,constant 0,const.json
+EX-0132,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,386,gen_dcls.w_d_sts_sfty_cap,0,2,0,CONST,constant 0,const.json
+EX-0133,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,390,gen_dcls.w_d_tgt_msg,16-19 22-23,12,0,CONST,constant 0,const.json
+EX-0134,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,738,gen_dcls.w_c_sts_dbg_que,13-15 21-23,12,0,CONST,constant 0,const.json
+EX-0135,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,739,gen_dcls.w_c_sts_dbg_buf,15,2,0,CONST,constant 0,const.json
+EX-0136,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,740,gen_dcls.w_c_sts_tgt_lvl,7,2,0,CONST,constant 0,const.json
+EX-0137,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,758,gen_dcls.w_c_tx_level,7-8,4,0,CONST,constant 0,const.json
+EX-0138,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,786,gen_dcls.w_c_mem_ctl,[0][12] [0][13] [0][14] [0][15] [0][20] [0][21] [0][22] [0][23] [1][7] [1][12] [1][13] [1][14] [1][15] [1][20] [1][21] [1][22] [1][23] [2][7] [2][12] [2][13] [2][14] [2][15] [2][20] [2][21] [2][22] [2][23] [3][7] [3][14] [3][15] [3][22] [3][23] [4][7] [4][14] [4][15] [4][22] [4][23] [5][7] [5][14] [5][15] [5][22] [5][23] [6][7] [6][14] [6][15] [6][22] [6][23] [7][11] [7][12] [7][13] [7][14] [7][15] [7][19] [7][20] [7][21] [7][22] [7][23],112,0,CONST,constant 0,const.json
+EX-0139,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,801,gen_dcls.w_c_resp_data,16-23,16,0,CONST,constant 0,const.json
+EX-0140,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,806,gen_dcls.w_c_cmd_event,4,2,0,CONST,constant 0,const.json
+EX-0141,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,807,gen_dcls.w_c_sc_event_ctrl,4-6 8-12,16,0,CONST,constant 0,const.json
+EX-0142,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,870,gen_dcls.w_c_version,1-15 17-31,60,0,CONST,constant 0,const.json
+EX-0143,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,870,gen_dcls.w_c_version,0 16,4,2,CONST,constant 1,const.json
+EX-0144,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,885,gen_dcls.w_unused_copy,,2,0,CONST,constant 0,const.json
+EX-0145,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2329,gen_dcls.gen_tgt.w_s_dyn_addr,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],32,0,CONST,constant 0,const.json
+EX-0146,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2330,gen_dcls.gen_tgt.w_s_grp_addr,[4][0] [4][1] [4][2] [4][3] [4][4] [4][5] [4][6] [4][7] [5][0] [5][1] [5][2] [5][3] [5][4] [5][5] [5][6] [5][7] [6][0] [6][1] [6][2] [6][3] [6][4] [6][5] [6][6] [6][7] [7][0] [7][1] [7][2] [7][3] [7][4] [7][5] [7][6] [7][7] [8][0] [8][1] [8][2] [8][3] [8][4] [8][5] [8][6] [8][7] [9][0] [9][1] [9][2] [9][3] [9][4] [9][5] [9][6] [9][7] [10][0] [10][1] [10][2] [10][3] [10][4] [10][5] [10][6] [10][7] [11][0] [11][1] [11][2] [11][3] [11][4] [11][5] [11][6] [11][7] [12][0] [12][1] [12][2] [12][3] [12][4] [12][5] [12][6] [12][7] [13][0] [13][1] [13][2] [13][3] [13][4] [13][5] [13][6] [13][7] [14][0] [14][1] [14][2] [14][3] [14][4] [14][5] [14][6] [14][7] [15][0] [15][1] [15][2] [15][3] [15][4] [15][5] [15][6] [15][7],192,0,CONST,constant 0,const.json
+EX-0147,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2347,gen_dcls.gen_tgt.w_c_tgt_msg,16-19 22-23,12,0,CONST,constant 0,const.json
+EX-0148,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2370,gen_dcls.gen_tgt.w_c_ent_on,2-3,4,0,CONST,constant 0,const.json
+EX-0149,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2371,gen_dcls.gen_tgt.w_c_ent_sa_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0150,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2372,gen_dcls.gen_tgt.w_c_ent_sa,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6],28,0,CONST,constant 0,const.json
+EX-0151,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2373,gen_dcls.gen_tgt.w_c_ent_pid,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [2][8] [2][9] [2][10] [2][11] [2][12] [2][13] [2][14] [2][15] [2][16] [2][17] [2][18] [2][19] [2][20] [2][21] [2][22] [2][23] [2][24] [2][25] [2][26] [2][27] [2][28] [2][29] [2][30] [2][31] [2][32] [2][33] [2][34] [2][35] [2][36] [2][37] [2][38] [2][39] [2][40] [2][41] [2][42] [2][43] [2][44] [2][45] [2][46] [2][47] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7] [3][8] [3][9] [3][10] [3][11] [3][12] [3][13] [3][14] [3][15] [3][16] [3][17] [3][18] [3][19] [3][20] [3][21] [3][22] [3][23] [3][24] [3][25] [3][26] [3][27] [3][28] [3][29] [3][30] [3][31] [3][32] [3][33] [3][34] [3][35] [3][36] [3][37] [3][38] [3][39] [3][40] [3][41] [3][42] [3][43] [3][44] [3][45] [3][46] [3][47],192,0,CONST,constant 0,const.json
+EX-0152,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2374,gen_dcls.gen_tgt.w_c_ent_bcr,[2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],28,0,CONST,constant 0,const.json
+EX-0153,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2375,gen_dcls.gen_tgt.w_c_ent_dcr,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],32,0,CONST,constant 0,const.json
+EX-0154,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2387,gen_dcls.gen_tgt.w_c_csr_da_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0155,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2389,gen_dcls.gen_tgt.w_c_csr_da,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6],28,0,CONST,constant 0,const.json
+EX-0156,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2390,gen_dcls.gen_tgt.w_c_csr_grp_vld,4-15,24,0,CONST,constant 0,const.json
+EX-0157,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2391,gen_dcls.gen_tgt.w_c_csr_grp,[4][0] [4][1] [4][2] [4][3] [4][4] [4][5] [4][6] [5][0] [5][1] [5][2] [5][3] [5][4] [5][5] [5][6] [6][0] [6][1] [6][2] [6][3] [6][4] [6][5] [6][6] [7][0] [7][1] [7][2] [7][3] [7][4] [7][5] [7][6] [8][0] [8][1] [8][2] [8][3] [8][4] [8][5] [8][6] [9][0] [9][1] [9][2] [9][3] [9][4] [9][5] [9][6] [10][0] [10][1] [10][2] [10][3] [10][4] [10][5] [10][6] [11][0] [11][1] [11][2] [11][3] [11][4] [11][5] [11][6] [12][0] [12][1] [12][2] [12][3] [12][4] [12][5] [12][6] [13][0] [13][1] [13][2] [13][3] [13][4] [13][5] [13][6] [14][0] [14][1] [14][2] [14][3] [14][4] [14][5] [14][6] [15][0] [15][1] [15][2] [15][3] [15][4] [15][5] [15][6],168,0,CONST,constant 0,const.json
+EX-0158,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2408,gen_dcls.gen_tgt.w_c_csr_sc_action,4-7,8,0,CONST,constant 0,const.json
+EX-0159,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2435,gen_dcls.gen_tgt.reg_dif_ent,10-12,6,0,CONST,constant 0,const.json
+EX-0160,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2436,gen_dcls.gen_tgt.reg_ent_end,10-12,6,0,CONST,constant 0,const.json
+EX-0161,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2438,gen_dcls.gen_tgt.w_unused_tgt,,2,0,CONST,constant 0,const.json
+EX-0162,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2687,gen_dcls.gen_tgt.gen_grp[10].reg_hold,0-4,10,0,CONST,constant 0,const.json
+EX-0163,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2687,gen_dcls.gen_tgt.gen_grp[11].reg_hold,0-4,10,0,CONST,constant 0,const.json
+EX-0164,toggle,m_i3c_sfty_dcls,dut.u_sfty_dcls,2687,gen_dcls.gen_tgt.gen_grp[12].reg_hold,0-4,10,0,CONST,constant 0,const.json
+EX-0165,toggle,m_i3c_sfty_ecc,dut.u_sfty_mon.gen_sfty.u_i3c_sfty_ecc_addr,47,w_row,[0][1] [0][3] [0][5] [0][6] [0][8] [0][10] [0][11] [0][14] [0][15] [0][17] [0][19] [0][20] [0][22] [1][1] [1][3] [1][4] [1][6] [1][8] [1][9] [1][12] [1][13] [1][15] [1][17] [1][18] [1][20] [1][22] [1][23] [2][1] [2][2] [2][4] [2][6] [2][7] [2][10] [2][11] [2][13] [2][15] [2][16] [2][18] [2][20] [2][21] [3][0] [3][2] [3][4] [3][6] [3][8] [3][9] [3][11] [3][13] [3][14] [3][16] [3][18] [3][19] [3][21] [3][23] [4][0] [4][2] [4][4] [4][5] [4][7] [4][9] [4][11] [4][12] [4][14] [4][16] [4][17] [4][20] [4][22] [4][23] [5][0] [5][2] [5][3] [5][5] [5][7] [5][9] [5][10] [5][12] [5][14] [5][15] [5][18] [5][19] [5][21] [5][22] [6][0] [6][1] [6][3] [6][5] [6][7] [6][8] [6][10] [6][12] [6][13] [6][16] [6][17] [6][19] [6][21] [6][23],192,0,CONST,constant 0,const.json
+EX-0166,toggle,m_i3c_sfty_ecc,dut.u_sfty_mon.gen_sfty.u_i3c_sfty_ecc_addr,47,w_row,[0][0] [0][2] [0][4] [0][7] [0][9] [0][12] [0][13] [0][16] [0][18] [0][21] [0][23] [1][0] [1][2] [1][5] [1][7] [1][10] [1][11] [1][14] [1][16] [1][19] [1][21] [2][0] [2][3] [2][5] [2][8] [2][9] [2][12] [2][14] [2][17] [2][19] [2][22] [2][23] [3][1] [3][3] [3][5] [3][7] [3][10] [3][12] [3][15] [3][17] [3][20] [3][22] [4][1] [4][3] [4][6] [4][8] [4][10] [4][13] [4][15] [4][18] [4][19] [4][21] [5][1] [5][4] [5][6] [5][8] [5][11] [5][13] [5][16] [5][17] [5][20] [5][23] [6][2] [6][4] [6][6] [6][9] [6][11] [6][14] [6][15] [6][18] [6][20] [6][22],144,72,CONST,constant 1,const.json
+EX-0167,toggle,m_i3c_sfty_ecc,dut.u_sfty_mon.gen_sfty.u_i3c_sfty_ecc_addr,48,w_col,[0][3] [0][4] [0][5] [0][6] [1][0] [1][1] [1][2] [1][6] [2][2] [2][3] [2][4] [2][5] [3][0] [3][1] [3][5] [3][6] [4][1] [4][2] [4][3] [4][4] [5][0] [5][4] [5][5] [5][6] [6][0] [6][1] [6][2] [6][3] [7][2] [7][4] [7][5] [7][6] [8][0] [8][1] [8][3] [8][6] [9][1] [9][3] [9][4] [9][5] [10][0] [10][2] [10][5] [10][6] [11][0] [11][2] [11][3] [11][4] [12][1] [12][4] [12][5] [12][6] [13][1] [13][2] [13][3] [13][6] [14][0] [14][3] [14][4] [14][5] [15][0] [15][1] [15][2] [15][5] [16][2] [16][3] [16][4] [16][6] [17][0] [17][1] [17][4] [17][6] [18][1] [18][2] [18][3] [18][5] [19][0] [19][3] [19][5] [19][6] [20][0] [20][1] [20][2] [20][4] [21][2] [21][3] [21][5] [21][6] [22][0] [22][1] [22][4] [22][5] [23][1] [23][3] [23][4] [23][6],192,0,CONST,constant 0,const.json
+EX-0168,toggle,m_i3c_sfty_ecc,dut.u_sfty_mon.gen_sfty.u_i3c_sfty_ecc_addr,48,w_col,[0][0] [0][1] [0][2] [1][3] [1][4] [1][5] [2][0] [2][1] [2][6] [3][2] [3][3] [3][4] [4][0] [4][5] [4][6] [5][1] [5][2] [5][3] [6][4] [6][5] [6][6] [7][0] [7][1] [7][3] [8][2] [8][4] [8][5] [9][0] [9][2] [9][6] [10][1] [10][3] [10][4] [11][1] [11][5] [11][6] [12][0] [12][2] [12][3] [13][0] [13][4] [13][5] [14][1] [14][2] [14][6] [15][3] [15][4] [15][6] [16][0] [16][1] [16][5] [17][2] [17][3] [17][5] [18][0] [18][4] [18][6] [19][1] [19][2] [19][4] [20][3] [20][5] [20][6] [21][0] [21][1] [21][4] [22][2] [22][3] [22][6] [23][0] [23][2] [23][5],144,72,CONST,constant 1,const.json
+EX-0169,toggle,m_i3c_sfty_ecc,dut.u_sfty_mon.gen_sfty.u_i3c_sfty_ecc_addr,51,w_one,1-6,12,0,CONST,constant 0,const.json
+EX-0170,toggle,m_i3c_sfty_ecc,dut.u_sfty_mon.gen_sfty.u_i3c_sfty_ecc_addr,51,w_one,0,2,1,CONST,constant 1,const.json
+EX-0171,toggle,m_i3c_sfty_ecc,dut*data,47,w_row,[0][1] [0][3] [0][5] [0][6] [0][8] [0][10] [0][11] [0][14] [0][15] [0][17] [0][19] [0][20] [0][22] [0][24] [0][25] [0][28] [0][29] [0][30] [1][1] [1][3] [1][4] [1][6] [1][8] [1][9] [1][12] [1][13] [1][15] [1][17] [1][18] [1][20] [1][22] [1][23] [1][26] [1][27] [1][29] [1][31] [2][1] [2][2] [2][4] [2][6] [2][7] [2][10] [2][11] [2][13] [2][15] [2][16] [2][18] [2][20] [2][21] [2][24] [2][25] [2][27] [2][28] [2][31] [3][0] [3][2] [3][4] [3][6] [3][8] [3][9] [3][11] [3][13] [3][14] [3][16] [3][18] [3][19] [3][21] [3][23] [3][25] [3][26] [3][29] [3][30] [4][0] [4][2] [4][4] [4][5] [4][7] [4][9] [4][11] [4][12] [4][14] [4][16] [4][17] [4][20] [4][22] [4][23] [4][24] [4][27] [4][28] [4][30] [5][0] [5][2] [5][3] [5][5] [5][7] [5][9] [5][10] [5][12] [5][14] [5][15] [5][18] [5][19] [5][21] [5][22] [5][25] [5][26] [5][28] [5][29] [5][31] [6][0] [6][1] [6][3] [6][5] [6][7] [6][8] [6][10] [6][12] [6][13] [6][16] [6][17] [6][19] [6][21] [6][23] [6][24] [6][26] [6][27] [6][30] [6][31],256,0,CONST,constant 0,const.json
+EX-0172,toggle,m_i3c_sfty_ecc,dut*data,47,w_row,[0][0] [0][2] [0][4] [0][7] [0][9] [0][12] [0][13] [0][16] [0][18] [0][21] [0][23] [0][26] [0][27] [0][31] [1][0] [1][2] [1][5] [1][7] [1][10] [1][11] [1][14] [1][16] [1][19] [1][21] [1][24] [1][25] [1][28] [1][30] [2][0] [2][3] [2][5] [2][8] [2][9] [2][12] [2][14] [2][17] [2][19] [2][22] [2][23] [2][26] [2][29] [2][30] [3][1] [3][3] [3][5] [3][7] [3][10] [3][12] [3][15] [3][17] [3][20] [3][22] [3][24] [3][27] [3][28] [3][31] [4][1] [4][3] [4][6] [4][8] [4][10] [4][13] [4][15] [4][18] [4][19] [4][21] [4][25] [4][26] [4][29] [4][31] [5][1] [5][4] [5][6] [5][8] [5][11] [5][13] [5][16] [5][17] [5][20] [5][23] [5][24] [5][27] [5][30] [6][2] [6][4] [6][6] [6][9] [6][11] [6][14] [6][15] [6][18] [6][20] [6][22] [6][25] [6][28] [6][29],192,96,CONST,constant 1,const.json
+EX-0173,toggle,m_i3c_sfty_ecc,dut*data,48,w_col,[0][3] [0][4] [0][5] [0][6] [1][0] [1][1] [1][2] [1][6] [2][2] [2][3] [2][4] [2][5] [3][0] [3][1] [3][5] [3][6] [4][1] [4][2] [4][3] [4][4] [5][0] [5][4] [5][5] [5][6] [6][0] [6][1] [6][2] [6][3] [7][2] [7][4] [7][5] [7][6] [8][0] [8][1] [8][3] [8][6] [9][1] [9][3] [9][4] [9][5] [10][0] [10][2] [10][5] [10][6] [11][0] [11][2] [11][3] [11][4] [12][1] [12][4] [12][5] [12][6] [13][1] [13][2] [13][3] [13][6] [14][0] [14][3] [14][4] [14][5] [15][0] [15][1] [15][2] [15][5] [16][2] [16][3] [16][4] [16][6] [17][0] [17][1] [17][4] [17][6] [18][1] [18][2] [18][3] [18][5] [19][0] [19][3] [19][5] [19][6] [20][0] [20][1] [20][2] [20][4] [21][2] [21][3] [21][5] [21][6] [22][0] [22][1] [22][4] [22][5] [23][1] [23][3] [23][4] [23][6] [24][0] [24][2] [24][4] [24][6] [25][0] [25][2] [25][3] [25][5] [26][1] [26][3] [26][5] [26][6] [27][1] [27][2] [27][4] [27][6] [28][0] [28][2] [28][4] [28][5] [29][0] [29][1] [29][3] [29][5] [30][0] [30][3] [30][4] [30][6] [31][1] [31][2] [31][5] [31][6],256,0,CONST,constant 0,const.json
+EX-0174,toggle,m_i3c_sfty_ecc,dut*data,48,w_col,[0][0] [0][1] [0][2] [1][3] [1][4] [1][5] [2][0] [2][1] [2][6] [3][2] [3][3] [3][4] [4][0] [4][5] [4][6] [5][1] [5][2] [5][3] [6][4] [6][5] [6][6] [7][0] [7][1] [7][3] [8][2] [8][4] [8][5] [9][0] [9][2] [9][6] [10][1] [10][3] [10][4] [11][1] [11][5] [11][6] [12][0] [12][2] [12][3] [13][0] [13][4] [13][5] [14][1] [14][2] [14][6] [15][3] [15][4] [15][6] [16][0] [16][1] [16][5] [17][2] [17][3] [17][5] [18][0] [18][4] [18][6] [19][1] [19][2] [19][4] [20][3] [20][5] [20][6] [21][0] [21][1] [21][4] [22][2] [22][3] [22][6] [23][0] [23][2] [23][5] [24][1] [24][3] [24][5] [25][1] [25][4] [25][6] [26][0] [26][2] [26][4] [27][0] [27][3] [27][5] [28][1] [28][3] [28][6] [29][2] [29][4] [29][6] [30][1] [30][2] [30][5] [31][0] [31][3] [31][4],192,96,CONST,constant 1,const.json
+EX-0175,toggle,m_i3c_sfty_ecc,dut*data,51,w_one,1-6,12,0,CONST,constant 0,const.json
+EX-0176,toggle,m_i3c_sfty_ecc,dut*data,51,w_one,0,2,1,CONST,constant 1,const.json
+EX-0177,toggle,m_i3c_sfty_mon,dut.u_sfty_mon,91,o_sts_cap,0,2,0,CONST,constant 0,const.json
+EX-0178,toggle,m_i3c_sfty_mon,dut.u_sfty_mon,91,o_sts_cap,1-9,18,9,CONST,constant 1,const.json
+EX-0179,toggle,m_i3c_sfty_mon,dut.u_sfty_mon,269,gen_sfty.reg_err_set,,2,0,CONST,constant 0,const.json
+EX-0180,toggle,m_i3c_sfty_mon,dut.u_sfty_mon,302,gen_sfty.w_unused_ecc,,2,0,CONST,constant 0,const.json
+EX-0181,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,126,i_ent_on,2-3,4,0,CONST,constant 0,const.json
+EX-0182,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,127,i_ent_sa_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0183,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,128,i_ent_sa,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6],28,0,CONST,constant 0,const.json
+EX-0184,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,129,i_ent_pid,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [2][8] [2][9] [2][10] [2][11] [2][12] [2][13] [2][14] [2][15] [2][16] [2][17] [2][18] [2][19] [2][20] [2][21] [2][22] [2][23] [2][24] [2][25] [2][26] [2][27] [2][28] [2][29] [2][30] [2][31] [2][32] [2][33] [2][34] [2][35] [2][36] [2][37] [2][38] [2][39] [2][40] [2][41] [2][42] [2][43] [2][44] [2][45] [2][46] [2][47] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7] [3][8] [3][9] [3][10] [3][11] [3][12] [3][13] [3][14] [3][15] [3][16] [3][17] [3][18] [3][19] [3][20] [3][21] [3][22] [3][23] [3][24] [3][25] [3][26] [3][27] [3][28] [3][29] [3][30] [3][31] [3][32] [3][33] [3][34] [3][35] [3][36] [3][37] [3][38] [3][39] [3][40] [3][41] [3][42] [3][43] [3][44] [3][45] [3][46] [3][47],192,0,CONST,constant 0,const.json
+EX-0185,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,130,i_ent_bcr,[2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],28,0,CONST,constant 0,const.json
+EX-0186,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,131,i_ent_dcr,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],32,0,CONST,constant 0,const.json
+EX-0187,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,142,i_da_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0188,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,143,i_da,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6],28,0,CONST,constant 0,const.json
+EX-0189,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,144,i_grp_vld,4-15,24,0,CONST,constant 0,const.json
+EX-0190,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,145,i_grp,[4][0] [4][1] [4][2] [4][3] [4][4] [4][5] [4][6] [5][0] [5][1] [5][2] [5][3] [5][4] [5][5] [5][6] [6][0] [6][1] [6][2] [6][3] [6][4] [6][5] [6][6] [7][0] [7][1] [7][2] [7][3] [7][4] [7][5] [7][6] [8][0] [8][1] [8][2] [8][3] [8][4] [8][5] [8][6] [9][0] [9][1] [9][2] [9][3] [9][4] [9][5] [9][6] [10][0] [10][1] [10][2] [10][3] [10][4] [10][5] [10][6] [11][0] [11][1] [11][2] [11][3] [11][4] [11][5] [11][6] [12][0] [12][1] [12][2] [12][3] [12][4] [12][5] [12][6] [13][0] [13][1] [13][2] [13][3] [13][4] [13][5] [13][6] [14][0] [14][1] [14][2] [14][3] [14][4] [14][5] [14][6] [15][0] [15][1] [15][2] [15][3] [15][4] [15][5] [15][6],168,0,CONST,constant 0,const.json
+EX-0191,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,250,gen_tgt.w_set_now,23-36 39-40 43-44,36,0,CONST,constant 0,const.json
+EX-0192,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,251,gen_tgt.reg_set_now,23-36 39-40 43-44,36,0,CONST,constant 0,const.json
+EX-0193,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,302,gen_tgt.reg_hit_dyn,2-3,4,0,CONST,constant 0,const.json
+EX-0194,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,303,gen_tgt.reg_hit_sa,2-3,4,0,CONST,constant 0,const.json
+EX-0195,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,304,gen_tgt.w_hit_grp,4-15,24,0,CONST,constant 0,const.json
+EX-0196,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,305,gen_tgt.w_hit_grp_vt,2-3,4,0,CONST,constant 0,const.json
+EX-0197,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,333,gen_tgt.w_open_data,2 6-7,6,0,CONST,constant 0,const.json
+EX-0198,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,370,gen_tgt.w_a_exp_skip,0-1 6-7,8,0,CONST,constant 0,const.json
+EX-0199,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,856,gen_tgt.gen_grp[10].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0200,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,856,gen_tgt.gen_grp[11].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0201,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,856,gen_tgt.gen_grp[12].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0202,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,856,gen_tgt.gen_grp[13].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0203,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,856,gen_tgt.gen_grp[14].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0204,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,856,gen_tgt.gen_grp[15].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0205,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,856,gen_tgt.gen_grp[4].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0206,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,856,gen_tgt.gen_grp[5].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0207,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,856,gen_tgt.gen_grp[6].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0208,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,856,gen_tgt.gen_grp[7].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0209,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,856,gen_tgt.gen_grp[8].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0210,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,856,gen_tgt.gen_grp[9].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0211,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,1475,gen_tgt.gen_full.w_unused_code,,2,0,CONST,constant 0,const.json
+EX-0212,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,1502,gen_tgt.gen_full.w_own_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0213,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,1503,gen_tgt.gen_full.w_mis_da,2-3,4,0,CONST,constant 0,const.json
+EX-0214,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,1504,gen_tgt.gen_full.w_mis_grp,4-15,24,0,CONST,constant 0,const.json
+EX-0215,toggle,m_i3c_sfty_tgt,dut.u_sfty_tgt,1520,gen_tgt.gen_full.w_need,2-3,4,0,CONST,constant 0,const.json
+EX-0216,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,79,i_ccc_dyn_hit,2-3,4,0,CONST,constant 0,const.json
+EX-0217,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,80,i_ccc_sa_hit,2-3,4,0,CONST,constant 0,const.json
+EX-0218,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,81,i_ccc_grp_hit,4-15,24,0,CONST,constant 0,const.json
+EX-0219,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,107,o_dyn_addr,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],32,0,CONST,constant 0,const.json
+EX-0220,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,108,o_grp_addr,[4][0] [4][1] [4][2] [4][3] [4][4] [4][5] [4][6] [4][7] [5][0] [5][1] [5][2] [5][3] [5][4] [5][5] [5][6] [5][7] [6][0] [6][1] [6][2] [6][3] [6][4] [6][5] [6][6] [6][7] [7][0] [7][1] [7][2] [7][3] [7][4] [7][5] [7][6] [7][7] [8][0] [8][1] [8][2] [8][3] [8][4] [8][5] [8][6] [8][7] [9][0] [9][1] [9][2] [9][3] [9][4] [9][5] [9][6] [9][7] [10][0] [10][1] [10][2] [10][3] [10][4] [10][5] [10][6] [10][7] [11][0] [11][1] [11][2] [11][3] [11][4] [11][5] [11][6] [11][7] [12][0] [12][1] [12][2] [12][3] [12][4] [12][5] [12][6] [12][7] [13][0] [13][1] [13][2] [13][3] [13][4] [13][5] [13][6] [13][7] [14][0] [14][1] [14][2] [14][3] [14][4] [14][5] [14][6] [14][7] [15][0] [15][1] [15][2] [15][3] [15][4] [15][5] [15][6] [15][7],192,0,CONST,constant 0,const.json
+EX-0221,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,123,i_cfg_ent_on,2-3,4,0,CONST,constant 0,const.json
+EX-0222,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,124,i_cfg_sa_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0223,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,125,i_cfg_sa,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6],28,0,CONST,constant 0,const.json
+EX-0224,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,126,i_cfg_pid,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [2][8] [2][9] [2][10] [2][11] [2][12] [2][13] [2][14] [2][15] [2][16] [2][17] [2][18] [2][19] [2][20] [2][21] [2][22] [2][23] [2][24] [2][25] [2][26] [2][27] [2][28] [2][29] [2][30] [2][31] [2][32] [2][33] [2][34] [2][35] [2][36] [2][37] [2][38] [2][39] [2][40] [2][41] [2][42] [2][43] [2][44] [2][45] [2][46] [2][47] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7] [3][8] [3][9] [3][10] [3][11] [3][12] [3][13] [3][14] [3][15] [3][16] [3][17] [3][18] [3][19] [3][20] [3][21] [3][22] [3][23] [3][24] [3][25] [3][26] [3][27] [3][28] [3][29] [3][30] [3][31] [3][32] [3][33] [3][34] [3][35] [3][36] [3][37] [3][38] [3][39] [3][40] [3][41] [3][42] [3][43] [3][44] [3][45] [3][46] [3][47],192,0,CONST,constant 0,const.json
+EX-0225,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,127,i_cfg_bcr,[2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],28,0,CONST,constant 0,const.json
+EX-0226,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,128,i_cfg_dcr,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],32,0,CONST,constant 0,const.json
+EX-0227,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,296,gen_tgt.w_hit_any,2-3,4,0,CONST,constant 0,const.json
+EX-0228,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,297,gen_tgt.w_hit_vt,1,2,0,CONST,constant 0,const.json
+EX-0229,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,298,gen_tgt.reg_vt,1,2,0,CONST,constant 0,const.json
+EX-0230,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,342,gen_tgt.reg_endx_new,0-3,8,0,CONST,constant 0,const.json
+EX-0231,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,342,gen_tgt.reg_endx_new,4-5,4,2,CONST,constant 1,const.json
+EX-0232,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,347,gen_tgt.w_da_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0233,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,348,gen_tgt.w_da_need,2-3,4,0,CONST,constant 0,const.json
+EX-0234,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,349,gen_tgt.w_da_set,2-3,4,0,CONST,constant 0,const.json
+EX-0235,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,350,gen_tgt.w_da_clr,2-3,4,0,CONST,constant 0,const.json
+EX-0236,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,351,gen_tgt.w_vt_full,2-3,4,2,CONST,constant 1,const.json
+EX-0237,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,356,gen_tgt.w_daa_vt,1,2,0,CONST,constant 0,const.json
+EX-0238,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,357,gen_tgt.w_daa_1h,2-3,4,0,CONST,constant 0,const.json
+EX-0239,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,358,gen_tgt.w_daa_word,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [2][9] [2][10] [2][11] [2][12] [2][13] [2][14] [2][15] [2][16] [2][17] [2][18] [2][19] [2][20] [2][21] [2][22] [2][23] [2][24] [2][25] [2][26] [2][27] [2][28] [2][29] [2][30] [2][31] [2][32] [2][33] [2][34] [2][35] [2][36] [2][37] [2][38] [2][39] [2][40] [2][41] [2][42] [2][43] [2][44] [2][45] [2][46] [2][47] [2][48] [2][49] [2][50] [2][51] [2][52] [2][53] [2][54] [2][55] [2][56] [2][57] [2][58] [2][59] [2][60] [2][61] [2][62] [2][63] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7] [3][9] [3][10] [3][11] [3][12] [3][13] [3][14] [3][15] [3][16] [3][17] [3][18] [3][19] [3][20] [3][21] [3][22] [3][23] [3][24] [3][25] [3][26] [3][27] [3][28] [3][29] [3][30] [3][31] [3][32] [3][33] [3][34] [3][35] [3][36] [3][37] [3][38] [3][39] [3][40] [3][41] [3][42] [3][43] [3][44] [3][45] [3][46] [3][47] [3][48] [3][49] [3][50] [3][51] [3][52] [3][53] [3][54] [3][55] [3][56] [3][57] [3][58] [3][59] [3][60] [3][61] [3][62] [3][63],252,0,CONST,constant 0,const.json
+EX-0240,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,379,gen_tgt.w_getcap1,1-2 4-7,12,0,CONST,constant 0,const.json
+EX-0241,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,380,gen_tgt.w_getcap2,2-4 6,8,0,CONST,constant 0,const.json
+EX-0242,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,380,gen_tgt.w_getcap2,5,2,1,CONST,constant 1,const.json
+EX-0243,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,381,gen_tgt.w_getcap3,0-2 6-7,10,0,CONST,constant 0,const.json
+EX-0244,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,381,gen_tgt.w_getcap3,3-4,4,2,CONST,constant 1,const.json
+EX-0245,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,384,gen_tgt.w_caps_vec,0-16 18 21 23,40,0,CONST,constant 0,const.json
+EX-0246,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,831,gen_tgt.gen_da[1].gen_used.w_pre,,2,0,CONST,constant 0,const.json
+EX-0247,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,880,gen_tgt.gen_da[2].gen_unused.w_unused_vt,,2,0,CONST,constant 0,const.json
+EX-0248,toggle,m_i3c_tgt_ccc,dut.u_tgt_ccc,880,gen_tgt.gen_da[3].gen_unused.w_unused_vt,,2,0,CONST,constant 0,const.json
+EX-0249,toggle,m_i3c_tgt_core,dut*,82,o_tgt_msg,16-19 22-23,12,0,CONST,constant 0,const.json
+EX-0250,toggle,m_i3c_tgt_core,dut*,108,i_dyn_addr,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],32,0,CONST,constant 0,const.json
+EX-0251,toggle,m_i3c_tgt_core,dut*,109,i_grp_addr,[4][0] [4][1] [4][2] [4][3] [4][4] [4][5] [4][6] [4][7] [5][0] [5][1] [5][2] [5][3] [5][4] [5][5] [5][6] [5][7] [6][0] [6][1] [6][2] [6][3] [6][4] [6][5] [6][6] [6][7] [7][0] [7][1] [7][2] [7][3] [7][4] [7][5] [7][6] [7][7] [8][0] [8][1] [8][2] [8][3] [8][4] [8][5] [8][6] [8][7] [9][0] [9][1] [9][2] [9][3] [9][4] [9][5] [9][6] [9][7] [10][0] [10][1] [10][2] [10][3] [10][4] [10][5] [10][6] [10][7] [11][0] [11][1] [11][2] [11][3] [11][4] [11][5] [11][6] [11][7] [12][0] [12][1] [12][2] [12][3] [12][4] [12][5] [12][6] [12][7] [13][0] [13][1] [13][2] [13][3] [13][4] [13][5] [13][6] [13][7] [14][0] [14][1] [14][2] [14][3] [14][4] [14][5] [14][6] [14][7] [15][0] [15][1] [15][2] [15][3] [15][4] [15][5] [15][6] [15][7],192,0,CONST,constant 0,const.json
+EX-0252,toggle,m_i3c_tgt_core,dut*,141,o_ent_on,2-3,4,0,CONST,constant 0,const.json
+EX-0253,toggle,m_i3c_tgt_core,dut*,142,o_ent_sa_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0254,toggle,m_i3c_tgt_core,dut*,143,o_ent_sa,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6],28,0,CONST,constant 0,const.json
+EX-0255,toggle,m_i3c_tgt_core,dut*,144,o_ent_pid,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [2][8] [2][9] [2][10] [2][11] [2][12] [2][13] [2][14] [2][15] [2][16] [2][17] [2][18] [2][19] [2][20] [2][21] [2][22] [2][23] [2][24] [2][25] [2][26] [2][27] [2][28] [2][29] [2][30] [2][31] [2][32] [2][33] [2][34] [2][35] [2][36] [2][37] [2][38] [2][39] [2][40] [2][41] [2][42] [2][43] [2][44] [2][45] [2][46] [2][47] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7] [3][8] [3][9] [3][10] [3][11] [3][12] [3][13] [3][14] [3][15] [3][16] [3][17] [3][18] [3][19] [3][20] [3][21] [3][22] [3][23] [3][24] [3][25] [3][26] [3][27] [3][28] [3][29] [3][30] [3][31] [3][32] [3][33] [3][34] [3][35] [3][36] [3][37] [3][38] [3][39] [3][40] [3][41] [3][42] [3][43] [3][44] [3][45] [3][46] [3][47],192,0,CONST,constant 0,const.json
+EX-0256,toggle,m_i3c_tgt_core,dut*,145,o_ent_bcr,[2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],28,0,CONST,constant 0,const.json
+EX-0257,toggle,m_i3c_tgt_core,dut*,146,o_ent_dcr,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],32,0,CONST,constant 0,const.json
+EX-0258,toggle,m_i3c_tgt_core,dut*,228,o_csr_da_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0259,toggle,m_i3c_tgt_core,dut*,230,o_csr_da,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6],28,0,CONST,constant 0,const.json
+EX-0260,toggle,m_i3c_tgt_core,dut*,231,o_csr_grp_vld,4-15,24,0,CONST,constant 0,const.json
+EX-0261,toggle,m_i3c_tgt_core,dut*,232,o_csr_grp,[4][0] [4][1] [4][2] [4][3] [4][4] [4][5] [4][6] [5][0] [5][1] [5][2] [5][3] [5][4] [5][5] [5][6] [6][0] [6][1] [6][2] [6][3] [6][4] [6][5] [6][6] [7][0] [7][1] [7][2] [7][3] [7][4] [7][5] [7][6] [8][0] [8][1] [8][2] [8][3] [8][4] [8][5] [8][6] [9][0] [9][1] [9][2] [9][3] [9][4] [9][5] [9][6] [10][0] [10][1] [10][2] [10][3] [10][4] [10][5] [10][6] [11][0] [11][1] [11][2] [11][3] [11][4] [11][5] [11][6] [12][0] [12][1] [12][2] [12][3] [12][4] [12][5] [12][6] [13][0] [13][1] [13][2] [13][3] [13][4] [13][5] [13][6] [14][0] [14][1] [14][2] [14][3] [14][4] [14][5] [14][6] [15][0] [15][1] [15][2] [15][3] [15][4] [15][5] [15][6],168,0,CONST,constant 0,const.json
+EX-0262,toggle,m_i3c_tgt_core,dut*,249,o_csr_sc_action,4-7,8,0,CONST,constant 0,const.json
+EX-0263,toggle,m_i3c_tgt_core,dut*,382,gen_tgt.reg_tgt_msg,16-19 22-23,12,0,CONST,constant 0,const.json
+EX-0264,toggle,m_i3c_tgt_core,dut*,446,gen_tgt.w_unused_give,,2,0,CONST,constant 0,const.json
+EX-0265,toggle,m_i3c_tgt_core,dut*,494,gen_tgt.w_vt_en,2-3,4,0,CONST,constant 0,const.json
+EX-0266,toggle,m_i3c_tgt_core,dut*,495,gen_tgt.w_vt_sa_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0267,toggle,m_i3c_tgt_core,dut*,496,gen_tgt.w_vt_sa,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6],28,0,CONST,constant 0,const.json
+EX-0268,toggle,m_i3c_tgt_core,dut*,497,gen_tgt.w_vt_bcr,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],32,0,CONST,constant 0,const.json
+EX-0269,toggle,m_i3c_tgt_core,dut*,498,gen_tgt.w_vt_dcr,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],32,0,CONST,constant 0,const.json
+EX-0270,toggle,m_i3c_tgt_core,dut*,499,gen_tgt.w_vt_pidh,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [2][8] [2][9] [2][10] [2][11] [2][12] [2][13] [2][14] [2][15] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7] [3][8] [3][9] [3][10] [3][11] [3][12] [3][13] [3][14] [3][15],64,0,CONST,constant 0,const.json
+EX-0271,toggle,m_i3c_tgt_core,dut*,500,gen_tgt.w_vt_pidl,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [2][8] [2][9] [2][10] [2][11] [2][12] [2][13] [2][14] [2][15] [2][16] [2][17] [2][18] [2][19] [2][20] [2][21] [2][22] [2][23] [2][24] [2][25] [2][26] [2][27] [2][28] [2][29] [2][30] [2][31] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7] [3][8] [3][9] [3][10] [3][11] [3][12] [3][13] [3][14] [3][15] [3][16] [3][17] [3][18] [3][19] [3][20] [3][21] [3][22] [3][23] [3][24] [3][25] [3][26] [3][27] [3][28] [3][29] [3][30] [3][31],128,0,CONST,constant 0,const.json
+EX-0272,toggle,m_i3c_tgt_core,dut*,501,gen_tgt.w_da_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0273,toggle,m_i3c_tgt_core,dut*,508,gen_tgt.reg_action,4-7,8,0,CONST,constant 0,const.json
+EX-0274,toggle,m_i3c_tgt_core,dut*,1210,gen_tgt.gen_da[1].gen_used.w_da_load,,2,0,CONST,constant 0,const.json
+EX-0275,toggle,m_i3c_tgt_core,dut*,1246,gen_tgt.gen_da[2].gen_unused.w_unused_da,,2,0,CONST,constant 0,const.json
+EX-0276,toggle,m_i3c_tgt_core,dut*,1246,gen_tgt.gen_da[3].gen_unused.w_unused_da,,2,0,CONST,constant 0,const.json
+EX-0277,toggle,m_i3c_tgt_core,dut*,1273,gen_tgt.gen_grp[10].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0278,toggle,m_i3c_tgt_core,dut*,1273,gen_tgt.gen_grp[11].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0279,toggle,m_i3c_tgt_core,dut*,1273,gen_tgt.gen_grp[12].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0280,toggle,m_i3c_tgt_core,dut*,1273,gen_tgt.gen_grp[13].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0281,toggle,m_i3c_tgt_core,dut*,1273,gen_tgt.gen_grp[14].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0282,toggle,m_i3c_tgt_core,dut*,1273,gen_tgt.gen_grp[15].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0283,toggle,m_i3c_tgt_core,dut*,1273,gen_tgt.gen_grp[4].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0284,toggle,m_i3c_tgt_core,dut*,1273,gen_tgt.gen_grp[5].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0285,toggle,m_i3c_tgt_core,dut*,1273,gen_tgt.gen_grp[6].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0286,toggle,m_i3c_tgt_core,dut*,1273,gen_tgt.gen_grp[7].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0287,toggle,m_i3c_tgt_core,dut*,1273,gen_tgt.gen_grp[8].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0288,toggle,m_i3c_tgt_core,dut*,1273,gen_tgt.gen_grp[9].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0289,toggle,m_i3c_tgt_hdr,dut.u_tgt_hdr,232,gen_hdr.w_shift,0-1,4,0,CONST,constant 0,const.json
+EX-0290,toggle,m_i3c_tgt_hdr,dut.u_tgt_hdr,254,gen_hdr.w_cbc,0-2 4 7,10,0,CONST,constant 0,const.json
+EX-0291,toggle,m_i3c_tgt_hdr,dut.u_tgt_hdr,269,gen_hdr.w_sts,4-6,6,0,CONST,constant 0,const.json
+EX-0292,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,114,o_ccc_dyn_hit,2-3,4,0,CONST,constant 0,const.json
+EX-0293,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,115,o_ccc_sa_hit,2-3,4,0,CONST,constant 0,const.json
+EX-0294,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,116,o_ccc_grp_hit,4-15,24,0,CONST,constant 0,const.json
+EX-0295,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,135,i_dyn_addr,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],32,0,CONST,constant 0,const.json
+EX-0296,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,136,i_grp_addr,[4][0] [4][1] [4][2] [4][3] [4][4] [4][5] [4][6] [4][7] [5][0] [5][1] [5][2] [5][3] [5][4] [5][5] [5][6] [5][7] [6][0] [6][1] [6][2] [6][3] [6][4] [6][5] [6][6] [6][7] [7][0] [7][1] [7][2] [7][3] [7][4] [7][5] [7][6] [7][7] [8][0] [8][1] [8][2] [8][3] [8][4] [8][5] [8][6] [8][7] [9][0] [9][1] [9][2] [9][3] [9][4] [9][5] [9][6] [9][7] [10][0] [10][1] [10][2] [10][3] [10][4] [10][5] [10][6] [10][7] [11][0] [11][1] [11][2] [11][3] [11][4] [11][5] [11][6] [11][7] [12][0] [12][1] [12][2] [12][3] [12][4] [12][5] [12][6] [12][7] [13][0] [13][1] [13][2] [13][3] [13][4] [13][5] [13][6] [13][7] [14][0] [14][1] [14][2] [14][3] [14][4] [14][5] [14][6] [14][7] [15][0] [15][1] [15][2] [15][3] [15][4] [15][5] [15][6] [15][7],192,0,CONST,constant 0,const.json
+EX-0297,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,157,i_cfg_ent_on,2-3,4,0,CONST,constant 0,const.json
+EX-0298,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,158,i_cfg_sa_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0299,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,159,i_cfg_sa,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6],28,0,CONST,constant 0,const.json
+EX-0300,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,287,gen_tgt.w_hit_dyn,2-3,4,0,CONST,constant 0,const.json
+EX-0301,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,288,gen_tgt.w_hit_sa,2-3,4,0,CONST,constant 0,const.json
+EX-0302,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,289,gen_tgt.w_hit_sa_on,2-3,4,0,CONST,constant 0,const.json
+EX-0303,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,290,gen_tgt.w_hit_grp,4-15,24,0,CONST,constant 0,const.json
+EX-0304,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,291,gen_tgt.w_hit_grp_vt,2-3,4,0,CONST,constant 0,const.json
+EX-0305,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,294,gen_tgt.reg_hit_dyn,2-3,4,0,CONST,constant 0,const.json
+EX-0306,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,295,gen_tgt.reg_hit_sa,2-3,4,0,CONST,constant 0,const.json
+EX-0307,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,296,gen_tgt.reg_hit_grp,4-15,24,0,CONST,constant 0,const.json
+EX-0308,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,300,gen_tgt.w_hit_own,2-3,4,0,CONST,constant 0,const.json
+EX-0309,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,406,gen_tgt.w_hdr_type,3,2,0,CONST,constant 0,const.json
+EX-0310,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,406,gen_tgt.w_hdr_type,2,2,1,CONST,constant 1,const.json
+EX-0311,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,407,gen_tgt.w_msg_type,2,2,0,CONST,constant 0,const.json
+EX-0312,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,412,gen_tgt.w_unused,,2,0,CONST,constant 0,const.json
+EX-0313,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,643,gen_tgt.gen_grp[10].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0314,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,643,gen_tgt.gen_grp[11].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0315,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,643,gen_tgt.gen_grp[12].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0316,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,643,gen_tgt.gen_grp[13].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0317,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,643,gen_tgt.gen_grp[14].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0318,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,643,gen_tgt.gen_grp[15].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0319,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,643,gen_tgt.gen_grp[4].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0320,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,643,gen_tgt.gen_grp[5].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0321,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,643,gen_tgt.gen_grp[6].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0322,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,643,gen_tgt.gen_grp[7].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0323,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,643,gen_tgt.gen_grp[8].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0324,toggle,m_i3c_tgt_sdr,dut.u_tgt_sdr,643,gen_tgt.gen_grp[9].gen_unused.w_unused_grp,,2,0,CONST,constant 0,const.json
+EX-0325,toggle,m_i3c_top,dut,529,w_sts_dbg_que,13-15 21-23,12,0,CONST,constant 0,const.json
+EX-0326,toggle,m_i3c_top,dut,530,w_sts_dbg_buf,15,2,0,CONST,constant 0,const.json
+EX-0327,toggle,m_i3c_top,dut,531,w_sts_tgt_lvl,7,2,0,CONST,constant 0,const.json
+EX-0328,toggle,m_i3c_top,dut,547,w_tx_level,7-8,4,0,CONST,constant 0,const.json
+EX-0329,toggle,m_i3c_top,dut,580,w_resp_data,16-23,16,0,CONST,constant 0,const.json
+EX-0330,toggle,m_i3c_top,dut,585,w_cmd_event,4,2,0,CONST,constant 0,const.json
+EX-0331,toggle,m_i3c_top,dut,586,w_sc_event_ctrl,4-6 8-12,16,0,CONST,constant 0,const.json
+EX-0332,toggle,m_i3c_top,dut,668,w_ccc_dyn_hit,2-3,4,0,CONST,constant 0,const.json
+EX-0333,toggle,m_i3c_top,dut,669,w_ccc_sa_hit,2-3,4,0,CONST,constant 0,const.json
+EX-0334,toggle,m_i3c_top,dut,670,w_ccc_grp_hit,4-15,24,0,CONST,constant 0,const.json
+EX-0335,toggle,m_i3c_top,dut,698,w_dyn_addr,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],32,0,CONST,constant 0,const.json
+EX-0336,toggle,m_i3c_top,dut,699,w_grp_addr,[4][0] [4][1] [4][2] [4][3] [4][4] [4][5] [4][6] [4][7] [5][0] [5][1] [5][2] [5][3] [5][4] [5][5] [5][6] [5][7] [6][0] [6][1] [6][2] [6][3] [6][4] [6][5] [6][6] [6][7] [7][0] [7][1] [7][2] [7][3] [7][4] [7][5] [7][6] [7][7] [8][0] [8][1] [8][2] [8][3] [8][4] [8][5] [8][6] [8][7] [9][0] [9][1] [9][2] [9][3] [9][4] [9][5] [9][6] [9][7] [10][0] [10][1] [10][2] [10][3] [10][4] [10][5] [10][6] [10][7] [11][0] [11][1] [11][2] [11][3] [11][4] [11][5] [11][6] [11][7] [12][0] [12][1] [12][2] [12][3] [12][4] [12][5] [12][6] [12][7] [13][0] [13][1] [13][2] [13][3] [13][4] [13][5] [13][6] [13][7] [14][0] [14][1] [14][2] [14][3] [14][4] [14][5] [14][6] [14][7] [15][0] [15][1] [15][2] [15][3] [15][4] [15][5] [15][6] [15][7],192,0,CONST,constant 0,const.json
+EX-0337,toggle,m_i3c_top,dut,724,w_tgt_msg,16-19 22-23,12,0,CONST,constant 0,const.json
+EX-0338,toggle,m_i3c_top,dut,749,w_ent_on,2-3,4,0,CONST,constant 0,const.json
+EX-0339,toggle,m_i3c_top,dut,750,w_ent_sa_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0340,toggle,m_i3c_top,dut,751,w_ent_sa,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6],28,0,CONST,constant 0,const.json
+EX-0341,toggle,m_i3c_top,dut,752,w_ent_pid,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [2][8] [2][9] [2][10] [2][11] [2][12] [2][13] [2][14] [2][15] [2][16] [2][17] [2][18] [2][19] [2][20] [2][21] [2][22] [2][23] [2][24] [2][25] [2][26] [2][27] [2][28] [2][29] [2][30] [2][31] [2][32] [2][33] [2][34] [2][35] [2][36] [2][37] [2][38] [2][39] [2][40] [2][41] [2][42] [2][43] [2][44] [2][45] [2][46] [2][47] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7] [3][8] [3][9] [3][10] [3][11] [3][12] [3][13] [3][14] [3][15] [3][16] [3][17] [3][18] [3][19] [3][20] [3][21] [3][22] [3][23] [3][24] [3][25] [3][26] [3][27] [3][28] [3][29] [3][30] [3][31] [3][32] [3][33] [3][34] [3][35] [3][36] [3][37] [3][38] [3][39] [3][40] [3][41] [3][42] [3][43] [3][44] [3][45] [3][46] [3][47],192,0,CONST,constant 0,const.json
+EX-0342,toggle,m_i3c_top,dut,753,w_ent_bcr,[2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],28,0,CONST,constant 0,const.json
+EX-0343,toggle,m_i3c_top,dut,754,w_ent_dcr,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [2][7] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6] [3][7],32,0,CONST,constant 0,const.json
+EX-0344,toggle,m_i3c_top,dut,766,w_csr_da_vld,2-3,4,0,CONST,constant 0,const.json
+EX-0345,toggle,m_i3c_top,dut,767,w_csr_da,[2][0] [2][1] [2][2] [2][3] [2][4] [2][5] [2][6] [3][0] [3][1] [3][2] [3][3] [3][4] [3][5] [3][6],28,0,CONST,constant 0,const.json
+EX-0346,toggle,m_i3c_top,dut,768,w_csr_grp_vld,4-15,24,0,CONST,constant 0,const.json
+EX-0347,toggle,m_i3c_top,dut,769,w_csr_grp,[4][0] [4][1] [4][2] [4][3] [4][4] [4][5] [4][6] [5][0] [5][1] [5][2] [5][3] [5][4] [5][5] [5][6] [6][0] [6][1] [6][2] [6][3] [6][4] [6][5] [6][6] [7][0] [7][1] [7][2] [7][3] [7][4] [7][5] [7][6] [8][0] [8][1] [8][2] [8][3] [8][4] [8][5] [8][6] [9][0] [9][1] [9][2] [9][3] [9][4] [9][5] [9][6] [10][0] [10][1] [10][2] [10][3] [10][4] [10][5] [10][6] [11][0] [11][1] [11][2] [11][3] [11][4] [11][5] [11][6] [12][0] [12][1] [12][2] [12][3] [12][4] [12][5] [12][6] [13][0] [13][1] [13][2] [13][3] [13][4] [13][5] [13][6] [14][0] [14][1] [14][2] [14][3] [14][4] [14][5] [14][6] [15][0] [15][1] [15][2] [15][3] [15][4] [15][5] [15][6],168,0,CONST,constant 0,const.json
+EX-0348,toggle,m_i3c_top,dut,786,w_csr_sc_action,4-7,8,0,CONST,constant 0,const.json
+EX-0349,toggle,m_i3c_top,dut,862,w_sts_sfty_cap,0,2,0,CONST,constant 0,const.json
+EX-0350,toggle,m_i3c_top,dut,862,w_sts_sfty_cap,1-9,18,9,CONST,constant 1,const.json
+EX-0351,toggle,m_i3c_top,dut,895,w_mem_ctl,[0][12] [0][13] [0][14] [0][15] [0][20] [0][21] [0][22] [0][23] [1][7] [1][12] [1][13] [1][14] [1][15] [1][20] [1][21] [1][22] [1][23] [2][7] [2][12] [2][13] [2][14] [2][15] [2][20] [2][21] [2][22] [2][23] [3][7] [3][14] [3][15] [3][22] [3][23] [4][7] [4][14] [4][15] [4][22] [4][23] [5][7] [5][14] [5][15] [5][22] [5][23] [6][7] [6][14] [6][15] [6][22] [6][23] [7][11] [7][12] [7][13] [7][14] [7][15] [7][19] [7][20] [7][21] [7][22] [7][23],112,0,CONST,constant 0,const.json
+EX-0352,toggle,m_i3c_top,dut,898,w_version,1-15 17-31,60,0,CONST,constant 0,const.json
+EX-0353,toggle,m_i3c_top,dut,898,w_version,0 16,4,2,CONST,constant 1,const.json
+EX-0354,toggle,m_vlsit_csr_i3c,dut.u_csr,229,i_protect_en,,2,0,CONST,constant 0,const.json
+EX-0355,toggle,m_vlsit_csr_i3c,dut.u_csr,230,i_slverr_en,,2,1,CONST,constant 1,const.json
+EX-0356,toggle,m_vlsit_csr_i3c,dut.u_csr,239,i_i3c_version_ver_major,1-15,30,0,CONST,constant 0,const.json
+EX-0357,toggle,m_vlsit_csr_i3c,dut.u_csr,239,i_i3c_version_ver_major,0,2,1,CONST,constant 1,const.json
+EX-0358,toggle,m_vlsit_csr_i3c,dut.u_csr,240,i_i3c_version_ver_minor,1-15,30,0,CONST,constant 0,const.json
+EX-0359,toggle,m_vlsit_csr_i3c,dut.u_csr,240,i_i3c_version_ver_minor,0,2,1,CONST,constant 1,const.json
+EX-0360,toggle,m_vlsit_csr_i3c,dut.u_csr,243,i_i3c_cap_vtgt_num,0 2,4,0,CONST,constant 0,const.json
+EX-0361,toggle,m_vlsit_csr_i3c,dut.u_csr,243,i_i3c_cap_vtgt_num,1,2,1,CONST,constant 1,const.json
+EX-0362,toggle,m_vlsit_csr_i3c,dut.u_csr,244,i_i3c_cap_grp_num,0 2,4,0,CONST,constant 0,const.json
+EX-0363,toggle,m_vlsit_csr_i3c,dut.u_csr,244,i_i3c_cap_grp_num,1,2,1,CONST,constant 1,const.json
+EX-0364,toggle,m_vlsit_csr_i3c,dut.u_csr,245,i_i3c_cap_mem_type,,2,0,CONST,constant 0,const.json
+EX-0365,toggle,m_vlsit_csr_i3c,dut.u_csr,246,i_i3c_cap_hdr_bt,,2,1,CONST,constant 1,const.json
+EX-0366,toggle,m_vlsit_csr_i3c,dut.u_csr,247,i_i3c_cap_hdr_ddr,,2,1,CONST,constant 1,const.json
+EX-0367,toggle,m_vlsit_csr_i3c,dut.u_csr,248,i_i3c_cap_hot_join,,2,1,CONST,constant 1,const.json
+EX-0368,toggle,m_vlsit_csr_i3c,dut.u_csr,249,i_i3c_cap_handoff,,2,1,CONST,constant 1,const.json
+EX-0369,toggle,m_vlsit_csr_i3c,dut.u_csr,250,i_i3c_cap_tgt,,2,1,CONST,constant 1,const.json
+EX-0370,toggle,m_vlsit_csr_i3c,dut.u_csr,251,i_i3c_cap_ctrl,,2,1,CONST,constant 1,const.json
+EX-0371,toggle,m_vlsit_csr_i3c,dut.u_csr,252,i_i3c_cap_max_ver,0,2,0,CONST,constant 0,const.json
+EX-0372,toggle,m_vlsit_csr_i3c,dut.u_csr,252,i_i3c_cap_max_ver,1,2,1,CONST,constant 1,const.json
+EX-0373,toggle,m_vlsit_csr_i3c,dut.u_csr,282,i_hw_wdata_i3c_irq_raw_ver_err,,2,1,CONST,constant 1,const.json
+EX-0374,toggle,m_vlsit_csr_i3c,dut.u_csr,285,i_hw_wdata_i3c_irq_raw_str_to,,2,1,CONST,constant 1,const.json
+EX-0375,toggle,m_vlsit_csr_i3c,dut.u_csr,288,i_hw_wdata_i3c_irq_raw_arb_los,,2,1,CONST,constant 1,const.json
+EX-0376,toggle,m_vlsit_csr_i3c,dut.u_csr,291,i_hw_wdata_i3c_irq_raw_bt_err,,2,1,CONST,constant 1,const.json
+EX-0377,toggle,m_vlsit_csr_i3c,dut.u_csr,294,i_hw_wdata_i3c_irq_raw_bt_done,,2,1,CONST,constant 1,const.json
+EX-0378,toggle,m_vlsit_csr_i3c,dut.u_csr,408,i_i3c_sfty_cap_mech,0-7,16,8,CONST,constant 1,const.json
+EX-0379,toggle,m_vlsit_csr_i3c,dut.u_csr,409,i_i3c_sfty_cap_target,0,2,0,CONST,constant 0,const.json
+EX-0380,toggle,m_vlsit_csr_i3c,dut.u_csr,409,i_i3c_sfty_cap_target,1,2,1,CONST,constant 1,const.json
+EX-0381,toggle,m_vlsit_csr_i3c,dut.u_csr,416,i_hw_wdata_i3c_sfty_ctrl_lock,,2,1,CONST,constant 1,const.json
+EX-0382,toggle,m_vlsit_csr_i3c,dut.u_csr,426,i_hw_wdata_i3c_sfty_sts_unf,,2,1,CONST,constant 1,const.json
+EX-0383,toggle,m_vlsit_csr_i3c,dut.u_csr,429,i_hw_wdata_i3c_sfty_sts_cor,,2,1,CONST,constant 1,const.json
+EX-0384,toggle,m_vlsit_csr_i3c,dut.u_csr,432,i_hw_wdata_i3c_sfty_sts_ovf,,2,1,CONST,constant 1,const.json
+EX-0385,toggle,m_vlsit_csr_i3c,dut.u_csr,435,i_hw_wdata_i3c_sfty_sts_wdg,,2,1,CONST,constant 1,const.json
+EX-0386,toggle,m_vlsit_csr_i3c,dut.u_csr,438,i_hw_wdata_i3c_sfty_sts_pad,,2,1,CONST,constant 1,const.json
+EX-0387,toggle,m_vlsit_csr_i3c,dut.u_csr,441,i_hw_wdata_i3c_sfty_sts_chk,,2,1,CONST,constant 1,const.json
+EX-0388,toggle,m_vlsit_csr_i3c,dut.u_csr,444,i_hw_wdata_i3c_sfty_sts_tlk,,2,1,CONST,constant 1,const.json
+EX-0389,toggle,m_vlsit_csr_i3c,dut.u_csr,447,i_hw_wdata_i3c_sfty_sts_lck,,2,1,CONST,constant 1,const.json
+EX-0390,toggle,m_vlsit_csr_i3c,dut.u_csr,450,i_hw_wdata_i3c_sfty_sts_ecc,,2,1,CONST,constant 1,const.json
+EX-0391,toggle,m_vlsit_csr_i3c,dut.u_csr,453,i_hw_wdata_i3c_sfty_sts_csr,,2,1,CONST,constant 1,const.json
+EX-0392,toggle,m_vlsit_csr_i3c,dut.u_csr,456,i_hw_wdata_i3c_sfty_sts_apb,,2,1,CONST,constant 1,const.json
+EX-0393,toggle,m_vlsit_csr_i3c,dut.u_csr,477,i_i3c_hci_ver_ver,0-4 6-7 9-31,60,0,CONST,constant 0,const.json
+EX-0394,toggle,m_vlsit_csr_i3c,dut.u_csr,477,i_i3c_hci_ver_ver,5 8,4,2,CONST,constant 1,const.json
+EX-0395,toggle,m_vlsit_csr_i3c,dut.u_csr,484,i_hw_wdata_i3c_hc_ctrl_resume,,2,1,CONST,constant 1,const.json
+EX-0396,toggle,m_vlsit_csr_i3c,dut.u_csr,490,i_i3c_hc_ctrl_mode_sel,,2,1,CONST,constant 1,const.json
+EX-0397,toggle,m_vlsit_csr_i3c,dut.u_csr,491,i_i3c_hc_ctrl_big_end,,2,0,CONST,constant 0,const.json
+EX-0398,toggle,m_vlsit_csr_i3c,dut.u_csr,503,i_i3c_hc_cap_ccc_def,,2,1,CONST,constant 1,const.json
+EX-0399,toggle,m_vlsit_csr_i3c,dut.u_csr,504,i_i3c_hc_cap_hdr_ddr,,2,1,CONST,constant 1,const.json
+EX-0400,toggle,m_vlsit_csr_i3c,dut.u_csr,505,i_i3c_hc_cap_standby,,2,1,CONST,constant 1,const.json
+EX-0401,toggle,m_vlsit_csr_i3c,dut.u_csr,509,i_hw_wdata_i3c_hc_rst_ibi,,2,0,CONST,constant 0,const.json
+EX-0402,toggle,m_vlsit_csr_i3c,dut.u_csr,512,i_hw_wdata_i3c_hc_rst_rx,,2,0,CONST,constant 0,const.json
+EX-0403,toggle,m_vlsit_csr_i3c,dut.u_csr,515,i_hw_wdata_i3c_hc_rst_tx,,2,0,CONST,constant 0,const.json
+EX-0404,toggle,m_vlsit_csr_i3c,dut.u_csr,518,i_hw_wdata_i3c_hc_rst_resp,,2,0,CONST,constant 0,const.json
+EX-0405,toggle,m_vlsit_csr_i3c,dut.u_csr,521,i_hw_wdata_i3c_hc_rst_cmd,,2,0,CONST,constant 0,const.json
+EX-0406,toggle,m_vlsit_csr_i3c,dut.u_csr,524,i_hw_wdata_i3c_hc_rst_soft,,2,0,CONST,constant 0,const.json
+EX-0407,toggle,m_vlsit_csr_i3c,dut.u_csr,532,i_hw_wdata_i3c_hci_sts_seq_to,,2,1,CONST,constant 1,const.json
+EX-0408,toggle,m_vlsit_csr_i3c,dut.u_csr,535,i_hw_wdata_i3c_hci_sts_seq_stl,,2,1,CONST,constant 1,const.json
+EX-0409,toggle,m_vlsit_csr_i3c,dut.u_csr,538,i_hw_wdata_i3c_hci_sts_seq_can,,2,1,CONST,constant 1,const.json
+EX-0410,toggle,m_vlsit_csr_i3c,dut.u_csr,541,i_hw_wdata_i3c_hci_sts_int_err,,2,1,CONST,constant 1,const.json
+EX-0411,toggle,m_vlsit_csr_i3c,dut.u_csr,567,i_i3c_dat_ofs_ent_size,0-3,8,0,CONST,constant 0,const.json
+EX-0412,toggle,m_vlsit_csr_i3c,dut.u_csr,568,i_i3c_dat_ofs_size,0-3 5-6,12,0,CONST,constant 0,const.json
+EX-0413,toggle,m_vlsit_csr_i3c,dut.u_csr,568,i_i3c_dat_ofs_size,4,2,1,CONST,constant 1,const.json
+EX-0414,toggle,m_vlsit_csr_i3c,dut.u_csr,569,i_i3c_dat_ofs_ofs,0-9 11,22,0,CONST,constant 0,const.json
+EX-0415,toggle,m_vlsit_csr_i3c,dut.u_csr,569,i_i3c_dat_ofs_ofs,10,2,1,CONST,constant 1,const.json
+EX-0416,toggle,m_vlsit_csr_i3c,dut.u_csr,572,i_i3c_dct_ofs_ent_size,0-3,8,0,CONST,constant 0,const.json
+EX-0417,toggle,m_vlsit_csr_i3c,dut.u_csr,576,i_i3c_dct_ofs_size,0-3 5-6,12,0,CONST,constant 0,const.json
+EX-0418,toggle,m_vlsit_csr_i3c,dut.u_csr,576,i_i3c_dct_ofs_size,4,2,1,CONST,constant 1,const.json
+EX-0419,toggle,m_vlsit_csr_i3c,dut.u_csr,577,i_i3c_dct_ofs_ofs,0-7 9 11,20,0,CONST,constant 0,const.json
+EX-0420,toggle,m_vlsit_csr_i3c,dut.u_csr,577,i_i3c_dct_ofs_ofs,8 10,4,2,CONST,constant 1,const.json
+EX-0421,toggle,m_vlsit_csr_i3c,dut.u_csr,580,i_i3c_ring_ofs_ofs,0-15,32,0,CONST,constant 0,const.json
+EX-0422,toggle,m_vlsit_csr_i3c,dut.u_csr,583,i_i3c_pio_ofs_ofs,0-7 9-15,30,0,CONST,constant 0,const.json
+EX-0423,toggle,m_vlsit_csr_i3c,dut.u_csr,583,i_i3c_pio_ofs_ofs,8,2,1,CONST,constant 1,const.json
+EX-0424,toggle,m_vlsit_csr_i3c,dut.u_csr,586,i_i3c_ext_ofs_ofs,0-10 12-15,30,0,CONST,constant 0,const.json
+EX-0425,toggle,m_vlsit_csr_i3c,dut.u_csr,586,i_i3c_ext_ofs_ofs,11,2,1,CONST,constant 1,const.json
+EX-0426,toggle,m_vlsit_csr_i3c,dut.u_csr,589,i_i3c_ctl_cmds_mipi,0-2 5 7-14,24,0,CONST,constant 0,const.json
+EX-0427,toggle,m_vlsit_csr_i3c,dut.u_csr,589,i_i3c_ctl_cmds_mipi,3-4 6,6,3,CONST,constant 1,const.json
+EX-0428,toggle,m_vlsit_csr_i3c,dut.u_csr,590,i_i3c_ctl_cmds_icc,,2,1,CONST,constant 1,const.json
+EX-0429,toggle,m_vlsit_csr_i3c,dut.u_csr,599,i_hw_clr_i3c_cmd_port_data,,2,0,CONST,constant 0,const.json
+EX-0430,toggle,m_vlsit_csr_i3c,dut.u_csr,625,i_i3c_que_size_tx,1 3-7,12,0,CONST,constant 0,const.json
+EX-0431,toggle,m_vlsit_csr_i3c,dut.u_csr,625,i_i3c_que_size_tx,0 2,4,2,CONST,constant 1,const.json
+EX-0432,toggle,m_vlsit_csr_i3c,dut.u_csr,626,i_i3c_que_size_rx,1 3-7,12,0,CONST,constant 0,const.json
+EX-0433,toggle,m_vlsit_csr_i3c,dut.u_csr,626,i_i3c_que_size_rx,0 2,4,2,CONST,constant 1,const.json
+EX-0434,toggle,m_vlsit_csr_i3c,dut.u_csr,627,i_i3c_que_size_ibi,0-3 5-7,14,0,CONST,constant 0,const.json
+EX-0435,toggle,m_vlsit_csr_i3c,dut.u_csr,627,i_i3c_que_size_ibi,4,2,1,CONST,constant 1,const.json
+EX-0436,toggle,m_vlsit_csr_i3c,dut.u_csr,628,i_i3c_que_size_cmd_resp,0-3 5-7,14,0,CONST,constant 0,const.json
+EX-0437,toggle,m_vlsit_csr_i3c,dut.u_csr,628,i_i3c_que_size_cmd_resp,4,2,1,CONST,constant 1,const.json
+EX-0438,toggle,m_vlsit_csr_i3c,dut.u_csr,631,i_i3c_alt_size_resp_en,,2,0,CONST,constant 0,const.json
+EX-0439,toggle,m_vlsit_csr_i3c,dut.u_csr,632,i_i3c_alt_size_resp,0-7,16,0,CONST,constant 0,const.json
+EX-0440,toggle,m_vlsit_csr_i3c,dut.u_csr,636,i_hw_wdata_i3c_pio_sts_xfr_err,,2,1,CONST,constant 1,const.json
+EX-0441,toggle,m_vlsit_csr_i3c,dut.u_csr,639,i_hw_wdata_i3c_pio_sts_xfr_abt,,2,1,CONST,constant 1,const.json
+EX-0442,toggle,m_vlsit_csr_i3c,dut.u_csr,671,i_hw_clr_i3c_pio_frc_resp,,2,0,CONST,constant 0,const.json
+EX-0443,toggle,m_vlsit_csr_i3c,dut.u_csr,673,i_hw_clr_i3c_pio_frc_cmd,,2,0,CONST,constant 0,const.json
+EX-0444,toggle,m_vlsit_csr_i3c,dut.u_csr,675,i_hw_clr_i3c_pio_frc_ibi,,2,0,CONST,constant 0,const.json
+EX-0445,toggle,m_vlsit_csr_i3c,dut.u_csr,677,i_hw_clr_i3c_pio_frc_rx,,2,0,CONST,constant 0,const.json
+EX-0446,toggle,m_vlsit_csr_i3c,dut.u_csr,679,i_hw_clr_i3c_pio_frc_tx,,2,0,CONST,constant 0,const.json
+EX-0447,toggle,m_vlsit_csr_i3c,dut.u_csr,710,i_i3c_t_ext_len,0-5 7-15,30,0,CONST,constant 0,const.json
+EX-0448,toggle,m_vlsit_csr_i3c,dut.u_csr,710,i_i3c_t_ext_len,6,2,1,CONST,constant 1,const.json
+EX-0449,toggle,m_vlsit_csr_i3c,dut.u_csr,711,i_i3c_t_ext_id,0-5,12,0,CONST,constant 0,const.json
+EX-0450,toggle,m_vlsit_csr_i3c,dut.u_csr,711,i_i3c_t_ext_id,6-7,4,2,CONST,constant 1,const.json
+EX-0451,toggle,m_vlsit_csr_i3c,dut.u_csr,714,i_i3c_t_cap_sts_size,0-2 4-7,14,0,CONST,constant 0,const.json
+EX-0452,toggle,m_vlsit_csr_i3c,dut.u_csr,714,i_i3c_t_cap_sts_size,3,2,1,CONST,constant 1,const.json
+EX-0453,toggle,m_vlsit_csr_i3c,dut.u_csr,715,i_i3c_t_cap_tx_size,1 3-7,12,0,CONST,constant 0,const.json
+EX-0454,toggle,m_vlsit_csr_i3c,dut.u_csr,715,i_i3c_t_cap_tx_size,0 2,4,2,CONST,constant 1,const.json
+EX-0455,toggle,m_vlsit_csr_i3c,dut.u_csr,716,i_i3c_t_cap_rx_size,1 3-7,12,0,CONST,constant 0,const.json
+EX-0456,toggle,m_vlsit_csr_i3c,dut.u_csr,716,i_i3c_t_cap_rx_size,0 2,4,2,CONST,constant 1,const.json
+EX-0457,toggle,m_vlsit_csr_i3c,dut.u_csr,720,i_hw_wdata_i3c_t_ctrl_rx_rst,,2,0,CONST,constant 0,const.json
+EX-0458,toggle,m_vlsit_csr_i3c,dut.u_csr,723,i_hw_wdata_i3c_t_ctrl_tx_rst,,2,0,CONST,constant 0,const.json
+EX-0459,toggle,m_vlsit_csr_i3c,dut.u_csr,766,i_hw_wdata_i3c_t_rst_per_req,,2,1,CONST,constant 1,const.json
+EX-0460,toggle,m_vlsit_csr_i3c,dut.u_csr,807,i_hw_clr_i3c_t_tx_msg_vt,,2,0,CONST,constant 0,const.json
+EX-0461,toggle,m_vlsit_csr_i3c,dut.u_csr,809,i_hw_clr_i3c_t_tx_msg_len,,2,0,CONST,constant 0,const.json
+EX-0462,toggle,m_vlsit_csr_i3c,dut.u_csr,813,i_hw_clr_i3c_t_tx_port_data,,2,0,CONST,constant 0,const.json
+EX-0463,toggle,m_vlsit_csr_i3c,dut.u_csr,838,i_i3c_t_lvl_rx,7,2,0,CONST,constant 0,const.json
+EX-0464,toggle,m_vlsit_csr_i3c,dut.u_csr,842,i_hw_wdata_i3c_t_irq_raw_crc,,2,1,CONST,constant 1,const.json
+EX-0465,toggle,m_vlsit_csr_i3c,dut.u_csr,845,i_hw_wdata_i3c_t_irq_raw_par,,2,1,CONST,constant 1,const.json
+EX-0466,toggle,m_vlsit_csr_i3c,dut.u_csr,848,i_hw_wdata_i3c_t_irq_raw_unf,,2,1,CONST,constant 1,const.json
+EX-0467,toggle,m_vlsit_csr_i3c,dut.u_csr,851,i_hw_wdata_i3c_t_irq_raw_ovf,,2,1,CONST,constant 1,const.json
+EX-0468,toggle,m_vlsit_csr_i3c,dut.u_csr,854,i_hw_wdata_i3c_t_irq_raw_crst,,2,1,CONST,constant 1,const.json
+EX-0469,toggle,m_vlsit_csr_i3c,dut.u_csr,857,i_hw_wdata_i3c_t_irq_raw_prst,,2,1,CONST,constant 1,const.json
+EX-0470,toggle,m_vlsit_csr_i3c,dut.u_csr,860,i_hw_wdata_i3c_t_irq_raw_ccc,,2,1,CONST,constant 1,const.json
+EX-0471,toggle,m_vlsit_csr_i3c,dut.u_csr,863,i_hw_wdata_i3c_t_irq_raw_group,,2,1,CONST,constant 1,const.json
+EX-0472,toggle,m_vlsit_csr_i3c,dut.u_csr,866,i_hw_wdata_i3c_t_irq_raw_addr,,2,1,CONST,constant 1,const.json
+EX-0473,toggle,m_vlsit_csr_i3c,dut.u_csr,869,i_hw_wdata_i3c_t_irq_raw_hj,,2,1,CONST,constant 1,const.json
+EX-0474,toggle,m_vlsit_csr_i3c,dut.u_csr,872,i_hw_wdata_i3c_t_irq_raw_req,,2,1,CONST,constant 1,const.json
+EX-0475,toggle,m_vlsit_csr_i3c,dut.u_csr,875,i_hw_wdata_i3c_t_irq_raw_msg,,2,1,CONST,constant 1,const.json
+EX-0476,toggle,m_vlsit_csr_i3c,dut.u_csr,878,i_hw_wdata_i3c_t_irq_raw_txthr,,2,1,CONST,constant 1,const.json
+EX-0477,toggle,m_vlsit_csr_i3c,dut.u_csr,881,i_hw_wdata_i3c_t_irq_raw_rxthr,,2,1,CONST,constant 1,const.json
+EX-0478,toggle,m_vlsit_csr_i3c,dut.u_csr,937,i_i3c_id_ext_len,0-1 3-15,30,0,CONST,constant 0,const.json
+EX-0479,toggle,m_vlsit_csr_i3c,dut.u_csr,937,i_i3c_id_ext_len,2,2,1,CONST,constant 1,const.json
+EX-0480,toggle,m_vlsit_csr_i3c,dut.u_csr,938,i_i3c_id_ext_id,1-7,14,0,CONST,constant 0,const.json
+EX-0481,toggle,m_vlsit_csr_i3c,dut.u_csr,938,i_i3c_id_ext_id,0,2,1,CONST,constant 1,const.json
+EX-0482,toggle,m_vlsit_csr_i3c,dut.u_csr,941,i_i3c_id_vendor_vendor,0-31,64,0,CONST,constant 0,const.json
+EX-0483,toggle,m_vlsit_csr_i3c,dut.u_csr,944,i_i3c_id_ver_ver,1-15 17-31,60,0,CONST,constant 0,const.json
+EX-0484,toggle,m_vlsit_csr_i3c,dut.u_csr,944,i_i3c_id_ver_ver,0 16,4,2,CONST,constant 1,const.json
+EX-0485,toggle,m_vlsit_csr_i3c,dut.u_csr,947,i_i3c_id_type_type,5-31,54,0,CONST,constant 0,const.json
+EX-0486,toggle,m_vlsit_csr_i3c,dut.u_csr,947,i_i3c_id_type_type,0-4,10,5,CONST,constant 1,const.json
+EX-0487,toggle,m_vlsit_csr_i3c,dut.u_csr,950,i_i3c_mode_ext_len,0 2-15,30,0,CONST,constant 0,const.json
+EX-0488,toggle,m_vlsit_csr_i3c,dut.u_csr,950,i_i3c_mode_ext_len,1,2,1,CONST,constant 1,const.json
+EX-0489,toggle,m_vlsit_csr_i3c,dut.u_csr,951,i_i3c_mode_ext_id,0 2-7,14,0,CONST,constant 0,const.json
+EX-0490,toggle,m_vlsit_csr_i3c,dut.u_csr,951,i_i3c_mode_ext_id,1,2,1,CONST,constant 1,const.json
+EX-0491,toggle,m_vlsit_csr_i3c,dut.u_csr,954,i_i3c_mode_cap_mode,0-1,4,2,CONST,constant 1,const.json
+EX-0492,toggle,m_vlsit_csr_i3c,dut.u_csr,957,i_i3c_dbg_ext_len,1 3-15,28,0,CONST,constant 0,const.json
+EX-0493,toggle,m_vlsit_csr_i3c,dut.u_csr,957,i_i3c_dbg_ext_len,0 2,4,2,CONST,constant 1,const.json
+EX-0494,toggle,m_vlsit_csr_i3c,dut.u_csr,958,i_i3c_dbg_ext_id,0-1 4-7,12,0,CONST,constant 0,const.json
+EX-0495,toggle,m_vlsit_csr_i3c,dut.u_csr,958,i_i3c_dbg_ext_id,2-3,4,2,CONST,constant 1,const.json
+EX-0496,toggle,m_vlsit_csr_i3c,dut.u_csr,962,i_i3c_dbg_que_ibi,5-7,6,0,CONST,constant 0,const.json
+EX-0497,toggle,m_vlsit_csr_i3c,dut.u_csr,963,i_i3c_dbg_que_resp,5-7,6,0,CONST,constant 0,const.json
+EX-0498,toggle,m_vlsit_csr_i3c,dut.u_csr,967,i_i3c_dbg_buf_rx,7,2,0,CONST,constant 0,const.json
+EX-0499,toggle,m_vlsit_csr_i3c,dut.u_csr,981,i_i3c_sc_ext_len,0 4-15,26,0,CONST,constant 0,const.json
+EX-0500,toggle,m_vlsit_csr_i3c,dut.u_csr,981,i_i3c_sc_ext_len,1-3,6,3,CONST,constant 1,const.json
+EX-0501,toggle,m_vlsit_csr_i3c,dut.u_csr,982,i_i3c_sc_ext_id,0 2-3 5-7,12,0,CONST,constant 0,const.json
+EX-0502,toggle,m_vlsit_csr_i3c,dut.u_csr,982,i_i3c_sc_ext_id,1 4,4,2,CONST,constant 1,const.json
+EX-0503,toggle,m_vlsit_csr_i3c,dut.u_csr,994,i_hw_wdata_i3c_sc_ctrl_slept,,2,0,CONST,constant 0,const.json
+EX-0504,toggle,m_vlsit_csr_i3c,dut.u_csr,995,i_hw_we_i3c_sc_ctrl_slept,,2,0,CONST,constant 0,const.json
+EX-0505,toggle,m_vlsit_csr_i3c,dut.u_csr,998,i_hw_wdata_i3c_sc_ctrl_acr_op,,2,1,CONST,constant 1,const.json
+EX-0506,toggle,m_vlsit_csr_i3c,dut.u_csr,1001,i_hw_wdata_i3c_sc_ctrl_dly_nak,,2,1,CONST,constant 1,const.json
+EX-0507,toggle,m_vlsit_csr_i3c,dut.u_csr,1004,i_hw_wdata_i3c_sc_ctrl_rx_nak,,2,1,CONST,constant 1,const.json
+EX-0508,toggle,m_vlsit_csr_i3c,dut.u_csr,1014,i_i3c_sc_cap_ent,,2,1,CONST,constant 1,const.json
+EX-0509,toggle,m_vlsit_csr_i3c,dut.u_csr,1015,i_i3c_sc_cap_dasa,,2,1,CONST,constant 1,const.json
+EX-0510,toggle,m_vlsit_csr_i3c,dut.u_csr,1016,i_i3c_sc_cap_aasa,,2,1,CONST,constant 1,const.json
+EX-0511,toggle,m_vlsit_csr_i3c,dut.u_csr,1017,i_i3c_sc_cap_xact,,2,1,CONST,constant 1,const.json
+EX-0512,toggle,m_vlsit_csr_i3c,dut.u_csr,1018,i_i3c_sc_cap_crr,,2,1,CONST,constant 1,const.json
+EX-0513,toggle,m_vlsit_csr_i3c,dut.u_csr,1026,i_i3c_sc_char_bcr_fix,2,2,0,CONST,constant 0,const.json
+EX-0514,toggle,m_vlsit_csr_i3c,dut.u_csr,1026,i_i3c_sc_char_bcr_fix,0-1,4,2,CONST,constant 1,const.json
+EX-0515,toggle,m_vlsit_csr_i3c,dut.u_csr,1036,i_hw_wdata_i3c_sc_int_da_err,,2,1,CONST,constant 1,const.json
+EX-0516,toggle,m_vlsit_csr_i3c,dut.u_csr,1039,i_hw_wdata_i3c_sc_int_ccc_nak,,2,1,CONST,constant 1,const.json
+EX-0517,toggle,m_vlsit_csr_i3c,dut.u_csr,1042,i_hw_wdata_i3c_sc_int_ccc_mod,,2,1,CONST,constant 1,const.json
+EX-0518,toggle,m_vlsit_csr_i3c,dut.u_csr,1045,i_hw_wdata_i3c_sc_int_rst_act,,2,1,CONST,constant 1,const.json
+EX-0519,toggle,m_vlsit_csr_i3c,dut.u_csr,1048,i_hw_wdata_i3c_sc_int_acc_err,,2,1,CONST,constant 1,const.json
+EX-0520,toggle,m_vlsit_csr_i3c,dut.u_csr,1051,i_hw_wdata_i3c_sc_int_acc_ok,,2,1,CONST,constant 1,const.json
+EX-0521,toggle,m_vlsit_csr_i3c,dut.u_csr,1054,i_hw_wdata_i3c_sc_int_acc_nak,,2,1,CONST,constant 1,const.json
+EX-0522,toggle,m_vlsit_csr_i3c,dut.u_csr,1057,i_hw_wdata_i3c_sc_int_da_chg,,2,1,CONST,constant 1,const.json
+EX-0523,toggle,m_vlsit_csr_i3c,dut.u_csr,1060,i_hw_wdata_i3c_sc_int_crr,,2,1,CONST,constant 1,const.json
+EX-0524,toggle,m_vlsit_csr_i3c,dut.u_csr,1063,i_hw_wdata_i3c_sc_int_ho_ce3,,2,1,CONST,constant 1,const.json
+EX-0525,toggle,m_vlsit_csr_i3c,dut.u_csr,1066,i_hw_wdata_i3c_sc_int_ho_err,,2,1,CONST,constant 1,const.json
+EX-0526,toggle,m_vlsit_csr_i3c,dut.u_csr,1069,i_hw_wdata_i3c_sc_int_ho_prim,,2,1,CONST,constant 1,const.json
+EX-0527,toggle,m_vlsit_csr_i3c,dut.u_csr,1072,i_hw_wdata_i3c_sc_int_ho_rem,,2,1,CONST,constant 1,const.json
+EX-0528,toggle,m_vlsit_csr_i3c,dut.u_csr,1126,i_i3c_sc_rsta_action,4-7,8,0,CONST,constant 0,const.json
+EX-0529,toggle,m_vlsit_csr_i3c,dut.u_csr,1129,i_i3c_end_ext_len,1-15,30,0,CONST,constant 0,const.json
+EX-0530,toggle,m_vlsit_csr_i3c,dut.u_csr,1129,i_i3c_end_ext_len,0,2,1,CONST,constant 1,const.json
+EX-0531,toggle,m_vlsit_csr_i3c,dut.u_csr,1130,i_i3c_end_ext_id,0-7,16,0,CONST,constant 0,const.json
+EX-0532,toggle,m_vlsit_csr_i3c,dut.u_csr,1135,w_apb_prot_ok,,2,1,CONST,constant 1,const.json
+EX-0533,toggle,m_vlsit_csr_i3c,dut.u_csr,1152,w_i3c_version_value,1-15 17-31,60,0,CONST,constant 0,const.json
+EX-0534,toggle,m_vlsit_csr_i3c,dut.u_csr,1152,w_i3c_version_value,0 16,4,2,CONST,constant 1,const.json
+EX-0535,toggle,m_vlsit_csr_i3c,dut.u_csr,1153,w_i3c_cap_value,0 2-4 11-12 14-16 18-31,46,0,CONST,constant 0,const.json
+EX-0536,toggle,m_vlsit_csr_i3c,dut.u_csr,1153,w_i3c_cap_value,1 5-10 13 17,18,9,CONST,constant 1,const.json
+EX-0537,toggle,m_vlsit_csr_i3c,dut.u_csr,1161,w_i3c_config_value,2-3 6-7 10-11 14-31,48,0,CONST,constant 0,const.json
+EX-0538,toggle,m_vlsit_csr_i3c,dut.u_csr,1175,w_i3c_pad_ctrl_value,2 7-31,52,0,CONST,constant 0,const.json
+EX-0539,toggle,m_vlsit_csr_i3c,dut.u_csr,1176,w_i3c_pad_sts_value,7-31,50,0,CONST,constant 0,const.json
+EX-0540,toggle,m_vlsit_csr_i3c,dut.u_csr,1182,w_i3c_dma_ctrl_value,2-31,60,0,CONST,constant 0,const.json
+EX-0541,toggle,m_vlsit_csr_i3c,dut.u_csr,1194,w_i3c_irq_raw_value,5-31,54,0,CONST,constant 0,const.json
+EX-0542,toggle,m_vlsit_csr_i3c,dut.u_csr,1206,w_i3c_irq_en_value,5-31,54,0,CONST,constant 0,const.json
+EX-0543,toggle,m_vlsit_csr_i3c,dut.u_csr,1218,w_i3c_irq_inj_value,5-31,54,0,CONST,constant 0,const.json
+EX-0544,toggle,m_vlsit_csr_i3c,dut.u_csr,1219,w_i3c_irq_sts_value,5-31,54,0,CONST,constant 0,const.json
+EX-0545,toggle,m_vlsit_csr_i3c,dut.u_csr,1225,w_i3c_tm_od_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0546,toggle,m_vlsit_csr_i3c,dut.u_csr,1231,w_i3c_tm_pp_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0547,toggle,m_vlsit_csr_i3c,dut.u_csr,1237,w_i3c_tm_sdr12_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0548,toggle,m_vlsit_csr_i3c,dut.u_csr,1243,w_i3c_tm_sdr34_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0549,toggle,m_vlsit_csr_i3c,dut.u_csr,1249,w_i3c_tm_fm_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0550,toggle,m_vlsit_csr_i3c,dut.u_csr,1255,w_i3c_tm_fmp_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0551,toggle,m_vlsit_csr_i3c,dut.u_csr,1261,w_i3c_tm_sm_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0552,toggle,m_vlsit_csr_i3c,dut.u_csr,1267,w_i3c_tm_start_value,16-31,32,0,CONST,constant 0,const.json
+EX-0553,toggle,m_vlsit_csr_i3c,dut.u_csr,1275,w_i3c_tm_data_value,28-31,8,0,CONST,constant 0,const.json
+EX-0554,toggle,m_vlsit_csr_i3c,dut.u_csr,1285,w_i3c_tm_idle_value,16-31,32,0,CONST,constant 0,const.json
+EX-0555,toggle,m_vlsit_csr_i3c,dut.u_csr,1289,w_i3c_tm_str_value,16-31,32,0,CONST,constant 0,const.json
+EX-0556,toggle,m_vlsit_csr_i3c,dut.u_csr,1299,w_i3c_tm_test_value,16-31,32,0,CONST,constant 0,const.json
+EX-0557,toggle,m_vlsit_csr_i3c,dut.u_csr,1303,w_i3c_tm_tick_value,10-31,44,0,CONST,constant 0,const.json
+EX-0558,toggle,m_vlsit_csr_i3c,dut.u_csr,1307,w_i3c_tm_stall_value,14-31,36,0,CONST,constant 0,const.json
+EX-0559,toggle,m_vlsit_csr_i3c,dut.u_csr,1329,w_i3c_bt_ctrl_value,0-1 7 11-15 23-27,26,0,CONST,constant 0,const.json
+EX-0560,toggle,m_vlsit_csr_i3c,dut.u_csr,1343,w_i3c_bt_len_value,16-31,32,0,CONST,constant 0,const.json
+EX-0561,toggle,m_vlsit_csr_i3c,dut.u_csr,1344,w_i3c_bt_sts_value,17-23,14,0,CONST,constant 0,const.json
+EX-0562,toggle,m_vlsit_csr_i3c,dut.u_csr,1345,w_i3c_sfty_cap_value,0 2-7 16-31,46,0,CONST,constant 0,const.json
+EX-0563,toggle,m_vlsit_csr_i3c,dut.u_csr,1345,w_i3c_sfty_cap_value,1 8-15,18,9,CONST,constant 1,const.json
+EX-0564,toggle,m_vlsit_csr_i3c,dut.u_csr,1351,w_i3c_sfty_ctrl_value,1-7 20-31,38,0,CONST,constant 0,const.json
+EX-0565,toggle,m_vlsit_csr_i3c,dut.u_csr,1355,w_i3c_sfty_en_value,9-31,46,0,CONST,constant 0,const.json
+EX-0566,toggle,m_vlsit_csr_i3c,dut.u_csr,1379,w_i3c_sfty_sts_value,11-31,42,0,CONST,constant 0,const.json
+EX-0567,toggle,m_vlsit_csr_i3c,dut.u_csr,1391,w_i3c_sfty_inj_value,4-7 13-31,46,0,CONST,constant 0,const.json
+EX-0568,toggle,m_vlsit_csr_i3c,dut.u_csr,1392,w_i3c_sfty_inj_sts_value,3-31,58,0,CONST,constant 0,const.json
+EX-0569,toggle,m_vlsit_csr_i3c,dut.u_csr,1393,w_i3c_sfty_cnt_value,8-31,48,0,CONST,constant 0,const.json
+EX-0570,toggle,m_vlsit_csr_i3c,dut.u_csr,1394,w_i3c_hci_ver_value,0-4 6-7 9-31,60,0,CONST,constant 0,const.json
+EX-0571,toggle,m_vlsit_csr_i3c,dut.u_csr,1394,w_i3c_hci_ver_value,5 8,4,2,CONST,constant 1,const.json
+EX-0572,toggle,m_vlsit_csr_i3c,dut.u_csr,1410,w_i3c_hc_ctrl_value,1-5 9-11 13-28,48,0,CONST,constant 0,const.json
+EX-0573,toggle,m_vlsit_csr_i3c,dut.u_csr,1410,w_i3c_hc_ctrl_value,6,2,1,CONST,constant 1,const.json
+EX-0574,toggle,m_vlsit_csr_i3c,dut.u_csr,1416,w_i3c_hc_addr_value,0-15 23-30,48,0,CONST,constant 0,const.json
+EX-0575,toggle,m_vlsit_csr_i3c,dut.u_csr,1417,w_i3c_hc_cap_value,0-4 7-9 11-31,58,0,CONST,constant 0,const.json
+EX-0576,toggle,m_vlsit_csr_i3c,dut.u_csr,1417,w_i3c_hc_cap_value,5-6 10,6,3,CONST,constant 1,const.json
+EX-0577,toggle,m_vlsit_csr_i3c,dut.u_csr,1431,w_i3c_hc_rst_value,6-31,52,0,CONST,constant 0,const.json
+EX-0578,toggle,m_vlsit_csr_i3c,dut.u_csr,1432,w_i3c_hc_state_value,0-1 3-31,62,0,CONST,constant 0,const.json
+EX-0579,toggle,m_vlsit_csr_i3c,dut.u_csr,1442,w_i3c_hci_sts_value,0-9 14-31,56,0,CONST,constant 0,const.json
+EX-0580,toggle,m_vlsit_csr_i3c,dut.u_csr,1452,w_i3c_hci_sts_en_value,0-9 14-31,56,0,CONST,constant 0,const.json
+EX-0581,toggle,m_vlsit_csr_i3c,dut.u_csr,1462,w_i3c_hci_sig_en_value,0-9 14-31,56,0,CONST,constant 0,const.json
+EX-0582,toggle,m_vlsit_csr_i3c,dut.u_csr,1472,w_i3c_hci_frc_value,0-31,64,0,CONST,constant 0,const.json
+EX-0583,toggle,m_vlsit_csr_i3c,dut.u_csr,1473,w_i3c_dat_ofs_value,0-9 11-15 17-31,60,0,CONST,constant 0,const.json
+EX-0584,toggle,m_vlsit_csr_i3c,dut.u_csr,1473,w_i3c_dat_ofs_value,10 16,4,2,CONST,constant 1,const.json
+EX-0585,toggle,m_vlsit_csr_i3c,dut.u_csr,1477,w_i3c_dct_ofs_value,0-7 9 11-15 17-18 24-31,48,0,CONST,constant 0,const.json
+EX-0586,toggle,m_vlsit_csr_i3c,dut.u_csr,1477,w_i3c_dct_ofs_value,8 10 16,6,3,CONST,constant 1,const.json
+EX-0587,toggle,m_vlsit_csr_i3c,dut.u_csr,1478,w_i3c_ring_ofs_value,0-31,64,0,CONST,constant 0,const.json
+EX-0588,toggle,m_vlsit_csr_i3c,dut.u_csr,1479,w_i3c_pio_ofs_value,0-7 9-31,62,0,CONST,constant 0,const.json
+EX-0589,toggle,m_vlsit_csr_i3c,dut.u_csr,1479,w_i3c_pio_ofs_value,8,2,1,CONST,constant 1,const.json
+EX-0590,toggle,m_vlsit_csr_i3c,dut.u_csr,1480,w_i3c_ext_ofs_value,0-10 12-31,62,0,CONST,constant 0,const.json
+EX-0591,toggle,m_vlsit_csr_i3c,dut.u_csr,1480,w_i3c_ext_ofs_value,11,2,1,CONST,constant 1,const.json
+EX-0592,toggle,m_vlsit_csr_i3c,dut.u_csr,1481,w_i3c_ctl_cmds_value,1-3 6 8-31,56,0,CONST,constant 0,const.json
+EX-0593,toggle,m_vlsit_csr_i3c,dut.u_csr,1481,w_i3c_ctl_cmds_value,0 4-5 7,8,4,CONST,constant 1,const.json
+EX-0594,toggle,m_vlsit_csr_i3c,dut.u_csr,1489,w_i3c_ibi_ntf_value,2 4-31,58,0,CONST,constant 0,const.json
+EX-0595,toggle,m_vlsit_csr_i3c,dut.u_csr,1493,w_i3c_cmd_port_value,0-31,64,0,CONST,constant 0,const.json
+EX-0596,toggle,m_vlsit_csr_i3c,dut.u_csr,1519,w_i3c_buf_thr_value,3-7 11-15 19-23 27-31,40,0,CONST,constant 0,const.json
+EX-0597,toggle,m_vlsit_csr_i3c,dut.u_csr,1520,w_i3c_que_size_value,0-3 5-11 13-15 17 19-23 25 27-31,52,0,CONST,constant 0,const.json
+EX-0598,toggle,m_vlsit_csr_i3c,dut.u_csr,1520,w_i3c_que_size_value,4 12 16 18 24 26,12,6,CONST,constant 1,const.json
+EX-0599,toggle,m_vlsit_csr_i3c,dut.u_csr,1521,w_i3c_alt_size_value,0-31,64,0,CONST,constant 0,const.json
+EX-0600,toggle,m_vlsit_csr_i3c,dut.u_csr,1527,w_i3c_pio_sts_value,6-8 10-31,50,0,CONST,constant 0,const.json
+EX-0601,toggle,m_vlsit_csr_i3c,dut.u_csr,1543,w_i3c_pio_sts_en_value,6-8 10-31,50,0,CONST,constant 0,const.json
+EX-0602,toggle,m_vlsit_csr_i3c,dut.u_csr,1559,w_i3c_pio_sig_en_value,6-8 10-31,50,0,CONST,constant 0,const.json
+EX-0603,toggle,m_vlsit_csr_i3c,dut.u_csr,1575,w_i3c_pio_frc_value,0-31,64,0,CONST,constant 0,const.json
+EX-0604,toggle,m_vlsit_csr_i3c,dut.u_csr,1583,w_i3c_pio_ctrl_value,3-31,58,0,CONST,constant 0,const.json
+EX-0605,toggle,m_vlsit_csr_i3c,dut.u_csr,1606,w_i3c_t_ext_value,0-5 8-13 15-31,58,0,CONST,constant 0,const.json
+EX-0606,toggle,m_vlsit_csr_i3c,dut.u_csr,1606,w_i3c_t_ext_value,6-7 14,6,3,CONST,constant 1,const.json
+EX-0607,toggle,m_vlsit_csr_i3c,dut.u_csr,1607,w_i3c_t_cap_value,1 3-7 9 11-18 20-31,54,0,CONST,constant 0,const.json
+EX-0608,toggle,m_vlsit_csr_i3c,dut.u_csr,1607,w_i3c_t_cap_value,0 2 8 10 19,10,5,CONST,constant 1,const.json
+EX-0609,toggle,m_vlsit_csr_i3c,dut.u_csr,1631,w_i3c_t_ctrl_value,7 10-15 18-31,42,0,CONST,constant 0,const.json
+EX-0610,toggle,m_vlsit_csr_i3c,dut.u_csr,1632,w_i3c_t_sts_value,2 10-11 16-31,38,0,CONST,constant 0,const.json
+EX-0611,toggle,m_vlsit_csr_i3c,dut.u_csr,1648,w_i3c_t_speed_value,3 7,4,0,CONST,constant 0,const.json
+EX-0612,toggle,m_vlsit_csr_i3c,dut.u_csr,1656,w_i3c_t_gsts_value,4-5 16-31,36,0,CONST,constant 0,const.json
+EX-0613,toggle,m_vlsit_csr_i3c,dut.u_csr,1664,w_i3c_t_rst_value,0-7 24-30,30,0,CONST,constant 0,const.json
+EX-0614,toggle,m_vlsit_csr_i3c,dut.u_csr,1672,w_i3c_t_addr_value,[0][9] [0][10] [0][11] [0][12] [0][13] [0][14] [0][15] [0][24] [0][25] [0][26] [0][27] [0][28] [0][29] [0][30] [0][31] [1][9] [1][10] [1][11] [1][12] [1][13] [1][14] [1][15] [1][24] [1][25] [1][26] [1][27] [1][28] [1][29] [1][30] [1][31],60,0,CONST,constant 0,const.json
+EX-0615,toggle,m_vlsit_csr_i3c,dut.u_csr,1678,w_i3c_t_char_value,[0][16] [0][17] [0][18] [0][19] [0][20] [0][21] [0][22] [0][23] [0][24] [0][25] [0][26] [0][27] [0][28] [0][29] [0][30] [0][31] [1][16] [1][17] [1][18] [1][19] [1][20] [1][21] [1][22] [1][23] [1][24] [1][25] [1][26] [1][27] [1][28] [1][29] [1][30] [1][31],64,0,CONST,constant 0,const.json
+EX-0616,toggle,m_vlsit_csr_i3c,dut.u_csr,1682,w_i3c_t_pidh_value,[0][16] [0][17] [0][18] [0][19] [0][20] [0][21] [0][22] [0][23] [0][24] [0][25] [0][26] [0][27] [0][28] [0][29] [0][30] [0][31] [1][16] [1][17] [1][18] [1][19] [1][20] [1][21] [1][22] [1][23] [1][24] [1][25] [1][26] [1][27] [1][28] [1][29] [1][30] [1][31],64,0,CONST,constant 0,const.json
+EX-0617,toggle,m_vlsit_csr_i3c,dut.u_csr,1700,w_i3c_t_req_value,0-3 5-7 10-15 19-23,36,0,CONST,constant 0,const.json
+EX-0618,toggle,m_vlsit_csr_i3c,dut.u_csr,1705,w_i3c_t_req_sts_value,1-3 7-31,56,0,CONST,constant 0,const.json
+EX-0619,toggle,m_vlsit_csr_i3c,dut.u_csr,1711,w_i3c_t_tx_msg_value,0-31,64,0,CONST,constant 0,const.json
+EX-0620,toggle,m_vlsit_csr_i3c,dut.u_csr,1715,w_i3c_t_tx_port_value,0-31,64,0,CONST,constant 0,const.json
+EX-0621,toggle,m_vlsit_csr_i3c,dut.u_csr,1717,w_i3c_t_msg_value,16-19 23,10,0,CONST,constant 0,const.json
+EX-0622,toggle,m_vlsit_csr_i3c,dut.u_csr,1724,w_i3c_t_thr_value,3-7 11-31,52,0,CONST,constant 0,const.json
+EX-0623,toggle,m_vlsit_csr_i3c,dut.u_csr,1725,w_i3c_t_lvl_value,7 20-31,26,0,CONST,constant 0,const.json
+EX-0624,toggle,m_vlsit_csr_i3c,dut.u_csr,1755,w_i3c_t_irq_raw_value,14-31,36,0,CONST,constant 0,const.json
+EX-0625,toggle,m_vlsit_csr_i3c,dut.u_csr,1785,w_i3c_t_irq_en_value,14-31,36,0,CONST,constant 0,const.json
+EX-0626,toggle,m_vlsit_csr_i3c,dut.u_csr,1815,w_i3c_t_irq_inj_value,14-31,36,0,CONST,constant 0,const.json
+EX-0627,toggle,m_vlsit_csr_i3c,dut.u_csr,1816,w_i3c_t_irq_sts_value,14-31,36,0,CONST,constant 0,const.json
+EX-0628,toggle,m_vlsit_csr_i3c,dut.u_csr,1817,w_i3c_t_grp_value,[0][8] [0][9] [0][10] [0][11] [0][12] [0][13] [0][14] [0][15] [0][16] [0][17] [0][18] [0][19] [0][20] [0][21] [0][22] [0][23] [0][24] [0][25] [0][26] [0][27] [0][28] [0][29] [0][30] [0][31] [1][8] [1][9] [1][10] [1][11] [1][12] [1][13] [1][14] [1][15] [1][16] [1][17] [1][18] [1][19] [1][20] [1][21] [1][22] [1][23] [1][24] [1][25] [1][26] [1][27] [1][28] [1][29] [1][30] [1][31] [2][8] [2][9] [2][10] [2][11] [2][12] [2][13] [2][14] [2][15] [2][16] [2][17] [2][18] [2][19] [2][20] [2][21] [2][22] [2][23] [2][24] [2][25] [2][26] [2][27] [2][28] [2][29] [2][30] [2][31] [3][8] [3][9] [3][10] [3][11] [3][12] [3][13] [3][14] [3][15] [3][16] [3][17] [3][18] [3][19] [3][20] [3][21] [3][22] [3][23] [3][24] [3][25] [3][26] [3][27] [3][28] [3][29] [3][30] [3][31],192,0,CONST,constant 0,const.json
+EX-0629,toggle,m_vlsit_csr_i3c,dut.u_csr,1818,w_i3c_id_ext_value,1-9 11-31,60,0,CONST,constant 0,const.json
+EX-0630,toggle,m_vlsit_csr_i3c,dut.u_csr,1818,w_i3c_id_ext_value,0 10,4,2,CONST,constant 1,const.json
+EX-0631,toggle,m_vlsit_csr_i3c,dut.u_csr,1819,w_i3c_id_vendor_value,0-31,64,0,CONST,constant 0,const.json
+EX-0632,toggle,m_vlsit_csr_i3c,dut.u_csr,1820,w_i3c_id_ver_value,1-15 17-31,60,0,CONST,constant 0,const.json
+EX-0633,toggle,m_vlsit_csr_i3c,dut.u_csr,1820,w_i3c_id_ver_value,0 16,4,2,CONST,constant 1,const.json
+EX-0634,toggle,m_vlsit_csr_i3c,dut.u_csr,1821,w_i3c_id_type_value,5-31,54,0,CONST,constant 0,const.json
+EX-0635,toggle,m_vlsit_csr_i3c,dut.u_csr,1821,w_i3c_id_type_value,0-4,10,5,CONST,constant 1,const.json
+EX-0636,toggle,m_vlsit_csr_i3c,dut.u_csr,1822,w_i3c_mode_ext_value,0 2-8 10-31,60,0,CONST,constant 0,const.json
+EX-0637,toggle,m_vlsit_csr_i3c,dut.u_csr,1822,w_i3c_mode_ext_value,1 9,4,2,CONST,constant 1,const.json
+EX-0638,toggle,m_vlsit_csr_i3c,dut.u_csr,1823,w_i3c_mode_cap_value,0-3 6-31,60,0,CONST,constant 0,const.json
+EX-0639,toggle,m_vlsit_csr_i3c,dut.u_csr,1823,w_i3c_mode_cap_value,4-5,4,2,CONST,constant 1,const.json
+EX-0640,toggle,m_vlsit_csr_i3c,dut.u_csr,1824,w_i3c_dbg_ext_value,0-1 4-7 9 11-31,56,0,CONST,constant 0,const.json
+EX-0641,toggle,m_vlsit_csr_i3c,dut.u_csr,1824,w_i3c_dbg_ext_value,2-3 8 10,8,4,CONST,constant 1,const.json
+EX-0642,toggle,m_vlsit_csr_i3c,dut.u_csr,1825,w_i3c_dbg_que_value,13-15 21-23 29-31,18,0,CONST,constant 0,const.json
+EX-0643,toggle,m_vlsit_csr_i3c,dut.u_csr,1826,w_i3c_dbg_buf_value,15-31,34,0,CONST,constant 0,const.json
+EX-0644,toggle,m_vlsit_csr_i3c,dut.u_csr,1827,w_i3c_dbg_state_value,2-7 14-15 22-23 28-31,28,0,CONST,constant 0,const.json
+EX-0645,toggle,m_vlsit_csr_i3c,dut.u_csr,1828,w_i3c_dbg_err_value,8-31,48,0,CONST,constant 0,const.json
+EX-0646,toggle,m_vlsit_csr_i3c,dut.u_csr,1829,w_i3c_sc_ext_value,0 2-3 5-8 12-31,54,0,CONST,constant 0,const.json
+EX-0647,toggle,m_vlsit_csr_i3c,dut.u_csr,1829,w_i3c_sc_ext_value,1 4 9-11,10,5,CONST,constant 1,const.json
+EX-0648,toggle,m_vlsit_csr_i3c,dut.u_csr,1855,w_i3c_sc_ctrl_value,5-11 16-19 21-29,40,0,CONST,constant 0,const.json
+EX-0649,toggle,m_vlsit_csr_i3c,dut.u_csr,1861,w_i3c_sc_addr_value,7-14 23-30,32,0,CONST,constant 0,const.json
+EX-0650,toggle,m_vlsit_csr_i3c,dut.u_csr,1862,w_i3c_sc_cap_value,0-4 6-11 16-31,54,0,CONST,constant 0,const.json
+EX-0651,toggle,m_vlsit_csr_i3c,dut.u_csr,1862,w_i3c_sc_cap_value,5 12-15,10,5,CONST,constant 1,const.json
+EX-0652,toggle,m_vlsit_csr_i3c,dut.u_csr,1863,w_i3c_sc_sts_value,0-1 3-4 9-31,54,0,CONST,constant 0,const.json
+EX-0653,toggle,m_vlsit_csr_i3c,dut.u_csr,1871,w_i3c_sc_char_value,0 31,4,0,CONST,constant 0,const.json
+EX-0654,toggle,m_vlsit_csr_i3c,dut.u_csr,1871,w_i3c_sc_char_value,29-30,4,2,CONST,constant 1,const.json
+EX-0655,toggle,m_vlsit_csr_i3c,dut.u_csr,1903,w_i3c_sc_int_value,4-9 15 20-31,38,0,CONST,constant 0,const.json
+EX-0656,toggle,m_vlsit_csr_i3c,dut.u_csr,1931,w_i3c_sc_int_en_value,4-9 15 20-31,38,0,CONST,constant 0,const.json
+EX-0657,toggle,m_vlsit_csr_i3c,dut.u_csr,1959,w_i3c_sc_frc_value,0-31,64,0,CONST,constant 0,const.json
+EX-0658,toggle,m_vlsit_csr_i3c,dut.u_csr,1965,w_i3c_sc_gcap_value,3-7 12-31,50,0,CONST,constant 0,const.json
+EX-0659,toggle,m_vlsit_csr_i3c,dut.u_csr,1973,w_i3c_sc_rsta_value,4-7 24-30,22,0,CONST,constant 0,const.json
+EX-0660,toggle,m_vlsit_csr_i3c,dut.u_csr,1974,w_i3c_end_ext_value,0-7 9-31,62,0,CONST,constant 0,const.json
+EX-0661,toggle,m_vlsit_csr_i3c,dut.u_csr,1974,w_i3c_end_ext_value,8,2,1,CONST,constant 1,const.json
+EX-0662,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,218,i_apb_penable,,2,0,CONST,constant 0,const.json
+EX-0663,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,229,i_protect_en,,2,0,CONST,constant 0,const.json
+EX-0664,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,230,i_slverr_en,,2,1,CONST,constant 1,const.json
+EX-0665,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,239,i_i3c_version_ver_major,1-15,30,0,CONST,constant 0,const.json
+EX-0666,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,239,i_i3c_version_ver_major,0,2,1,CONST,constant 1,const.json
+EX-0667,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,240,i_i3c_version_ver_minor,1-15,30,0,CONST,constant 0,const.json
+EX-0668,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,240,i_i3c_version_ver_minor,0,2,1,CONST,constant 1,const.json
+EX-0669,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,243,i_i3c_cap_vtgt_num,0 2,4,0,CONST,constant 0,const.json
+EX-0670,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,243,i_i3c_cap_vtgt_num,1,2,1,CONST,constant 1,const.json
+EX-0671,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,244,i_i3c_cap_grp_num,0 2,4,0,CONST,constant 0,const.json
+EX-0672,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,244,i_i3c_cap_grp_num,1,2,1,CONST,constant 1,const.json
+EX-0673,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,245,i_i3c_cap_mem_type,,2,0,CONST,constant 0,const.json
+EX-0674,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,246,i_i3c_cap_hdr_bt,,2,1,CONST,constant 1,const.json
+EX-0675,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,247,i_i3c_cap_hdr_ddr,,2,1,CONST,constant 1,const.json
+EX-0676,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,248,i_i3c_cap_hot_join,,2,1,CONST,constant 1,const.json
+EX-0677,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,249,i_i3c_cap_handoff,,2,1,CONST,constant 1,const.json
+EX-0678,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,250,i_i3c_cap_tgt,,2,1,CONST,constant 1,const.json
+EX-0679,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,251,i_i3c_cap_ctrl,,2,1,CONST,constant 1,const.json
+EX-0680,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,252,i_i3c_cap_max_ver,0,2,0,CONST,constant 0,const.json
+EX-0681,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,252,i_i3c_cap_max_ver,1,2,1,CONST,constant 1,const.json
+EX-0682,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,282,i_hw_wdata_i3c_irq_raw_ver_err,,2,1,CONST,constant 1,const.json
+EX-0683,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,285,i_hw_wdata_i3c_irq_raw_str_to,,2,1,CONST,constant 1,const.json
+EX-0684,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,288,i_hw_wdata_i3c_irq_raw_arb_los,,2,1,CONST,constant 1,const.json
+EX-0685,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,291,i_hw_wdata_i3c_irq_raw_bt_err,,2,1,CONST,constant 1,const.json
+EX-0686,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,294,i_hw_wdata_i3c_irq_raw_bt_done,,2,1,CONST,constant 1,const.json
+EX-0687,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,409,i_i3c_sfty_cap_target,0,2,0,CONST,constant 0,const.json
+EX-0688,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,416,i_hw_wdata_i3c_sfty_ctrl_lock,,2,1,CONST,constant 1,const.json
+EX-0689,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,426,i_hw_wdata_i3c_sfty_sts_unf,,2,1,CONST,constant 1,const.json
+EX-0690,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,429,i_hw_wdata_i3c_sfty_sts_cor,,2,1,CONST,constant 1,const.json
+EX-0691,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,432,i_hw_wdata_i3c_sfty_sts_ovf,,2,1,CONST,constant 1,const.json
+EX-0692,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,435,i_hw_wdata_i3c_sfty_sts_wdg,,2,1,CONST,constant 1,const.json
+EX-0693,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,438,i_hw_wdata_i3c_sfty_sts_pad,,2,1,CONST,constant 1,const.json
+EX-0694,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,441,i_hw_wdata_i3c_sfty_sts_chk,,2,1,CONST,constant 1,const.json
+EX-0695,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,444,i_hw_wdata_i3c_sfty_sts_tlk,,2,1,CONST,constant 1,const.json
+EX-0696,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,447,i_hw_wdata_i3c_sfty_sts_lck,,2,1,CONST,constant 1,const.json
+EX-0697,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,450,i_hw_wdata_i3c_sfty_sts_ecc,,2,1,CONST,constant 1,const.json
+EX-0698,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,453,i_hw_wdata_i3c_sfty_sts_csr,,2,1,CONST,constant 1,const.json
+EX-0699,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,456,i_hw_wdata_i3c_sfty_sts_apb,,2,1,CONST,constant 1,const.json
+EX-0700,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,477,i_i3c_hci_ver_ver,0-4 6-7 9-31,60,0,CONST,constant 0,const.json
+EX-0701,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,477,i_i3c_hci_ver_ver,5 8,4,2,CONST,constant 1,const.json
+EX-0702,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,484,i_hw_wdata_i3c_hc_ctrl_resume,,2,1,CONST,constant 1,const.json
+EX-0703,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,490,i_i3c_hc_ctrl_mode_sel,,2,1,CONST,constant 1,const.json
+EX-0704,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,491,i_i3c_hc_ctrl_big_end,,2,0,CONST,constant 0,const.json
+EX-0705,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,503,i_i3c_hc_cap_ccc_def,,2,1,CONST,constant 1,const.json
+EX-0706,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,504,i_i3c_hc_cap_hdr_ddr,,2,1,CONST,constant 1,const.json
+EX-0707,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,505,i_i3c_hc_cap_standby,,2,1,CONST,constant 1,const.json
+EX-0708,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,509,i_hw_wdata_i3c_hc_rst_ibi,,2,0,CONST,constant 0,const.json
+EX-0709,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,512,i_hw_wdata_i3c_hc_rst_rx,,2,0,CONST,constant 0,const.json
+EX-0710,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,515,i_hw_wdata_i3c_hc_rst_tx,,2,0,CONST,constant 0,const.json
+EX-0711,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,518,i_hw_wdata_i3c_hc_rst_resp,,2,0,CONST,constant 0,const.json
+EX-0712,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,521,i_hw_wdata_i3c_hc_rst_cmd,,2,0,CONST,constant 0,const.json
+EX-0713,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,524,i_hw_wdata_i3c_hc_rst_soft,,2,0,CONST,constant 0,const.json
+EX-0714,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,532,i_hw_wdata_i3c_hci_sts_seq_to,,2,1,CONST,constant 1,const.json
+EX-0715,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,535,i_hw_wdata_i3c_hci_sts_seq_stl,,2,1,CONST,constant 1,const.json
+EX-0716,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,538,i_hw_wdata_i3c_hci_sts_seq_can,,2,1,CONST,constant 1,const.json
+EX-0717,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,541,i_hw_wdata_i3c_hci_sts_int_err,,2,1,CONST,constant 1,const.json
+EX-0718,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,567,i_i3c_dat_ofs_ent_size,0-3,8,0,CONST,constant 0,const.json
+EX-0719,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,568,i_i3c_dat_ofs_size,0-3 5-6,12,0,CONST,constant 0,const.json
+EX-0720,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,568,i_i3c_dat_ofs_size,4,2,1,CONST,constant 1,const.json
+EX-0721,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,569,i_i3c_dat_ofs_ofs,0-9 11,22,0,CONST,constant 0,const.json
+EX-0722,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,569,i_i3c_dat_ofs_ofs,10,2,1,CONST,constant 1,const.json
+EX-0723,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,572,i_i3c_dct_ofs_ent_size,0-3,8,0,CONST,constant 0,const.json
+EX-0724,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,576,i_i3c_dct_ofs_size,0-3 5-6,12,0,CONST,constant 0,const.json
+EX-0725,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,576,i_i3c_dct_ofs_size,4,2,1,CONST,constant 1,const.json
+EX-0726,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,577,i_i3c_dct_ofs_ofs,0-7 9 11,20,0,CONST,constant 0,const.json
+EX-0727,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,577,i_i3c_dct_ofs_ofs,8 10,4,2,CONST,constant 1,const.json
+EX-0728,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,580,i_i3c_ring_ofs_ofs,0-15,32,0,CONST,constant 0,const.json
+EX-0729,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,583,i_i3c_pio_ofs_ofs,0-7 9-15,30,0,CONST,constant 0,const.json
+EX-0730,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,583,i_i3c_pio_ofs_ofs,8,2,1,CONST,constant 1,const.json
+EX-0731,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,586,i_i3c_ext_ofs_ofs,0-10 12-15,30,0,CONST,constant 0,const.json
+EX-0732,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,586,i_i3c_ext_ofs_ofs,11,2,1,CONST,constant 1,const.json
+EX-0733,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,589,i_i3c_ctl_cmds_mipi,0-2 5 7-14,24,0,CONST,constant 0,const.json
+EX-0734,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,589,i_i3c_ctl_cmds_mipi,3-4 6,6,3,CONST,constant 1,const.json
+EX-0735,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,590,i_i3c_ctl_cmds_icc,,2,1,CONST,constant 1,const.json
+EX-0736,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,599,i_hw_clr_i3c_cmd_port_data,,2,0,CONST,constant 0,const.json
+EX-0737,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,625,i_i3c_que_size_tx,1 3-7,12,0,CONST,constant 0,const.json
+EX-0738,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,625,i_i3c_que_size_tx,0 2,4,2,CONST,constant 1,const.json
+EX-0739,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,626,i_i3c_que_size_rx,1 3-7,12,0,CONST,constant 0,const.json
+EX-0740,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,626,i_i3c_que_size_rx,0 2,4,2,CONST,constant 1,const.json
+EX-0741,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,627,i_i3c_que_size_ibi,0-3 5-7,14,0,CONST,constant 0,const.json
+EX-0742,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,627,i_i3c_que_size_ibi,4,2,1,CONST,constant 1,const.json
+EX-0743,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,628,i_i3c_que_size_cmd_resp,0-3 5-7,14,0,CONST,constant 0,const.json
+EX-0744,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,628,i_i3c_que_size_cmd_resp,4,2,1,CONST,constant 1,const.json
+EX-0745,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,631,i_i3c_alt_size_resp_en,,2,0,CONST,constant 0,const.json
+EX-0746,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,632,i_i3c_alt_size_resp,0-7,16,0,CONST,constant 0,const.json
+EX-0747,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,636,i_hw_wdata_i3c_pio_sts_xfr_err,,2,1,CONST,constant 1,const.json
+EX-0748,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,639,i_hw_wdata_i3c_pio_sts_xfr_abt,,2,1,CONST,constant 1,const.json
+EX-0749,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,671,i_hw_clr_i3c_pio_frc_resp,,2,0,CONST,constant 0,const.json
+EX-0750,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,673,i_hw_clr_i3c_pio_frc_cmd,,2,0,CONST,constant 0,const.json
+EX-0751,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,675,i_hw_clr_i3c_pio_frc_ibi,,2,0,CONST,constant 0,const.json
+EX-0752,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,677,i_hw_clr_i3c_pio_frc_rx,,2,0,CONST,constant 0,const.json
+EX-0753,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,679,i_hw_clr_i3c_pio_frc_tx,,2,0,CONST,constant 0,const.json
+EX-0754,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,710,i_i3c_t_ext_len,0-5 7-15,30,0,CONST,constant 0,const.json
+EX-0755,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,710,i_i3c_t_ext_len,6,2,1,CONST,constant 1,const.json
+EX-0756,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,711,i_i3c_t_ext_id,0-5,12,0,CONST,constant 0,const.json
+EX-0757,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,711,i_i3c_t_ext_id,6-7,4,2,CONST,constant 1,const.json
+EX-0758,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,714,i_i3c_t_cap_sts_size,0-2 4-7,14,0,CONST,constant 0,const.json
+EX-0759,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,714,i_i3c_t_cap_sts_size,3,2,1,CONST,constant 1,const.json
+EX-0760,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,715,i_i3c_t_cap_tx_size,1 3-7,12,0,CONST,constant 0,const.json
+EX-0761,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,715,i_i3c_t_cap_tx_size,0 2,4,2,CONST,constant 1,const.json
+EX-0762,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,716,i_i3c_t_cap_rx_size,1 3-7,12,0,CONST,constant 0,const.json
+EX-0763,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,716,i_i3c_t_cap_rx_size,0 2,4,2,CONST,constant 1,const.json
+EX-0764,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,720,i_hw_wdata_i3c_t_ctrl_rx_rst,,2,0,CONST,constant 0,const.json
+EX-0765,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,723,i_hw_wdata_i3c_t_ctrl_tx_rst,,2,0,CONST,constant 0,const.json
+EX-0766,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,766,i_hw_wdata_i3c_t_rst_per_req,,2,1,CONST,constant 1,const.json
+EX-0767,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,807,i_hw_clr_i3c_t_tx_msg_vt,,2,0,CONST,constant 0,const.json
+EX-0768,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,809,i_hw_clr_i3c_t_tx_msg_len,,2,0,CONST,constant 0,const.json
+EX-0769,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,813,i_hw_clr_i3c_t_tx_port_data,,2,0,CONST,constant 0,const.json
+EX-0770,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,838,i_i3c_t_lvl_rx,7,2,0,CONST,constant 0,const.json
+EX-0771,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,842,i_hw_wdata_i3c_t_irq_raw_crc,,2,1,CONST,constant 1,const.json
+EX-0772,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,845,i_hw_wdata_i3c_t_irq_raw_par,,2,1,CONST,constant 1,const.json
+EX-0773,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,848,i_hw_wdata_i3c_t_irq_raw_unf,,2,1,CONST,constant 1,const.json
+EX-0774,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,851,i_hw_wdata_i3c_t_irq_raw_ovf,,2,1,CONST,constant 1,const.json
+EX-0775,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,854,i_hw_wdata_i3c_t_irq_raw_crst,,2,1,CONST,constant 1,const.json
+EX-0776,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,857,i_hw_wdata_i3c_t_irq_raw_prst,,2,1,CONST,constant 1,const.json
+EX-0777,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,860,i_hw_wdata_i3c_t_irq_raw_ccc,,2,1,CONST,constant 1,const.json
+EX-0778,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,863,i_hw_wdata_i3c_t_irq_raw_group,,2,1,CONST,constant 1,const.json
+EX-0779,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,866,i_hw_wdata_i3c_t_irq_raw_addr,,2,1,CONST,constant 1,const.json
+EX-0780,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,869,i_hw_wdata_i3c_t_irq_raw_hj,,2,1,CONST,constant 1,const.json
+EX-0781,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,872,i_hw_wdata_i3c_t_irq_raw_req,,2,1,CONST,constant 1,const.json
+EX-0782,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,875,i_hw_wdata_i3c_t_irq_raw_msg,,2,1,CONST,constant 1,const.json
+EX-0783,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,878,i_hw_wdata_i3c_t_irq_raw_txthr,,2,1,CONST,constant 1,const.json
+EX-0784,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,881,i_hw_wdata_i3c_t_irq_raw_rxthr,,2,1,CONST,constant 1,const.json
+EX-0785,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,937,i_i3c_id_ext_len,0-1 3-15,30,0,CONST,constant 0,const.json
+EX-0786,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,937,i_i3c_id_ext_len,2,2,1,CONST,constant 1,const.json
+EX-0787,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,938,i_i3c_id_ext_id,1-7,14,0,CONST,constant 0,const.json
+EX-0788,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,938,i_i3c_id_ext_id,0,2,1,CONST,constant 1,const.json
+EX-0789,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,941,i_i3c_id_vendor_vendor,0-31,64,0,CONST,constant 0,const.json
+EX-0790,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,944,i_i3c_id_ver_ver,1-15 17-31,60,0,CONST,constant 0,const.json
+EX-0791,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,944,i_i3c_id_ver_ver,0 16,4,2,CONST,constant 1,const.json
+EX-0792,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,947,i_i3c_id_type_type,5-31,54,0,CONST,constant 0,const.json
+EX-0793,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,947,i_i3c_id_type_type,0-4,10,5,CONST,constant 1,const.json
+EX-0794,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,950,i_i3c_mode_ext_len,0 2-15,30,0,CONST,constant 0,const.json
+EX-0795,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,950,i_i3c_mode_ext_len,1,2,1,CONST,constant 1,const.json
+EX-0796,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,951,i_i3c_mode_ext_id,0 2-7,14,0,CONST,constant 0,const.json
+EX-0797,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,951,i_i3c_mode_ext_id,1,2,1,CONST,constant 1,const.json
+EX-0798,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,954,i_i3c_mode_cap_mode,0-1,4,2,CONST,constant 1,const.json
+EX-0799,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,957,i_i3c_dbg_ext_len,1 3-15,28,0,CONST,constant 0,const.json
+EX-0800,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,957,i_i3c_dbg_ext_len,0 2,4,2,CONST,constant 1,const.json
+EX-0801,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,958,i_i3c_dbg_ext_id,0-1 4-7,12,0,CONST,constant 0,const.json
+EX-0802,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,958,i_i3c_dbg_ext_id,2-3,4,2,CONST,constant 1,const.json
+EX-0803,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,962,i_i3c_dbg_que_ibi,5-7,6,0,CONST,constant 0,const.json
+EX-0804,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,963,i_i3c_dbg_que_resp,5-7,6,0,CONST,constant 0,const.json
+EX-0805,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,967,i_i3c_dbg_buf_rx,7,2,0,CONST,constant 0,const.json
+EX-0806,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,981,i_i3c_sc_ext_len,0 4-15,26,0,CONST,constant 0,const.json
+EX-0807,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,981,i_i3c_sc_ext_len,1-3,6,3,CONST,constant 1,const.json
+EX-0808,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,982,i_i3c_sc_ext_id,0 2-3 5-7,12,0,CONST,constant 0,const.json
+EX-0809,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,982,i_i3c_sc_ext_id,1 4,4,2,CONST,constant 1,const.json
+EX-0810,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,994,i_hw_wdata_i3c_sc_ctrl_slept,,2,0,CONST,constant 0,const.json
+EX-0811,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,995,i_hw_we_i3c_sc_ctrl_slept,,2,0,CONST,constant 0,const.json
+EX-0812,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,998,i_hw_wdata_i3c_sc_ctrl_acr_op,,2,1,CONST,constant 1,const.json
+EX-0813,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1001,i_hw_wdata_i3c_sc_ctrl_dly_nak,,2,1,CONST,constant 1,const.json
+EX-0814,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1004,i_hw_wdata_i3c_sc_ctrl_rx_nak,,2,1,CONST,constant 1,const.json
+EX-0815,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1014,i_i3c_sc_cap_ent,,2,1,CONST,constant 1,const.json
+EX-0816,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1015,i_i3c_sc_cap_dasa,,2,1,CONST,constant 1,const.json
+EX-0817,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1016,i_i3c_sc_cap_aasa,,2,1,CONST,constant 1,const.json
+EX-0818,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1017,i_i3c_sc_cap_xact,,2,1,CONST,constant 1,const.json
+EX-0819,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1018,i_i3c_sc_cap_crr,,2,1,CONST,constant 1,const.json
+EX-0820,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1026,i_i3c_sc_char_bcr_fix,2,2,0,CONST,constant 0,const.json
+EX-0821,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1026,i_i3c_sc_char_bcr_fix,0-1,4,2,CONST,constant 1,const.json
+EX-0822,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1036,i_hw_wdata_i3c_sc_int_da_err,,2,1,CONST,constant 1,const.json
+EX-0823,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1039,i_hw_wdata_i3c_sc_int_ccc_nak,,2,1,CONST,constant 1,const.json
+EX-0824,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1042,i_hw_wdata_i3c_sc_int_ccc_mod,,2,1,CONST,constant 1,const.json
+EX-0825,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1045,i_hw_wdata_i3c_sc_int_rst_act,,2,1,CONST,constant 1,const.json
+EX-0826,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1048,i_hw_wdata_i3c_sc_int_acc_err,,2,1,CONST,constant 1,const.json
+EX-0827,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1051,i_hw_wdata_i3c_sc_int_acc_ok,,2,1,CONST,constant 1,const.json
+EX-0828,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1054,i_hw_wdata_i3c_sc_int_acc_nak,,2,1,CONST,constant 1,const.json
+EX-0829,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1057,i_hw_wdata_i3c_sc_int_da_chg,,2,1,CONST,constant 1,const.json
+EX-0830,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1060,i_hw_wdata_i3c_sc_int_crr,,2,1,CONST,constant 1,const.json
+EX-0831,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1063,i_hw_wdata_i3c_sc_int_ho_ce3,,2,1,CONST,constant 1,const.json
+EX-0832,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1066,i_hw_wdata_i3c_sc_int_ho_err,,2,1,CONST,constant 1,const.json
+EX-0833,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1069,i_hw_wdata_i3c_sc_int_ho_prim,,2,1,CONST,constant 1,const.json
+EX-0834,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1072,i_hw_wdata_i3c_sc_int_ho_rem,,2,1,CONST,constant 1,const.json
+EX-0835,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1126,i_i3c_sc_rsta_action,4-7,8,0,CONST,constant 0,const.json
+EX-0836,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1129,i_i3c_end_ext_len,1-15,30,0,CONST,constant 0,const.json
+EX-0837,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1129,i_i3c_end_ext_len,0,2,1,CONST,constant 1,const.json
+EX-0838,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1130,i_i3c_end_ext_id,0-7,16,0,CONST,constant 0,const.json
+EX-0839,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1135,w_apb_prot_ok,,2,1,CONST,constant 1,const.json
+EX-0840,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1147,w_rd_ack_fall,,2,0,CONST,constant 0,const.json
+EX-0841,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1152,w_i3c_version_value,1-15 17-31,60,0,CONST,constant 0,const.json
+EX-0842,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1152,w_i3c_version_value,0 16,4,2,CONST,constant 1,const.json
+EX-0843,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1153,w_i3c_cap_value,0 2-4 11-12 14-16 18-31,46,0,CONST,constant 0,const.json
+EX-0844,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1153,w_i3c_cap_value,1 5-10 13 17,18,9,CONST,constant 1,const.json
+EX-0845,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1161,w_i3c_config_value,2-3 6-7 10-11 14-31,48,0,CONST,constant 0,const.json
+EX-0846,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1175,w_i3c_pad_ctrl_value,2 7-31,52,0,CONST,constant 0,const.json
+EX-0847,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1176,w_i3c_pad_sts_value,7-31,50,0,CONST,constant 0,const.json
+EX-0848,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1182,w_i3c_dma_ctrl_value,2-31,60,0,CONST,constant 0,const.json
+EX-0849,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1194,w_i3c_irq_raw_value,5-31,54,0,CONST,constant 0,const.json
+EX-0850,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1206,w_i3c_irq_en_value,5-31,54,0,CONST,constant 0,const.json
+EX-0851,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1218,w_i3c_irq_inj_value,5-31,54,0,CONST,constant 0,const.json
+EX-0852,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1219,w_i3c_irq_sts_value,5-31,54,0,CONST,constant 0,const.json
+EX-0853,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1225,w_i3c_tm_od_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0854,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1231,w_i3c_tm_pp_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0855,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1237,w_i3c_tm_sdr12_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0856,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1243,w_i3c_tm_sdr34_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0857,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1249,w_i3c_tm_fm_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0858,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1255,w_i3c_tm_fmp_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0859,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1261,w_i3c_tm_sm_value,12-15 28-31,16,0,CONST,constant 0,const.json
+EX-0860,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1267,w_i3c_tm_start_value,16-31,32,0,CONST,constant 0,const.json
+EX-0861,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1275,w_i3c_tm_data_value,28-31,8,0,CONST,constant 0,const.json
+EX-0862,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1285,w_i3c_tm_idle_value,16-31,32,0,CONST,constant 0,const.json
+EX-0863,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1289,w_i3c_tm_str_value,16-31,32,0,CONST,constant 0,const.json
+EX-0864,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1299,w_i3c_tm_test_value,16-31,32,0,CONST,constant 0,const.json
+EX-0865,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1303,w_i3c_tm_tick_value,10-31,44,0,CONST,constant 0,const.json
+EX-0866,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1307,w_i3c_tm_stall_value,14-31,36,0,CONST,constant 0,const.json
+EX-0867,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1329,w_i3c_bt_ctrl_value,0-1 7 11-15 23-27,26,0,CONST,constant 0,const.json
+EX-0868,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1343,w_i3c_bt_len_value,16-31,32,0,CONST,constant 0,const.json
+EX-0869,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1344,w_i3c_bt_sts_value,17-23,14,0,CONST,constant 0,const.json
+EX-0870,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1345,w_i3c_sfty_cap_value,0 2-7 16-31,46,0,CONST,constant 0,const.json
+EX-0871,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1351,w_i3c_sfty_ctrl_value,1-7 20-31,38,0,CONST,constant 0,const.json
+EX-0872,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1355,w_i3c_sfty_en_value,9-31,46,0,CONST,constant 0,const.json
+EX-0873,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1379,w_i3c_sfty_sts_value,11-31,42,0,CONST,constant 0,const.json
+EX-0874,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1391,w_i3c_sfty_inj_value,4-7 13-31,46,0,CONST,constant 0,const.json
+EX-0875,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1392,w_i3c_sfty_inj_sts_value,3-31,58,0,CONST,constant 0,const.json
+EX-0876,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1393,w_i3c_sfty_cnt_value,8-31,48,0,CONST,constant 0,const.json
+EX-0877,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1394,w_i3c_hci_ver_value,0-4 6-7 9-31,60,0,CONST,constant 0,const.json
+EX-0878,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1394,w_i3c_hci_ver_value,5 8,4,2,CONST,constant 1,const.json
+EX-0879,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1410,w_i3c_hc_ctrl_value,1-5 9-11 13-28,48,0,CONST,constant 0,const.json
+EX-0880,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1410,w_i3c_hc_ctrl_value,6,2,1,CONST,constant 1,const.json
+EX-0881,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1416,w_i3c_hc_addr_value,0-15 23-30,48,0,CONST,constant 0,const.json
+EX-0882,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1417,w_i3c_hc_cap_value,0-4 7-9 11-31,58,0,CONST,constant 0,const.json
+EX-0883,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1417,w_i3c_hc_cap_value,5-6 10,6,3,CONST,constant 1,const.json
+EX-0884,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1431,w_i3c_hc_rst_value,6-31,52,0,CONST,constant 0,const.json
+EX-0885,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1432,w_i3c_hc_state_value,0-1 3-31,62,0,CONST,constant 0,const.json
+EX-0886,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1442,w_i3c_hci_sts_value,0-9 14-31,56,0,CONST,constant 0,const.json
+EX-0887,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1452,w_i3c_hci_sts_en_value,0-9 14-31,56,0,CONST,constant 0,const.json
+EX-0888,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1462,w_i3c_hci_sig_en_value,0-9 14-31,56,0,CONST,constant 0,const.json
+EX-0889,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1472,w_i3c_hci_frc_value,0-31,64,0,CONST,constant 0,const.json
+EX-0890,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1473,w_i3c_dat_ofs_value,0-9 11-15 17-31,60,0,CONST,constant 0,const.json
+EX-0891,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1473,w_i3c_dat_ofs_value,10 16,4,2,CONST,constant 1,const.json
+EX-0892,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1477,w_i3c_dct_ofs_value,0-7 9 11-15 17-18 24-31,48,0,CONST,constant 0,const.json
+EX-0893,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1477,w_i3c_dct_ofs_value,8 10 16,6,3,CONST,constant 1,const.json
+EX-0894,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1478,w_i3c_ring_ofs_value,0-31,64,0,CONST,constant 0,const.json
+EX-0895,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1479,w_i3c_pio_ofs_value,0-7 9-31,62,0,CONST,constant 0,const.json
+EX-0896,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1479,w_i3c_pio_ofs_value,8,2,1,CONST,constant 1,const.json
+EX-0897,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1480,w_i3c_ext_ofs_value,0-10 12-31,62,0,CONST,constant 0,const.json
+EX-0898,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1480,w_i3c_ext_ofs_value,11,2,1,CONST,constant 1,const.json
+EX-0899,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1481,w_i3c_ctl_cmds_value,1-3 6 8-31,56,0,CONST,constant 0,const.json
+EX-0900,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1481,w_i3c_ctl_cmds_value,0 4-5 7,8,4,CONST,constant 1,const.json
+EX-0901,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1489,w_i3c_ibi_ntf_value,2 4-31,58,0,CONST,constant 0,const.json
+EX-0902,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1493,w_i3c_cmd_port_value,0-31,64,0,CONST,constant 0,const.json
+EX-0903,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1519,w_i3c_buf_thr_value,3-7 11-15 19-23 27-31,40,0,CONST,constant 0,const.json
+EX-0904,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1520,w_i3c_que_size_value,0-3 5-11 13-15 17 19-23 25 27-31,52,0,CONST,constant 0,const.json
+EX-0905,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1520,w_i3c_que_size_value,4 12 16 18 24 26,12,6,CONST,constant 1,const.json
+EX-0906,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1521,w_i3c_alt_size_value,0-31,64,0,CONST,constant 0,const.json
+EX-0907,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1527,w_i3c_pio_sts_value,6-8 10-31,50,0,CONST,constant 0,const.json
+EX-0908,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1543,w_i3c_pio_sts_en_value,6-8 10-31,50,0,CONST,constant 0,const.json
+EX-0909,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1559,w_i3c_pio_sig_en_value,6-8 10-31,50,0,CONST,constant 0,const.json
+EX-0910,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1575,w_i3c_pio_frc_value,0-31,64,0,CONST,constant 0,const.json
+EX-0911,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1583,w_i3c_pio_ctrl_value,3-31,58,0,CONST,constant 0,const.json
+EX-0912,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1606,w_i3c_t_ext_value,0-5 8-13 15-31,58,0,CONST,constant 0,const.json
+EX-0913,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1606,w_i3c_t_ext_value,6-7 14,6,3,CONST,constant 1,const.json
+EX-0914,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1607,w_i3c_t_cap_value,1 3-7 9 11-18 20-31,54,0,CONST,constant 0,const.json
+EX-0915,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1607,w_i3c_t_cap_value,0 2 8 10 19,10,5,CONST,constant 1,const.json
+EX-0916,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1631,w_i3c_t_ctrl_value,7 10-15 18-31,42,0,CONST,constant 0,const.json
+EX-0917,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1632,w_i3c_t_sts_value,2 10-11 16-31,38,0,CONST,constant 0,const.json
+EX-0918,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1648,w_i3c_t_speed_value,3 7,4,0,CONST,constant 0,const.json
+EX-0919,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1656,w_i3c_t_gsts_value,4-5 16-31,36,0,CONST,constant 0,const.json
+EX-0920,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1664,w_i3c_t_rst_value,0-7 24-30,30,0,CONST,constant 0,const.json
+EX-0921,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1672,w_i3c_t_addr_value,[0][9] [0][10] [0][11] [0][12] [0][13] [0][14] [0][15] [0][24] [0][25] [0][26] [0][27] [0][28] [0][29] [0][30] [0][31] [1][9] [1][10] [1][11] [1][12] [1][13] [1][14] [1][15] [1][24] [1][25] [1][26] [1][27] [1][28] [1][29] [1][30] [1][31],60,0,CONST,constant 0,const.json
+EX-0922,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1678,w_i3c_t_char_value,[0][16] [0][17] [0][18] [0][19] [0][20] [0][21] [0][22] [0][23] [0][24] [0][25] [0][26] [0][27] [0][28] [0][29] [0][30] [0][31] [1][16] [1][17] [1][18] [1][19] [1][20] [1][21] [1][22] [1][23] [1][24] [1][25] [1][26] [1][27] [1][28] [1][29] [1][30] [1][31],64,0,CONST,constant 0,const.json
+EX-0923,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1682,w_i3c_t_pidh_value,[0][16] [0][17] [0][18] [0][19] [0][20] [0][21] [0][22] [0][23] [0][24] [0][25] [0][26] [0][27] [0][28] [0][29] [0][30] [0][31] [1][16] [1][17] [1][18] [1][19] [1][20] [1][21] [1][22] [1][23] [1][24] [1][25] [1][26] [1][27] [1][28] [1][29] [1][30] [1][31],64,0,CONST,constant 0,const.json
+EX-0924,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1700,w_i3c_t_req_value,0-3 5-7 10-15 19-23,36,0,CONST,constant 0,const.json
+EX-0925,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1705,w_i3c_t_req_sts_value,1-3 7-31,56,0,CONST,constant 0,const.json
+EX-0926,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1711,w_i3c_t_tx_msg_value,0-31,64,0,CONST,constant 0,const.json
+EX-0927,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1715,w_i3c_t_tx_port_value,0-31,64,0,CONST,constant 0,const.json
+EX-0928,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1717,w_i3c_t_msg_value,16-19 23,10,0,CONST,constant 0,const.json
+EX-0929,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1724,w_i3c_t_thr_value,3-7 11-31,52,0,CONST,constant 0,const.json
+EX-0930,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1725,w_i3c_t_lvl_value,7 20-31,26,0,CONST,constant 0,const.json
+EX-0931,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1755,w_i3c_t_irq_raw_value,14-31,36,0,CONST,constant 0,const.json
+EX-0932,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1785,w_i3c_t_irq_en_value,14-31,36,0,CONST,constant 0,const.json
+EX-0933,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1815,w_i3c_t_irq_inj_value,14-31,36,0,CONST,constant 0,const.json
+EX-0934,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1816,w_i3c_t_irq_sts_value,14-31,36,0,CONST,constant 0,const.json
+EX-0935,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1817,w_i3c_t_grp_value,[0][8] [0][9] [0][10] [0][11] [0][12] [0][13] [0][14] [0][15] [0][16] [0][17] [0][18] [0][19] [0][20] [0][21] [0][22] [0][23] [0][24] [0][25] [0][26] [0][27] [0][28] [0][29] [0][30] [0][31] [1][8] [1][9] [1][10] [1][11] [1][12] [1][13] [1][14] [1][15] [1][16] [1][17] [1][18] [1][19] [1][20] [1][21] [1][22] [1][23] [1][24] [1][25] [1][26] [1][27] [1][28] [1][29] [1][30] [1][31] [2][8] [2][9] [2][10] [2][11] [2][12] [2][13] [2][14] [2][15] [2][16] [2][17] [2][18] [2][19] [2][20] [2][21] [2][22] [2][23] [2][24] [2][25] [2][26] [2][27] [2][28] [2][29] [2][30] [2][31] [3][8] [3][9] [3][10] [3][11] [3][12] [3][13] [3][14] [3][15] [3][16] [3][17] [3][18] [3][19] [3][20] [3][21] [3][22] [3][23] [3][24] [3][25] [3][26] [3][27] [3][28] [3][29] [3][30] [3][31],192,0,CONST,constant 0,const.json
+EX-0936,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1818,w_i3c_id_ext_value,1-9 11-31,60,0,CONST,constant 0,const.json
+EX-0937,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1818,w_i3c_id_ext_value,0 10,4,2,CONST,constant 1,const.json
+EX-0938,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1819,w_i3c_id_vendor_value,0-31,64,0,CONST,constant 0,const.json
+EX-0939,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1820,w_i3c_id_ver_value,1-15 17-31,60,0,CONST,constant 0,const.json
+EX-0940,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1820,w_i3c_id_ver_value,0 16,4,2,CONST,constant 1,const.json
+EX-0941,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1821,w_i3c_id_type_value,5-31,54,0,CONST,constant 0,const.json
+EX-0942,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1821,w_i3c_id_type_value,0-4,10,5,CONST,constant 1,const.json
+EX-0943,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1822,w_i3c_mode_ext_value,0 2-8 10-31,60,0,CONST,constant 0,const.json
+EX-0944,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1822,w_i3c_mode_ext_value,1 9,4,2,CONST,constant 1,const.json
+EX-0945,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1823,w_i3c_mode_cap_value,0-3 6-31,60,0,CONST,constant 0,const.json
+EX-0946,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1823,w_i3c_mode_cap_value,4-5,4,2,CONST,constant 1,const.json
+EX-0947,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1824,w_i3c_dbg_ext_value,0-1 4-7 9 11-31,56,0,CONST,constant 0,const.json
+EX-0948,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1824,w_i3c_dbg_ext_value,2-3 8 10,8,4,CONST,constant 1,const.json
+EX-0949,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1825,w_i3c_dbg_que_value,13-15 21-23 29-31,18,0,CONST,constant 0,const.json
+EX-0950,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1826,w_i3c_dbg_buf_value,15-31,34,0,CONST,constant 0,const.json
+EX-0951,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1827,w_i3c_dbg_state_value,2-7 14-15 22-23 28-31,28,0,CONST,constant 0,const.json
+EX-0952,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1828,w_i3c_dbg_err_value,8-31,48,0,CONST,constant 0,const.json
+EX-0953,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1829,w_i3c_sc_ext_value,0 2-3 5-8 12-31,54,0,CONST,constant 0,const.json
+EX-0954,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1829,w_i3c_sc_ext_value,1 4 9-11,10,5,CONST,constant 1,const.json
+EX-0955,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1855,w_i3c_sc_ctrl_value,5-11 16-19 21-29,40,0,CONST,constant 0,const.json
+EX-0956,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1861,w_i3c_sc_addr_value,7-14 23-30,32,0,CONST,constant 0,const.json
+EX-0957,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1862,w_i3c_sc_cap_value,0-4 6-11 16-31,54,0,CONST,constant 0,const.json
+EX-0958,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1862,w_i3c_sc_cap_value,5 12-15,10,5,CONST,constant 1,const.json
+EX-0959,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1863,w_i3c_sc_sts_value,0-1 3-4 9-31,54,0,CONST,constant 0,const.json
+EX-0960,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1871,w_i3c_sc_char_value,0 31,4,0,CONST,constant 0,const.json
+EX-0961,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1871,w_i3c_sc_char_value,29-30,4,2,CONST,constant 1,const.json
+EX-0962,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1903,w_i3c_sc_int_value,4-9 15 20-31,38,0,CONST,constant 0,const.json
+EX-0963,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1931,w_i3c_sc_int_en_value,4-9 15 20-31,38,0,CONST,constant 0,const.json
+EX-0964,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1959,w_i3c_sc_frc_value,0-31,64,0,CONST,constant 0,const.json
+EX-0965,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1965,w_i3c_sc_gcap_value,3-7 12-31,50,0,CONST,constant 0,const.json
+EX-0966,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1973,w_i3c_sc_rsta_value,4-7 24-30,22,0,CONST,constant 0,const.json
+EX-0967,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1974,w_i3c_end_ext_value,0-7 9-31,62,0,CONST,constant 0,const.json
+EX-0968,toggle,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,1974,w_i3c_end_ext_value,8,2,1,CONST,constant 1,const.json
+EX-0969,line,m_i3c_tgt_ccc,dut.u_tgt_ccc,650,case,,1,0,CONST,"u_tgt_ccc.gen_tgt.w_hit_any[2] is always 0, the branch needs a 1",const.json
+EX-0970,line,m_i3c_tgt_ccc,dut.u_tgt_ccc,651,case,,1,0,CONST,"u_tgt_ccc.gen_tgt.w_hit_any[3] is always 0, the branch needs a 1",const.json
+EX-0971,line,m_i3c_tgt_ccc,dut.u_tgt_ccc,958,case,,1,0,CONST,"u_tgt_ccc.gen_tgt.w_da_need[2] is always 0, the branch needs a 1",const.json
+EX-0972,line,m_i3c_tgt_ccc,dut.u_tgt_ccc,962,case,,1,0,CONST,"u_tgt_ccc.gen_tgt.w_da_need[3] is always 0, the branch needs a 1",const.json
+EX-0973,line,m_i3c_ctrl_bit,dut*,800,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L800, pdr"
+EX-0974,line,m_i3c_ctrl_bit,dut*,1041,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L1041, pdr"
+EX-0975,line,m_i3c_ctrl_cmd,dut*,1013,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L1013, pdr"
+EX-0976,line,m_i3c_ctrl_cmd,dut*,1236,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L1236, pdr"
+EX-0977,line,m_i3c_ctrl_cmd,dut*,1349,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L1349, pdr"
+EX-0978,line,m_i3c_ctrl_cmd,dut*,1443,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L1443, pdr"
+EX-0979,line,m_i3c_ctrl_cmd,dut*,2235,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L2235, pdr"
+EX-0980,line,m_i3c_ctrl_hdr,dut*,644,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L644, pdr"
+EX-0981,line,m_i3c_ctrl_hdr,dut*,752,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L752, pdr"
+EX-0982,line,m_i3c_tgt_ccc,dut.u_tgt_ccc,488,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L488, pdr"
+EX-0983,line,m_i3c_tgt_core,dut*,986,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L986, pdr"
+EX-0984,line,m_i3c_tgt_core,dut*,997,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L997, pdr"
+EX-0985,line,m_i3c_tgt_core,dut*,1055,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L1055, pdr"
+EX-0986,line,m_i3c_tgt_sdr,dut.u_tgt_sdr,559,case,,1,0,FORMAL,"the branch never runs, for any input of the module","assert a_L559, pdr"
+EX-0987,line,m_vlsit_csr_i3c,dut.u_csr,6265,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-0988,line,m_vlsit_csr_i3c,dut.u_csr,6269,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-0989,line,m_vlsit_csr_i3c,dut.u_csr,6273,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-0990,line,m_vlsit_csr_i3c,dut.u_csr,6277,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-0991,line,m_vlsit_csr_i3c,dut.u_csr,6281,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-0992,line,m_vlsit_csr_i3c,dut.u_csr,6285,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-0993,line,m_vlsit_csr_i3c,dut.u_csr,6289,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-0994,line,m_vlsit_csr_i3c,dut.u_csr,6293,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-0995,line,m_vlsit_csr_i3c,dut.u_csr,6297,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-0996,line,m_vlsit_csr_i3c,dut.u_csr,6301,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-0997,line,m_vlsit_csr_i3c,dut.u_csr,6305,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-0998,line,m_vlsit_csr_i3c,dut.u_csr,6309,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-0999,line,m_vlsit_csr_i3c,dut.u_csr,6313,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1000,line,m_vlsit_csr_i3c,dut.u_csr,6317,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1001,line,m_vlsit_csr_i3c,dut.u_csr,6321,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1002,line,m_vlsit_csr_i3c,dut.u_csr,6325,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1003,line,m_vlsit_csr_i3c,dut.u_csr,6329,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1004,line,m_vlsit_csr_i3c,dut.u_csr,6333,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1005,line,m_vlsit_csr_i3c,dut.u_csr,6337,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1006,line,m_vlsit_csr_i3c,dut.u_csr,6341,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1007,line,m_vlsit_csr_i3c,dut.u_csr,6345,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1008,line,m_vlsit_csr_i3c,dut.u_csr,6349,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1009,line,m_vlsit_csr_i3c,dut.u_csr,6353,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1010,line,m_vlsit_csr_i3c,dut.u_csr,6357,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1011,line,m_vlsit_csr_i3c,dut.u_csr,6361,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1012,line,m_vlsit_csr_i3c,dut.u_csr,6365,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1013,line,m_vlsit_csr_i3c,dut.u_csr,6369,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1014,line,m_vlsit_csr_i3c,dut.u_csr,6373,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1015,line,m_vlsit_csr_i3c,dut.u_csr,6377,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1016,line,m_vlsit_csr_i3c,dut.u_csr,6381,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1017,line,m_vlsit_csr_i3c,dut.u_csr,6385,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1018,line,m_vlsit_csr_i3c,dut.u_csr,6389,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1019,line,m_vlsit_csr_i3c,dut.u_csr,6393,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1020,line,m_vlsit_csr_i3c,dut.u_csr,6397,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1021,line,m_vlsit_csr_i3c,dut.u_csr,6401,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1022,line,m_vlsit_csr_i3c,dut.u_csr,6405,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1023,line,m_vlsit_csr_i3c,dut.u_csr,6409,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1024,line,m_vlsit_csr_i3c,dut.u_csr,6413,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1025,line,m_vlsit_csr_i3c,dut.u_csr,6417,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1026,line,m_vlsit_csr_i3c,dut.u_csr,6421,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1027,line,m_vlsit_csr_i3c,dut.u_csr,6425,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1028,line,m_vlsit_csr_i3c,dut.u_csr,6429,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1029,line,m_vlsit_csr_i3c,dut.u_csr,6433,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1030,line,m_vlsit_csr_i3c,dut.u_csr,6437,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1031,line,m_vlsit_csr_i3c,dut.u_csr,6441,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1032,line,m_vlsit_csr_i3c,dut.u_csr,6445,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1033,line,m_vlsit_csr_i3c,dut.u_csr,6449,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1034,line,m_vlsit_csr_i3c,dut.u_csr,6453,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1035,line,m_vlsit_csr_i3c,dut.u_csr,6457,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1036,line,m_vlsit_csr_i3c,dut.u_csr,6461,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1037,line,m_vlsit_csr_i3c,dut.u_csr,6465,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1038,line,m_vlsit_csr_i3c,dut.u_csr,6469,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1039,line,m_vlsit_csr_i3c,dut.u_csr,6473,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1040,line,m_vlsit_csr_i3c,dut.u_csr,6477,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1041,line,m_vlsit_csr_i3c,dut.u_csr,6481,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1042,line,m_vlsit_csr_i3c,dut.u_csr,6485,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1043,line,m_vlsit_csr_i3c,dut.u_csr,6489,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1044,line,m_vlsit_csr_i3c,dut.u_csr,6493,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1045,line,m_vlsit_csr_i3c,dut.u_csr,6497,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1046,line,m_vlsit_csr_i3c,dut.u_csr,6501,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1047,line,m_vlsit_csr_i3c,dut.u_csr,6505,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1048,line,m_vlsit_csr_i3c,dut.u_csr,6509,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1049,line,m_vlsit_csr_i3c,dut.u_csr,6513,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1050,line,m_vlsit_csr_i3c,dut.u_csr,6517,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1051,line,m_vlsit_csr_i3c,dut.u_csr,6521,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1052,line,m_vlsit_csr_i3c,dut.u_csr,6525,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1053,line,m_vlsit_csr_i3c,dut.u_csr,6529,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1054,line,m_vlsit_csr_i3c,dut.u_csr,6533,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1055,line,m_vlsit_csr_i3c,dut.u_csr,6537,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1056,line,m_vlsit_csr_i3c,dut.u_csr,6541,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1057,line,m_vlsit_csr_i3c,dut.u_csr,6545,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1058,line,m_vlsit_csr_i3c,dut.u_csr,6549,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1059,line,m_vlsit_csr_i3c,dut.u_csr,6553,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1060,line,m_vlsit_csr_i3c,dut.u_csr,6557,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1061,line,m_vlsit_csr_i3c,dut.u_csr,6561,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1062,line,m_vlsit_csr_i3c,dut.u_csr,6565,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1063,line,m_vlsit_csr_i3c,dut.u_csr,6569,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1064,line,m_vlsit_csr_i3c,dut.u_csr,6573,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1065,line,m_vlsit_csr_i3c,dut.u_csr,6577,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1066,line,m_vlsit_csr_i3c,dut.u_csr,6581,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1067,line,m_vlsit_csr_i3c,dut.u_csr,6585,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1068,line,m_vlsit_csr_i3c,dut.u_csr,6589,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1069,line,m_vlsit_csr_i3c,dut.u_csr,6593,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1070,line,m_vlsit_csr_i3c,dut.u_csr,6597,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1071,line,m_vlsit_csr_i3c,dut.u_csr,6601,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1072,line,m_vlsit_csr_i3c,dut.u_csr,6605,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1073,line,m_vlsit_csr_i3c,dut.u_csr,6609,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1074,line,m_vlsit_csr_i3c,dut.u_csr,6613,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1075,line,m_vlsit_csr_i3c,dut.u_csr,6617,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1076,line,m_vlsit_csr_i3c,dut.u_csr,6621,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1077,line,m_vlsit_csr_i3c,dut.u_csr,6625,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1078,line,m_vlsit_csr_i3c,dut.u_csr,6629,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1079,line,m_vlsit_csr_i3c,dut.u_csr,6633,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1080,line,m_vlsit_csr_i3c,dut.u_csr,6637,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1081,line,m_vlsit_csr_i3c,dut.u_csr,6641,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1082,line,m_vlsit_csr_i3c,dut.u_csr,6645,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1083,line,m_vlsit_csr_i3c,dut.u_csr,6649,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1084,line,m_vlsit_csr_i3c,dut.u_csr,6653,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1085,line,m_vlsit_csr_i3c,dut.u_csr,6657,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1086,line,m_vlsit_csr_i3c,dut.u_csr,6661,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1087,line,m_vlsit_csr_i3c,dut.u_csr,6665,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1088,line,m_vlsit_csr_i3c,dut.u_csr,6669,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1089,line,m_vlsit_csr_i3c,dut.u_csr,6673,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1090,line,m_vlsit_csr_i3c,dut.u_csr,6677,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1091,line,m_vlsit_csr_i3c,dut.u_csr,6681,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1092,line,m_vlsit_csr_i3c,dut.u_csr,6685,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1093,line,m_vlsit_csr_i3c,dut.u_csr,6689,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1094,line,m_vlsit_csr_i3c,dut.u_csr,6693,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1095,line,m_vlsit_csr_i3c,dut.u_csr,6697,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1096,line,m_vlsit_csr_i3c,dut.u_csr,6701,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1097,line,m_vlsit_csr_i3c,dut.u_csr,6705,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1098,line,m_vlsit_csr_i3c,dut.u_csr,6709,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1099,line,m_vlsit_csr_i3c,dut.u_csr,6713,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1100,line,m_vlsit_csr_i3c,dut.u_csr,6717,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1101,line,m_vlsit_csr_i3c,dut.u_csr,6721,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1102,line,m_vlsit_csr_i3c,dut.u_csr,6725,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1103,line,m_vlsit_csr_i3c,dut.u_csr,6729,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1104,line,m_vlsit_csr_i3c,dut.u_csr,6733,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1105,line,m_vlsit_csr_i3c,dut.u_csr,6737,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1106,line,m_vlsit_csr_i3c,dut.u_csr,6741,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1107,line,m_vlsit_csr_i3c,dut.u_csr,6745,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1108,line,m_vlsit_csr_i3c,dut.u_csr,6749,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1109,line,m_vlsit_csr_i3c,dut.u_csr,6753,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1110,line,m_vlsit_csr_i3c,dut.u_csr,6757,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1111,line,m_vlsit_csr_i3c,dut.u_csr,6761,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1112,line,m_vlsit_csr_i3c,dut.u_csr,6765,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1113,line,m_vlsit_csr_i3c,dut.u_csr,6769,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1114,line,m_vlsit_csr_i3c,dut.u_csr,6773,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1115,line,m_vlsit_csr_i3c,dut.u_csr,6777,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1116,line,m_vlsit_csr_i3c,dut.u_csr,6781,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1117,line,m_vlsit_csr_i3c,dut.u_csr,6785,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1118,line,m_vlsit_csr_i3c,dut.u_csr,6789,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1119,line,m_vlsit_csr_i3c,dut.u_csr,6793,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1120,line,m_vlsit_csr_i3c,dut.u_csr,6797,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1121,line,m_vlsit_csr_i3c,dut.u_csr,6801,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1122,line,m_vlsit_csr_i3c,dut.u_csr,6805,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1123,line,m_vlsit_csr_i3c,dut.u_csr,6809,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1124,line,m_vlsit_csr_i3c,dut.u_csr,6813,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1125,line,m_vlsit_csr_i3c,dut.u_csr,6817,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1126,line,m_vlsit_csr_i3c,dut.u_csr,6821,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1127,line,m_vlsit_csr_i3c,dut.u_csr,6825,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1128,line,m_vlsit_csr_i3c,dut.u_csr,6829,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1129,line,m_vlsit_csr_i3c,dut.u_csr,6833,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1130,line,m_vlsit_csr_i3c,dut.u_csr,6837,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1131,line,m_vlsit_csr_i3c,dut.u_csr,6841,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1132,line,m_vlsit_csr_i3c,dut.u_csr,6845,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1133,line,m_vlsit_csr_i3c,dut.u_csr,6849,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1134,line,m_vlsit_csr_i3c,dut.u_csr,6853,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1135,line,m_vlsit_csr_i3c,dut.u_csr,6857,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1136,line,m_vlsit_csr_i3c,dut.u_csr,6861,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1137,line,m_vlsit_csr_i3c,dut.u_csr,6865,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1138,line,m_vlsit_csr_i3c,dut.u_csr,6869,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1139,line,m_vlsit_csr_i3c,dut.u_csr,6873,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1140,line,m_vlsit_csr_i3c,dut.u_csr,6877,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1141,line,m_vlsit_csr_i3c,dut.u_csr,6881,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1142,line,m_vlsit_csr_i3c,dut.u_csr,6885,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1143,line,m_vlsit_csr_i3c,dut.u_csr,6889,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1144,line,m_vlsit_csr_i3c,dut.u_csr,6893,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1145,line,m_vlsit_csr_i3c,dut.u_csr,6897,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1146,line,m_vlsit_csr_i3c,dut.u_csr,6901,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1147,line,m_vlsit_csr_i3c,dut.u_csr,6913,else,,1,0,PARAM,"PARA_I3C_T_ADDR_COUNT = 2, condition always true",values of the parameters
+EX-1148,line,m_vlsit_csr_i3c,dut.u_csr,6917,else,,1,0,PARAM,"PARA_I3C_T_ADDR_COUNT = 2, condition always true",values of the parameters
+EX-1149,line,m_vlsit_csr_i3c,dut.u_csr,6921,if,,1,0,PARAM,"PARA_I3C_T_ADDR_COUNT = 2, condition always false",values of the parameters
+EX-1150,line,m_vlsit_csr_i3c,dut.u_csr,6925,if,,1,0,PARAM,"PARA_I3C_T_ADDR_COUNT = 2, condition always false",values of the parameters
+EX-1151,line,m_vlsit_csr_i3c,dut.u_csr,6929,else,,1,0,PARAM,"PARA_I3C_T_CHAR_COUNT = 2, condition always true",values of the parameters
+EX-1152,line,m_vlsit_csr_i3c,dut.u_csr,6933,else,,1,0,PARAM,"PARA_I3C_T_CHAR_COUNT = 2, condition always true",values of the parameters
+EX-1153,line,m_vlsit_csr_i3c,dut.u_csr,6937,if,,1,0,PARAM,"PARA_I3C_T_CHAR_COUNT = 2, condition always false",values of the parameters
+EX-1154,line,m_vlsit_csr_i3c,dut.u_csr,6941,if,,1,0,PARAM,"PARA_I3C_T_CHAR_COUNT = 2, condition always false",values of the parameters
+EX-1155,line,m_vlsit_csr_i3c,dut.u_csr,6945,else,,1,0,PARAM,"PARA_I3C_T_PIDH_COUNT = 2, condition always true",values of the parameters
+EX-1156,line,m_vlsit_csr_i3c,dut.u_csr,6949,else,,1,0,PARAM,"PARA_I3C_T_PIDH_COUNT = 2, condition always true",values of the parameters
+EX-1157,line,m_vlsit_csr_i3c,dut.u_csr,6953,if,,1,0,PARAM,"PARA_I3C_T_PIDH_COUNT = 2, condition always false",values of the parameters
+EX-1158,line,m_vlsit_csr_i3c,dut.u_csr,6957,if,,1,0,PARAM,"PARA_I3C_T_PIDH_COUNT = 2, condition always false",values of the parameters
+EX-1159,line,m_vlsit_csr_i3c,dut.u_csr,6961,else,,1,0,PARAM,"PARA_I3C_T_PIDL_COUNT = 2, condition always true",values of the parameters
+EX-1160,line,m_vlsit_csr_i3c,dut.u_csr,6965,else,,1,0,PARAM,"PARA_I3C_T_PIDL_COUNT = 2, condition always true",values of the parameters
+EX-1161,line,m_vlsit_csr_i3c,dut.u_csr,6969,if,,1,0,PARAM,"PARA_I3C_T_PIDL_COUNT = 2, condition always false",values of the parameters
+EX-1162,line,m_vlsit_csr_i3c,dut.u_csr,6973,if,,1,0,PARAM,"PARA_I3C_T_PIDL_COUNT = 2, condition always false",values of the parameters
+EX-1163,line,m_vlsit_csr_i3c,dut.u_csr,6991,else,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always true",values of the parameters
+EX-1164,line,m_vlsit_csr_i3c,dut.u_csr,6995,else,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always true",values of the parameters
+EX-1165,line,m_vlsit_csr_i3c,dut.u_csr,6999,else,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always true",values of the parameters
+EX-1166,line,m_vlsit_csr_i3c,dut.u_csr,7003,else,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always true",values of the parameters
+EX-1167,line,m_vlsit_csr_i3c,dut.u_csr,7007,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1168,line,m_vlsit_csr_i3c,dut.u_csr,7011,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1169,line,m_vlsit_csr_i3c,dut.u_csr,7015,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1170,line,m_vlsit_csr_i3c,dut.u_csr,7019,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1171,line,m_vlsit_csr_i3c,dut.u_csr,7023,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1172,line,m_vlsit_csr_i3c,dut.u_csr,7027,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1173,line,m_vlsit_csr_i3c,dut.u_csr,7031,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1174,line,m_vlsit_csr_i3c,dut.u_csr,7035,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1175,line,m_vlsit_csr_i3c,dut.u_csr,7039,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1176,line,m_vlsit_csr_i3c,dut.u_csr,7043,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1177,line,m_vlsit_csr_i3c,dut.u_csr,7047,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1178,line,m_vlsit_csr_i3c,dut.u_csr,7051,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1179,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6265,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1180,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6269,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1181,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6273,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1182,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6277,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1183,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6281,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1184,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6285,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1185,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6289,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1186,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6293,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1187,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6297,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1188,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6301,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1189,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6305,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1190,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6309,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1191,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6313,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1192,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6317,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1193,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6321,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1194,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6325,else,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always true",values of the parameters
+EX-1195,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6329,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1196,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6333,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1197,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6337,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1198,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6341,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1199,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6345,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1200,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6349,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1201,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6353,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1202,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6357,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1203,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6361,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1204,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6365,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1205,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6369,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1206,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6373,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1207,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6377,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1208,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6381,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1209,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6385,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1210,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6389,if,,1,0,PARAM,"PARA_I3C_DAT_COUNT = 16, condition always false",values of the parameters
+EX-1211,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6393,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1212,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6397,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1213,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6401,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1214,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6405,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1215,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6409,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1216,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6413,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1217,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6417,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1218,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6421,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1219,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6425,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1220,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6429,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1221,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6433,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1222,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6437,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1223,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6441,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1224,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6445,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1225,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6449,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1226,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6453,else,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always true",values of the parameters
+EX-1227,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6457,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1228,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6461,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1229,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6465,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1230,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6469,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1231,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6473,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1232,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6477,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1233,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6481,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1234,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6485,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1235,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6489,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1236,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6493,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1237,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6497,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1238,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6501,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1239,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6505,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1240,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6509,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1241,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6513,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1242,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6517,if,,1,0,PARAM,"PARA_I3C_DCT_PH_COUNT = 16, condition always false",values of the parameters
+EX-1243,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6521,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1244,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6525,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1245,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6529,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1246,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6533,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1247,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6537,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1248,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6541,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1249,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6545,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1250,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6549,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1251,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6553,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1252,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6557,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1253,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6561,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1254,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6565,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1255,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6569,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1256,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6573,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1257,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6577,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1258,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6581,else,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always true",values of the parameters
+EX-1259,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6585,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1260,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6589,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1261,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6593,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1262,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6597,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1263,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6601,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1264,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6605,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1265,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6609,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1266,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6613,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1267,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6617,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1268,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6621,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1269,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6625,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1270,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6629,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1271,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6633,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1272,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6637,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1273,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6641,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1274,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6645,if,,1,0,PARAM,"PARA_I3C_DCT_PL_COUNT = 16, condition always false",values of the parameters
+EX-1275,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6649,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1276,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6653,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1277,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6657,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1278,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6661,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1279,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6665,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1280,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6669,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1281,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6673,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1282,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6677,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1283,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6681,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1284,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6685,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1285,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6689,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1286,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6693,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1287,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6697,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1288,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6701,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1289,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6705,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1290,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6709,else,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always true",values of the parameters
+EX-1291,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6713,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1292,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6717,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1293,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6721,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1294,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6725,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1295,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6729,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1296,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6733,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1297,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6737,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1298,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6741,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1299,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6745,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1300,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6749,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1301,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6753,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1302,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6757,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1303,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6761,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1304,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6765,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1305,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6769,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1306,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6773,if,,1,0,PARAM,"PARA_I3C_DCT_CH_COUNT = 16, condition always false",values of the parameters
+EX-1307,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6777,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1308,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6781,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1309,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6785,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1310,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6789,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1311,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6793,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1312,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6797,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1313,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6801,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1314,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6805,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1315,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6809,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1316,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6813,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1317,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6817,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1318,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6821,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1319,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6825,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1320,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6829,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1321,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6833,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1322,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6837,else,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always true",values of the parameters
+EX-1323,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6841,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1324,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6845,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1325,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6849,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1326,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6853,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1327,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6857,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1328,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6861,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1329,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6865,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1330,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6869,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1331,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6873,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1332,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6877,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1333,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6881,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1334,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6885,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1335,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6889,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1336,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6893,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1337,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6897,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1338,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6901,if,,1,0,PARAM,"PARA_I3C_DCT_DA_COUNT = 16, condition always false",values of the parameters
+EX-1339,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6913,else,,1,0,PARAM,"PARA_I3C_T_ADDR_COUNT = 2, condition always true",values of the parameters
+EX-1340,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6917,else,,1,0,PARAM,"PARA_I3C_T_ADDR_COUNT = 2, condition always true",values of the parameters
+EX-1341,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6921,if,,1,0,PARAM,"PARA_I3C_T_ADDR_COUNT = 2, condition always false",values of the parameters
+EX-1342,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6925,if,,1,0,PARAM,"PARA_I3C_T_ADDR_COUNT = 2, condition always false",values of the parameters
+EX-1343,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6929,else,,1,0,PARAM,"PARA_I3C_T_CHAR_COUNT = 2, condition always true",values of the parameters
+EX-1344,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6933,else,,1,0,PARAM,"PARA_I3C_T_CHAR_COUNT = 2, condition always true",values of the parameters
+EX-1345,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6937,if,,1,0,PARAM,"PARA_I3C_T_CHAR_COUNT = 2, condition always false",values of the parameters
+EX-1346,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6941,if,,1,0,PARAM,"PARA_I3C_T_CHAR_COUNT = 2, condition always false",values of the parameters
+EX-1347,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6945,else,,1,0,PARAM,"PARA_I3C_T_PIDH_COUNT = 2, condition always true",values of the parameters
+EX-1348,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6949,else,,1,0,PARAM,"PARA_I3C_T_PIDH_COUNT = 2, condition always true",values of the parameters
+EX-1349,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6953,if,,1,0,PARAM,"PARA_I3C_T_PIDH_COUNT = 2, condition always false",values of the parameters
+EX-1350,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6957,if,,1,0,PARAM,"PARA_I3C_T_PIDH_COUNT = 2, condition always false",values of the parameters
+EX-1351,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6961,else,,1,0,PARAM,"PARA_I3C_T_PIDL_COUNT = 2, condition always true",values of the parameters
+EX-1352,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6965,else,,1,0,PARAM,"PARA_I3C_T_PIDL_COUNT = 2, condition always true",values of the parameters
+EX-1353,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6969,if,,1,0,PARAM,"PARA_I3C_T_PIDL_COUNT = 2, condition always false",values of the parameters
+EX-1354,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6973,if,,1,0,PARAM,"PARA_I3C_T_PIDL_COUNT = 2, condition always false",values of the parameters
+EX-1355,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6991,else,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always true",values of the parameters
+EX-1356,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6995,else,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always true",values of the parameters
+EX-1357,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,6999,else,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always true",values of the parameters
+EX-1358,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,7003,else,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always true",values of the parameters
+EX-1359,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,7007,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1360,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,7011,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1361,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,7015,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1362,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,7019,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1363,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,7023,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1364,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,7027,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1365,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,7031,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1366,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,7035,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1367,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,7039,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1368,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,7043,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1369,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,7047,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters
+EX-1370,line,m_vlsit_csr_i3c,dut.u_sfty_dcls.gen_dcls.u_csr_copy,7051,if,,1,0,PARAM,"PARA_I3C_T_GRP_COUNT = 4, condition always false",values of the parameters

@@ -1,0 +1,107 @@
+$comment test T38, Start-up test of the lockstep (sel 4): request, status bit 3, alarm, clear $end
+$timescale 1ps $end
+$scope module i3c_wave $end
+$var wire 4 n0 a_inj_sel $end
+$var wire 4 n1 a_inj_grp $end
+$var wire 3 n2 a_inj $end
+$var wire 1 n3 a_dif_lck $end
+$var wire 10 n4 a_sts $end
+$var wire 2 n5 a_alarm $end
+$var wire 1 n6 a_stop $end
+$var wire 1 n7 a_release $end
+$var wire 1 n8 a_psel $end
+$var wire 1 n9 a_pen $end
+$var wire 1 n10 a_pwr $end
+$var wire 1 n11 a_prdy $end
+$var wire 13 n12 a_paddr $end
+$upscope $end
+$enddefinitions $end
+#90057600
+$dumpvars
+b10 n0
+b1111 n1
+b10 n2
+0n3
+b0 n4
+b1 n5
+0n6
+0n7
+0n8
+0n9
+0n10
+0n11
+b10011100 n12
+$end
+#90062600
+1n8
+1n10
+b10100000 n12
+#90067600
+1n9
+#90071166
+b100 n0
+b0 n1
+#90072834
+b1 n2
+#90079506
+b10 n2
+#90081174
+b1000 n4
+b10 n5
+1n6
+1n7
+#90097500
+1n11
+#90102500
+0n11
+#90102600
+0n8
+0n9
+#90107600
+1n8
+0n10
+b10100100 n12
+#90112600
+1n9
+#90142500
+1n11
+#90147500
+0n11
+#90147600
+0n8
+0n9
+#90152600
+1n8
+#90157600
+1n9
+#90187500
+1n11
+#90192500
+0n11
+#90192600
+0n8
+0n9
+#90197600
+1n8
+b10011100 n12
+#90202600
+1n9
+#90232500
+1n11
+#90237500
+0n11
+#90237600
+0n8
+0n9
+#90542600
+1n8
+1n10
+#90547600
+1n9
+#90551550
+b0 n4
+#90553218
+b1 n5
+0n6
+0n7
+#90573218

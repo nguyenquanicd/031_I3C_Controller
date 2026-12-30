@@ -1,0 +1,95 @@
+{
+ "signal": [
+  {
+   "name": "time (ns)",
+   "wave": "==========",
+   "data": [
+    "0",
+    "5",
+    "65",
+    "120",
+    "165",
+    "190",
+    "235",
+    "540",
+    "548",
+    "550"
+   ]
+  },
+  {},
+  [
+   "Bench",
+   {
+    "name": "forced bit",
+    "wave": "01..0....."
+   }
+  ],
+  [
+   "APB",
+   {
+    "name": "access",
+    "wave": "=..=====..",
+    "data": [
+     "-",
+     "R 09C",
+     "-",
+     "W 040",
+     "-",
+     "W 09C"
+    ]
+   }
+  ],
+  [
+   "Mechanism",
+   {
+    "name": "status bits",
+    "wave": "=.=.....=.",
+    "data": [
+     "0",
+     "2",
+     "0"
+    ]
+   }
+  ],
+  [
+   "Alarm",
+   {
+    "name": "o_sfty_alarm",
+    "wave": "=.=......=",
+    "data": [
+     "idle 01",
+     "ERROR 10",
+     "idle 01"
+    ]
+   },
+   {
+    "name": "stop",
+    "wave": "0.1......0"
+   },
+   {
+    "name": "release",
+    "wave": "0.1......0"
+   }
+  ],
+  [
+   "Pads of A",
+   {
+    "name": "scl_oe",
+    "wave": "0........."
+   },
+   {
+    "name": "sda_oe",
+    "wave": "0........."
+   }
+  ]
+ ],
+ "head": {
+  "text": "T35 simulated, PARA_ASIL_TARGET = 2: One bit of the register copy differs: status bit 1, alarm, release"
+ },
+ "foot": {
+  "text": "Window 105.354 to 105.924 us, one cell for each event, not to scale. Difference to alarm 59.6 ns."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "signal": [
+  {
+   "name": "time (ns)",
+   "wave": "=========",
+   "data": [
+    "0",
+    "20",
+    "790",
+    "2498",
+    "4206",
+    "5914",
+    "7622",
+    "7625",
+    "7646"
+   ]
+  },
+  {},
+  [
+   "Bench",
+   {
+    "name": "SCL held low",
+    "wave": "01......0"
+   }
+  ],
+  [
+   "Bus",
+   {
+    "name": "SCL",
+    "wave": "10......."
+   },
+   {
+    "name": "SDA",
+    "wave": "1........"
+   }
+  ],
+  [
+   "Pads of A",
+   {
+    "name": "scl_oe",
+    "wave": "0........"
+   },
+   {
+    "name": "sda_oe",
+    "wave": "0........"
+   }
+  ],
+  [
+   "Mechanism",
+   {
+    "name": "timer 1",
+    "wave": "=.=====..",
+    "data": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ]
+   },
+   {
+    "name": "status bits",
+    "wave": "=......=.",
+    "data": [
+     "0",
+     "80"
+    ]
+   }
+  ],
+  [
+   "Alarm",
+   {
+    "name": "o_sfty_alarm",
+    "wave": "=......=.",
+    "data": [
+     "idle 01",
+     "ERROR 10"
+    ]
+   },
+   {
+    "name": "stop",
+    "wave": "0......1."
+   },
+   {
+    "name": "release",
+    "wave": "0......1."
+   }
+  ]
+ ],
+ "head": {
+  "text": "T37 simulated, PARA_ASIL_TARGET = 2: SCL held at 0: timer 1 of the watchdog passes the limit 4"
+ },
+ "foot": {
+  "text": "Window 249.508 to 257.193 us, one cell for each event, not to scale. SCL held at 0 to alarm 7605.4 ns with the limit 4."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

@@ -1,0 +1,91 @@
+$comment test T37, SDA held at 0 during a write: pad monitor, alarm, lines released $end
+$timescale 1ps $end
+$scope module i3c_wave $end
+$var wire 1 n0 t_sda_low $end
+$var wire 1 n1 scl $end
+$var wire 1 n2 sda $end
+$var wire 1 n3 a_scl_oe $end
+$var wire 1 n4 a_sda_oe $end
+$var wire 8 n5 a_sts $end
+$var wire 2 n6 a_alarm $end
+$var wire 1 n7 a_stop $end
+$var wire 1 n8 a_release $end
+$upscope $end
+$enddefinitions $end
+#78061070
+$dumpvars
+0n0
+0n1
+0n2
+1n3
+1n4
+b0 n5
+b1 n6
+0n7
+0n8
+$end
+#78101262
+1n1
+#78141294
+0n1
+#78154974
+0n4
+#78207500
+1n2
+#78261070
+1n0
+0n2
+#78341454
+1n1
+#78381486
+0n1
+#78581646
+1n1
+#78621678
+0n1
+#78821838
+1n1
+#78861870
+0n1
+#79062030
+1n1
+#79102062
+0n1
+#79302222
+1n1
+#79342254
+0n1
+#79542414
+1n1
+#79582446
+0n1
+#79782606
+1n1
+#79822638
+0n1
+#80022798
+1n1
+#80034810
+1n4
+#80062830
+0n1
+#80281338
+1n1
+#80363070
+0n1
+#80403102
+1n1
+#80443134
+0n1
+#80483166
+1n1
+#80523198
+0n1
+#80543550
+0n3
+0n4
+b1000000 n5
+b10 n6
+1n7
+1n8
+#80603550

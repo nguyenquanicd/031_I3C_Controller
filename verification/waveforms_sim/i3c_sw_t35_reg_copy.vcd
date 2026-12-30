@@ -1,0 +1,78 @@
+$comment test T35, One bit of the register copy differs: status bit 1, alarm, release $end
+$timescale 1ps $end
+$scope module i3c_wave $end
+$var wire 1 n0 t_copy $end
+$var wire 2 n1 a_sts $end
+$var wire 2 n2 a_alarm $end
+$var wire 1 n3 a_stop $end
+$var wire 1 n4 a_release $end
+$var wire 1 n5 a_scl_oe $end
+$var wire 1 n6 a_sda_oe $end
+$var wire 1 n7 a_psel $end
+$var wire 1 n8 a_pen $end
+$var wire 1 n9 a_pwr $end
+$var wire 1 n10 a_prdy $end
+$var wire 16 n11 a_paddr $end
+$upscope $end
+$enddefinitions $end
+#105353504
+$dumpvars
+0n0
+b0 n1
+b1 n2
+0n3
+0n4
+0n5
+0n6
+0n7
+0n8
+1n9
+0n10
+b1000000 n11
+$end
+#105358504
+1n0
+#105418122
+b10 n1
+b10 n2
+1n3
+1n4
+#105473504
+1n7
+0n9
+b10011100 n11
+#105478504
+1n8
+#105513404
+1n10
+#105518404
+0n10
+#105518504
+0n0
+0n7
+0n8
+#105543504
+1n7
+1n9
+b1000000 n11
+#105548504
+1n8
+#105583404
+1n10
+#105588404
+0n10
+#105588504
+0n7
+0n8
+#105893504
+1n7
+b10011100 n11
+#105898504
+1n8
+#105901842
+b0 n1
+#105903510
+b1 n2
+0n3
+0n4
+#105923510

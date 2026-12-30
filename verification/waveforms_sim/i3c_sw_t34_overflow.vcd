@@ -1,0 +1,53 @@
+$comment test T34, Queue overflow with its alarm enable: status bit 8, alarm, no release $end
+$timescale 1ps $end
+$scope module i3c_wave $end
+$var wire 11 n0 a_sts $end
+$var wire 2 n1 a_alarm $end
+$var wire 1 n2 a_stop $end
+$var wire 1 n3 a_release $end
+$var wire 1 n4 a_psel $end
+$var wire 1 n5 a_pen $end
+$var wire 1 n6 a_pwr $end
+$var wire 1 n7 a_prdy $end
+$var wire 13 n8 a_paddr $end
+$upscope $end
+$enddefinitions $end
+#13787600
+$dumpvars
+b0 n0
+b1 n1
+0n2
+0n3
+0n4
+0n5
+1n6
+0n7
+b10011100 n8
+$end
+#13792600
+1n4
+b1000100001000 n8
+#13797600
+1n5
+#13808538
+b100000000 n0
+b10 n1
+1n2
+#13827500
+1n7
+#13832500
+0n7
+#13832600
+0n4
+0n5
+#14037600
+1n4
+b10011100 n8
+#14042600
+1n5
+#14047062
+b0 n0
+#14048730
+b1 n1
+0n2
+#14068730

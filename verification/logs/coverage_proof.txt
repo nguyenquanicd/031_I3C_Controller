@@ -1,0 +1,87 @@
+Result of scripts/cov_exclude.py prove, 2026-12-30: an assert in each uncovered branch, the module alone with free inputs, pdr of ABC.
+PROVED: the branch never runs. REACHABLE: some input sequence of the module alone reaches it, so the point stays open. UNDECIDED: no result inside the time limit (400 s or more), the point stays open.
+CONTROL: a branch that the tests reach; its result has to be REACHABLE.
+The branches m_i3c_tgt_ccc 958 and 962 become empty networks here (UNDECIDED); the constant select bit in const.json proves them.
+
+m_i3c_ctrl_bit  line 750   REACHABLE  1 instance(s) CONTROL
+m_i3c_ctrl_bit  line 751   REACHABLE  1 instance(s)
+m_i3c_ctrl_bit  line 800   PROVED     1 instance(s)
+m_i3c_ctrl_bit  line 1001  REACHABLE  1 instance(s)
+m_i3c_ctrl_bit  line 1008  REACHABLE  1 instance(s)
+m_i3c_ctrl_bit  line 1022  REACHABLE  1 instance(s)
+m_i3c_ctrl_bit  line 1030  REACHABLE  1 instance(s)
+m_i3c_ctrl_bit  line 1035  REACHABLE  1 instance(s)
+m_i3c_ctrl_bit  line 1038  REACHABLE  1 instance(s)
+m_i3c_ctrl_bit  line 1041  PROVED     1 instance(s)
+m_i3c_ctrl_cmd  line 740   REACHABLE  1 instance(s)
+m_i3c_ctrl_cmd  line 776   REACHABLE  1 instance(s)
+m_i3c_ctrl_cmd  line 974   REACHABLE  1 instance(s) CONTROL
+m_i3c_ctrl_cmd  line 975   REACHABLE  1 instance(s)
+m_i3c_ctrl_cmd  line 985   REACHABLE  1 instance(s)
+m_i3c_ctrl_cmd  line 1013  PROVED     1 instance(s)
+m_i3c_ctrl_cmd  line 1172  REACHABLE  1 instance(s)
+m_i3c_ctrl_cmd  line 1185  REACHABLE  1 instance(s)
+m_i3c_ctrl_cmd  line 1236  PROVED     1 instance(s)
+m_i3c_ctrl_cmd  line 1245  REACHABLE  1 instance(s)
+m_i3c_ctrl_cmd  line 1270  REACHABLE  1 instance(s)
+m_i3c_ctrl_cmd  line 1286  UNDECIDED  1 instance(s)
+m_i3c_ctrl_cmd  line 1287  UNDECIDED  1 instance(s)
+m_i3c_ctrl_cmd  line 1314  REACHABLE  1 instance(s)
+m_i3c_ctrl_cmd  line 1349  PROVED     1 instance(s)
+m_i3c_ctrl_cmd  line 1413  REACHABLE  1 instance(s) in frame 151
+m_i3c_ctrl_cmd  line 1443  PROVED     1 instance(s)
+m_i3c_ctrl_cmd  line 1703  REACHABLE  1 instance(s)
+m_i3c_ctrl_cmd  line 1754  REACHABLE  1 instance(s) in frame 141
+m_i3c_ctrl_cmd  line 2085  REACHABLE  1 instance(s)
+m_i3c_ctrl_cmd  line 2089  REACHABLE  1 instance(s) in frame 81
+m_i3c_ctrl_cmd  line 2235  PROVED     1 instance(s)
+m_i3c_ctrl_hdr  line 563   REACHABLE  2 instance(s)
+m_i3c_ctrl_hdr  line 576   REACHABLE  2 instance(s)
+m_i3c_ctrl_hdr  line 642   REACHABLE  2 instance(s)
+m_i3c_ctrl_hdr  line 644   PROVED     2 instance(s)
+m_i3c_ctrl_hdr  line 720   REACHABLE  2 instance(s) CONTROL
+m_i3c_ctrl_hdr  line 721   REACHABLE  2 instance(s)
+m_i3c_ctrl_hdr  line 729   REACHABLE  2 instance(s)
+m_i3c_ctrl_hdr  line 740   REACHABLE  2 instance(s)
+m_i3c_ctrl_hdr  line 744   REACHABLE  2 instance(s)
+m_i3c_ctrl_hdr  line 752   PROVED     2 instance(s)
+m_i3c_ctrl_hdr  line 765   REACHABLE  2 instance(s)
+m_i3c_ctrl_hdr  line 980   REACHABLE  2 instance(s)
+m_i3c_ctrl_hdr  line 1141  REACHABLE  2 instance(s)
+m_i3c_ctrl_hdr  line 1144  REACHABLE  2 instance(s)
+m_i3c_fifo      line 219   REACHABLE  11 instance(s) CONTROL
+m_i3c_fifo      line 226   REACHABLE  11 instance(s)
+m_i3c_sfty_tgt  line 628   REACHABLE  1 instance(s)
+m_i3c_sfty_tgt  line 631   REACHABLE  1 instance(s) CONTROL
+m_i3c_sfty_tgt  line 1790  UNDECIDED  2 instance(s)
+m_i3c_sfty_tgt  line 2267  UNDECIDED  1 instance(s)
+m_i3c_tgt_ccc   line 446   REACHABLE  1 instance(s) CONTROL
+m_i3c_tgt_ccc   line 488   PROVED     1 instance(s)
+m_i3c_tgt_ccc   line 581   REACHABLE  1 instance(s)
+m_i3c_tgt_ccc   line 601   REACHABLE  1 instance(s)
+m_i3c_tgt_ccc   line 606   REACHABLE  1 instance(s)
+m_i3c_tgt_ccc   line 612   REACHABLE  1 instance(s)
+m_i3c_tgt_ccc   line 650   REACHABLE  1 instance(s)
+m_i3c_tgt_ccc   line 651   REACHABLE  1 instance(s)
+m_i3c_tgt_ccc   line 958   UNDECIDED  1 instance(s)
+m_i3c_tgt_ccc   line 962   UNDECIDED  1 instance(s)
+m_i3c_tgt_ccc   line 1049  REACHABLE  1 instance(s)
+m_i3c_tgt_ccc   line 1050  REACHABLE  1 instance(s)
+m_i3c_tgt_ccc   line 1051  REACHABLE  1 instance(s)
+m_i3c_tgt_ccc   line 1061  REACHABLE  1 instance(s)
+m_i3c_tgt_ccc   line 1065  REACHABLE  1 instance(s)
+m_i3c_tgt_ccc   line 1122  REACHABLE  1 instance(s)
+m_i3c_tgt_ccc   line 1135  REACHABLE  1 instance(s)
+m_i3c_tgt_core  line 986   PROVED     1 instance(s)
+m_i3c_tgt_core  line 997   PROVED     1 instance(s)
+m_i3c_tgt_core  line 1036  REACHABLE  1 instance(s)
+m_i3c_tgt_core  line 1047  REACHABLE  1 instance(s) CONTROL
+m_i3c_tgt_core  line 1055  PROVED     1 instance(s)
+m_i3c_tgt_core  line 1117  REACHABLE  1 instance(s)
+m_i3c_tgt_core  line 1118  REACHABLE  1 instance(s)
+m_i3c_tgt_hdr   line 544   REACHABLE  1 instance(s) CONTROL
+m_i3c_tgt_hdr   line 551   REACHABLE  1 instance(s)
+m_i3c_tgt_sdr   line 543   REACHABLE  1 instance(s) CONTROL
+m_i3c_tgt_sdr   line 559   PROVED     1 instance(s)
+
+Summary: PROVED 14, REACHABLE 60, UNDECIDED 6

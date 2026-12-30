@@ -1,0 +1,82 @@
+{
+ "signal": [
+  {
+   "name": "time (ns)",
+   "wave": "======",
+   "data": [
+    "0",
+    "5",
+    "6",
+    "30",
+    "70",
+    "4121"
+   ]
+  },
+  {},
+  [
+   "Bench",
+   {
+    "name": "bits changed",
+    "wave": "010..."
+   }
+  ],
+  [
+   "APB",
+   {
+    "name": "access",
+    "wave": "=..==.",
+    "data": [
+     "-",
+     "W 1130",
+     "-"
+    ]
+   }
+  ],
+  [
+   "Mechanism",
+   {
+    "name": "status bits",
+    "wave": "=....=",
+    "data": [
+     "0",
+     "4"
+    ]
+   },
+   {
+    "name": "corrected words",
+    "wave": "=.....",
+    "data": [
+     "0"
+    ]
+   }
+  ],
+  [
+   "Alarm",
+   {
+    "name": "o_sfty_alarm",
+    "wave": "=....=",
+    "data": [
+     "idle 01",
+     "ERROR 10"
+    ]
+   },
+   {
+    "name": "stop",
+    "wave": "0....1"
+   },
+   {
+    "name": "release",
+    "wave": "0....."
+   }
+  ]
+ ],
+ "head": {
+  "text": "T36 simulated, PARA_ASIL_TARGET = 2: Two wrong stored bits: uncorrectable event, alarm, stop"
+ },
+ "foot": {
+  "text": "Window 201.388 to 205.568 us, one cell for each event, not to scale. Two wrong stored bits to alarm 4115.8 ns."
+ },
+ "config": {
+  "hscale": 2
+ }
+}

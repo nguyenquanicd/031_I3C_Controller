@@ -1,0 +1,29 @@
+$comment test T36, One wrong stored bit in the command queue: corrected and counted, no alarm $end
+$timescale 1ps $end
+$scope module i3c_wave $end
+$var wire 1 n0 t_que $end
+$var wire 10 n1 a_sts $end
+$var wire 2 n2 a_alarm $end
+$var wire 1 n3 a_stop $end
+$var wire 1 n4 a_release $end
+$var wire 1 n5 a_cor_cnt $end
+$upscope $end
+$enddefinitions $end
+#76782600
+$dumpvars
+0n0
+b0 n1
+b1 n2
+0n3
+0n4
+0n5
+$end
+#76787600
+1n0
+#76788600
+0n0
+#80902170
+1n5
+#80903838
+b1000000000 n1
+#80963838

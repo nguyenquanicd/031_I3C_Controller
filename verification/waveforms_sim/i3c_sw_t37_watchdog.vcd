@@ -1,0 +1,49 @@
+$comment test T37, SCL held at 0: timer 1 of the watchdog passes the limit 4 $end
+$timescale 1ps $end
+$scope module i3c_wave $end
+$var wire 1 n0 t_scl_low $end
+$var wire 1 n1 scl $end
+$var wire 1 n2 sda $end
+$var wire 1 n3 a_scl_oe $end
+$var wire 1 n4 a_sda_oe $end
+$var wire 3 n5 a_wdg1 $end
+$var wire 8 n6 a_sts $end
+$var wire 2 n7 a_alarm $end
+$var wire 1 n8 a_stop $end
+$var wire 1 n9 a_release $end
+$upscope $end
+$enddefinitions $end
+#249507600
+$dumpvars
+0n0
+1n1
+1n2
+0n3
+0n4
+b0 n5
+b0 n6
+b1 n7
+0n8
+0n9
+$end
+#249527600
+1n0
+0n1
+#250297578
+b1 n5
+#252005610
+b10 n5
+#253713642
+b11 n5
+#255421674
+b100 n5
+#257129706
+b101 n5
+#257133042
+b10000000 n6
+b10 n7
+1n8
+1n9
+#257153600
+0n0
+#257193042

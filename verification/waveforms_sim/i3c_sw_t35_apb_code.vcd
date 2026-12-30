@@ -1,0 +1,96 @@
+$comment test T35, Wrong APB address code: status bit 0 and alarm, then clear $end
+$timescale 1ps $end
+$scope module i3c_wave $end
+$var wire 1 n0 a_x_adr $end
+$var wire 7 n1 a_adr_code $end
+$var wire 2 n2 a_sts $end
+$var wire 2 n3 a_alarm $end
+$var wire 1 n4 a_stop $end
+$var wire 1 n5 a_release $end
+$var wire 1 n6 a_psel $end
+$var wire 1 n7 a_pen $end
+$var wire 1 n8 a_pwr $end
+$var wire 1 n9 a_prdy $end
+$var wire 16 n10 a_paddr $end
+$upscope $end
+$enddefinitions $end
+#10807600
+$dumpvars
+0n0
+b1111010 n1
+b0 n2
+b1 n3
+0n4
+0n5
+1n6
+1n7
+1n8
+1n9
+b1000000 n10
+$end
+#10812500
+0n9
+#10812600
+1n0
+b1111101 n1
+0n6
+0n7
+#10817600
+b1011101 n1
+1n6
+0n8
+#10822600
+1n7
+#10832826
+b1 n2
+b10 n3
+1n4
+#10852500
+1n9
+#10857500
+0n9
+#10857600
+0n6
+0n7
+#10857800
+0n0
+b1011010 n1
+#10882600
+b11111 n1
+1n6
+b10011100 n10
+#10887600
+1n7
+#10917500
+1n9
+#10922500
+0n9
+#10922600
+0n6
+0n7
+#10927600
+b1011010 n1
+1n6
+b1000000 n10
+#10932600
+1n7
+#10962500
+1n9
+#10967500
+0n9
+#10967600
+0n6
+0n7
+#10972600
+b111111 n1
+1n6
+1n8
+b10011100 n10
+#10977600
+1n7
+#10981278
+b0 n2
+#10982946
+b1 n3
+0n4
+#11002946

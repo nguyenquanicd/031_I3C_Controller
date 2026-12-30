@@ -1,5 +1,5 @@
 SIM-BRANCH: metastable seed=1
-Merged log of regress.py: tests 1-33, one simulation for each test, seed 1. The last line sums the assertion counters of these simulations.
+Merged log of regress.py: tests 1-39, one simulation for each test, seed 1. The last line sums the assertion counters of these simulations.
 T01 seed 1: RESULT PASS test=1 checks ok=20 bad=0 [SIM-BRANCH: metastable seed=1]
 T02 seed 1: RESULT PASS test=2 checks ok=29 bad=0 [SIM-BRANCH: metastable seed=1]
 T03 seed 1: RESULT PASS test=3 checks ok=33 bad=0 [SIM-BRANCH: metastable seed=1]
@@ -33,52 +33,58 @@ T30 seed 1: RESULT PASS test=30 checks ok=29 bad=0 [SIM-BRANCH: metastable seed=
 T31 seed 1: RESULT PASS test=31 checks ok=22 bad=0 [SIM-BRANCH: metastable seed=1]
 T32 seed 1: RESULT PASS test=32 checks ok=15 bad=0 [SIM-BRANCH: metastable seed=1]
 T33 seed 1: RESULT PASS test=33 checks ok=163 bad=0 [SIM-BRANCH: metastable seed=1]
-APB1 hits 7773486 fails 0
-APB2 hits 1262527 fails 0
-APB3 hits 1111531 fails 0
-APB4 hits 150996 fails 0
-APB5 hits 150996 fails 0
-APB6 hits 150996 fails 0
-APB7 hits 150996 fails 0
-APB8 hits 48707 fails 0
-APB9 hits 1111531 fails 0
-APB10 hits 1111531 fails 0
-APB11 hits 960535 fails 0
-APB12 hits 960535 fails 0
-APB13 hits 960535 fails 0
-APB14 hits 1111531 fails 0
-APB15 hits 150996 fails 0
-APB16 hits 144285 fails 0
-APB17 hits 150959 fails 0
-APB18 hits 1207109 fails 0
-APB19 hits 1111531 fails 0
-APB20 hits 91 fails 0
-APB21 hits 55 fails 0
-APB22 hits 150852 fails 0
-I3C1 hits 114049 fails 0
-I3C2 hits 1428 fails 0
-I3C3 hits 54402 fails 0
-I3C4 hits 114032 fails 0
-I3C5 hits 90720 fails 0
-I3C6 hits 412 fails 0
+T34 seed 1: RESULT PASS test=34 checks ok=82 bad=0 [SIM-BRANCH: metastable seed=1]
+T35 seed 1: RESULT PASS test=35 checks ok=348 bad=0 [SIM-BRANCH: metastable seed=1]
+T36 seed 1: RESULT PASS test=36 checks ok=276 bad=0 [SIM-BRANCH: metastable seed=1]
+T37 seed 1: RESULT PASS test=37 checks ok=80 bad=0 [SIM-BRANCH: metastable seed=1]
+T38 seed 1: RESULT PASS test=38 checks ok=684 bad=0 [SIM-BRANCH: metastable seed=1]
+T39 seed 1: RESULT PASS test=39 checks ok=261 bad=0 [SIM-BRANCH: metastable seed=1]
+APB1 hits 10316780 fails 0
+APB2 hits 1676548 fails 0
+APB3 hits 1477855 fails 0
+APB4 hits 198693 fails 0
+APB5 hits 198693 fails 0
+APB6 hits 198693 fails 0
+APB7 hits 198693 fails 0
+APB8 hits 83642 fails 0
+APB9 hits 1477855 fails 0
+APB10 hits 1477855 fails 0
+APB11 hits 1279162 fails 0
+APB12 hits 1279162 fails 0
+APB13 hits 1279162 fails 0
+APB14 hits 1477855 fails 0
+APB15 hits 198693 fails 0
+APB16 hits 187992 fails 0
+APB17 hits 198598 fails 0
+APB18 hits 1582205 fails 0
+APB19 hits 1477855 fails 0
+APB20 hits 98 fails 0
+APB21 hits 53 fails 0
+APB22 hits 198544 fails 0
+I3C1 hits 138505 fails 0
+I3C2 hits 2968 fails 0
+I3C3 hits 65186 fails 0
+I3C4 hits 138483 fails 0
+I3C5 hits 113261 fails 0
+I3C6 hits 773 fails 0
 I3C7 hits 27 fails 0
-I3C8 hits 211 fails 0
-I3C9 hits 181 fails 0
-I3C10 hits 6 fails 0
-I3C11 hits 202 fails 0
-I3C12 hits 420 fails 0
-I3C13 hits 8379154 fails 0
-I3C14 hits 8379154 fails 0
-I3C15 hits 8379154 fails 0
+I3C8 hits 352 fails 0
+I3C9 hits 396 fails 0
+I3C10 hits 24 fails 0
+I3C11 hits 421 fails 0
+I3C12 hits 498 fails 0
+I3C13 hits 11170621 fails 0
+I3C14 hits 11170621 fails 0
+I3C15 hits 11170621 fails 0
 I3C16 hits 350 fails 0
-I3C17 hits 1713324 fails 0
-I3C18 hits 8127619 fails 0
-I3C19 hits 5820792 fails 0
-I3C20 hits 7672075 fails 0
-I3C21 hits 3724 fails 0
-I3C22 hits 3712 fails 0
+I3C17 hits 3574197 fails 0
+I3C18 hits 10919131 fails 0
+I3C19 hits 7296530 fails 0
+I3C20 hits 9861319 fails 0
+I3C21 hits 6702 fails 0
+I3C22 hits 6690 fails 0
 I3C23 hits 7 fails 0
-I3C24 hits 3831 fails 0
+I3C24 hits 6809 fails 0
 I2C1 hits 382 fails 0
 I2C2 hits 202 fails 0
 I2C3 hits 37 fails 0
@@ -95,35 +101,42 @@ I2C13 hits 11 fails 0
 I2C14 hits 153 fails 0
 I2C15 hits 627681 fails 0
 I2C16 hits 552888 fails 0
-I2C17 hits 1232904 fails 0
+I2C17 hits 1232931 fails 0
 I2C18 hits 552888 fails 0
-I2C19 hits 1232904 fails 0
+I2C19 hits 1232931 fails 0
 I2C20 hits 3597 fails 0
-I2C21 hits 7250 fails 0
-X1 hits 273 fails 0
-X2 hits 274 fails 0
-X3 hits 5518 fails 0
-X4 hits 5518 fails 0
-X5 hits 167 fails 0
-X6 hits 229 fails 0
-X7 hits 150852 fails 0
-X8 hits 2358 fails 0
-H1 hits 150996 fails 0
-H2 hits 394 fails 0
-H3 hits 135943 fails 0
-H4 hits 136 fails 0
-H5 hits 3739 fails 0
-H6 hits 7328 fails 0
-H7 hits 120 fails 0
-H8 hits 76 fails 0
-H9 hits 23265 fails 0
-H10 hits 587184 fails 0
-H11 hits 12852 fails 0
-H12 hits 17579476 fails 0
-H13 hits 469808 fails 0
-H14 hits 18154025 fails 0
-H15 hits 792385 fails 0
-H16 hits 15932 fails 0
-H17 hits 7695 fails 0
+I2C21 hits 7251 fails 0
+X1 hits 495 fails 0
+X2 hits 476 fails 0
+X3 hits 15568 fails 0
+X4 hits 15836 fails 0
+X5 hits 189 fails 0
+X6 hits 251 fails 0
+X7 hits 198544 fails 0
+X8 hits 2910 fails 0
+S1 hits 187961 fails 0
+S2 hits 31647125 fails 0
+S3 hits 29433488 fails 0
+S4 hits 31647125 fails 0
+S6 hits 31587979 fails 0
+S7 hits 31587979 fails 0
+S8 hits 97313 fails 0
+H1 hits 198693 fails 0
+H2 hits 1021 fails 0
+H3 hits 178540 fails 0
+H4 hits 167 fails 0
+H5 hits 4135 fails 0
+H6 hits 7327 fails 0
+H7 hits 813 fails 0
+H8 hits 92 fails 0
+H9 hits 25278 fails 0
+H10 hits 682886 fails 0
+H11 hits 14243 fails 0
+H12 hits 22841768 fails 0
+H13 hits 589103 fails 0
+H14 hits 23492472 fails 0
+H15 hits 993120 fails 0
+H16 hits 15982 fails 0
+H17 hits 7713 fails 0
 failed simulations: 0
 assertion failures: 0, assertions never exercised: 0

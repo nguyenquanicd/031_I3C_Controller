@@ -1,0 +1,2 @@
+RTL of commit 5180a00, default parameters with `PARA_ASIL_TARGET` = 2 and `PARA_MEM_TYPE` = 0
+T01 to T39, seed 1, metastability branch, Verilator, 2026-12-29 and 2026-12-30; all 39 tests pass. The two IPs of the bench are merged

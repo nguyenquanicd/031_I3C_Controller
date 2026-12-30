@@ -1,0 +1,69 @@
+{
+ "signal": [
+  {
+   "name": "time (ns)",
+   "wave": "=====",
+   "data": [
+    "0",
+    "5",
+    "6",
+    "4120",
+    "4121"
+   ]
+  },
+  {},
+  [
+   "Bench",
+   {
+    "name": "bit changed",
+    "wave": "010.."
+   }
+  ],
+  [
+   "Mechanism",
+   {
+    "name": "status bits",
+    "wave": "=...=",
+    "data": [
+     "0",
+     "200"
+    ]
+   },
+   {
+    "name": "corrected words",
+    "wave": "=..=.",
+    "data": [
+     "0",
+     "1"
+    ]
+   }
+  ],
+  [
+   "Alarm",
+   {
+    "name": "o_sfty_alarm",
+    "wave": "=....",
+    "data": [
+     "idle 01"
+    ]
+   },
+   {
+    "name": "stop",
+    "wave": "0...."
+   },
+   {
+    "name": "release",
+    "wave": "0...."
+   }
+  ]
+ ],
+ "head": {
+  "text": "T36 simulated, PARA_ASIL_TARGET = 2: One wrong stored bit in the command queue: corrected and counted, no alarm"
+ },
+ "foot": {
+  "text": "Window 76.783 to 80.964 us, one cell for each event, not to scale. Wrong stored bit to event 4116.2 ns."
+ },
+ "config": {
+  "hscale": 1
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "signal": [
+  {
+   "name": "time (ns)",
+   "wave": "============",
+   "data": [
+    "0",
+    "5",
+    "10",
+    "25",
+    "50",
+    "75",
+    "115",
+    "120",
+    "160",
+    "165",
+    "174",
+    "175"
+   ]
+  },
+  {},
+  [
+   "APB",
+   {
+    "name": "access",
+    "wave": "===.======..",
+    "data": [
+     "W 040",
+     "-",
+     "R 040",
+     "-",
+     "R 09C",
+     "-",
+     "R 040",
+     "-",
+     "W 09C"
+    ]
+   },
+   {
+    "name": "wrong bit",
+    "wave": "01..0......."
+   },
+   {
+    "name": "address code",
+    "wave": "===.==.=.=..",
+    "data": [
+     "7A",
+     "7D",
+     "5D",
+     "5A",
+     "1F",
+     "5A",
+     "3F"
+    ]
+   }
+  ],
+  [
+   "Mechanism",
+   {
+    "name": "status bits",
+    "wave": "=..=......=.",
+    "data": [
+     "0",
+     "1",
+     "0"
+    ]
+   }
+  ],
+  [
+   "Alarm",
+   {
+    "name": "o_sfty_alarm",
+    "wave": "=..=.......=",
+    "data": [
+     "idle 01",
+     "ERROR 10",
+     "idle 01"
+    ]
+   },
+   {
+    "name": "stop",
+    "wave": "0..1.......0"
+   },
+   {
+    "name": "release",
+    "wave": "0..........."
+   }
+  ]
+ ],
+ "head": {
+  "text": "T35 simulated, PARA_ASIL_TARGET = 2: Wrong APB address code: status bit 0 and alarm, then clear"
+ },
+ "foot": {
+  "text": "Window 10.808 to 11.003 us, one cell for each event, not to scale. Wrong code to alarm 20.2 ns."
+ },
+ "config": {
+  "hscale": 2
+ }
+}
