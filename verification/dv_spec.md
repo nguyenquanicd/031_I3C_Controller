@@ -1074,6 +1074,7 @@ The functional points are a list chosen by the author; they are not a proof of c
 | 7 | BUG-031 to BUG-035 | Closed on 2026-12-29: fixed in commit 1fa67cc; T01 to T39 pass at `PARA_ASIL_TARGET` 0, 1 and 2 with seed 1 | - |
 | 8 | Fault runs on a netlist | Repeat the campaign on the synthesized netlist with the target library | integrator |
 | 9 | Few faults of `m_i3c_tgt_ccc` have an effect | Add command code traffic to the workload and inject more faults there | project |
+| 10 | BUG-036 | Closed on 2026-12-30: fixed in commit f194972; T45 fails before and passes after the fix | - |
 
 ---
 

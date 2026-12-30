@@ -3,10 +3,10 @@
 | Item | Value |
 |---|---|
 | Document | `verification/bug_report.md` |
-| IP | I3C controller and target, `m_i3c_top`, RTL of commit 1fa67cc |
-| Version | 0.8 |
-| Date | 2026-12-29 |
-| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. The engineer decided to fix BUG-028 (2026-12-26); it is fixed in commit c4a0403 and closed. The engineer decided on BUG-029 (fix) and BUG-030 (waive) on 2026-12-27; both are closed on 2026-12-29 after T34 and T37 passed. The engineer decided on BUG-031 to BUG-035 on 2026-12-28; they are fixed in commit 1fa67cc and closed on 2026-12-29 |
+| IP | I3C controller and target, `m_i3c_top`, RTL of commit f194972 |
+| Version | 0.9 |
+| Date | 2026-12-30 |
+| Status | BUG-001 to BUG-024 are confirmed by the engineer and closed (2026-12-25). The engineer decided to fix BUG-025 to BUG-027 in the RTL (2026-12-26); they are fixed in commit 84c58d8 and closed. The engineer decided to fix BUG-028 (2026-12-26); it is fixed in commit c4a0403 and closed. The engineer decided on BUG-029 (fix) and BUG-030 (waive) on 2026-12-27; both are closed on 2026-12-29 after T34 and T37 passed. The engineer decided on BUG-031 to BUG-035 on 2026-12-28; they are fixed in commit 1fa67cc and closed on 2026-12-29. The engineer decided to fix BUG-036 on 2026-12-30; it is fixed in commit f194972 and closed |
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | `verification/dv_spec.md`, `verification/logs/` |
 
@@ -19,6 +19,8 @@ BUG-028 was found on 2026-12-26 when the pad order runs of T22 were repeated on 
 BUG-029 and BUG-030 come from the safety analysis (OI-03, OI-04) and are recorded as PD-001 and PD-002 in `rtl_ip_report.md`. The engineer approved their treatment with plan version 1 on 2026-12-27. The RTL was changed in commit a3c61a4. T34 and T37 were extended for the two bugs and passed on 2026-12-29; the engineer asked to close both bugs after these runs.
 
 BUG-031 to BUG-035 were found on 2026-12-28 with the new tests T35 to T39. The engineer decided on 2026-12-28 to fix all five as proposed: BUG-031, BUG-032 and BUG-035 in the RTL and the specification, BUG-033 and BUG-034 in the documents. The line numbers in their rows Root-cause analysis are those of commit ae8a203, before the fix.
+
+BUG-036 was found on 2026-12-30 with the new tests T43 and T45. The engineer decided on the same day to fix it in the RTL, filter state included, and to close it after the checks.
 
 Errors of the tests themselves (for example a missing register setting) were corrected in the tests and are not listed.
 
@@ -63,19 +65,20 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | BUG-033 | Workbook gives an old reset value for the component version | Low | Specification defect | Update document | Update document | Closed |
 | BUG-034 | Test row TEST-027 asks for a core clock below the limit of the specification | Low | Specification defect | Update document | Update document | Closed |
 | BUG-035 | Parity test error of the target drops the data but reports no error | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-036 | State of the bus survives a disable and enable of the target on a quiet bus | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 
 ## 2. Summary
 
 | Item | Count |
 |---|---|
-| Bugs | 35 |
+| Bugs | 36 |
 | Critical | 2 |
 | High | 10 |
-| Medium | 12 |
+| Medium | 13 |
 | Low | 11 |
 | Pending confirmation | 0 |
-| Engineer confirmed | 35 |
-| Closed | 35 |
+| Engineer confirmed | 36 |
+| Closed | 36 |
 
 ---
 
@@ -1040,6 +1043,35 @@ Errors of the tests themselves (for example a missing register setting) were cor
 | Engineer | Nguyen Quan |
 | Date | 2026-12-28 |
 | Resolution | `rtl/m_i3c_tgt_sdr.sv:1196` and `rtl/m_i3c_tgt_sdr.sv:1198` use the received bit with the test error. T38 passes on the changed RTL (`PARA_ASIL_TARGET` 2, seed 1, 684 checks), as do all of T01 to T39. T38 fails on the RTL of commit ae8a203 with 3 wrong checks (`run_s2/t38n.log`). Fixed in commit 1fa67cc. |
+| Status | Closed |
+
+---
+
+### BUG-036 State of the bus survives a disable and enable of the target on a quiet bus
+
+| Field | Value |
+|---|---|
+| ID | BUG-036 |
+| Title | State of the bus survives a disable and enable of the target on a quiet bus |
+| Level | IP, every build with the target role |
+| Found by | T43 and T45 (TEST-030), target off and on again while the bus is quiet |
+| Testcase | T45 |
+| Seed | 1 |
+| Log | `logs/regression_bug036.txt` |
+| Reproduction | `PARA_ASIL_TARGET` = 0, `PARA_MEM_TYPE` = 0. Give the target dynamic addresses, a group and limits over the bus. Clear `i3c_t_ctrl.en`, keep the bus quiet, set `i3c_t_ctrl.en` again. |
+| Symptom | The registers show no address, but the target still answers its two old dynamic addresses and the group address. ENTDAA finds no target. The spike filter is still bypassed before the first header. With traffic on the bus while the target is off, everything is right. |
+| Expected | HDS step MD07: after the disable the target must join again to be used. HDS 6.5.7: the filter is bypassed only in the acknowledge bit of the first header. |
+| Root-cause analysis | `rtl/m_i3c_tgt_core.sv:917` and `rtl/m_i3c_tgt_core.sv:952`: the clear of the SCL side is a level that ends when the software enables the target. The flops of `rtl/m_i3c_tgt_ccc.sv` need an SCL falling edge to take it. On a quiet bus no edge comes before the clear ends, so addresses, groups, limits, event enables and activity state stay, while the flops of the core clock are cleared. The bypass flop `rtl/m_i3c_tgt_sdr.sv:842` needs an SCL edge while the target is off, with the same result. The line numbers are those of commit 7422565, before the fix. |
+| Evidence | T45 on the RTL of commit 7422565: 40 checks pass, 5 fail, from 306652600 ps on; the filter bypass is 1 before the first header |
+| Classification | RTL defect |
+| Confidence | FACT: the defect and the fix are simulated |
+| Severity | Medium |
+| Proposed action | Fix RTL: hold the clear until the first SCL clock after the enable, clear the bypass flop with it and mask the old bypass in the pads until then. |
+| Conclusion | Software that disables and enables the target gets a device with an address that its registers do not show. A RSTDAA of the controller removes the addresses, but not the limits. |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-30 |
+| Resolution | `rtl/m_i3c_tgt_core.sv`: new flop `reg_scl_clr` holds the clear until the first SCL clock after the enable. `rtl/m_i3c_tgt_sdr.sv` and `rtl/m_i3c_pad.sv` use it for the filter bypass (DEC-052). The first header after an enable needs Fm or Fm+ timing. T45 fails before the fix (5 wrong checks) and passes after it with 49 checks, seeds 1 to 3, at `PARA_ASIL_TARGET` 0, 1 and 2; T01 to T39 pass with seed 1 at the three values. Each half of the old behaviour, planted again (faults 45 and 145), is detected. No new lint warning; the largest logic depth is 16 levels as before. HDS, SDC and module specifications are updated. Fixed in commit f194972. |
 | Status | Closed |
 
 ---
