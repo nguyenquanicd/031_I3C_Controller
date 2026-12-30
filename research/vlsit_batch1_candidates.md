@@ -97,7 +97,7 @@ No open-access peer-reviewed paper was found on: I3C in the DDR5 SPD hub (JESD40
 
 Date: 2026-12-22. Status: found and inspected only; nothing recorded into any manifest.
 
-Method: `vlsit_rtl_repo_search.py search` (GitHub) for the first 8 queries. After that the unauthenticated GitHub core API ran out (60/h), so `inspect` could not run. Each repository was instead read with a blobless shallow clone (`git clone --depth 1 --filter=blob:none --no-checkout`). The clones are in `C:\AIUsage\sessions\2026-12-22_i3c-feature-research\downloads\repos\`. Pinned commit = the `HEAD` of the default branch on 2026-12-22, which is the same commit `inspect` would report. Licence comes from the LICENSE file or the file headers. The search tool's SPDX guess is shown where it differs.
+Method: `vlsit_rtl_repo_search.py search` (GitHub) for the first 8 queries. After that the unauthenticated GitHub core API ran out (60/h), so `inspect` could not run. Each repository was instead read with a blobless shallow clone (`git clone --depth 1 --filter=blob:none --no-checkout`). The clones are in `work/downloads/repos/`. Pinned commit = the `HEAD` of the default branch on 2026-12-22, which is the same commit `inspect` would report. Licence comes from the LICENSE file or the file headers. The search tool's SPDX guess is shown where it differs.
 
 "Last push" = the `pushed_at` value from the search API; when that is missing, the date of the last commit.
 
@@ -154,7 +154,7 @@ Coverage by role among the countable set:
 
 ## Queries run (all on 2026-12-22)
 
-Script: `C:\AIUsage\shared\python\3.11.18\python.exe C:\Users\HP\.claude\skills\vlsit-asic-ip-feature-research\scripts\vlsit_rtl_repo_search.py`
+Script: `work/shared/python/3.11.18/python.exe tools/.claude/skills/vlsit-asic-ip-feature-research/scripts/vlsit_rtl_repo_search.py`
 
 1. `search "i3c" --limit 15 --source github` → 15 repos, 3 candidates
 2. `search "i3c controller" --limit 15 --source github` → 15 repos, 3 candidates

@@ -1,7 +1,7 @@
 # Notes — MIPI I3C Basic specifications S01..S03 mapped to taxonomy F01..F32
 
 Prepared 2026-12-23. Evidence rows: `evidence_standards.csv` (96 rows, 32 per spec).
-Extracted text (working copies only, not redistributed): `C:\AIUsage\sessions\2026-12-22_i3c-feature-research\data\text\spec_S0*_*.txt` (`*_pg.txt` = same text with the physical PDF page prefixed to every line).
+Extracted text (working copies only, not redistributed): `work/data/text/spec_S0*_*.txt` (`*_pg.txt` = same text with the physical PDF page prefixed to every line).
 
 **Locator convention.** "PDF pN" = physical page in the PDF file (1-based). Printed page = PDF page − 14 (S01), − 18 (S02), − 14 (S03) for the body after the front matter. Section numbers are those of each version (v1.2 renumbered everything; see the version table).
 
