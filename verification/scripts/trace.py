@@ -6,7 +6,7 @@ between the markers TRACE in dv_spec.md and the list of missing edges. --check w
 import csv, io, re, sys
 from pathlib import Path
 V = Path(__file__).resolve().parent.parent; HDS = next((V.parent / 'spec').glob('*_HDS/*_HDS.md'))
-LOGS = ['logs/regression_summary.txt', 'logs/regression_synthesis.txt']; STATIC = {'clock_domain_inspection': 'not recorded for this version', 'static_timing': 'not run: timing data are needed', 'logic_depth_report': 'accepted, DEC-037 of the design specification', 'parameter_elaboration': 'pass, 18 of 18 sets, logs/static_checks.log', 'lint_and_rule_check': 'pass, logs/static_checks.log'}
+LOGS = ['logs/regression_summary.txt', 'logs/regression_synthesis.txt']; LATER = 'logs/regression_bug036.txt'; STATIC = {'clock_domain_inspection': 'not recorded for this version', 'static_timing': 'not run: timing data are needed', 'logic_depth_report': 'accepted, DEC-037 of the design specification', 'parameter_elaboration': 'pass, 18 of 18 sets, logs/static_checks.log', 'lint_and_rule_check': 'pass, logs/static_checks.log'}
 
 
 def short(ts):
@@ -22,6 +22,7 @@ def main():
     txt = [(V / l).read_text(encoding='utf-8') for l in LOGS]; res = {}
     for t in txt:
         for n, r in re.findall(r'^(T\d\d) seed \d+: RESULT (\w+)', t, re.M): res.setdefault(n, []).append(r == 'PASS')
+    for n, r in re.findall(r'^ASIL \d (T4\d) seed \d+: RESULT (\w+)', (V / LATER).read_text(encoding='utf-8'), re.M): res.setdefault(n, []).append(r == 'PASS')
     points = [m for t in txt for m in re.findall(r'^([a-z]\w+) (\d+)$', t, re.M)]
     req = list(dict.fromkeys(re.findall(r'^\| (REQ-[A-Z]+-\d+) \|', HDS.read_text(encoding='utf-8'), re.M)))
     rows = list(csv.DictReader(io.StringIO((V / 'vplan.csv').read_text(encoding='utf-8')))); gaps = []; tab = []

@@ -62,6 +62,11 @@ FAULTS = {
     137: ('m_i3c_sfty_mon.sv', "assign o_we_lock = @reg_lock_a | reg_lock_b@", "1'b0", 'the locked settings are not loaded back into the registers', 'enables after a write'),
     38: ('m_i3c_sfty_mon.sv', "(i_cfg_inj_key == LPARA_KEY[7:0])", "1'b1", 'a request is accepted with any key', 'wrong key is refused'),
     39: ('m_i3c_sfty_tgt.sv', "assign w_par_ok = @w_bus ^ reg_sh_par@", "~(w_bus ^ reg_sh_par)", 'the bus checker uses the wrong parity', 'no error event without its cause'),
+    42: ('m_i3c_host.sv', "i_daa_valid & (i_cfg_tbl_idx == @gen_dct[4:0]@)", "{gen_dct[4], 1'b0, gen_dct[2:0]}", 'rows 8 to 15 of the result table are written to rows 0 to 7', 'all rows of both tables'),
+    43: ('m_i3c_tgt_ccc.sv', "w_act_mrl ? @{reg_hi, i_ccc_byte}@", "{1'b0, reg_hi[6:0], i_ccc_byte}", 'the top bit of a read limit from the bus is lost', 'limits by direct codes'),
+    45: ('m_i3c_tgt_core.sv', "o_tgt_clr = @reg_scl_clr@", "reg_tgt_clr", 'the clear of the SCL side does not wait for an SCL edge (BUG-036)', 'old state after a disable on a quiet bus'),
+    145: ('m_i3c_pad.sv', "w_tgt_flt_pad = i_tgt_flt_dis & @~(i_tgt_en & i_tgt_clr)@", "1'b1", 'an old filter bypass is still active after the switch-on (BUG-036)', 'spike filter on before the first header'),
+    44: ('m_i3c_ctrl_hdr.sv', "i_hdr_keep & ~w_err_any & ~i_hdr_abort", "1'b0", 'exit pattern in place of the restart pattern', 'one exit for each chain'),
 }
 # Tests with the cores of other vendors: only when CA_F and NXP_DIR are set, see build.sh. Run them alone (--faults 40,41): the expressions are those of the faults 1 and 3.
 if os.environ.get('CA_F') and os.environ.get('NXP_DIR'):

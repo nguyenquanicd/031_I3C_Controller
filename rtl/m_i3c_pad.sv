@@ -49,6 +49,8 @@ module m_i3c_pad #(
   input  wire        i_tgt_oe_wait,
   input  wire  [1:0] i_tgt_one_n,
   input  wire        i_tgt_flt_dis,
+  input  wire        i_tgt_en,
+  input  wire        i_tgt_clr,
   input  wire        i_start_set,
   input  wire        i_start_clr,
 
@@ -279,8 +281,10 @@ module m_i3c_pad #(
       .o_q         (w_tgt_flt_sync)
     );
 
-    // Filter request of the target
-    assign w_tgt_flt_pad = i_tgt_flt_dis;
+    // Filter request of the target. A bypass from before a switch-off has no effect after the
+    // switch-on: both lines are high then, so the filter comes on without a pulse. The first SCL
+    // clock clears the old request.
+    assign w_tgt_flt_pad = i_tgt_flt_dis & ~(i_tgt_en & i_tgt_clr);
   end else begin : gen_no_tgt
     // Without the target role its request inputs have no effect
     assign w_tgt_val_pad  = 1'b0;
@@ -446,7 +450,7 @@ module m_i3c_pad #(
   assign o_sts_role    = reg_role_sel;
   assign o_sts_scl_oe  = reg_role_sel & reg_oe[0];
   assign o_sts_sda_oe  = reg_role_sel ? reg_oe[1] : w_tgt_oe_core;
-  assign o_sts_flt_dis = reg_flt_dis & (reg_role_sel | reg_was_ctrl | w_tgt_flt_sync);
+  assign o_sts_flt_dis = reg_flt_dis & (reg_role_sel | reg_was_ctrl | w_tgt_flt_sync & ~(i_tgt_en & i_tgt_clr));
 
   // Values for the second copy of the controller stage in m_i3c_sfty_dcls
   assign o_tap_drv = {reg_val, reg_oe, reg_pu, reg_hk};

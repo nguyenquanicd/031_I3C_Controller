@@ -43,3 +43,7 @@ Written by `scripts/testwave.py`. The hashes are the first 16 digits of SHA-256,
 | T37 | `tests/t37_pad_wdg.svh` | d1800a5871007d8a | [t37_bus.vcd](t37_bus.vcd) | eeba7593aa020b34 | 4.9 to 417.5 us | RESULT PASS test=37 checks ok=80 bad=0 |
 | T38 | `tests/t38_inject.svh` | 08ac1c08614f6f96 | [t38_bus.vcd](t38_bus.vcd) | 99861b3136c3c27a | 4.6 to 1608.5 us | RESULT PASS test=38 checks ok=684 bad=0 |
 | T39 | `tests/t39_tgt_clocks.svh` | f43e3a248ec7d694 | [t39_bus.vcd](t39_bus.vcd) | 28b112e74e8c45a2 | 4.9 to 666.3 us (cut at the size limit) | RESULT PASS test=39 checks ok=261 bad=0 |
+| T42 | `tests/t42_ref_tables.svh` | c6ebeca92bf35724 | [t42_bus.vcd](t42_bus.vcd) | e93c606b855c85b1 | 8.6 to 878.6 us (cut at the size limit) | RESULT PASS test=42 checks ok=646 bad=0 |
+| T43 | `tests/t43_ref_identity.svh` | 312e3d5754136727 | [t43_bus.vcd](t43_bus.vcd) | 360ffd75e6ec6549 | 19.0 to 1425.6 us (cut at the size limit) | RESULT PASS test=43 checks ok=753 bad=0 |
+| T44 | `tests/t44_hdr_chain.svh` | 36798cb09794b65d | [t44_bus.vcd](t44_bus.vcd) | b4e9068913cd993a | 4.2 to 635.2 us (cut at the size limit) | RESULT PASS test=44 checks ok=759 bad=0 |
+| T45 | `tests/t45_tgt_off_on.svh` | 9c2a71e57fd6d980 | [t45_bus.vcd](t45_bus.vcd) | bceb7c52e7dd73e7 | 19.0 to 365.4 us | RESULT PASS test=45 checks ok=49 bad=0 |

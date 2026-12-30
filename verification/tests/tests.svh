@@ -54,6 +54,12 @@
 `include "t37_pad_wdg.svh"
 `include "t38_inject.svh"
 `include "t39_tgt_clocks.svh"
+`ifndef SFTY_ONLY
+`include "t42_ref_tables.svh"
+`include "t43_ref_identity.svh"
+`include "t44_hdr_chain.svh"
+`include "t45_tgt_off_on.svh"
+`endif
 `else
 `include "fault_run.svh"
 `endif
@@ -110,6 +116,12 @@ task run_test(input int t);
     37: t37_pad_wdg();
     38: t38_inject();
     39: t39_tgt_clocks();
+`ifndef SFTY_ONLY
+    42: t42_ref_tables();
+    43: t43_ref_identity();
+    44: t44_hdr_chain();
+    45: t45_tgt_off_on();
+`endif
 `else
     90: t90_fault_run();
 `endif

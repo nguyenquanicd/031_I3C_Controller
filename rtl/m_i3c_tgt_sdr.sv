@@ -88,6 +88,7 @@ module m_i3c_tgt_sdr #(
 
   // Requests of the core: enable, start request, and the request for the next header
   input  wire              i_tgt_en,
+  input  wire              i_tgt_clr,
   input  wire              i_start_toggle,
   input  wire              i_req_pend,
   input  wire  [1:0]       i_req_type,
@@ -839,7 +840,7 @@ module m_i3c_tgt_sdr #(
       if (!i_rst_n_scl)
         reg_flt_dis <= 1'b0;
       else
-        reg_flt_dis <= i_tgt_en & ~i_cfg_flt_keep
+        reg_flt_dis <= i_tgt_en & ~i_tgt_clr & ~i_cfg_flt_keep
                      & (reg_flt_dis | (w_in_ack & reg_is_ccc & reg_hit_7e));
     end
 

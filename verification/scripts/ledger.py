@@ -10,6 +10,7 @@ W = {r[0]: r for r in row('waveforms_sim/tests/tests.md')}; N = {}
 for r in row('logs/negative.md'): N.setdefault(r[0][:3], []).append(r)
 R = {}
 for t, s, x, ok, bad in re.findall(r'^(T\d\d) seed (\d+): RESULT (\w+).*?ok=(\d+) bad=(\d+)', (V / 'logs/regression_summary.txt').read_text(encoding='utf-8'), re.M): R.setdefault(t, []).append('seed %s %s (%s checks, %s failed)' % (s, x, ok, bad))
+for t, s, x, ok, bad in re.findall(r'^ASIL 2 (T4\d) seed (\d+): RESULT (\w+).*?ok=(\d+) bad=(\d+)', (V / 'logs/regression_bug036.txt').read_text(encoding='utf-8'), re.M): R.setdefault(t, []).append('seed %s %s (%s checks, %s failed)' % (s, x, ok, bad))
 OLD = {r[0]: r for r in row('review_ledger.md')} if (V / 'review_ledger.md').exists() else {}
 def review(t, src, wav):
     r = OLD.get(t)

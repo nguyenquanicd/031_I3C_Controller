@@ -392,7 +392,7 @@ The port groups are listed in section 5.2.
       "name": "Target request",
       "category": "Port",
       "active": "Peer",
-      "signals": "in: i_tgt_sda, i_tgt_sda_oe, i_tgt_flt_dis, i_start_set, i_start_clr"
+      "signals": "in: i_tgt_sda, i_tgt_sda_oe, i_tgt_flt_dis, i_tgt_en, i_tgt_clr, i_start_set, i_start_clr"
     },
     {
       "id": "CPAD",
@@ -458,6 +458,8 @@ The port groups are listed in section 5.2.
 | `i_tgt_sda` | input | 2 | level | CLK-SCL | 0 | Value of SDA from the rising-edge and the falling-edge flop | u_tgt_sdr `o_tgt_sda` |
 | `i_tgt_sda_oe` | input | 2 | level | CLK-SCL | 0 | Enable of SDA from the two flops | u_tgt_sdr `o_tgt_sda_oe` |
 | `i_tgt_flt_dis` | input | 1 | level | CLK-SCL | 0 | The target asks to bypass the spike filter | u_tgt_sdr `o_tgt_flt_dis` |
+| `i_tgt_en` | input | 1 | static | CLK-CORE | 0 | Target enable; with `i_tgt_clr` it masks an old bypass request | u_tgt_core `o_tgt_en` |
+| `i_tgt_clr` | input | 1 | level | CLK-CORE | 1 | Clear after a switch-off, until the first SCL clock after the switch-on | u_tgt_core `o_tgt_clr` |
 | `i_start_set` | input | 1 | level | CLK-CORE | 0 | Feed-through of start_toggle | u_tgt_sdr `o_start_set` |
 | `i_start_clr` | input | 1 | level | CLK-SCL | 0 | Toggle that ends the request at the first SCL falling edge | u_tgt_sdr `o_start_clr` |
 | `o_clk_scl` | output | 1 | clock | CLK-SCL | Pin level | SCL after the scan multiplexer | u_tgt_sdr `i_clk_scl` |
@@ -490,7 +492,7 @@ The port groups are listed in section 5.2.
 |---|---|---|---|
 | PIN, Pins and scan | `i_pad_scl`, `i_pad_sda`, `i_dft_scan_mode`, `i_dft_scan_en`, `i_dft_scan_clk`, `i_dft_scan_rst_n` | Peer | Asynchronous pins |
 | CLKO, Pin domain clocks | `o_clk_scl`, `o_clk_sda`, `o_rst_n_scl`, `o_sda_pin` | This module | Clock tree roots |
-| TPAD, Target request | `i_tgt_sda`, `i_tgt_sda_oe`, `i_tgt_flt_dis`, `i_start_set`, `i_start_clr` | Peer | Registered on SCL edges |
+| TPAD, Target request | `i_tgt_sda`, `i_tgt_sda_oe`, `i_tgt_flt_dis`, `i_tgt_en`, `i_tgt_clr`, `i_start_set`, `i_start_clr` | Peer | Registered on SCL edges |
 | CPAD, Controller request | `i_ctrl_scl`, `i_ctrl_scl_oe`, `i_ctrl_sda`, `i_ctrl_sda_oe`, `i_ctrl_pu_en`, `i_ctrl_hk_en`, `i_drv_sel`, `i_role_sel` | Peer | Registered levels |
 | SYNC, Synchronized lines | `o_scl_sync`, `o_sda_sync` | This module | Levels |
 | PADO, Pad drive | `o_pad_scl`, `o_pad_scl_oe`, `o_pad_sda`, `o_pad_sda_oe` | This module | TOP section 6.5 |

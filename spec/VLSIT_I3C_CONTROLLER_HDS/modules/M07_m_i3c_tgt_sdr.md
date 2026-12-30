@@ -339,7 +339,7 @@ The port groups are listed in section 5.2.
       "name": "Events",
       "category": "Port",
       "active": "This module",
-      "signals": "in: i_start_toggle, i_tgt_en; out: o_event_toggle, o_tgt_state"
+      "signals": "in: i_start_toggle, i_tgt_en, i_tgt_clr; out: o_event_toggle, o_tgt_state"
     },
     {
       "id": "TPAD",
@@ -399,6 +399,7 @@ The port groups are listed in section 5.2.
 | `i_tx_empty` | input | 1 | level | CLK-SCL | 1 | No byte is ready | u_tgt_cdc `o_tx_empty` |
 | `i_start_toggle` | input | 1 | level, each change is one request | CLK-CORE | 0 | Asks to pull SDA low for a START | u_tgt_core `o_start_toggle` |
 | `i_tgt_en` | input | 1 | static | CLK-CORE | 0 | Target enable | u_tgt_core `o_tgt_en` |
+| `i_tgt_clr` | input | 1 | level | CLK-CORE | 1 | Clear after a switch-off, until the first SCL clock after the switch-on | u_tgt_core `o_tgt_clr` |
 | `o_tgt_sda` | output | 2 | level | CLK-SCL | 0 | Value of SDA from the rising-edge and the falling-edge flop | u_pad `i_tgt_sda`, u_tgt_cdc `i_tgt_sda` |
 | `o_tgt_sda_oe` | output | 2 | level | CLK-SCL | 0 | Enable of SDA from the two flops | u_pad `i_tgt_sda_oe` |
 | `o_tgt_flt_dis` | output | 1 | level | CLK-SCL | 0 | The target asks to bypass the spike filter | u_pad `i_tgt_flt_dis` |
@@ -439,7 +440,7 @@ The port groups are listed in section 5.2.
 |---|---|---|---|
 | PINS, Pin clocks and data | `i_clk_scl`, `i_clk_sda`, `i_rst_n_scl`, `i_sda_pin` | Peer | Pins; the order of the edges is fixed by the bus protocol |
 | TBYTE, Bytes | `o_rx_push`, `o_rx_byte`, `o_tx_pop`, `i_tx_byte`, `i_tx_empty` | This module | Push and pop on SCL edges, no back-pressure |
-| TEVT, Events | `o_event_toggle`, `o_tgt_state`, `i_start_toggle`, `i_tgt_en` | This module | Each change of a toggle is one event; the state is stable after its toggle |
+| TEVT, Events | `o_event_toggle`, `o_tgt_state`, `i_start_toggle`, `i_tgt_en`, `i_tgt_clr` | This module | Each change of a toggle is one event; the state is stable after its toggle |
 | TPAD, Pad request | `o_tgt_sda`, `o_tgt_sda_oe`, `o_tgt_flt_dis`, `o_start_set`, `o_start_clr` | This module | Registered on SCL edges, PAD-02 to PAD-04 |
 | THDR, HDR engine | `o_hdr_active`, `o_hdr_mode_sel`, `o_hdr_tx_byte`, `o_hdr_sda_in`, `o_hdr_restart`, `i_hdr_tx_pop`, `i_hdr_sda_pair`, `i_hdr_oe`, `i_hdr_rx_push`, `i_hdr_rx_byte`, `i_hdr_crc_err` | This module | Active level, bytes on SCL edges |
 | TCCC, Command code engine | `o_ccc_valid`, `o_ccc_byte`, `o_ccc_start`, `o_ccc_hdr`, `i_ccc_tx_byte`, `i_ccc_ack`, `i_dyn_addr`, `i_grp_addr`, `i_ccc_state` | This module | One pulse for each byte |

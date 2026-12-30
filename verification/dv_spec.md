@@ -4,10 +4,10 @@
 |---|---|
 | Document | dv_spec.md |
 | IP | I3C controller and target, top `m_i3c_top`, folder 031_I3C_Controller |
-| Version | 0.6 |
+| Version | 0.7 |
 | Issue | as-built |
-| Date | 2026-12-28 |
-| Status | Approved by Nguyen Quan on 2026-12-28 with T34 to T39, before all results of these tests were in the document. Version 0.6 adds the safety mechanisms: T34 to T39, `i3c_sfty_chk`, the fault injection campaign and the configurations of `PARA_ASIL_TARGET`. |
+| Date | 2026-12-30 |
+| Status | Version 0.7 adds T42 to T45 and is not reviewed yet. Version 0.6 is approved by Nguyen Quan on 2026-12-28 with T34 to T39, before all results of these tests were in the document. Version 0.6 adds the safety mechanisms: T34 to T39, `i3c_sfty_chk`, the fault injection campaign and the configurations of `PARA_ASIL_TARGET`. |
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | vplan.csv, model_register.json, coverage_report.md, bug_report.md, review_ledger.md, waveforms_sim/waveform_compare.md, logs/ |
 | Diagram source | figures/dv_env.drawio, figures/dv_tb.drawio |
@@ -143,17 +143,17 @@ python scripts/trace.py --check
 
 | Requirement | Testcases | Checks (check calls, assertion IDs) | Coverage points | Latest result |
 |---|---|---|---|---|
-| REQ-FUNC-001 | T01, T02, T14, T21, T25 | tk, resp, get_rx, ref_ok; X1, X2 | reg_len_, ccc_ | pass, 20 of 20 runs |
-| REQ-FUNC-002 | T03, T04, T24, T26 | tk, ibi_id, segs, ibi_drain, ibi_after_rst, ref_ok | req_result_ | pass, 16 of 16 runs |
+| REQ-FUNC-001 | T01, T02, T14, T21, T25, T42 | tk, resp, get_rx, ref_ok; X1, X2 | reg_len_, ccc_ | pass, 29 of 29 runs |
+| REQ-FUNC-002 | T03, T04, T24, T26, T42 | tk, ibi_id, segs, ibi_drain, ibi_after_rst, ref_ok | req_result_ | pass, 25 of 25 runs |
 | REQ-FUNC-003 | T05, T13, T20, T24 | device memory, resp, refusal 0xA; I2C1-I2C21 | reg_mode | pass, 16 of 16 runs |
-| REQ-FUNC-004 | T01, T02, T11, T15, T17, T21, T27 to T30, T32, T33 | tmsg, get_rx, ref_ok | msg_type | pass, 48 of 48 runs |
+| REQ-FUNC-004 | T01, T02, T11, T15, T17, T21, T27 to T30, T32, T33, T43, T45 | tmsg, get_rx, ref_ok | msg_type | pass, 66 of 66 runs |
 | REQ-FUNC-005 | T09, T16, T26, T31 | role state, SCL drivers, ref_ok; I3C14, I3C16, I3C17, I3C18 | role_own_ | pass, 16 of 16 runs |
-| REQ-FUNC-006 | T06, T19, T23, T27, T29 | tmsg, get_rx, resp, ref_ok | resp_err_1, resp_err_2, msg_type4, msg_type5 | pass, 20 of 20 runs |
-| REQ-FUNC-007 | T07, T19, T21, T27, T29 | status word, get_rx, ref_ok | bt_ | pass, 20 of 20 runs |
-| REQ-FUNC-008 | T08, T28, T33 | tmsg, group registers, ref_ok | msg_type2, msg_type0_vt1, msg_type1_vt1 | pass, 12 of 12 runs |
+| REQ-FUNC-006 | T06, T19, T23, T27, T29, T44 | tmsg, get_rx, resp, ref_ok | resp_err_1, resp_err_2, msg_type4, msg_type5 | pass, 29 of 29 runs |
+| REQ-FUNC-007 | T07, T19, T21, T27, T29, T44 | status word, get_rx, ref_ok | bt_ | pass, 29 of 29 runs |
+| REQ-FUNC-008 | T08, T28, T33, T42, T43, T45 | tmsg, group registers, ref_ok | msg_type2, msg_type0_vt1, msg_type1_vt1 | pass, 39 of 39 runs |
 | REQ-FUNC-009 | T12, T18 | config register, resp | resp_err_a | pass, 8 of 8 runs |
 | REQ-FUNC-010 | T04, T13, T25, T32 | rc frame records, filter pin; I3C2 | - | pass, 16 of 16 runs |
-| REQ-FUNC-011 | T10, T18, T28 | stall time, resp | resp_err_6 | pass, 12 of 12 runs |
+| REQ-FUNC-011 | T10, T18, T28, T43 | stall time, resp | resp_err_6 | pass, 21 of 21 runs |
 | REQ-IF-001 | T05 | pad values; I2C15, I2C16 | - | pass, 4 of 4 runs |
 | REQ-IF-002 | T22 | inspection of the RTL; I3C21, I3C22, I3C23, I3C24, X8 | - | pass, 4 of 4 runs |
 | REQ-IF-003 | All | PAD no contention; I3C3, I3C4 | - | pass, 132 of 132 runs |
@@ -170,6 +170,18 @@ python scripts/trace.py --check
 | REQ-RESET-001 | T12, T15, T33 | register values after reset, hm_ok; X3, X4 | - | pass, 12 of 12 runs |
 | REQ-PARAM-001 | none (parameter elaboration) | elaboration result | - | pass, 18 of 18 sets, logs/static_checks.log |
 | REQ-RTL-001 | none (lint and rule check) | lint, rule check | - | pass, logs/static_checks.log |
+| REQ-SAFE-001 | T34 | sf, hm_ok; S5 | - | pass, 3 of 3 runs |
+| REQ-SAFE-002 | T35, T38 | status bit 0, alarm, read data code; S1, S3, S4 | - | pass, 6 of 6 runs |
+| REQ-SAFE-003 | T35, T38 | status bit 1, alarm; S3, S4 | - | pass, 6 of 6 runs |
+| REQ-SAFE-004 | T36, T38 | data, count, status bits 2 and 9; S3, S4 | - | pass, 6 of 6 runs |
+| REQ-SAFE-005 | T37, T38 | status bits 3 and 4, alarm; S6, S7 | - | pass, 6 of 6 runs |
+| REQ-SAFE-006 | none (clock domain inspection) | inspection | - | not recorded for this version |
+| REQ-SAFE-007 | T37 to T39 | status bit 5, responses, entries; S3, S4 | - | pass, 9 of 9 runs |
+| REQ-SAFE-008 | T37, T38 | status bit 6, time to the event, pads released; S8 | - | pass, 6 of 6 runs |
+| REQ-SAFE-009 | T37, T38 | status bit 7, time to the event, register values; S3, S4 | - | pass, 6 of 6 runs |
+| REQ-SAFE-010 | T35 to T38 | alarm, command count, pads released; S2, S8 | - | pass, 12 of 12 runs |
+| REQ-SAFE-011 | T38 | refused, armed, done, one status bit, alarm; S3, S4 | - | pass, 3 of 3 runs |
+| REQ-SAFE-012 | T34 | status bits 8 and 10; S4 | - | pass, 3 of 3 runs |
 
 Missing edges found by the script:
 
@@ -190,6 +202,18 @@ Missing edges found by the script:
 - REQ-RESET-001: no functional coverage point, reached by X3, X4
 - REQ-PARAM-001: no simulation test; pass, 18 of 18 sets, logs/static_checks.log
 - REQ-RTL-001: no simulation test; pass, logs/static_checks.log
+- REQ-SAFE-001: no functional coverage point, reached by S5
+- REQ-SAFE-002: no functional coverage point, reached by S1, S3, S4
+- REQ-SAFE-003: no functional coverage point, reached by S3, S4
+- REQ-SAFE-004: no functional coverage point, reached by S3, S4
+- REQ-SAFE-005: no functional coverage point, reached by S6, S7
+- REQ-SAFE-006: no simulation test; not recorded for this version
+- REQ-SAFE-007: no functional coverage point, reached by S3, S4
+- REQ-SAFE-008: no functional coverage point, reached by S8
+- REQ-SAFE-009: no functional coverage point, reached by S3, S4
+- REQ-SAFE-010: no functional coverage point, reached by S2, S8
+- REQ-SAFE-011: no functional coverage point, reached by S3, S4
+- REQ-SAFE-012: no functional coverage point, reached by S4
 
 <!-- TRACE END -->
 
@@ -665,7 +689,7 @@ Reuse targets: a new testcase changes only the test layer, with 30 lines or fewe
 | Tier | Tests | Seeds per test | Time budget | When it runs |
 |---|---|---|---|---|
 | Smoke | T01, T05, T06, T07 | 1 | 2 minutes | every change |
-| Full | T01 to T39 | 3 | not measured on a free computer | before a delivery |
+| Full | T01 to T39, T42 to T45 | 3 | not measured on a free computer | before a delivery |
 
 | Branch | Applies? | Command | Seeds | Defects it can expose |
 |---|---|---|---|---|
@@ -960,6 +984,10 @@ No model of a real I3C part was found for free download. The search does not pro
 | T37 (`tests/t37_pad_wdg.svh`) | TEST-028 | pad monitor, progress watchdog and lock | event inside the stated time and not before the limit, alarm, both lines released, settings unchanged after the lock | REQ-SAFE-008, REQ-SAFE-009, REQ-SAFE-010 | two DUTs, sf, hm, all checkers | lines held at 0 and 1, SCL driven in the target role, engines stopped | waveforms_sim/tests/t37_bus.vcd | pass, seeds 1, 2 and 3: 6, 80 and 80 checks at `PARA_ASIL_TARGET` 0, 1 and 2. The test is directed: the seed does not change its sequence. The figures are in `waveforms_sim/sfty_waves.md` |
 | T38 (`tests/t38_inject.svh`) | TEST-029 | start-up test of HDS section 11.2.11 for every mechanism and signal group | refused, armed and done state, the one expected status bit, alarm, message or response error, normal traffic afterwards | REQ-SAFE-010, REQ-SAFE-011 | two DUTs, sf, hm, all checkers | test errors of `i3c_sfty_inj` | waveforms_sim/tests/t38_bus.vcd | pass, seeds 1, 2 and 3: 19, 517 and 684 checks at `PARA_ASIL_TARGET` 0, 1 and 2, 2026-12-30. The figures are in `waveforms_sim/sfty_waves.md` |
 | T39 (`tests/t39_tgt_clocks.svh`) | TEST-027 | no false error of the target bus checker from 200 MHz to 600 MHz | responses, entries and data at six clocks, no event, alarm idle | REQ-SAFE-007, REQ-CLK-001 | two DUTs, sf, hm, all checkers | core clock of the target | waveforms_sim/tests/t39_bus.vcd | pass, seeds 1, 2 and 3: 261, 261 and 261 checks at `PARA_ASIL_TARGET` 0, 1 and 2, 2026-12-30. The figures are in `waveforms_sim/sfty_waves.md` |
+| T42 (`tests/t42_ref_tables.svh`) | TEST-001, TEST-002 | random identities, rows and addresses in the two device tables of the controller | address and order of each model, all 16 rows of both tables after each round, next index, tries, answers to interrupts, data, no violation | REQ-FUNC-001, REQ-FUNC-002, REQ-FUNC-008 | one DUT as controller, rt0, rt1, all checkers | none | waveforms_sim/tests/t42_bus.vcd | pass, seeds 1, 2 and 3 at `PARA_ASIL_TARGET` 0, 1 and 2: 646 checks each, 2026-12-30 |
+| T43 (`tests/t43_ref_identity.svh`) | TEST-004, TEST-009, TEST-012 | random identity, addresses, limits and groups of two virtual targets | identities, limits, answers, group entries and data over the bus and in the registers, old addresses silent, no violation | REQ-FUNC-004, REQ-FUNC-008, REQ-FUNC-011 | one DUT as target, rc, all checkers | none | waveforms_sim/tests/t43_bus.vcd | pass, seeds 1, 2 and 3 at `PARA_ASIL_TARGET` 0, 1 and 2: 753 checks each, 2026-12-30 |
+| T44 (`tests/t44_hdr_chain.svh`) | TEST-007, TEST-008 | chains of 2 to 5 HDR messages divided by the restart pattern, in both roles, with late commands and a refused write | one entry and one exit for each chain, order, address, command, data, length and result of each message, no violation | REQ-FUNC-006, REQ-FUNC-007 | one DUT as controller with rt0 and rt1, then one DUT as target with rc, all checkers | refused HDR-DDR write | waveforms_sim/tests/t44_bus.vcd | pass, seeds 1, 2 and 3 at `PARA_ASIL_TARGET` 0, 1 and 2: 759 checks each, 2026-12-30 |
+| T45 (`tests/t45_tgt_off_on.svh`) | TEST-030 | nothing that the bus has set in the target survives a disable and enable | spike filter on, old addresses and group silent, registers cleared, limits of the software, both targets join again | REQ-FUNC-004, REQ-FUNC-008 | one DUT as target, rc, all checkers | none | waveforms_sim/tests/t45_bus.vcd | pass, seeds 1, 2 and 3 at `PARA_ASIL_TARGET` 0, 1 and 2: 49 checks each, 2026-12-30. It fails on the RTL before the fix of BUG-036 |
 
 ---
 
@@ -975,6 +1003,8 @@ No model of a real I3C part was found for free download. The search does not pro
 | Safety builds, T01 to T39, seeds 1 to 3, `PARA_ASIL_TARGET` 0, 1 and 2 (`logs/regression_safety.txt`) | 2026-12-30 | 351 runs | 351 | 0 | 0 |
 | Vendor cores, T40 and T41, seeds 1 to 3 (`logs/regression_safety.txt`) | 2026-12-30 | 6 runs | 6 | 0 | 0 |
 | Fault runs of T34 to T41 (`logs/negative.md`) | 2026-12-30 | 10 faults | 10 | 0 | 0 |
+| RTL with the fix of BUG-036: T42 to T45 with seeds 1 to 3, T01 to T39 with seed 1, `PARA_ASIL_TARGET` 0, 1 and 2 (`logs/regression_bug036.txt`) | 2026-12-30 | 153 runs | 153 | 0 | 0 |
+| Fault runs of T42 to T45 (`logs/negative.md`) | 2026-12-30 | 5 faults | 5 | 0 | 0 |
 | Pad order, T22 with no or one slow cell, final RTL (`logs/pad_order.log`) | 2026-12-26 | 18 runs | 18 | 0 | 0 |
 | Self tests of the I3C models (`logs/model_selftest.log`) | 2026-12-26 | 2 models | 2 | 0 | 0 |
 

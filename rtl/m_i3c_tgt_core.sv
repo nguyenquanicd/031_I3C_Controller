@@ -439,6 +439,7 @@ module m_i3c_tgt_core #(
     logic             w_want_en;
     logic             reg_tgt_en;
     logic             reg_tgt_clr;
+    logic             reg_scl_clr;
     logic             w_en_go;
     logic             reg_gave;
     logic             reg_act_dly;
@@ -907,14 +908,18 @@ module m_i3c_tgt_core #(
     // Switch-on moment
     assign w_en_go = ~reg_tgt_en & w_want_en & w_high & reg_aval_ok & ~reg_line_busy & ~reg_tgt_clr;
 
-    // Enable and switch-off
+    // Enable and switch-off. The flops of the SCL side need an SCL edge to clear. The bus can be
+    // quiet while the target is off, so their clear stays until the first SCL clock after the
+    // switch-on. It ends a few core cycles after the rising edge, before the next falling edge.
     always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_en
       if (!i_rst_n_core) begin
         reg_tgt_en  <= 1'b0;
         reg_tgt_clr <= 1'b1;
+        reg_scl_clr <= 1'b1;
       end else begin
         reg_tgt_en  <= reg_tgt_en ? (w_want_en | ~w_high | reg_line_busy) : w_en_go;
         reg_tgt_clr <= ~w_cfg_on & (reg_tgt_clr | ~reg_tgt_en);
+        reg_scl_clr <= reg_tgt_clr | (reg_scl_clr & (reg_scl_last | ~i_scl_sync));
       end
     end
 
@@ -949,7 +954,7 @@ module m_i3c_tgt_core #(
 
     // Enable and switch-off of the SCL side
     assign o_tgt_en  = reg_tgt_en;
-    assign o_tgt_clr = reg_tgt_clr;
+    assign o_tgt_clr = reg_scl_clr;
 
     // --------------------------------------------------------------------------------------------
     // Request logic

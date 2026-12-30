@@ -606,7 +606,7 @@ The port groups are listed in section 5.2.
 | `i_role_active` | input | 1 | level | CLK-CORE | 0 | This IP is the active controller | u_ctrl_cmd `o_role_active` |
 | `i_tgt_state` | input | Fields | data, stable after its toggle | CLK-SCL | 0 | Address, length limits, enables and group addresses | u_tgt_sdr `o_tgt_state` |
 | `o_start_toggle` | output | 1 | level, each change is one request | CLK-CORE | 0 | Asks to pull SDA low for a START | u_tgt_sdr `i_start_toggle` |
-| `o_tgt_en` | output | 1 | static | CLK-CORE | 0 | Target enable | u_tgt_sdr `i_tgt_en` |
+| `o_tgt_en` | output | 1 | static | CLK-CORE | 0 | Target enable | u_tgt_sdr and u_pad `i_tgt_en` |
 | `i_scl_sync` | input | 1 | level | CLK-CORE | 1 | SCL after two flops | u_pad `o_scl_sync` |
 | `i_sda_sync` | input | 1 | level | CLK-CORE | 1 | SDA after two flops | u_pad `o_sda_sync` |
 | `o_ctrl_rst_per_req` | output | 1 | level | CLK-CORE | 0 | Reset request for the peripheral | Parent output |
@@ -680,7 +680,7 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `i_ccc_mrl` | input | [15:0] | Events and state of the SCL side | u_tgt_ccc `o_ccc_mrl` |
 | `i_ccc_mwl` | input | [15:0] | Events and state of the SCL side | u_tgt_ccc `o_ccc_mwl` |
 | `i_ccc_acc_nak` | input | 1 bit | Events and state of the SCL side | u_tgt_ccc `o_ccc_acc_nak` |
-| `o_tgt_clr` | output | 1 bit | Control of the SCL side | u_tgt_ccc `i_tgt_clr` |
+| `o_tgt_clr` | output | 1 bit | Control of the SCL side: clear after a switch-off, held until the first SCL clock after the switch-on (DEC-052) | u_tgt_ccc, u_tgt_sdr and u_pad `i_tgt_clr` |
 | `o_req_pend` | output | 1 bit | Control of the SCL side | u_tgt_sdr `i_req_pend` |
 | `o_req_type` | output | [1:0] | Control of the SCL side | u_tgt_sdr `i_req_type` |
 | `o_req_vt` | output | [1:0] | Control of the SCL side | u_tgt_sdr `i_req_vt` |

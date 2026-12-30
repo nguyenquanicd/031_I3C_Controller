@@ -1074,6 +1074,8 @@ If no START follows within the handoff time (100 us or longer), the old controll
 
 The filter is on after reset. On a pure I2C bus it stays on. As an I3C controller the IP bypasses it before the first START, while the bus is disabled. The first header of the controller uses Fm or Fm+ timing, because a target with its filter on does not see a 40 ns SCL pulse (REQ-FUNC-010). As a target the IP bypasses its filter in the acknowledge bit of the first 7'h7E header (DEC-036). The bypass flop uses the filtered SCL rising edge of this bit. At that time the unfiltered SCL has been high for about 50 ns, and it stays high because this header uses Fm or Fm+ times. SDA is low on both sides of the filter, because the target holds the acknowledge. The filter outputs therefore do not move at the switch. The falling edge that ends the bit reaches the target without the filter delay, so the bus may use 40 ns pulses directly after it. The falling edge before the acknowledge still passes the filter. The output delay of this first acknowledge therefore includes the filter delay of 50 ns: about 54 ns from the SCL edge at the pin to SDA. The limit of 12 ns holds from the bits after this acknowledge on (DEC-039).
 
+A target that was switched off starts again with its filter on. The filter comes on in the moment of the switch-on, when both lines have been high for the bus available time, so the switch makes no pulse. The first header after the switch-on therefore needs Fm or Fm+ timing again (DEC-052).
+
 #### 6.5.8 Requirements on the pad cell
 
 | ID | Requirement on the integrator |
@@ -6103,7 +6105,7 @@ The IP has the register bus as its only software interface. Every table uses the
 | MD04 | Get the message entry | M | APB4 read or `o_int_tgt` | `i3c_t_irq_sts.msg`, `i3c_t_msg.valid`, `i3c_t_msg.type`, `i3c_t_msg.vt`, `i3c_t_msg.len`, `i3c_t_msg.err` | One entry for each finished message, in bus order. |
 | MD05 | Read received data | O, for a write message | APB4 read | `i3c_t_rx_port.data`; for HDR also `i3c_t_cmd`, which holds the command bytes of the entry read last from `i3c_t_msg` (DEC-021) | Length divided by four, rounded up, gives the number of words. |
 | MD06 | Follow setting changes | O, on a setting change | APB4 read | `i3c_t_irq_sts.ccc`, `i3c_t_irq_sts.group`, `i3c_t_max`, `i3c_t_sts`, `i3c_t_grp` | The IP has already answered the controller; software updates its copy. |
-| MD07 | Leave the mode | O | APB4 read and write | Poll `i3c_t_sts.busy` = 0, then `i3c_t_ctrl.en` = 0 | The target ignores the bus. It must join again to be used. |
+| MD07 | Leave the mode | O | APB4 read and write | Poll `i3c_t_sts.busy` = 0, then `i3c_t_ctrl.en` = 0 | The target ignores the bus. It must join again to be used: addresses, groups, limits, event enables and activity state of the bus are cleared, also when the bus is quiet while the target is off (DEC-052). |
 
 #### 11.2.8 Mode 5: target requests
 
@@ -6425,6 +6427,7 @@ The bus model resolves drive strength: push-pull, pull-up, keeper and no driver 
 | TEST-027 | REQ-SAFE-007 | Full regression with the checker on, 200 MHz to 600 MHz (ASM-002); faults in the target engines and in the core side | No false error; detection rate measured | Random, fault injection | CFG-ASILB, CFG-ASILD |
 | TEST-028 | REQ-SAFE-008, REQ-SAFE-009 | Lines stuck at each level, drive by the wrong role; stopped transfer, request and handoff; write after the lock | Error within the stated time, lines released; settings unchanged after the lock | Directed | CFG-ASILB, CFG-ASILD |
 | TEST-029 | REQ-SAFE-010, REQ-SAFE-011 | Section 11.2.11 for every `sel` and `grp`; wrong key; busy bus | Reaction of the step table; refused requests change nothing | Directed | CFG-ASILB, CFG-ASILD |
+| TEST-030 | REQ-FUNC-004, REQ-FUNC-008 | Addresses, group, limits and events set by the bus; target off and on again, on a quiet bus and with traffic to others | The filter is on, old addresses and groups are silent, the registers show the same, the target joins again (DEC-052) | Directed | CFG-FULL, CFG-TGT |
 
 ### 15.3 Assertions and coverage
 
@@ -6517,7 +6520,7 @@ Maximum transition, capacitance and fanout come from the library. The enable and
 | EXC-006 | `set_false_path` | Settings of CDC-006 | None | SCL domain flops | No check | Target enabled only after the last change | Values are stable while used |
 | EXC-008 | `set_data_check` | Value at input B of `u_dont_touch_oe_wait` | None | Wait flag at input A of the same cell | After an SCL rising edge the latest arrival of the wait flag is before the earliest arrival of the value | Target read, all corners | PAD-10: both change at one rising edge in HDR-DDR and HDR-BT reads. XOR cell, value multiplexer and two buffers give the margin |
 | EXC-007 | `set_false_path` | `i_rst_n_core` through the reset synchronizer | None | Reset pins of the SCL and SDA domains | No recovery and removal check | Target enable = 0 | Section 7.3: the state is held at release |
-| EXC-009 | `set_max_delay` with `set_false_path -hold` | Values of m_i3c_tgt_core and m_i3c_tgt_cdc that change while the target is on: enable, preset address, request, live status, transmit memory with its start point, length and target; request fields of the registers | None | CLK-SCL and CLK-SDA flops | 4.0 ns | Functional | They change at a safe moment of the bus or with a handshake and are sampled without a synchronizer. The next SCL falling edge is at least 19.2 ns after the SDA edge; the synchronizer uses up to 15 ns of it at 200 MHz (ASM-002) |
+| EXC-009 | `set_max_delay` with `set_false_path -hold` | Values of m_i3c_tgt_core and m_i3c_tgt_cdc that change while the target is on: enable, clear of the SCL side, preset address, request, live status, transmit memory with its start point, length and target; request fields of the registers | None | CLK-SCL and CLK-SDA flops | 4.0 ns | Functional | They change at a safe moment of the bus or with a handshake and are sampled without a synchronizer. The next SCL falling edge is at least 19.2 ns after the SDA edge; the synchronizer uses up to 15 ns of it at 200 MHz (ASM-002) |
 | EXC-010 | `set_max_delay` with `set_false_path -hold` | Addresses and settings of m_i3c_tgt_ccc | None | CLK-CORE flops of m_i3c_tgt_core | One CLK-CORE period | Functional | CDC-005: the core loads them after their event toggle has passed two flops |
 | EXC-011 | `set_max_delay`; `set_false_path` | Start request toggle; controller value and role select | None; `u_dont_touch_sns_mid` | `o_pad_sda_oe` | 5.0 ns; no check | Functional | PAD-04 and PAD-06: the role changes only while both enables are 0 |
 | EXC-012 | `set_false_path` | `i_pad_scl`, `i_pad_sda` and the pad control outputs | None | First flop of the synchronizers in m_i3c_sfty_mon and m_i3c_sfty_tgt | No check | Functional, `PARA_ASIL_TARGET` > 0 | CDC-010: the synchronizer resolves the level |
@@ -7069,7 +7072,7 @@ All entries are planned. Results are added when the RTL exists.
 | REQ-FUNC-001 | m_i3c_ctrl_cmd, m_i3c_host | TEST-001, TEST-021, SVA-006, COV-001, COV-002 | Directed, random | CFG-CTRL, CFG-FULL, CFG-I2C |
 | REQ-FUNC-002 | m_i3c_ctrl_cmd | TEST-002, COV-001 | Directed, random | CFG-FULL |
 | REQ-FUNC-003 | m_i3c_ctrl_bit, m_i3c_ctrl_cmd | TEST-003, TEST-021, COV-001, COV-002 | Directed, random | CFG-CTRL, CFG-FULL, CFG-I2C |
-| REQ-FUNC-004 | m_i3c_tgt_sdr, m_i3c_tgt_core | TEST-004, TEST-022, COV-001 | Directed, random | CFG-FULL, CFG-TGT |
+| REQ-FUNC-004 | m_i3c_tgt_sdr, m_i3c_tgt_core | TEST-004, TEST-022, TEST-030, COV-001 | Directed, random | CFG-FULL, CFG-TGT |
 | REQ-FUNC-005 | m_i3c_ctrl_bit, m_i3c_pad | TEST-005, TEST-006, COV-001 | Directed | CFG-FULL |
 | REQ-FUNC-006 | m_i3c_ctrl_hdr, m_i3c_tgt_hdr | TEST-007, COV-001, COV-002 | Directed, random | CFG-CTRL, CFG-FULL |
 | REQ-FUNC-007 | m_i3c_host, m_i3c_ctrl_hdr, m_i3c_tgt_hdr | TEST-008, COV-001, COV-002 | Directed, random | CFG-FULL |
@@ -7171,6 +7174,7 @@ All entries are planned. Results are added when the RTL exists.
 | DEC-049 | Decision | A transient fault that leaves the two copies in different states is cleared by a hardware reset, not by a resynchronization. | Section 11.2.11 | Author choice, confirmed by the user 2026-12-28 |
 | DEC-050 | Decision | The bus checker gives no result where the bus alone does not allow a certain answer. | Prevents false alarms; M15 lists the cases | Author choice, confirmed by the user 2026-12-28 |
 | DEC-051 | Decision | The output flops of the controller in m_i3c_pad have a second copy in m_i3c_sfty_dcls, driven by the second copy of the engines, 2 cycles behind. The copy uses the pad settings of the first register block, delayed by 2 cycles. | Fault 604 of the fault injection campaign: a wrong SDA value of one cycle ended a message without an alarm. A second set of flops inside m_i3c_pad was rejected, because synthesis may merge equal flops | Solution A1, approved by the user 2026-12-29 |
+| DEC-052 | Decision | The clear of the SCL side after a switch-off of the target stays until the first SCL clock after the switch-on, and the filter of the pads is on from the switch-on to this clock. | The flops of the SCL side need an SCL edge to clear. On a quiet bus the old state survived (BUG-036) | Fix approved by the user 2026-12-30 |
 | AOU-01 to AOU-10 | Assumption of use | Conditions for the integrator, listed in section 18.7. | `PARA_ASIL_TARGET` > 0 | Confirmed by the user 2026-12-27 |
 | ASM-007 | Assumption | REQ-IF-004 had one exception after an end-of-data bit of 1. | None | Closed 2026-12-24 by DEC-028: no exception |
 | ASM-008 | Assumption | `i3c_hc_ctrl.i2c_dev` and `i3c_que_thr.ibi_seg` had no effect. | None | Closed 2026-12-24 by DEC-029 and DEC-030 |

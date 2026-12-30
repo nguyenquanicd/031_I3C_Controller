@@ -271,7 +271,7 @@ if {$I3C_EN_TGT} {
 
   # EXC-009: values that the core changes while the target is on, at a safe moment of the bus or
   # with a handshake. The SCL side samples them without a synchronizer, so they need a limit.
-  set I3C_LIVE_C2S [get_cells {u_tgt_core/gen_tgt?reg_tgt_en_reg*  u_tgt_core/gen_tgt?reg_tgt_clr_reg*
+  set I3C_LIVE_C2S [get_cells {u_tgt_core/gen_tgt?reg_tgt_en_reg*  u_tgt_core/gen_tgt?reg_scl_clr_reg*
                                u_tgt_core/gen_tgt?reg_pre_addr_reg*
                                u_tgt_core/gen_tgt?reg_pre_toggle_reg*
                                u_tgt_core/gen_tgt?reg_start_toggle_reg*

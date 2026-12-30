@@ -51,3 +51,8 @@
 | T39 | `m_i3c_sfty_tgt.sv` | the bus checker uses the wrong parity | no error event without its cause | PASS | DETECTED | `ASSERT tb_i3c_top.d[1].sf S4 no error event without its cause @18702500` |
 | T40 | `m_i3c_ctrl_cmd.sv` | even parity in place of odd parity of write data | data and status seen by the NXP target | PASS | DETECTED | `FAIL T40 NXP target has the address @19642600 00` |
 | T41 | `m_i3c_tgt_sdr.sv` | interrupt without its mandatory byte | interrupt payload seen by the CHIPS Alliance controller | PASS | DETECTED | `FAIL T41 interrupt payload @602212500 got 00ffff7f expected 00bbaa5c` |
+| T42 | `m_i3c_host.sv` | rows 8 to 15 of the result table are written to rows 0 to 7 | all rows of both tables | PASS | DETECTED | `FAIL T42 round 0: all rows of both tables @69922600 0 2 2 2 2 wrong, last DA 15 00000000/13` |
+| T43 | `m_i3c_tgt_ccc.sv` | the top bit of a read limit from the bus is lost | limits by direct codes | PASS | DETECTED | `FAIL T43 round 0 limits by direct codes @202477600 got 3919c9b9 expected b919c9b9` |
+| T44 | `m_i3c_ctrl_hdr.sv` | exit pattern in place of the restart pattern | one exit for each chain | PASS | DETECTED | `FAIL T44 chain 0 message 1 in model 1 @74877600 kind 11/2 code 0000000000000003/000000310000006c stat 0/0 len ` |
+| T45 | `m_i3c_tgt_core.sv` | the clear of the SCL side does not wait for an SCL edge (BUG-036) | old state after a disable on a quiet bus | PASS | DETECTED | `FAIL T45 quiet bus: spike filter on before the first header @293172600` |
+| T45b | `m_i3c_pad.sv` | an old filter bypass is still active after the switch-on (BUG-036) | spike filter on before the first header | PASS | DETECTED | `FAIL T45 quiet bus: spike filter on before the first header @293172600` |
