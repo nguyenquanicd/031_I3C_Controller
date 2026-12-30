@@ -41,3 +41,13 @@
 | T24c | `m_i3c_ctrl_cmd.sv` | queue reset keeps the count of the open segment | length after a queue reset | PASS | DETECTED | `FAIL T24 queue reset: only the later bytes are counted @267607600 48` |
 | T24d | `m_i3c_ctrl_cmd.sv` | lost byte judged when the bit ends | bytes after a time-out | PASS | DETECTED | `FAIL T24 time-out: no stored byte is lost or repeated @399327600 40 bytes, 4 wrong` |
 | T24b | `m_i3c_ctrl_cmd.sv` | I2C transfer accepted without i2c_dev | refusal 0xA | PASS | DETECTED | `FAIL T24 I2C command without i2c_dev refused @477692600 resp 01000002 exp err a tid 1 len 0` |
+| T34 | `m_i3c_host.sv` | queue overflow is not recorded | status after one word more | PASS | DETECTED | `FAIL T34 command queue: one word more @2467600 got 00000000 expected 00000100` |
+| T35 | `m_i3c_sfty_mon.sv` | the code of the write data is not checked | write data or code, each bit | PASS | DETECTED | `FAIL T35 write data or code, bit 0 @19562604 alarm 01 status 00000000 data 05820903/05820903 alarm after the c` |
+| T35b | `m_i3c_sfty_dcls.sv` | a difference of the register copy is ignored | difference of one bit in the register copy | PASS | DETECTED | `FAIL T35 difference of one bit in the register copy is found @107358504 2000 ns` |
+| T36 | `m_i3c_fifo.sv` | bit 0 of the index is not part of the check | queue code of every word | PASS | DETECTED | `ASSERT tb_i3c_top.d[0].sf S4 no error event without its cause @75407778` |
+| T37 | `m_i3c_sfty_mon.sv` | the pad monitor does not look at SDA | SDA stuck | PASS | DETECTED | `FAIL T37 SDA stuck at 0 is found @87261170 9000 ns` |
+| T37b | `m_i3c_sfty_mon.sv` | the locked settings are not loaded back into the registers | enables after a write | PASS | DETECTED | `ASSERT tb_i3c_top.d[0].hm.rd_reg H2 a writable field reads its written value @417187500` |
+| T38 | `m_i3c_sfty_mon.sv` | a request is accepted with any key | wrong key is refused | PASS | DETECTED | `ASSERT tb_i3c_top.d[0].sf S4 no error event without its cause @38047914` |
+| T39 | `m_i3c_sfty_tgt.sv` | the bus checker uses the wrong parity | no error event without its cause | PASS | DETECTED | `ASSERT tb_i3c_top.d[1].sf S4 no error event without its cause @18702500` |
+| T40 | `m_i3c_ctrl_cmd.sv` | even parity in place of odd parity of write data | data and status seen by the NXP target | PASS | DETECTED | `FAIL T40 NXP target has the address @19642600 00` |
+| T41 | `m_i3c_tgt_sdr.sv` | interrupt without its mandatory byte | interrupt payload seen by the CHIPS Alliance controller | PASS | DETECTED | `FAIL T41 interrupt payload @602212500 got 00ffff7f expected 00bbaa5c` |

@@ -1,8 +1,8 @@
 {
  "meta": {
   "ip": "VLSIT_I3C",
-  "version": "0.2",
-  "date": "2026-12-28",
+  "version": "0.3",
+  "date": "2026-12-29",
   "asil": "D",
   "source_spec": "VLSIT_I3C_CONTROLLER_HDS v0.6 and the RTL of 031_I3C_Controller",
   "selected_config": "CFG-D",
@@ -2466,7 +2466,7 @@
    "id": "SM-08A",
    "name": "Target bus checker, SDR",
    "type": "diverse redundancy",
-   "principle": "Samples SCL and SDA with the core clock, decodes SDR and I2C frames again and compares address, direction, data and length with the target messages.",
+   "principle": "Samples SCL and SDA with the core clock, decodes SDR and I2C frames again and compares address, direction, data and message ends with the entries that u_tgt_core takes from the crossing, and sent bytes with those that it gives to the crossing. Not covered: the words, the length and the status that u_tgt_core makes from these entries, and a wrong own address, because the checker takes the address from u_tgt_ccc.",
    "alarm": "i3c_sfty_sts.chk, o_sfty_alarm",
    "dc_rf": 0.9,
    "dc_latent": 0.9,
@@ -2491,7 +2491,7 @@
    "id": "SM-08B",
    "name": "Target bus checker, full",
    "type": "diverse redundancy",
-   "principle": "As SM-08A, and also command codes, dynamic addresses, HDR modes, requests and acknowledge bits.",
+   "principle": "As SM-08A, and also command codes, dynamic addresses with an own copy, the ENTDAA identity, HDR modes, requests and acknowledge bits. The words, the length and the status that u_tgt_core makes are covered by SM-07 only.",
    "alarm": "i3c_sfty_sts.chk, o_sfty_alarm",
    "dc_rf": 0.99,
    "dc_latent": 0.99,
@@ -7115,18 +7115,10 @@
    "f_safe_basis": "",
    "sm_rf": [
     {
-     "sm": "SM-08A",
-     "dc": 0.6
-    },
-    {
      "sm": "SM-08B"
     }
    ],
    "sm_latent": [
-    {
-     "sm": "SM-08A",
-     "dc": 0.6
-    },
     {
      "sm": "SM-08B"
     },
@@ -7246,10 +7238,6 @@
    "f_safe_basis": "",
    "sm_rf": [
     {
-     "sm": "SM-08A",
-     "dc": 0.6
-    },
-    {
      "sm": "SM-08B"
     }
    ],
@@ -7343,23 +7331,11 @@
    "sm_rf": [
     {
      "sm": "SM-07"
-    },
-    {
-     "sm": "SM-08A"
-    },
-    {
-     "sm": "SM-08B"
     }
    ],
    "sm_latent": [
     {
      "sm": "SM-07"
-    },
-    {
-     "sm": "SM-08A"
-    },
-    {
-     "sm": "SM-08B"
     },
     {
      "sm": "SM-14"
@@ -7450,12 +7426,6 @@
    "sm_rf": [
     {
      "sm": "SM-07"
-    },
-    {
-     "sm": "SM-08A"
-    },
-    {
-     "sm": "SM-08B"
     }
    ],
    "sm_latent": []
@@ -8972,7 +8942,7 @@
   },
   {
    "id": "OI-02",
-   "text": "All coverages come from the coverage classes; no fault injection was run.",
+   "text": "All coverages of this model come from the coverage classes. The fault injection campaign of 2026-12-30 on the RTL gives for 435 faults of the ASIL D set: 100.0 % (95 % interval 98 to 100 %), no dangerous fault (verification/logs/fault_campaign.md). The sample is too small to confirm the value of a single mechanism, and gates, library cells and memories have no fault runs.",
    "owner": "verification",
    "impact": "SPFM and LFM can change"
   },
@@ -9002,9 +8972,9 @@
   },
   {
    "id": "OI-08",
-   "text": "In the ASIL B set three failure modes have no mechanism: settings and replies of u_tgt_ccc, and addresses and timers of u_tgt_core.",
+   "text": "In the ASIL B set these failure modes of the target role have no mechanism: addresses, settings and replies of u_tgt_ccc (with the identity sent in ENTDAA), and words, length and status of a message, addresses and timers of u_tgt_core. Faults 693, 705 and 762 of the fault injection campaign show it: a wrong identity and a length that is 8 bytes too small, both without an alarm.",
    "owner": "designer, integrator",
-   "impact": "accepted residual; a product that uses the target role at ASIL B takes PARA_ASIL_TARGET = 2 (REC-11)"
+   "impact": "accepted by the user on 2026-12-29 without an RTL change; a product that uses the target role takes PARA_ASIL_TARGET = 2 (REC-11). With PARA_ASIL_TARGET = 1 the system needs the measures of HDS section 18.8"
   },
   {
    "id": "OI-09",
@@ -9291,11 +9261,11 @@
   "RF-008": "Not a detector: the comment of the synchronizer cell names parity as an example of its reset value"
  },
  "sections": {
-  "summary_vi": "**Kết quả là ước tính (ESTIMATE), không phải chứng nhận.** FIT là giá trị giữ chỗ, kích thước ước tính từ RTL, độ phủ lấy theo mức điển hình và chưa có chiến dịch tiêm lỗi.\n\n- Các cơ chế SM-03 đến SM-11 đã có trong RTL (`PARA_ASIL_TARGET` = 2). Chúng chưa được kiểm chứng.\n- Bộ ASIL D (`CFG-D`) đạt ở 6/6 cấu hình hàng đợi (flop hoặc RAM; độ sâu nhỏ nhất, mặc định, lớn nhất). SPFM thấp nhất 99.31 %.\n- Khi tắt các cơ chế (`CFG-RTL`), IP không đạt ASIL B và không đạt ASIL D.\n- Kết quả có tính ba cơ chế do SoC thực hiện: giám sát clock (SM-12), giám sát reset (SM-13), LBIST/MBIST (SM-14). Xem AOU-06, AOU-07, AOU-08.\n- Rủi ro còn lại: dữ liệu SDR đọc về và I2C cần phần mềm bảo vệ đầu cuối; ở bộ B, cài đặt và trả lời của lệnh CCC phía target chưa có cơ chế riêng (OI-08); vai trò target cần clock lõi chạy đủ nhanh để SM-08 và SM-09 lấy mẫu bus.",
+  "summary_vi": "**Kết quả là ước tính (ESTIMATE), không phải chứng nhận.** FIT là giá trị giữ chỗ, kích thước ước tính từ RTL, độ phủ lấy theo mức điển hình. Chiến dịch tiêm lỗi đã chạy, nhưng số đo chưa được đưa vào FMEDA.\n\n- Các cơ chế SM-03 đến SM-11 đã có trong RTL (`PARA_ASIL_TARGET` = 2).\n- Bộ ASIL D (`CFG-D`) đạt ở 6/6 cấu hình hàng đợi (flop hoặc RAM; độ sâu nhỏ nhất, mặc định, lớn nhất). SPFM thấp nhất 99.14 %.\n- Khi tắt các cơ chế (`CFG-RTL`), IP không đạt ASIL B và không đạt ASIL D.\n- Kết quả có tính ba cơ chế do SoC thực hiện: giám sát clock (SM-12), giám sát reset (SM-13), LBIST/MBIST (SM-14). Xem AOU-06, AOU-07, AOU-08.\n- Rủi ro còn lại: dữ liệu SDR đọc về và I2C cần phần mềm bảo vệ đầu cuối; ở bộ B, vai trò target gần như chưa có cơ chế cho địa chỉ, cài đặt, trả lời lệnh CCC, và cho từ, độ dài, trạng thái của bản tin (OI-08): `u_tgt_ccc` chỉ được kiểm soát 9 %, `u_tgt_core` 19,8 %. Sản phẩm dùng vai trò target cần `PARA_ASIL_TARGET` = 2; vai trò target cần clock lõi chạy đủ nhanh để SM-08 và SM-09 lấy mẫu bus.",
   "scope": "The element is `m_i3c_top` with both roles, all HDR modes, handoff and Hot-Join built in. It is analysed as a Safety Element out of Context. The size of each block comes from a scan of the RTL text with the synthesis branch selected and `PARA_ASIL_TARGET` = 2.\n\nThe queues can be built from flops or RAM, with a depth parameter. This model uses the default build (flops, depth 16 and 64). Section FMEDA lists the result for the other builds. The storage of the target messages and the crossing FIFOs are always flops.",
-  "mechanisms": "Both sets use the register copy SM-04B. The signature SM-04A of the first proposal is not built, because the lockstep copy needs the settings in any case. The set for ASIL B uses SM-08A. The set for ASIL D replaces it by SM-08B and adds SM-07.\n\nThe lockstep covers only logic of the core clock, with the synchronizers outside. The SCL and SDA domain is covered by a second, independent decoder that samples the bus with the core clock.\n\nAll mechanisms of the selected set exist in the RTL. SM-02 is partial, because software can switch it off. No mechanism has been verified yet.",
-  "fmeda": "No safe fraction is claimed. Each failure mode counts in full. A fault of a mission block that a mechanism detects is reported, so it is not latent. The queue storage includes the check bits.\n\nResult for each queue build, with the same model and the same inputs:\n\n| Storage | Depth, command / data | Set | SPFM perm. | SPFM trans. | LFM | PMHF (FIT) | Added area | Verdict |\n|---|---|---|---|---|---|---|---|---|\n| flop | 4 / 8 | ASIL B | 97.39 % | 96.95 % | 93.18 % | 0.2941 | 140.89 % | PASS (estimate) |\n| flop | 16 / 64 | ASIL B | 97.64 % | 97.71 % | 94.02 % | 0.3485 | 100.89 % | PASS (estimate) |\n| flop | 128 / 256 | ASIL B | 98.17 % | 98.51 % | 95.94 % | 0.5889 | 44.92 % | PASS (estimate) |\n| RAM | 4 / 8 | ASIL B | 97.42 % | 96.95 % | 93.27 % | 0.2942 | 135.47 % | PASS (estimate) |\n| RAM | 16 / 64 | ASIL B | 97.58 % | 97.85 % | 93.81 % | 0.3649 | 110.72 % | PASS (estimate) |\n| RAM | 128 / 256 | ASIL B | 97.96 % | 98.61 % | 95.14 % | 0.6852 | 66.47 % | PASS (estimate) |\n| flop | 4 / 8 | ASIL D | 99.57 % | 99.50 % | 93.35 % | 0.0544 | 162.83 % | PASS (estimate) |\n| flop | 16 / 64 | ASIL D | 99.50 % | 99.33 % | 94.09 % | 0.1088 | 116.44 % | PASS (estimate) |\n| flop | 128 / 256 | ASIL D | 99.31 % | 99.13 % | 95.88 % | 0.3493 | 51.78 % | PASS (estimate) |\n| RAM | 4 / 8 | ASIL D | 99.57 % | 99.50 % | 93.43 % | 0.0545 | 156.57 % | PASS (estimate) |\n| RAM | 16 / 64 | ASIL D | 99.52 % | 99.30 % | 93.90 % | 0.1252 | 127.79 % | PASS (estimate) |\n| RAM | 128 / 256 | ASIL D | 99.39 % | 99.10 % | 95.12 % | 0.4455 | 76.62 % | PASS (estimate) |\n\nThe added area is the share of the safety hardware in the sizes of the RTL scan. The scan counts large parity trees and wide compares without the sharing that synthesis finds, so synthesis has to confirm it.",
-  "configs": "`CFG-BL` leaves out the lockstep of the controller logic only. It fails the ASIL B gates in 5 of the six queue builds. `CFG-RTL` shows the build with all mechanisms of the IP switched off.",
+  "mechanisms": "Both sets use the register copy SM-04B. The signature SM-04A of the first proposal is not built, because the lockstep copy needs the settings in any case. The set for ASIL B uses SM-08A. The set for ASIL D replaces it by SM-08B and adds SM-07.\n\nThe lockstep covers only logic of the core clock, with the synchronizers outside. The SCL and SDA domain is covered by a second, independent decoder that samples the bus with the core clock.\n\nAll mechanisms of the selected set exist in the RTL. SM-02 is partial, because software can switch it off. The mechanisms were exercised by the tests T34 to T39 and by a fault injection campaign; the results are in `verification/dv_spec.md`. The coverages of this model are still those of the literature classes.\n\nIn the ASIL B set the target role is weakly covered. SM-08A sees the entries at the crossing, not what u_tgt_core makes from them, and it takes the own address from u_tgt_ccc. The verdict of the set hides this, because the target blocks are a small part of the IP: u_tgt_ccc is controlled only to 9 % and u_tgt_core to 19.8 %.",
+  "fmeda": "No safe fraction is claimed. Each failure mode counts in full. A fault of a mission block that a mechanism detects is reported, so it is not latent. The queue storage includes the check bits.\n\nResult for each queue build, with the same model and the same inputs:\n\n| Storage | Depth, command / data | Set | SPFM perm. | SPFM trans. | LFM | PMHF (FIT) | Added area | Verdict |\n|---|---|---|---|---|---|---|---|---|\n| flop | 4 / 8 | ASIL B | 97.71 % | 96.79 % | 95.44 % | 0.2981 | 140.89 % | PASS (estimate) |\n| flop | 16 / 64 | ASIL B | 97.87 % | 96.79 % | 95.95 % | 0.3525 | 100.89 % | PASS (estimate) |\n| flop | 128 / 256 | ASIL B | 97.87 % | 96.79 % | 97.12 % | 0.5928 | 44.92 % | PASS (estimate) |\n| RAM | 4 / 8 | ASIL B | 97.73 % | 96.79 % | 95.50 % | 0.2982 | 135.47 % | PASS (estimate) |\n| RAM | 16 / 64 | ASIL B | 97.86 % | 96.79 % | 95.82 % | 0.3688 | 110.72 % | PASS (estimate) |\n| RAM | 128 / 256 | ASIL B | 97.87 % | 96.79 % | 96.63 % | 0.6891 | 66.47 % | PASS (estimate) |\n| flop | 4 / 8 | ASIL D | 99.69 % | 99.66 % | 95.38 % | 0.0372 | 162.83 % | PASS (estimate) |\n| flop | 16 / 64 | ASIL D | 99.63 % | 99.44 % | 95.86 % | 0.0916 | 116.44 % | PASS (estimate) |\n| flop | 128 / 256 | ASIL D | 99.40 % | 99.17 % | 97.00 % | 0.3319 | 51.78 % | PASS (estimate) |\n| RAM | 4 / 8 | ASIL D | 99.69 % | 99.66 % | 95.44 % | 0.0373 | 156.57 % | PASS (estimate) |\n| RAM | 16 / 64 | ASIL D | 99.65 % | 99.39 % | 95.74 % | 0.1079 | 127.79 % | PASS (estimate) |\n| RAM | 128 / 256 | ASIL D | 99.49 % | 99.14 % | 96.51 % | 0.4282 | 76.62 % | PASS (estimate) |\n\nThe added area is the share of the safety hardware in the sizes of the RTL scan. The scan counts large parity trees and wide compares without the sharing that synthesis finds, so synthesis has to confirm it.",
+  "configs": "`CFG-BL` leaves out the lockstep of the controller logic only. It fails the ASIL B gates in 6 of the six queue builds. `CFG-RTL` shows the build with all mechanisms of the IP switched off.",
   "verification": "Every coverage value has to be confirmed by a fault injection campaign. The start-up test of each mechanism has to run in simulation before it is written as software."
  }
 }

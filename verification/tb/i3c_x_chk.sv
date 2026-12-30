@@ -22,9 +22,12 @@ module i3c_x_chk #(parameter string PRE = "X", parameter int N = 9) (
   // The wait gate of the target enable is closed before the SCL falling edge at which it is used, so that its inputs
   // cannot open and close it on that edge (PAD-10). The values are those before the edge.
   always @(negedge clk_tgt) if (rst_n) begin `CK(8, "wait gate closed before the SCL falling edge", gate_wait, gate_one_n) end
+  logic l_rst = 0;
   always @(posedge clk) begin
     l_ack <= ack; l_req <= req;
-    `CK(3, "pads are released in reset", !rst_n, oe == 0)
+    // The reset is asynchronous: it counts from the second edge, so that the delay of a cell is over
+    l_rst <= !rst_n;
+    `CK(3, "pads are released in reset", !rst_n && l_rst, oe == 0)
     `CK(4, "interrupts and requests are 0 in reset", !rst_n, {int_hci, int_tgt, req} == 0)
     if (rst_n) begin
       `CK(5, "a DMA request falls after its acknowledge", |(ack & ~l_ack & l_req), 1'b1)

@@ -519,6 +519,8 @@ The table is read from the port list of the RTL. Direction and range are those o
 | `o_sts_scl_oe` | output | 1 bit | Status for the register block: filter bypass, SDA enable, SCL enable | u_csr `i_i3c_pad_sts_scl_oe` |
 | `o_sts_role` | output | 1 bit | Safety: role that drives the pads now, 1 = controller | u_sfty_mon `i_role_ctrl`, u_sfty_tgt `i_role_sel` |
 | `i_sfty_release` | input | 1 bit | Safety: 1 = both output enables are 0 | u_sfty_mon `o_sfty_release` |
+| `o_tap_drv` | output | [7:0] | Safety, for the second copy: value, enable, pull-up and keeper flops of the controller stage, 2 bits each | u_sfty_dcls `i_pad_tap` |
+| `o_tap_set` | output | [6:0] | Safety, for the second copy: synchronized enable of the target, drive select (2), role, I2C bus, filter off, was controller | u_sfty_dcls `i_pad_tap` |
 
 ## 6. Parameters
 
@@ -745,6 +747,7 @@ Area and power estimate: about 25 flops and 10 library cells, at the default par
 - Before oe falls, the open-drain pull-up is already on (PAD-05).
 - In scan mode the pads are released.
 - `i_sfty_release` acts in the same gate as the scan mode. It comes from a flop and changes only one input of the gate. The pull-up and keeper controls do not change.
+- m_i3c_sfty_dcls holds a second copy of the controller stage and compares it in every cycle (TOP DEC-051). `o_tap_drv` and `o_tap_set` only read the flops; they change nothing in the path to the pads. The multiplexers and gates behind the flops and the target drive are not part of this copy.
 - The first-bit mark ends at the SCL rising edge that releases SDA, so the wait gate is closed before the next falling edge (PAD-10).
 - At an SCL rising edge the wait flag may fall while the value rises. The flag must reach the wait gate first (TOP EXC-008). Two buffers in the value input of the gate add margin; they are not in the path to the pad.
 

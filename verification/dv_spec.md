@@ -12,7 +12,7 @@
 | Companion documents | vplan.csv, model_register.json, coverage_report.md, bug_report.md, review_ledger.md, waveforms_sim/waveform_compare.md, logs/ |
 | Diagram source | figures/dv_env.drawio, figures/dv_tb.drawio |
 
-**How to read this document.** Every result was read from a file in `logs/` on 2026-12-26. Paths are relative to the folder `verification`. Where no file shows a fact, the text says "not measured" or "not implemented". Sections 2 to 8 describe the method, sections 9 to 11 the inventory and the results, section 12 the gaps. The tests were written from the specification, not from the RTL.
+**How to read this document.** Every result was read from a file in `logs/`; sections 9 and 10 give the date of each run, from 2026-12-26 to 2026-12-30. Paths are relative to the folder `verification`. Where no file shows a fact, the text says "not measured" or "not implemented". Sections 2 to 8 describe the method, sections 9 to 11 the inventory and the results, section 12 the gaps. The tests were written from the specification, not from the RTL.
 
 ---
 
@@ -651,8 +651,8 @@ Reuse targets: a new testcase changes only the test layer, with 30 lines or fewe
 
 | Metric | Kind | Target | Measured by | Merged over |
 |---|---|---|---|---|
-| Line | code | open: the user has not set it (section 13, item 4) | Verilator `--coverage-line` | all tests, seed 1 |
-| Toggle | code | open: the user has not set it (section 13, item 4) | Verilator `--coverage-toggle` | all tests, seed 1 |
+| Line | code | 98 % (user, 2026-12-28) | Verilator `--coverage-line` | all tests, seed 1 |
+| Toggle | code | 98 % (user, 2026-12-28) | Verilator `--coverage-toggle` | all tests, seed 1 |
 | Functional points | functional | 100 percent of the points in `scripts/regress.py` | i3c_fcov | all tests and seeds |
 | Assertion hits | assertion cover | every assertion hit | counters in the log | all tests and seeds |
 
@@ -689,6 +689,16 @@ Reuse targets: a new testcase changes only the test layer, with 30 lines or fewe
 | Dangerous | No event and no indication, and the outputs or the data differ from the run without a fault |
 | No effect | All outputs and all data equal the run without a fault |
 | Coverage | (detected + indicated) / (detected + indicated + dangerous), with the 95 % Wilson interval |
+
+Results of 2026-12-30 with the RTL of `../rtl_ip_report.md` section 10 (`logs/fault_campaign.md`):
+
+| Campaign | Faults | Detected | Indicated | Dangerous | No effect | Coverage, 95 % interval |
+|---|---|---|---|---|---|---|
+| ASIL B | 420 | 110 | 3 | 3 | 304 | 97.4 %, 93 to 99 % |
+| ASIL D | 435 | 150 | 2 | 0 | 283 | 100.0 %, 98 to 100 % |
+| Pad output flops, ASIL B | 142 | 91 | 0 | 0 | 51 | 100.0 %, 96 to 100 % |
+
+The run without a fault gives no alarm in each campaign. The three dangerous faults at ASIL B are 693, 705 (`m_i3c_tgt_ccc`) and 762 (`m_i3c_tgt_core`); the ASIL B set has no mechanism for them, see HDS section 18.8. In `m_i3c_tgt_ccc` few faults have an effect with this workload: 2 of 15 at ASIL B and none of 15 at ASIL D.
 
 Limits: the faults are in the RTL and not in gates; the library cells and the memories are not in the list (T36 changes the stored words); a fault without effect in this workload can have an effect in another one, so it is not counted as safe.
 
@@ -945,11 +955,11 @@ No model of a real I3C part was found for free download. The search does not pro
 | T32 (`tests/t32_ref_filter.svh`) | - | the design as target follows a controller that uses the shortest legal clock directly after the acknowledge of the first header | header acknowledged, filter bypassed, address assigned, write acknowledged, entry and data, no violation | REQ-IF-008, REQ-FUNC-010 | one DUT as target, rc, all checkers | none | waveforms_sim/tests/t32_bus.vcd | seed 1 PASS (15 checks), seed 2 PASS (15 checks), seed 3 PASS (15 checks), 2026-12-26 |
 | T33 (`tests/t33_ref_host.svh`) | TEST-010, TEST-014, TEST-016 | registers, interrupts, DMA requests and queue levels against the independent host-side model, and two target addresses with their own identity | reset map, random access, interrupt causes one by one, requests of four queues, levels, identity, messages and requests of target address 1 | REQ-IF-011, REQ-RESET-001, REQ-FUNC-004, REQ-FUNC-008 | both DUTs, rt0, rc, hm, all checkers | forced and injected events | waveforms_sim/tests/t33_bus.vcd | seed 1 PASS (163 checks), seed 2 PASS (163 checks), seed 3 PASS (163 checks), 2026-12-26 |
 | T34 (`tests/t34_sfty_events.svh`) | TEST-023 | queue overflow and read of an empty queue recorded in every build | capability, no event before the depth, status bits 8 and 10, alarm only when enabled, traffic afterwards | REQ-SAFE-001, REQ-SAFE-012 | two DUTs, sf, hm, all checkers | writes to full queues, reads of empty queues | waveforms_sim/tests/t34_bus.vcd | pass, seeds 1, 2 and 3: 77, 82 and 82 checks at `PARA_ASIL_TARGET` 0, 1 and 2. The test is directed: the seed does not change its sequence. The waveform file is open |
-| T35 (`tests/t35_apb_code.svh`) | TEST-024 | every wrong APB code found, correct codes never reported, one-sided change of the register copy | status bit and alarm for each wrong bit, no event for correct codes, read data code, transfer done | REQ-SAFE-002, REQ-SAFE-003 | two DUTs, sf, hm, all checkers | wrong code, address, control and data bits; one forced copy bit | waveforms_sim/tests/t35_bus.vcd | pass, seed 1: 9, 348 and 348 checks at `PARA_ASIL_TARGET` 0, 1 and 2; other seeds and the waveform file are open |
-| T36 (`tests/t36_queue_code.svh`) | TEST-025 | wrong bits and words from a wrong place in each of the eight queues | data right and count 1 for one bit; event, alarm and no new command for two bits and a wrong place | REQ-SAFE-004 | two DUTs, sf, hm, all checkers | changed words in the queue memories | waveforms_sim/tests/t36_bus.vcd | pass, seed 1: 6, 276 and 276 checks at `PARA_ASIL_TARGET` 0, 1 and 2; other seeds and the waveform file are open |
+| T35 (`tests/t35_apb_code.svh`) | TEST-024 | every wrong APB code found, correct codes never reported, one-sided change of the register copy | status bit and alarm for each wrong bit, no event for correct codes, read data code, transfer done | REQ-SAFE-002, REQ-SAFE-003 | two DUTs, sf, hm, all checkers | wrong code, address, control and data bits; one forced copy bit | waveforms_sim/tests/t35_bus.vcd | pass, seeds 1, 2 and 3: 9, 348 and 348 checks at `PARA_ASIL_TARGET` 0, 1 and 2, 2026-12-30. The waveform file is open |
+| T36 (`tests/t36_queue_code.svh`) | TEST-025 | wrong bits and words from a wrong place in each of the eight queues | data right and count 1 for one bit; event, alarm and no new command for two bits and a wrong place | REQ-SAFE-004 | two DUTs, sf, hm, all checkers | changed words in the queue memories | waveforms_sim/tests/t36_bus.vcd | pass, seeds 1, 2 and 3: 6, 276 and 276 checks at `PARA_ASIL_TARGET` 0, 1 and 2, 2026-12-30. The waveform file is open |
 | T37 (`tests/t37_pad_wdg.svh`) | TEST-028 | pad monitor, progress watchdog and lock | event inside the stated time and not before the limit, alarm, both lines released, settings unchanged after the lock | REQ-SAFE-008, REQ-SAFE-009, REQ-SAFE-010 | two DUTs, sf, hm, all checkers | lines held at 0 and 1, SCL driven in the target role, engines stopped | waveforms_sim/tests/t37_bus.vcd | pass, seeds 1, 2 and 3: 6, 80 and 80 checks at `PARA_ASIL_TARGET` 0, 1 and 2. The test is directed: the seed does not change its sequence. The waveform file is open |
-| T38 (`tests/t38_inject.svh`) | TEST-029 | start-up test of HDS section 11.2.11 for every mechanism and signal group | refused, armed and done state, the one expected status bit, alarm, message or response error, normal traffic afterwards | REQ-SAFE-010, REQ-SAFE-011 | two DUTs, sf, hm, all checkers | test errors of `i3c_sfty_inj` | waveforms_sim/tests/t38_bus.vcd | pass, seed 1: 19, 517 and 684 checks at `PARA_ASIL_TARGET` 0, 1 and 2; other seeds and the waveform file are open |
-| T39 (`tests/t39_tgt_clocks.svh`) | TEST-027 | no false error of the target bus checker from 200 MHz to 600 MHz | responses, entries and data at six clocks, no event, alarm idle | REQ-SAFE-007, REQ-CLK-001 | two DUTs, sf, hm, all checkers | core clock of the target | waveforms_sim/tests/t39_bus.vcd | pass, seed 1: 261, 261 and 261 checks at `PARA_ASIL_TARGET` 0, 1 and 2; other seeds and the waveform file are open |
+| T38 (`tests/t38_inject.svh`) | TEST-029 | start-up test of HDS section 11.2.11 for every mechanism and signal group | refused, armed and done state, the one expected status bit, alarm, message or response error, normal traffic afterwards | REQ-SAFE-010, REQ-SAFE-011 | two DUTs, sf, hm, all checkers | test errors of `i3c_sfty_inj` | waveforms_sim/tests/t38_bus.vcd | pass, seeds 1, 2 and 3: 19, 517 and 684 checks at `PARA_ASIL_TARGET` 0, 1 and 2, 2026-12-30. The waveform file is open |
+| T39 (`tests/t39_tgt_clocks.svh`) | TEST-027 | no false error of the target bus checker from 200 MHz to 600 MHz | responses, entries and data at six clocks, no event, alarm idle | REQ-SAFE-007, REQ-CLK-001 | two DUTs, sf, hm, all checkers | core clock of the target | waveforms_sim/tests/t39_bus.vcd | pass, seeds 1, 2 and 3: 261, 261 and 261 checks at `PARA_ASIL_TARGET` 0, 1 and 2, 2026-12-30. The waveform file is open |
 
 ---
 
@@ -962,6 +972,9 @@ No model of a real I3C part was found for free download. The search does not pro
 | Metastability branch, 3 seeds (`logs/regression_summary.txt`) | 2026-12-26 | 99 runs | 99 | 0 | 0 |
 | Synthesis branch (`logs/regression_synthesis.txt`) | 2026-12-26 | 33 runs | 33 | 0 | 0 |
 | Fault runs (`logs/negative.md`) | 2026-12-26 | 41 faults | 41 | 0 | 0 |
+| Safety builds, T01 to T39, seeds 1 to 3, `PARA_ASIL_TARGET` 0, 1 and 2 (`logs/regression_safety.txt`) | 2026-12-30 | 351 runs | 351 | 0 | 0 |
+| Vendor cores, T40 and T41, seeds 1 to 3 (`logs/regression_safety.txt`) | 2026-12-30 | 6 runs | 6 | 0 | 0 |
+| Fault runs of T34 to T41 (`logs/negative.md`) | 2026-12-30 | 10 faults | 10 | 0 | 0 |
 | Pad order, T22 with no or one slow cell, final RTL (`logs/pad_order.log`) | 2026-12-26 | 18 runs | 18 | 0 | 0 |
 | Self tests of the I3C models (`logs/model_selftest.log`) | 2026-12-26 | 2 models | 2 | 0 | 0 |
 
@@ -1030,6 +1043,7 @@ The functional points are a list chosen by the author; they are not a proof of c
 | 6 | External devices | Decided on 2026-12-28: the self-written models are accepted, and models of other vendors are searched. The user agreed on 2026-12-28 to download the source of NXP, CHIPS Alliance and Caliptra RTL; these files stay outside the repository | user |
 | 7 | BUG-031 to BUG-035 | Closed on 2026-12-29: fixed in commit 1fa67cc; T01 to T39 pass at `PARA_ASIL_TARGET` 0, 1 and 2 with seed 1 | - |
 | 8 | Fault runs on a netlist | Repeat the campaign on the synthesized netlist with the target library | integrator |
+| 9 | Few faults of `m_i3c_tgt_ccc` have an effect | Add command code traffic to the workload and inject more faults there | project |
 
 ---
 

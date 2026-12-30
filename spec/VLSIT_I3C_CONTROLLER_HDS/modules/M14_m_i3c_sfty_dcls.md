@@ -24,6 +24,7 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 |---|---|---|---|
 | MF-01 | Copy of the register block, host and controller engines | `PARA_ASIL_TARGET` = 1 or 2 | REQ-SAFE-003, REQ-SAFE-005 |
 | MF-02 | Copy of the target core side | `PARA_ASIL_TARGET` = 2 and `PARA_EN_TGT` = 1 | REQ-SAFE-005 |
+| MF-04 | Copy of the controller stage of m_i3c_pad | `PARA_ASIL_TARGET` = 1 or 2 | REQ-SAFE-005 |
 | MF-03 | Test error for each comparator group | `PARA_ASIL_TARGET` = 1 or 2 | REQ-SAFE-011 |
 
 ## 3. Functions
@@ -33,6 +34,7 @@ This file is one part of the IP specification. The [TOP specification](../VLSIT_
 | MFN-01 | Compare settings | Always | `o_err_csr` after a difference of 32 cycles | 33 | REQ-SAFE-003 |
 | MFN-02 | Compare host and controller | Every cycle | `o_err_lck` | 4 from the main output | REQ-SAFE-005 |
 | MFN-03 | Compare target core side | Every cycle | `o_err_tlk` | 4 from the main output | REQ-SAFE-005 |
+| MFN-05 | Compare the controller stage of the pads | Every cycle | `o_err_lck` | 4 from the flop of m_i3c_pad | REQ-SAFE-005 |
 | MFN-04 | Test error | `i_inj_*` = 1 | Error of the selected group | 2 | REQ-SAFE-011 |
 
 Latency counts cycles of the clock domain of the function.
@@ -48,6 +50,7 @@ Latency counts cycles of the clock domain of the function.
 | u_host_copy | instance (`m_i3c_host`) | Host copy without queue memories (`PARA_COPY` = 1). | See M01 | settings; delayed inputs | outputs (Lockstep compare) |
 | u_ctrl_cmd_copy, u_ctrl_bit_copy, u_ctrl_hdr_copy | instance (`m_i3c_ctrl_cmd`, `m_i3c_ctrl_bit`, `m_i3c_ctrl_hdr`) | Copies of the controller engines. | See M04, M05, M06 | settings; delayed inputs | outputs (Lockstep compare) |
 | u_tgt_core_copy | instance (`m_i3c_tgt_core`) | Copy of the target core side, with value 2 only. | See M10 | settings; delayed inputs | outputs (Lockstep compare) |
+| Pad stage copy | function | Second copy of the value, enable, pull-up, keeper, drive select, role, bus type and filter flops of the controller stage of m_i3c_pad (TOP DEC-051). Requests come from u_ctrl_bit_copy and u_ctrl_cmd_copy. The settings `i_pad_cfg`, the lines and the enable of the target come from the input delay. | 22 flops | outputs of the engine copies; delayed inputs | outputs (Lockstep compare) |
 | Settings compare | function | Exclusive OR of both settings in 16 groups. A counter of 5 bits for each group gives an error after 32 cycles. | 16 differences, 16 counters | settings of both blocks | port group ERR |
 | Lockstep compare | function | Main outputs delayed by 2 against the copy, in 16 groups for the controller side and 16 for the target side. The compare starts 4 cycles after reset. | 2 flops for each output bit, 32 differences | port group MAIN; outputs of the copies | port group ERR |
 
@@ -380,6 +383,7 @@ The port groups are listed in section 5.2.
 | `i_tgt_tx_ready` | input | 1 bit | level | CLK-CORE | 0 | Signals of the core domain that come from logic without a copy, or from the target core | Net of the main logic with the same name (`w_...` in m_i3c_top) |
 | `i_we_sfty_lock` | input | 1 bit | pulse, 1 cycle | CLK-CORE | 0 | Signals of the core domain that come from logic without a copy, or from the target core | Net of the main logic with the same name (`w_...` in m_i3c_top) |
 | `i_we_sfty_sts` | input | [10:0] | pulse, 1 cycle | CLK-CORE | 0 | Signals of the core domain that come from logic without a copy, or from the target core | Net of the main logic with the same name (`w_...` in m_i3c_top) |
+| `i_pad_cfg` | input | [5:0] | level | CLK-CORE | 0 | Settings of the pad stage: bus type [5:4], filter kept [3], keeper off [2], I2C pull-up of SDA [1] and SCL [0] | u_csr |
 | `i_ver_eff` | input | [1:0] | level | CLK-CORE | 0 | Outputs of the first copy that leave the copied logic | Net of the main logic with the same name (`w_...` in m_i3c_top) |
 | `i_tgt_ddr_en` | input | 1 bit | pulse, 1 cycle | CLK-CORE | 0 | Outputs of the first copy that leave the copied logic | Net of the main logic with the same name (`w_...` in m_i3c_top) |
 | `i_tgt_bt_en` | input | 1 bit | pulse, 1 cycle | CLK-CORE | 0 | Outputs of the first copy that leave the copied logic | Net of the main logic with the same name (`w_...` in m_i3c_top) |
@@ -413,6 +417,7 @@ The port groups are listed in section 5.2.
 | `i_hdr_done` | input | 1 bit | pulse, 1 cycle | CLK-CORE | 0 | Outputs of the first copy that leave the copied logic | Net of the main logic with the same name (`w_...` in m_i3c_top) |
 | `i_hdr_err` | input | [3:0] | level | CLK-CORE | 0 | Outputs of the first copy that leave the copied logic | Net of the main logic with the same name (`w_...` in m_i3c_top) |
 | `i_mem_ctl` | input | [7:0][25:0] | level | CLK-CORE | 0 | Outputs of the first copy that leave the copied logic | Net of the main logic with the same name (`w_...` in m_i3c_top) |
+| `i_pad_tap` | input | [14:0] | level | CLK-CORE | 0x0004 | Synchronized enable of the target [14] and the output flops of the controller stage: value [13:12], enable [11:10], pull-up [9:8], keeper [7:6], drive select [5:4], role [3], I2C bus [2], filter off [1], was controller [0] | u_pad `o_tap_set`, `o_tap_drv` |
 | `i_rx_rptr` | input | [1:0] | level | CLK-CORE | 0 | Other outputs of the target core | Net of the main logic with the same name (`w_...` in m_i3c_top) |
 | `i_tx_mem` | input | [3:0][8:0] | level | CLK-CORE | 0 | Other outputs of the target core | Net of the main logic with the same name (`w_...` in m_i3c_top) |
 | `i_tx_base` | input | [2:0] | level | CLK-CORE | 0 | Other outputs of the target core | Net of the main logic with the same name (`w_...` in m_i3c_top) |
@@ -632,6 +637,7 @@ Area estimate: about the area of the copied modules without queue memories, and 
 - The compare is off for 4 cycles after reset, until the delay flops hold valid values.
 - A transient fault that changes a state in one copy gives a lasting difference. It ends only with a reset (TOP DEC-049).
 - A software write changes the settings of the two blocks at different times. The limit of 32 cycles covers this distance.
+- The copy of the pad stage uses the settings of the first register block, not those of the second. A write that reaches the two blocks in different cycles then gives no false error.
 - A command code changes target settings in the SCL domain. The copy takes them with their event, when they are stable.
 
 ## 12. Verification notes
@@ -640,6 +646,7 @@ Area estimate: about the area of the copied modules without queue memories, and 
 |---|---|---|
 | MFN-01 | Simulation: TEST-024 | One register copy forced: error after 32 cycles; writes at any clock ratio: no error |
 | MFN-02, MFN-03 | Fault injection: TEST-026; assertion SVA-011 | Each fault that reaches an output is reported |
+| MFN-05 | Fault injection: TEST-026 | A wrong bit of the pad stage for one cycle, or stuck, is reported when it has an effect |
 | MFN-04 | Simulation: TEST-029 | Each group reports its test error |
 | Corner cases of section 11 | Simulation, assertions | Each statement holds |
 

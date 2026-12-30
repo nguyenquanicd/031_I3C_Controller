@@ -6565,7 +6565,7 @@ This section applies to `PARA_ASIL_TARGET` = 1 (set for ASIL B) and 2 (set for A
 | SM-03 APB code | Yes | Yes | m_i3c_sfty_mon | Code of address, control and write data is checked in the setup phase. The read code comes from the register copy | 0 `apb` | Alarm, stop |
 | SM-04B Register copy | Yes | Yes | m_i3c_sfty_dcls, m_i3c_sfty_mon | Second register block that receives the same accesses from an own capture. All settings are compared in 16 groups; a difference of 32 cycles is an error. An access seen by one block only is an error | 1 `csr` | Alarm, stop, release |
 | SM-05 Queue code | Yes | Yes | m_i3c_fifo, m_i3c_sfty_ecc | SECDED code over word and index, made before the write and checked at the queue output | 2 `ecc`, 9 `cor` | Alarm, stop; a corrected bit is only counted |
-| SM-06 Lockstep of host and controller | Yes | Yes | m_i3c_sfty_dcls | Copy of m_i3c_host, m_i3c_ctrl_cmd, m_i3c_ctrl_bit and m_i3c_ctrl_hdr, 2 cycles behind. All outputs to other blocks are compared in every cycle | 3 `lck` | Alarm, stop, release |
+| SM-06 Lockstep of host and controller | Yes | Yes | m_i3c_sfty_dcls | Copy of m_i3c_host, m_i3c_ctrl_cmd, m_i3c_ctrl_bit, m_i3c_ctrl_hdr and of the output flops of the controller in m_i3c_pad, 2 cycles behind. All outputs to other blocks and these pad flops are compared in every cycle (DEC-051) | 3 `lck` | Alarm, stop, release |
 | SM-07 Lockstep of the target core side | No | Yes | m_i3c_sfty_dcls | The same for m_i3c_tgt_core | 4 `tlk` | Alarm, stop, release |
 | SM-08A Bus checker, private traffic | Yes | Yes | m_i3c_sfty_tgt | Second decoder with own samples of the pins; compares address, direction, data, acknowledge and SDA enable | 5 `chk` | Alarm, stop, release |
 | SM-08B Bus checker, full | No | Yes | m_i3c_sfty_tgt | As SM-08A, and command codes, addresses and settings, replies, HDR data and requests | 5 `chk` | Alarm, stop, release |
@@ -6917,6 +6917,8 @@ The index is the write address of the word with the carry bit of the pointer, so
 
 Each line has one mark for each level. A driven phase that ends without this level on the line sets the mark; the mark is cleared when the line is seen at this level, whoever drives it. A line that is stuck never shows the other level, so the second phase reports it. Contention with a device that releases the line again, as in a bus recovery, is not reported. The delay between request and pad is 5 cycles. During a change of the role the drive is not judged. On an I2C bus the expected value is 0. One lost bit in an I2C arbitration is not an error, because the IP then releases the line.
 
+**Shorter errors of the pad stage.** The pad monitor does not see a wrong drive of less than 4 core cycles. The lockstep (SM-06) finds a wrong value in an output flop of the controller stage of m_i3c_pad, also when it lasts one cycle (DEC-051). It detects the error and does not save the message: the target may have lost it, so software repeats the transfer. Two parts have no such check: the multiplexers and gates between these flops and the pins, and the SDA drive of the target role, whose flops use SCL. There only an error of 4 cycles or more is found.
+
 **Watchdog.** One time base of 1024 core cycles serves five timers. Each one runs while its condition is true and there is no progress. It reports an error when it passes `i3c_sfty_ctrl.wdg`.
 
 | Timer | Runs while | Progress |
@@ -6969,9 +6971,20 @@ The integrator has to fulfil these conditions. They were confirmed by the user o
 - The failure rates in the safety analysis are placeholders. The coverage values are taken from literature classes until the fault injection campaign (TEST-026, TEST-027) has measured them.
 - The IP cannot see a stopped core clock. AOU-06 covers it.
 - The data of an SDR read or of an I2C transfer has no check code on the bus. AOU-03 covers it.
-- With value 1, the settings that command codes change in the target, and the timers of m_i3c_tgt_core, are not covered by a mechanism of their own. A product that uses the target role at ASIL B can take value 2.
+- With value 1, most of the target role has no mechanism. A product that uses the target role should take value 2, which adds SM-07 and SM-08B. The table lists what value 1 leaves open.
 
-<!-- VLSIT_SAFETY_START model=../../safety/asil_d/safety.json sha256=14613f356f182b3e28d8007b0ab0a816c36e9f1935ae9ed1682ab942363688f4 -->
+| Part | Wrong value that value 1 does not report | Seen in the fault injection campaign |
+|---|---|---|
+| Identity in ENTDAA (m_i3c_tgt_ccc) | PID, BCR or DCR that the target sends. The controller stores a wrong identity | Faults 693 and 705 |
+| Dynamic and group addresses, settings and other replies (m_i3c_tgt_ccc) | An address or setting that differs from the command, or a wrong reply. SM-08A takes the own address from the same logic, so it follows the error | - |
+| Message made by m_i3c_tgt_core | Words, length and status. SM-08A compares the bytes at the crossing, in front of this logic. In the fault the length was 8 bytes too small: 6 became 0xFFFE. With 16 bytes it would show 8, which looks correct | Fault 762 |
+| Timers and requests of m_i3c_tgt_core | Wrong time. A blocked request is still found by SM-10 | - |
+
+- A product that uses the target role with value 1 all the same shall take these two measures in the system:
+  1. After ENTDAA the controller reads PID, BCR and DCR with GETPID, GETBCR and GETDCR and compares them with the device table and with the expected devices. These replies do not use the selection logic of the assignment. An error of the settings themselves appears in both and is found only by the comparison with the expected devices.
+  2. The payload carries its own length, counter and CRC, and software on both sides checks them (AOU-03).
+
+<!-- VLSIT_SAFETY_START model=../../safety/asil_d/safety.json sha256=8cd3fd90972e29bc99ef03704f000dd25828a749d4c1d3c6c79edc46b785a367 -->
 ### 18.9 Functional safety analysis
 
 Generated by `vlsit_safety_link.py` from the safety model; change the model, not this subsection. Target **ASIL D**, selected configuration **CFG-D ASIL D set**, evidence level **ESTIMATE**.
@@ -6982,8 +6995,8 @@ The values are estimates from assumed sizes, failure rates or coverages. They su
 |---|---|---|---|---|---|---|---|
 | CFG-NONE No mechanism | 20.83 % | 12.27 % | 100.00 % | 9.1019 | 0.00 % | FAIL (estimate) | SPFM permanent, SPFM transient, PMHF |
 | CFG-RTL Mechanisms off | 22.81 % | 13.18 % | 99.13 % | 9.0029 | 0.00 % | FAIL (estimate) | SPFM permanent, SPFM transient, PMHF |
-| CFG-BL B set without lockstep | 89.94 % | 89.15 % | 96.50 % | 1.0497 | 45.79 % | FAIL (estimate) | SPFM permanent, SPFM transient, PMHF |
-| CFG-B ASIL B set | 97.88 % | 96.80 % | 95.78 % | 0.2480 | 108.77 % | FAIL (estimate) | SPFM permanent, SPFM transient |
+| CFG-BL B set without lockstep | 89.58 % | 89.15 % | 96.60 % | 1.0771 | 45.79 % | FAIL (estimate) | SPFM permanent, SPFM transient, PMHF |
+| CFG-B ASIL B set | 97.88 % | 96.80 % | 95.84 % | 0.3525 | 108.77 % | FAIL (estimate) | SPFM permanent, SPFM transient |
 | CFG-D ASIL D set (selected) | 99.63 % | 99.44 % | 95.86 % | 0.0916 | 116.45 % | PASS (estimate) | none |
 
 SPFM is the single-point fault metric, LFM the latent fault metric, PMHF the probabilistic metric for random hardware failures.
@@ -7004,7 +7017,7 @@ SPFM is the single-point fault metric, LFM the latent fault metric, PMHF the pro
 | SM-05 | Queue ECC with word index | fifo_cmd control, fifo_ibi control, fifo_resp control, fifo_rx control, fifo_tgt_msg control, fifo_tgt_rx control, fifo_tgt_tx control, fifo_tx control, u_i3c_mem (cmd), u_i3c_mem (ibi), u_i3c_mem (resp), u_i3c_mem (rx), u_i3c_mem (tgt_msg), u_i3c_mem (tgt_rx), u_i3c_mem (tgt_tx), u_i3c_mem (tx) | queue encoders, decoders | i3c_sfty_sts.ecc, i3c_sfty_cnt.cor | i3c_sfty_inj.sel = 3, two, grp (implemented) | HSR-06, HSR-14 | REQ-SAFE-004, REQ-SAFE-011 |
 | SM-06 | Lockstep of the controller logic | fifo_cmd control, fifo_ibi control, fifo_resp control, fifo_rx control, fifo_tgt_msg control, fifo_tgt_rx control, fifo_tgt_tx control, fifo_tx control, u_ctrl_bit, u_ctrl_cmd, u_ctrl_hdr, u_host own logic | u_sfty_dcls | i3c_sfty_sts.lck, o_sfty_alarm | i3c_sfty_inj.sel = 4, grp (implemented) | HSR-07, HSR-14 | REQ-SAFE-005, REQ-SAFE-011 |
 | SM-07 | Lockstep of the target core | u_tgt_core | u_tgt_core_copy | i3c_sfty_sts.tlk, o_sfty_alarm | i3c_sfty_inj.sel = 5, grp (implemented) | HSR-08, HSR-14 | REQ-SAFE-005, REQ-SAFE-011 |
-| SM-08B | Target bus checker, full | u_pad, u_tgt_ccc, u_tgt_cdc, u_tgt_core, u_tgt_hdr, u_tgt_sdr | u_sfty_tgt | i3c_sfty_sts.chk, o_sfty_alarm | i3c_sfty_inj.sel = 6, grp (implemented) | HSR-10, HSR-14 | REQ-SAFE-007, REQ-SAFE-011 |
+| SM-08B | Target bus checker, full | u_pad, u_tgt_ccc, u_tgt_cdc, u_tgt_hdr, u_tgt_sdr | u_sfty_tgt | i3c_sfty_sts.chk, o_sfty_alarm | i3c_sfty_inj.sel = 6, grp (implemented) | HSR-10, HSR-14 | REQ-SAFE-007, REQ-SAFE-011 |
 | SM-09 | Pad monitor | u_ctrl_bit, u_pad, u_tgt_hdr, u_tgt_sdr | no block of its own | i3c_sfty_sts.pad, o_sfty_alarm | i3c_sfty_inj.sel = 7 (implemented) | HSR-11, HSR-14 | REQ-SAFE-008, REQ-SAFE-011 |
 | SM-10 | Progress watchdog | fifo_cmd control, fifo_ibi control, fifo_resp control, fifo_rx control, fifo_tgt_msg control, fifo_tgt_rx control, fifo_tgt_tx control, fifo_tx control, u_csr, u_ctrl_bit, u_ctrl_cmd, u_ctrl_hdr, u_pad, u_tgt_ccc, u_tgt_cdc, u_tgt_core, u_tgt_sdr | no block of its own | i3c_sfty_sts.wdg, o_sfty_alarm | i3c_sfty_inj.sel = 8 (implemented) | HSR-12, HSR-14 | REQ-SAFE-009, REQ-SAFE-011 |
 | SM-11 | Alarm collector and safe state | latent faults only | u_sfty_mon | o_sfty_alarm[1:0] | each value of i3c_sfty_inj.sel in turn (implemented) | HSR-13, HSR-14 | REQ-SAFE-010, REQ-SAFE-011 |
@@ -7157,6 +7170,7 @@ All entries are planned. Results are added when the RTL exists.
 | DEC-048 | Decision | `i3c_tm_str` keeps its reset value and can still be set to 0. The watchdog SM-10 limits the time in a safety build. | No change for existing software | Approved by the user 2026-12-27 (plan version 1) |
 | DEC-049 | Decision | A transient fault that leaves the two copies in different states is cleared by a hardware reset, not by a resynchronization. | Section 11.2.11 | Author choice, confirmed by the user 2026-12-28 |
 | DEC-050 | Decision | The bus checker gives no result where the bus alone does not allow a certain answer. | Prevents false alarms; M15 lists the cases | Author choice, confirmed by the user 2026-12-28 |
+| DEC-051 | Decision | The output flops of the controller in m_i3c_pad have a second copy in m_i3c_sfty_dcls, driven by the second copy of the engines, 2 cycles behind. The copy uses the pad settings of the first register block, delayed by 2 cycles. | Fault 604 of the fault injection campaign: a wrong SDA value of one cycle ended a message without an alarm. A second set of flops inside m_i3c_pad was rejected, because synthesis may merge equal flops | Solution A1, approved by the user 2026-12-29 |
 | AOU-01 to AOU-10 | Assumption of use | Conditions for the integrator, listed in section 18.7. | `PARA_ASIL_TARGET` > 0 | Confirmed by the user 2026-12-27 |
 | ASM-007 | Assumption | REQ-IF-004 had one exception after an end-of-data bit of 1. | None | Closed 2026-12-24 by DEC-028: no exception |
 | ASM-008 | Assumption | `i3c_hc_ctrl.i2c_dev` and `i3c_que_thr.ibi_seg` had no effect. | None | Closed 2026-12-24 by DEC-029 and DEC-030 |

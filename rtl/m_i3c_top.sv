@@ -889,6 +889,8 @@ module m_i3c_top #(
   logic                               w_sfty_stop;
   logic                               w_sfty_release;
   logic                               w_sts_role;
+  logic [7:0]                         w_tap_drv;
+  logic [6:0]                         w_tap_set;
   // Queue memories: controls for the compare, words for the second copy
   logic [7:0][25:0]                   w_mem_ctl;
   logic [7:0][71:0]                   w_mem_word;
@@ -2490,6 +2492,8 @@ module m_i3c_top #(
     .o_pad_flt_dis    (o_pad_flt_dis),
     .o_sts_role       (w_sts_role),
     .i_sfty_release   (w_sfty_release),
+    .o_tap_drv        (w_tap_drv),
+    .o_tap_set        (w_tap_set),
     .i_dft_scan_mode  (i_dft_scan_mode),
     .i_dft_scan_en    (i_dft_scan_en),
     .i_dft_scan_clk   (i_dft_scan_clk),
@@ -2746,6 +2750,8 @@ module m_i3c_top #(
     .i_tgt_tx_ready      (w_tgt_tx_ready),
     .i_we_sfty_lock      (w_we_sfty_lock),
     .i_we_sfty_sts       (w_we_sfty_sts),
+    .i_pad_cfg           ({w_config_bus_type, w_pad_ctrl_flt_keep, w_pad_ctrl_hk_off,
+                           w_pad_ctrl_i2c_sda_pu, w_pad_ctrl_i2c_scl_pu}),
     .i_ver_eff           (w_ver_eff),
     .i_tgt_ddr_en        (w_tgt_ddr_en),
     .i_tgt_bt_en         (w_tgt_bt_en),
@@ -2779,6 +2785,7 @@ module m_i3c_top #(
     .i_hdr_done          (w_hdr_done),
     .i_hdr_err           (w_hdr_err),
     .i_mem_ctl           (w_mem_ctl),
+    .i_pad_tap           ({w_tap_set[6], w_tap_drv, w_tap_set[5:0]}),
     .i_rx_rptr           (w_rx_rptr),
     .i_tx_mem            (w_tx_mem),
     .i_tx_base           (w_tx_base),

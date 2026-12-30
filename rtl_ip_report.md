@@ -2339,3 +2339,95 @@ Test matrix: not run.
 - **Area.** The safety hardware adds 101 % (value 1) and 116 % (value 2) at the default queue sizes, estimated from the RTL text.
 - **Deviation from the plan.** `m_i3c_mem.sv` was not in the list of files; only a comment changed. The settings compare waits 32 cycles, not 8 as first noted in the working contract. The value and the reason are in the design specification.
 - **Completion.** Specification and RTL are complete. The change is not signed off: verification, synthesis and timing are open.
+
+## 10. Plan version 2: second copy of the pad output flops
+
+Status: solution A1 approved by the engineer on 2026-12-29. The RTL is changed and all checks of section 10.6 passed on 2026-12-30. The engineer chose this direction (option A) on 2026-12-29 and asked for the plan.
+
+### 10.1 Requirement
+
+A wrong value in an output flop of the controller stage of m_i3c_pad shall raise the alarm, also when it lasts one clock only.
+
+**Reason.** Fault 604 of the fault injection campaign inverts `reg_val[1]`, the SDA value, for one core clock while SCL is high. SDA goes low for 3.0 ns. The target takes the falling edge as START and the rising edge as STOP and closes the message. The controller reports 7 bytes sent, the target reports 0 bytes received, and no mechanism reports an error:
+
+- The pad monitor (SM-09) needs a difference of 4 cycles, because its synchronizers have a skew.
+- The bus checker (SM-08A, SM-08B) sees the same START and STOP as the target.
+- The lockstep (SM-06) compares the requests to the pad stage, not the flops behind them.
+
+Whether a real pad passes a pulse of 3 ns is not known from the simulation.
+
+| Fault | Location | Effect today | Expected with this change |
+|---|---|---|---|
+| 604 | `rtl/m_i3c_pad.sv:312`, `reg_val[1]`, one clock | target loses the message | alarm |
+| 607 | `reg_was_ctrl`, one clock | pad output differs | alarm |
+| 612 | `reg_pu[0]` stuck at 1 | pull-up output differs | alarm |
+| 613 | `reg_pu_dly2[0]`, one clock | pull-up output differs | alarm |
+| 693, 705, 762 | m_i3c_tgt_ccc, m_i3c_tgt_core | dangerous in the ASIL B set | no change; not part of this plan |
+
+The fault runs confirm the four alarms at ASIL B and D (section 10.6).
+
+### 10.2 Solutions
+
+| Solution | Content | Added flops | Advantage | Disadvantage |
+|---|---|---|---|---|
+| A1 (recommended) | second copy of the stage inside m_i3c_sfty_dcls, two cycles behind, driven by the second copy of the engines | about 64 | a synthesis tool cannot merge the copies; a disturbance hits the copies in different states; the wires between engine and pad stage are covered too; existing status bit and test error | more flops |
+| A2 | second set of flops inside m_i3c_pad with the same inputs, compared in the same cycle | about 23 | smallest change | synthesis may merge equal flops, and then the mechanism is gone without a message; needs a constraint at every integrator; one disturbance can hit both sets |
+
+The estimate of 15 to 20 flops given with option A was for A2. The count of A1: 22 flops of the copied stage, 28 to delay the 14 compared bits, 14 to delay 7 quasi-static inputs. This is 0.2 % of the register inputs of the ASIL D build (29089).
+
+### 10.3 Change
+
+| File | Change |
+|---|---|
+| `rtl/m_i3c_pad.sv` | One new output, `o_sfty_tap[14:0]`: `reg_val`, `reg_oe`, `reg_pu`, `reg_hk`, `reg_drv_sel` (2 bits each), `reg_role_sel`, `reg_i2c`, `reg_flt_dis`, `reg_was_ctrl`, and `w_tgt_oe_core`. No other line changes |
+| `rtl/m_i3c_sfty_dcls.sv` | Inputs for the tap and for the settings of the pad stage; second copy of the processes `p_ff_val`, `p_ff_oe`, `p_ff_role`, `p_ff_line`, `p_ff_static` and `p_ff_was_ctrl`; 14 more bits in the lockstep compare |
+| `rtl/m_i3c_top.sv` | Connections only |
+
+- **Clock.** All added flops use CLK-CORE. The tap comes from core flops and from the output of an existing synchronizer. The lockstep module still has no synchronizer.
+- **Settings.** The copy takes the bus type, `flt_keep`, `hk_off` and the two I2C pull-up bits from the first copy with two cycles of delay. The settings of the second register copy may arrive at another time and would give false alarms. The register copy itself stays checked by SM-04B.
+- **Compare.** `LPARA_LCK_W` goes from 282 to 296 bits, so a group has 19 bits instead of 18. The number of groups stays 16. The mapping of signals to `i3c_sfty_inj.grp` moves; the test error still inverts one group.
+- **Reaction.** Status bit 3 (`lck`), alarm, stop and release as for the other lockstep errors. The change detects the fault. It does not save the message, so software repeats it.
+- **Lasting difference.** A bit flip of `reg_was_ctrl` or `reg_role_sel` can keep the copies apart. DEC-049 applies: hardware reset.
+- **`PARA_ASIL_TARGET` = 0.** No added flop. The tap output is not used.
+
+Not changed: registers, ports of m_i3c_top, software sequence, number of modules, timing of the pads.
+
+**Differences between this plan and the RTL.**
+
+| Point | Plan | RTL | Reason |
+|---|---|---|---|
+| Output of m_i3c_pad | one port `o_sfty_tap[14:0]` | two ports, `o_tap_drv[7:0]` and `o_tap_set[6:0]`, same 15 bits | port alignment rule FIL-05 without a change of the other port lines |
+| Verification files | not named | `verification/tb/i3c_x_chk.sv`, check X3: a reset counts from the second clock edge | the build with cell delays reported a false failure when the asynchronous reset began at a clock edge |
+| Verification files | not named | `verification/scripts/negative.py`, planted fault 137 | the old fault changed one of two redundant copies and had no visible effect; the new one removes the load of the locked settings |
+
+### 10.4 What stays open after the change
+
+- The multiplexers and gates between these flops and the pins. A fault of 4 cycles or more is found by SM-09, a shorter one is not.
+- The SDA drive of the target role. Its flops use SCL and have no second copy.
+- Faults 693, 705 and 762.
+
+### 10.5 Documents
+
+HDS sections 18.2 (SM-06), 18.5 and 18.9, module specifications M11 and M14, a new decision DEC-051, `dv_spec.md`, and both safety models with regenerated outputs. The coverage of u_pad in the FMEDA changes only to a value that the fault runs support.
+
+### 10.6 Checks
+
+| Check | Expected | Result, 2026-12-30 |
+|---|---|---|
+| Faults 604, 607, 612 and 613 at ASIL B and D | no alarm before the change, alarm after it | as expected at ASIL B and D, status bit 3 |
+| New fault list: every bit of the pad output stage, one clock, stuck at 0 and stuck at 1 | every fault with an effect is reported | ASIL B: 142 faults, 91 detected, 51 without effect, 0 dangerous |
+| T01 to T41 with seeds 1 to 3 at `PARA_ASIL_TARGET` 0, 1 and 2 | pass, no false alarm; T40 and T41 at 0 only | T01 to T39: 351 of 351 runs pass; T40 and T41: 6 of 6 |
+| T36 | test error of each of the 16 groups is reported | pass. The test of the 16 groups is T38, not T36 |
+| Both fault campaigns, same faults as before | new coverage figures | ASIL B: 420 faults, 3 dangerous, 97.4 % (before: 7 dangerous, 93.8 %). ASIL D: 435 faults, 0 dangerous, 100.0 % (95 % interval 98 to 100 %) |
+| Rule check, lint against the present RTL, parameter elaboration | no new finding | none |
+| Logic depth | no register input deeper than today | largest depth 17 at ASIL D before and after |
+
+### 10.7 Budget and approval
+
+| Item | Value |
+|---|---|
+| RTL files | 3, no new module |
+| Added RTL code lines | about 130 (estimate) |
+| Registers and top-level ports | none |
+
+Approved by the engineer on 2026-12-29 with solution A1.

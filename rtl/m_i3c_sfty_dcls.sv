@@ -6,7 +6,8 @@
  * Date         : 2026-12-27
  * Description  : Second copy of the core clock logic, and its compare (M14; SM-04B, SM-06,
  *                SM-07). It holds the register block, the host logic, the three modules of the
- *                controller role and, with PARA_ASIL_TARGET 2, the target core. It runs two
+ *                controller role, the output flops of the controller in m_i3c_pad (DEC-051) and,
+ *                with PARA_ASIL_TARGET 2, the target core. It runs two
  *                core cycles behind the first copy. Signals from logic without a copy pass two
  *                delay flops. There is one clock here and no synchronizer (DEC-040).
  *                The settings are compared directly: a difference that lasts 32 cycles is an error.
@@ -138,16 +139,17 @@ module m_i3c_sfty_dcls #(
   localparam logic [31:0] LPARA_ENT_W     = 32'd322,
   localparam logic [31:0] LPARA_ENT_GW    = (LPARA_ENT_W + LPARA_GRP_NUM - 32'd1) / LPARA_GRP_NUM,
   localparam logic [31:0] LPARA_ENT_VW    = LPARA_ENT_GW * LPARA_GRP_NUM,
-  localparam logic [31:0] LPARA_LCK_W     = 32'd282,
+  localparam logic [31:0] LPARA_LCK_W     = 32'd296,
   localparam logic [31:0] LPARA_LCK_GW    = (LPARA_LCK_W + LPARA_GRP_NUM - 32'd1) / LPARA_GRP_NUM,
   localparam logic [31:0] LPARA_LCK_VW    = LPARA_LCK_GW * LPARA_GRP_NUM,
   localparam logic [31:0] LPARA_TLK_W     = 32'd519,
   localparam logic [31:0] LPARA_TLK_GW    = (LPARA_TLK_W + LPARA_GRP_NUM - 32'd1) / LPARA_GRP_NUM,
   localparam logic [31:0] LPARA_TLK_VW    = LPARA_TLK_GW * LPARA_GRP_NUM,
-  localparam logic [31:0] LPARA_EXT_W     = 32'd420,
+  localparam logic [31:0] LPARA_EXT_W     = 32'd427,
   localparam logic [31:0] LPARA_TSY_W     = 32'd24,
   localparam logic [31:0] LPARA_CAP_W     = 32'd203,
   localparam logic [31:0] LPARA_WORD_W    = 32'd576,
+  localparam logic [31:0] LPARA_BUS_I2C   = 32'd0,
   localparam logic [31:0] LPARA_HOLD_W    = 32'd5
 ) (
   // Clock, reset of the first copy, reset of the second copy (it ends two cycles later)
@@ -231,6 +233,9 @@ module m_i3c_sfty_dcls #(
   input  wire                     i_we_sfty_lock,
   input  wire  [10:0]             i_we_sfty_sts,
 
+  // Settings of the pad stage: bus type, filter kept, keeper off, I2C pull-up of SDA and SCL
+  input  wire  [5:0]              i_pad_cfg,
+
   // Outputs of the first copy that leave the copied logic
   input  wire  [1:0]              i_ver_eff,
   input  wire                     i_tgt_ddr_en,
@@ -265,6 +270,9 @@ module m_i3c_sfty_dcls #(
   input  wire                     i_hdr_done,
   input  wire  [3:0]              i_hdr_err,
   input  wire  [7:0][25:0]        i_mem_ctl,
+
+  // Pad stage: synchronized enable of the target, then the output flops of the controller
+  input  wire  [14:0]             i_pad_tap,
 
   // Other outputs of the target core
   input  wire  [1:0]              i_rx_rptr,
@@ -876,6 +884,31 @@ module m_i3c_sfty_dcls #(
     logic                                 reg_err_lck;
     logic                                 w_unused_copy;
 
+    // Second copy of the controller stage of m_i3c_pad; vectors are {SDA, SCL}
+    logic [1:0]                           w_d_bus_type;
+    logic                                 w_d_flt_keep;
+    logic                                 w_d_hk_off;
+    logic [1:0]                           w_d_i2c_pu;
+    logic                                 w_d_tgt_oe;
+    logic [1:0]                           w_p_req_val;
+    logic [1:0]                           w_p_req_oe;
+    logic                                 w_p_role_free;
+    logic [1:0]                           reg_p_val;
+    logic [1:0]                           reg_p_oe_dly;
+    logic [1:0]                           reg_p_oe;
+    logic [1:0]                           reg_p_pu_dly1;
+    logic [1:0]                           reg_p_pu_dly2;
+    logic [1:0]                           reg_p_pu;
+    logic [1:0]                           reg_p_hk;
+    logic [1:0]                           reg_p_drv_sel;
+    logic                                 reg_p_role_sel;
+    logic                                 reg_p_scl_last;
+    logic                                 reg_p_sda_last;
+    logic                                 reg_p_bus_free;
+    logic                                 reg_p_i2c;
+    logic                                 reg_p_flt_dis;
+    logic                                 reg_p_was_ctrl;
+
     // Two cycles of delay for the inputs and for the outputs of the first copy
     always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_dly
       if (!i_rst_n_core) begin
@@ -892,14 +925,14 @@ module m_i3c_sfty_dcls #(
           i_csr_sc_hj_done, i_inj_ctrl_hdr, i_ld_sfty_en, i_ld_sfty_wdg, i_role_take_req, i_sc_da_vld,
           i_sc_event_tgt, i_scl_sync, i_sda_sync, i_sfty_stop, i_sts_flt_dis, i_sts_scl_oe, i_sts_sda_oe,
           i_sts_sfty_cap, i_sts_sfty_cnt, i_sts_sfty_inj, i_tgt_event, i_tgt_msg, i_tgt_rx_data,
-          i_tgt_rx_valid, i_tgt_tx_ready, i_we_sfty_lock, i_we_sfty_sts}};
+          i_tgt_rx_valid, i_tgt_tx_ready, i_we_sfty_lock, i_we_sfty_sts, i_pad_cfg, i_pad_tap[14]}};
         reg_mem_word <= {reg_mem_word[0], i_mem_word};
         reg_lck      <= {reg_lck[0], {
           i_ver_eff, i_tgt_ddr_en, i_tgt_bt_en, i_cmd_valid, i_tgt_tx_valid, i_tgt_tx_data, i_tgt_rx_ready,
           i_tgt_arm, i_dma_tx_req, i_dma_rx_req, i_dma_tgt_tx_req, i_dma_tgt_rx_req, i_int_hci, i_int_tgt,
           i_ecc_event, i_que_event, i_ctrl_busy, i_role_give_req, i_role_active, i_bit_done, i_role_state,
           i_pair_done, i_ctrl_scl, i_ctrl_scl_oe, i_ctrl_sda, i_ctrl_sda_oe, i_ctrl_pu_en, i_ctrl_hk_en,
-          i_drv_sel, i_role_sel, i_hdr_done, i_hdr_err, i_mem_ctl}};
+          i_drv_sel, i_role_sel, i_hdr_done, i_hdr_err, i_mem_ctl, i_pad_tap[13:0]}};
       end
     end
 
@@ -914,7 +947,8 @@ module m_i3c_sfty_dcls #(
       w_d_ld_sfty_en, w_d_ld_sfty_wdg, w_d_role_take_req, w_d_sc_da_vld, w_d_sc_event_tgt, w_d_scl_sync,
       w_d_sda_sync, w_d_sfty_stop, w_d_sts_flt_dis, w_d_sts_scl_oe, w_d_sts_sda_oe, w_d_sts_sfty_cap,
       w_d_sts_sfty_cnt, w_d_sts_sfty_inj, w_d_tgt_event, w_d_tgt_msg, w_d_tgt_rx_data, w_d_tgt_rx_valid,
-      w_d_tgt_tx_ready, w_d_we_sfty_lock, w_d_we_sfty_sts} = reg_ext[1];
+      w_d_tgt_tx_ready, w_d_we_sfty_lock, w_d_we_sfty_sts, w_d_bus_type, w_d_flt_keep, w_d_hk_off,
+      w_d_i2c_pu, w_d_tgt_oe} = reg_ext[1];
 
     // Version number of the second copy, driven by its own tie cells
     m_vlsit_tie #(
@@ -2052,6 +2086,96 @@ module m_i3c_sfty_dcls #(
       .i_inj_hdr      (w_d_inj_ctrl_hdr)
     );
 
+    // --------------------------------------------------------------------------------------------
+    // Second copy of the controller stage of m_i3c_pad (DEC-051). It gets the requests of the
+    // second bit engine. Its settings are those of the first copy, two cycles later, because a
+    // setting of the second register block may arrive in another cycle.
+    // --------------------------------------------------------------------------------------------
+    if (PARA_EN_CTRL != 32'd0) begin : gen_pad_ctrl
+      // An I2C bus keeps both values at 0, only the enables move
+      assign w_p_req_val = {w_c_ctrl_sda & ~reg_p_i2c, w_c_ctrl_scl & ~reg_p_i2c};
+      assign w_p_req_oe  = {w_c_ctrl_sda_oe, w_c_ctrl_scl_oe};
+    end else begin : gen_no_pad_ctrl
+      // No controller role: nothing is requested
+      assign w_p_req_val = 2'b00;
+      assign w_p_req_oe  = 2'b00;
+    end
+
+    // Value flops
+    always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_p_val
+      if (!i_rst_n_core) begin
+        reg_p_val <= 2'b00;
+      end else begin
+        reg_p_val[0] <= (w_p_req_oe[0] & (reg_p_oe_dly[0] == reg_p_oe[0])) ? w_p_req_val[0] : reg_p_val[0];
+        reg_p_val[1] <= (w_p_req_oe[1] & (reg_p_oe_dly[1] == reg_p_oe[1])) ? w_p_req_val[1] : reg_p_val[1];
+      end
+    end
+
+    // Enable, pull-up and keeper flops
+    always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_p_oe
+      if (!i_rst_n_core) begin
+        reg_p_oe_dly  <= 2'b00;
+        reg_p_oe      <= 2'b00;
+        reg_p_pu_dly1 <= 2'b00;
+        reg_p_pu_dly2 <= 2'b00;
+        reg_p_pu      <= 2'b00;
+        reg_p_hk      <= 2'b00;
+      end else begin
+        reg_p_oe_dly  <= w_p_req_oe;
+        reg_p_oe      <= reg_p_oe_dly;
+        reg_p_pu_dly1 <= w_c_ctrl_pu_en;
+        reg_p_pu_dly2 <= reg_p_pu_dly1;
+        reg_p_pu      <= reg_p_i2c ? w_d_i2c_pu : (w_c_ctrl_pu_en | reg_p_pu_dly1 | reg_p_pu_dly2);
+        reg_p_hk      <= w_c_ctrl_hk_en & {~reg_p_i2c & ~w_d_hk_off, ~reg_p_i2c & ~w_d_hk_off};
+      end
+    end
+
+    // Role select
+    assign w_p_role_free = ~(|{w_p_req_oe, reg_p_oe_dly, reg_p_oe, w_d_tgt_oe});
+
+    // The select waits until both engines have released the lines
+    always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_p_role
+      if (!i_rst_n_core)
+        reg_p_role_sel <= 1'b0;
+      else
+        reg_p_role_sel <= w_p_role_free ? w_c_role_sel : reg_p_role_sel;
+    end
+
+    // Bus state: a START makes the bus busy and a STOP frees it
+    always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_p_line
+      if (!i_rst_n_core) begin
+        reg_p_scl_last <= 1'b1;
+        reg_p_sda_last <= 1'b1;
+        reg_p_bus_free <= 1'b1;
+      end else begin
+        reg_p_scl_last <= w_d_scl_sync;
+        reg_p_sda_last <= w_d_sda_sync;
+        reg_p_bus_free <= (reg_p_scl_last & w_d_scl_sync & (reg_p_sda_last ^ w_d_sda_sync))
+                          ? w_d_sda_sync : reg_p_bus_free;
+      end
+    end
+
+    // Electrical settings, loaded while the bus is free
+    always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_p_static
+      if (!i_rst_n_core) begin
+        reg_p_i2c     <= 1'b1;
+        reg_p_drv_sel <= 2'd0;
+        reg_p_flt_dis <= 1'b0;
+      end else if (reg_p_bus_free) begin
+        reg_p_i2c     <= (w_d_bus_type == LPARA_BUS_I2C[1:0]);
+        reg_p_drv_sel <= w_c_drv_sel;
+        reg_p_flt_dis <= (w_d_bus_type != LPARA_BUS_I2C[1:0]) & ~w_d_flt_keep;
+      end
+    end
+
+    // Mark of a device that was controller of an I3C bus
+    always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_p_was_ctrl
+      if (!i_rst_n_core)
+        reg_p_was_ctrl <= 1'b0;
+      else
+        reg_p_was_ctrl <= (reg_p_was_ctrl | reg_p_role_sel) & reg_p_flt_dis;
+    end
+
     // Result of the replayed access
     assign o_rep_wr_en = w_c_reg_wr_en;
     assign o_rep_rd_en = w_c_reg_rd_en;
@@ -2075,7 +2199,8 @@ module m_i3c_sfty_dcls #(
       w_c_dma_tgt_rx_req, w_c_int_hci, w_c_int_tgt, w_c_ecc_event, w_c_que_event, w_c_ctrl_busy,
       w_c_role_give_req, w_c_role_active, w_c_bit_done, w_c_role_state, w_c_pair_done, w_c_ctrl_scl,
       w_c_ctrl_scl_oe, w_c_ctrl_sda, w_c_ctrl_sda_oe, w_c_ctrl_pu_en, w_c_ctrl_hk_en, w_c_drv_sel,
-      w_c_role_sel, w_c_hdr_done, w_c_hdr_err, w_c_mem_ctl};
+      w_c_role_sel, w_c_hdr_done, w_c_hdr_err, w_c_mem_ctl, reg_p_val, reg_p_oe, reg_p_pu, reg_p_hk,
+      reg_p_drv_sel, reg_p_role_sel, reg_p_i2c, reg_p_flt_dis, reg_p_was_ctrl};
 
     // Settings of the second copy
     assign w_c_cfg = {
@@ -2627,7 +2752,8 @@ module m_i3c_sfty_dcls #(
       i_ld_sfty_en, i_ld_sfty_wdg, i_role_take_req, i_sc_da_vld, i_sc_event_tgt, i_scl_sync, i_sda_sync,
       i_sfty_stop, i_sts_flt_dis, i_sts_scl_oe, i_sts_sda_oe, i_sts_sfty_cap, i_sts_sfty_cnt,
       i_sts_sfty_inj, i_tgt_event, i_tgt_msg, i_tgt_rx_data, i_tgt_rx_valid, i_tgt_tx_ready,
-      i_we_sfty_lock, i_we_sfty_sts, i_ver_eff, i_tgt_ddr_en, i_tgt_bt_en, i_cmd_valid, i_tgt_tx_valid,
+      i_we_sfty_lock, i_we_sfty_sts, i_pad_cfg, i_pad_tap, i_ver_eff, i_tgt_ddr_en, i_tgt_bt_en,
+      i_cmd_valid, i_tgt_tx_valid,
       i_tgt_tx_data, i_tgt_rx_ready, i_tgt_arm, i_dma_tx_req, i_dma_rx_req, i_dma_tgt_tx_req,
       i_dma_tgt_rx_req, i_int_hci, i_int_tgt, i_ecc_event, i_que_event, i_ctrl_busy, i_role_give_req,
       i_role_active, i_bit_done, i_role_state, i_pair_done, i_ctrl_scl, i_ctrl_scl_oe, i_ctrl_sda,

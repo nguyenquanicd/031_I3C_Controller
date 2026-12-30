@@ -59,7 +59,7 @@ FAULTS = {
     135: ('m_i3c_sfty_dcls.sv', "reg_err_csr <= @|reg_hold_end@", "1'b0", 'a difference of the register copy is ignored', 'difference of one bit in the register copy'),
     36: ('m_i3c_fifo.sv', ".i_data ({@reg_rd_idx@, w_mem_word[PARA_WIDTH-1:0]})", "{reg_rd_idx[LPARA_AW:1], 1'b0}", 'bit 0 of the index is not part of the check', 'queue code of every word'),
     37: ('m_i3c_sfty_mon.sv', "assign w_line_seen = {@w_sda@, w_scl}", "w_pin[4]", 'the pad monitor does not look at SDA', 'SDA stuck'),
-    137: ('m_i3c_sfty_mon.sv', "reg_en_a    <= @reg_lock_a ? reg_en_a : i_cfg_en@", "i_cfg_en", 'the lock does not hold the first copy of the enables', 'enables after a write'),
+    137: ('m_i3c_sfty_mon.sv', "assign o_we_lock = @reg_lock_a | reg_lock_b@", "1'b0", 'the locked settings are not loaded back into the registers', 'enables after a write'),
     38: ('m_i3c_sfty_mon.sv', "(i_cfg_inj_key == LPARA_KEY[7:0])", "1'b1", 'a request is accepted with any key', 'wrong key is refused'),
     39: ('m_i3c_sfty_tgt.sv', "assign w_par_ok = @w_bus ^ reg_sh_par@", "~(w_bus ^ reg_sh_par)", 'the bus checker uses the wrong parity', 'no error event without its cause'),
 }

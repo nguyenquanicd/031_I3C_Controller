@@ -88,6 +88,11 @@ module m_i3c_pad #(
   output logic       o_sts_role,
   input  wire        i_sfty_release,
 
+  // Safety, for the second copy: {value, enable, pull-up, keeper} of the controller stage, and
+  // {target enable, drive select, role, I2C bus, filter off, was controller}
+  output logic [7:0] o_tap_drv,
+  output logic [6:0] o_tap_set,
+
   // Scan
   input  wire        i_dft_scan_mode,
   input  wire        i_dft_scan_en,
@@ -442,5 +447,9 @@ module m_i3c_pad #(
   assign o_sts_scl_oe  = reg_role_sel & reg_oe[0];
   assign o_sts_sda_oe  = reg_role_sel ? reg_oe[1] : w_tgt_oe_core;
   assign o_sts_flt_dis = reg_flt_dis & (reg_role_sel | reg_was_ctrl | w_tgt_flt_sync);
+
+  // Values for the second copy of the controller stage in m_i3c_sfty_dcls
+  assign o_tap_drv = {reg_val, reg_oe, reg_pu, reg_hk};
+  assign o_tap_set = {w_tgt_oe_core, reg_drv_sel, reg_role_sel, reg_i2c, reg_flt_dis, reg_was_ctrl};
 
 endmodule
