@@ -32,9 +32,9 @@
 | T26 | `m_i3c_ctrl_cmd.sv` | acknowledge of a request released only after the hold time (BUG-025) | no contention on SDA | PASS | DETECTED | `FAIL T26 PAD no contention (REQ-IF-003) @321207600 1` |
 | T27 | `m_i3c_ctrl_bit.sv` | SCL pulse between the repeated START and the STOP of the reset pattern (BUG-026) | reset seen by both models | PASS | DETECTED | `FAIL T27 both models reset their peripheral @1384137600 0 -1 0 -1` |
 | T32 | `m_i3c_tgt_sdr.sv` | filter bypassed one bit after the first acknowledge (BUG-027) | ENTDAA in the first frame | PASS | DETECTED | `FAIL T32 ENTDAA in the first frame @29487600 0` |
-| T33 | `m_i3c_host.sv` | an HCI status bit does not reach the interrupt output | assertion H9 and the causes of register 1020 | PASS | DETECTED | `ASSERT tb_i3c_top.d[0].hm H9 o_int_hci is 1 while an enabled cause is 1 @212799270` |
-| T33b | `m_i3c_tgt_ccc.sv` | every target address answers GETPID with the identity of address 0 | GETPID of address 1 | PASS | DETECTED | `FAIL T33 GETPID of address 1 @2159982600 6 bytes: 04 b2 12 34 56 78` |
-| T33c | `m_i3c_host.sv` | a DMA request falls with the queue level, before its acknowledge | assertion H15 | PASS | DETECTED | `ASSERT tb_i3c_top.d[0].hm.unnamedblk11 H15 a request is held until its acknowledge @254976318` |
+| T33 | `m_i3c_host.sv` | an HCI status bit does not reach the interrupt output | assertion H9 and the causes of register 1020 | PASS | DETECTED | `ASSERT tb_i3c_top.d[0].hm H9 o_int_hci is 1 while an enabled cause is 1 @212168766` |
+| T33b | `m_i3c_tgt_ccc.sv` | every target address answers GETPID with the identity of address 0 | GETPID of address 1 | PASS | DETECTED | `FAIL T33 GETPID of address 1 @2178352600 6 bytes: 04 b2 12 34 56 78` |
+| T33c | `m_i3c_host.sv` | a DMA request falls with the queue level, before its acknowledge | assertion H15 | PASS | DETECTED | `ASSERT tb_i3c_top.d[0].hm.unnamedblk11 H15 a request is held until its acknowledge @254382510` |
 | T11b | `m_i3c_ctrl_bit.sv` | the same fault as T27 | SCL falls once | PASS | DETECTED | `FAIL T11 SCL falls once, before the pattern @50222600 got 00000002 expected 00000001` |
 | T07b | `m_i3c_tgt_sdr.sv` | first-bit mark survives the release of SDA | assertion X8 | PASS | DETECTED | `ASSERT tb_i3c_top.d[1].cx X8 wait gate closed before the SCL falling edge @74582882` |
 | T10b | `m_i3c_ctrl_bit.sv` | recovery pulse does not make a START | START in the high phase that reads the 1 | PASS | DETECTED | `FAIL T10 START in the high phase that reads the 1 @616677600 5 bits` |
@@ -42,8 +42,8 @@
 | T24d | `m_i3c_ctrl_cmd.sv` | lost byte judged when the bit ends | bytes after a time-out | PASS | DETECTED | `FAIL T24 time-out: no stored byte is lost or repeated @399327600 40 bytes, 4 wrong` |
 | T24b | `m_i3c_ctrl_cmd.sv` | I2C transfer accepted without i2c_dev | refusal 0xA | PASS | DETECTED | `FAIL T24 I2C command without i2c_dev refused @477692600 resp 01000002 exp err a tid 1 len 0` |
 | T34 | `m_i3c_host.sv` | queue overflow is not recorded | status after one word more | PASS | DETECTED | `FAIL T34 command queue: one word more @2467600 got 00000000 expected 00000100` |
-| T35 | `m_i3c_sfty_mon.sv` | the code of the write data is not checked | write data or code, each bit | PASS | DETECTED | `FAIL T35 write data or code, bit 0 @19562604 alarm 01 status 00000000 data 05820903/05820903 alarm after the c` |
-| T35b | `m_i3c_sfty_dcls.sv` | a difference of the register copy is ignored | difference of one bit in the register copy | PASS | DETECTED | `FAIL T35 difference of one bit in the register copy is found @107358504 2000 ns` |
+| T35 | `m_i3c_sfty_mon.sv` | the code of the write data is not checked | write data or code, each bit | PASS | DETECTED | `FAIL T35 write data or code, bit 0 @19727604 alarm 01 status 00000000 data 05820903/05820903 alarm after the c` |
+| T35b | `m_i3c_sfty_dcls.sv` | a difference of the register copy is ignored | difference of one bit in the register copy | PASS | DETECTED | `FAIL T35 difference of one bit in the register copy is found @107746996 2000 ns` |
 | T36 | `m_i3c_fifo.sv` | bit 0 of the index is not part of the check | queue code of every word | PASS | DETECTED | `ASSERT tb_i3c_top.d[0].sf S4 no error event without its cause @75407778` |
 | T37 | `m_i3c_sfty_mon.sv` | the pad monitor does not look at SDA | SDA stuck | PASS | DETECTED | `FAIL T37 SDA stuck at 0 is found @87261170 9000 ns` |
 | T37b | `m_i3c_sfty_mon.sv` | the locked settings are not loaded back into the registers | enables after a write | PASS | DETECTED | `ASSERT tb_i3c_top.d[0].hm.rd_reg H2 a writable field reads its written value @417187500` |

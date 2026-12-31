@@ -6,8 +6,8 @@
 | IP | I3C controller and target, top `m_i3c_top`, folder 031_I3C_Controller |
 | Version | 0.7 |
 | Issue | as-built |
-| Date | 2026-12-30 |
-| Status | Version 0.7 adds T42 to T45 and is not reviewed yet. Version 0.6 is approved by Nguyen Quan on 2026-12-28 with T34 to T39, before all results of these tests were in the document. Version 0.6 adds the safety mechanisms: T34 to T39, `i3c_sfty_chk`, the fault injection campaign and the configurations of `PARA_ASIL_TARGET`. |
+| Date | 2027-01-01 |
+| Status | Version 0.7 adds T42 to T45, corrects the statements about seeds (2027-01-01) and is not reviewed yet. Version 0.6 is approved by Nguyen Quan on 2026-12-28 with T34 to T39, before all results of these tests were in the document. Version 0.6 adds the safety mechanisms: T34 to T39, `i3c_sfty_chk`, the fault injection campaign and the configurations of `PARA_ASIL_TARGET`. |
 | Author | AI agent, Claude Opus 5.6 |
 | Companion documents | vplan.csv, model_register.json, coverage_report.md, bug_report.md, review_ledger.md, waveforms_sim/waveform_compare.md, logs/ |
 | Diagram source | figures/dv_env.drawio, figures/dv_tb.drawio |
@@ -380,7 +380,7 @@ A test starts from reset, writes the settings of sections 11.2.1 to 11.2.8 of th
 | FAULTS | define | off | build command | Only the workload of the campaign, with the fault list of the work folder |
 | FID, FTIME | integer, ns | 0 | plusarg | Fault number and its time in a FAULTS build |
 | TEST | 1 to 39 | 1 | plusarg | Testcase |
-| SEED | integer | 1 | plusarg | Random values and synchronizer delays |
+| SEED | integer | 1 | plusarg | Number of the seed in the log. `scripts/regress.py` also gives `+verilator+seed+<n>` (all random values), `+AFIFO_MSYNC_SEED` and `+RSTSYNC_MSYNC_SEED` (synchronizer delays); without them SEED alone changes nothing |
 | MUT | 0, 1 to 33, 107, 110 to 111, 124, 133, 224, 233, 324 | 0 | plusarg | Fault number in a fault build; the last two digits are the test, the first digit counts its further faults |
 | CELLS_DIR | path | none | environment | Folder with library cells that replace those of the shared library; `tb/cells_dly` adds a delay of 0.1 ns to each cell |
 | SLOW_CELL | instance name | none | plusarg | This cell gets a delay of 1.0 ns; needs the build with `tb/cells_dly` |
@@ -821,7 +821,7 @@ The runner prints one line for each run, then the assertion and functional total
 
 - Structure: reset, settings of both IPs, sequence, end checks for contention and float, assertion report, RESULT line.
 - Reusable sequences and tasks: `tests/common.svh`.
-- Randomization and seeds: T14 takes every random value from SEED; the log prints `seed=n`. The synchronizer model uses the same seed.
+- Randomization and seeds: the random values of all tests come from `$urandom`, which the simulator argument `+verilator+seed+<n>` sets; the synchronizer models have their own arguments. `scripts/regress.py` sets all of them from `--seeds`; the log prints `seed=n`.
 - Replay a seed: `python scripts/regress.py build_ms out_replay --tests 14 --seeds 3`.
 - Self-checking: every expected value is compared during the run.
 
@@ -943,6 +943,8 @@ No model of a real I3C part was found for free download. The search does not pro
 
 ## 9. Test inventory
 
+The results in the last column come from runs of 2026-12-26 to 2026-12-30. Where they name seeds 2 and 3, these runs repeat the values of seed 1. `logs/regression_seeds.txt` (2027-01-01) has the results with three real seeds.
+
 | Test (build options) | Scenario IDs | Purpose | Checks listed in the header | Requirements | Environment parts | Disturbance or injection | Waveform | Result and date |
 |---|---|---|---|---|---|---|---|---|
 | T01 (`tests/t01_daa_sdr.svh`) | - | address assignment, then private write and read between two IPs | DAA response, DCT identity, target address, write tokens, write data and message entry, read tokens and data | REQ-FUNC-001, REQ-FUNC-004, REQ-IF-001 | two DUTs, all checkers | none | waveforms_sim/tests/t01_bus.vcd | seed 1 PASS (20 checks), seed 2 PASS (20 checks), seed 3 PASS (20 checks), 2026-12-26 |
@@ -997,6 +999,9 @@ No model of a real I3C part was found for free download. The search does not pro
 
 | Campaign | Date | Tests or rows | Pass | Fail | Not evidenced |
 |---|---|---|---|---|---|
+| Three real seeds: T01 to T39 and T42 to T45, `PARA_ASIL_TARGET` 0, 1 and 2 (`logs/regression_seeds.txt`) | 2027-01-01 | 387 runs | 387 | 0 | 0 |
+| Three real seeds: vendor cores, T40 and T41 (`logs/regression_seeds.txt`) | 2027-01-01 | 6 runs | 6 | 0 | 0 |
+| Fault runs of T33 and T35 with the corrected tests (`logs/negative.md`) | 2027-01-01 | 5 faults | 5 | 0 | 0 |
 | Metastability branch, 3 seeds, `PARA_ASIL_TARGET` = 2 (`logs/regression_summary.txt`) | 2026-12-30 | 117 runs | 117 | 0 | 0 |
 | Synthesis branch (`logs/regression_synthesis.txt`) | 2026-12-26 | 33 runs | 33 | 0 | 0 |
 | Fault runs (`logs/negative.md`) | 2026-12-26 | 41 faults | 41 | 0 | 0 |
@@ -1008,6 +1013,8 @@ No model of a real I3C part was found for free download. The search does not pro
 | Fault runs of T42 to T45 (`logs/negative.md`) | 2026-12-30 | 5 faults | 5 | 0 | 0 |
 | Pad order, T22 with no or one slow cell, final RTL (`logs/pad_order.log`) | 2026-12-26 | 18 runs | 18 | 0 | 0 |
 | Self tests of the I3C models (`logs/model_selftest.log`) | 2026-12-26 | 2 models | 2 | 0 | 0 |
+
+**Correction of 2027-01-01.** The campaigns of 2026-12-30 and 2026-12-31 in this table were started without the simulator argument that sets the random values. Their runs with seeds 2 and 3 therefore repeat seed 1 and are no independent evidence. `scripts/regress.py` and `scripts/negative.py` now set the values. The first runs with real seeds failed in T33 and T35 with seeds 2 and 3; both were defects of the test: check H15 did not allow for a write that switches the request off, and T35 did not clear the events of its own random accesses. No new defect of the RTL was found by the seeds.
 
 The pad order runs use the final RTL and every `u_dont_touch_*` cell of `../rtl/m_i3c_pad.sv`. The order of value and enable (I3C24, X8) is correct in all 18 runs. Three of the cells have no delay model, so their runs equal the run without a slow cell; the log shows `slow instances 0` for them. Before the fix of BUG-028 the run with the slow cell `u_dont_touch_role_sval` failed I3C11 (STOP set up below 19.2 ns), 17 of 18 runs passed (`logs/pad_order_before_bug028.log:18`); with the reset value 13 of `cbp` all runs pass. The runs of version 0.4 of this document on an older RTL are replaced.
 
@@ -1026,7 +1033,7 @@ Before the RTL fix of 2026-12-26, T26, T27 and T32 failed with every seed and in
 | Kind | Status | Evidence |
 |---|---|---|
 | Code coverage | line 89.5 % (4134/4617), after exclusions 98.1 % (4134/4215); toggle 58.5 % (76655/130970), after exclusions 69.9 % (75848/108502); 39 of 39 tests passed, seed 1, `PARA_ASIL_TARGET` = 2, the two IPs of the bench merged, toggle counts both directions | logs/code_coverage.txt, coverage_exclusions.csv, coverage_report.md |
-| Functional coverage | 78 of 78 hit (100.0 %), 39 tests with 3 seeds, `PARA_ASIL_TARGET` = 2 | logs/regression_summary.txt |
+| Functional coverage | 78 of 78 hit (100.0 %), 39 tests with the values of seed 1, `PARA_ASIL_TARGET` = 2 | logs/regression_summary.txt |
 | Assertions | Assertions: 99, never fired: none, failed: none | logs/regression_summary.txt |
 | Requirement coverage | 27 requirements, 4 without a simulation test (section 2.6) | vplan.csv |
 | Static checks | rules PASS, lint 0 errors and 116 warnings, 18 of 18 parameter sets as expected, no register without a load | logs/static_checks.log |

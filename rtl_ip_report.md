@@ -2416,7 +2416,7 @@ HDS sections 18.2 (SM-06), 18.5 and 18.9, module specifications M11 and M14, a n
 |---|---|---|
 | Faults 604, 607, 612 and 613 at ASIL B and D | no alarm before the change, alarm after it | as expected at ASIL B and D, status bit 3 |
 | New fault list: every bit of the pad output stage, one clock, stuck at 0 and stuck at 1 | every fault with an effect is reported | ASIL B: 142 faults, 91 detected, 51 without effect, 0 dangerous |
-| T01 to T41 with seeds 1 to 3 at `PARA_ASIL_TARGET` 0, 1 and 2 | pass, no false alarm; T40 and T41 at 0 only | T01 to T39: 351 of 351 runs pass; T40 and T41: 6 of 6 |
+| T01 to T41 with seeds 1 to 3 at `PARA_ASIL_TARGET` 0, 1 and 2 | pass, no false alarm; T40 and T41 at 0 only | T01 to T39: 351 of 351 runs pass; T40 and T41: 6 of 6. Correction of 2027-01-01: seeds 2 and 3 of these runs repeat seed 1; the runs with real seeds are in verification/logs/regression_seeds.txt |
 | T36 | test error of each of the 16 groups is reported | pass. The test of the 16 groups is T38, not T36 |
 | Both fault campaigns, same faults as before | new coverage figures | ASIL B: 420 faults, 3 dangerous, 97.4 % (before: 7 dangerous, 93.8 %). ASIL D: 435 faults, 0 dangerous, 100.0 % (95 % interval 98 to 100 %) |
 | Rule check, lint against the present RTL, parameter elaboration | no new finding | none |

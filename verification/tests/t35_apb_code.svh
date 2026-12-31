@@ -15,6 +15,7 @@ task t35_apb_code;
       automatic logic [15:0] a = $urandom_range(0, 3) == 0 ? 16'($urandom) & 16'hFFFC : hr_addr();
       if (a[15:12] == 0 || a >= 16'h1A00 || a >= 16'h1200) begin if ($urandom_range(0, 1) == 1 && a >= 16'h1200 && a < 16'h1280) wr(0, a, $urandom); else rd(0, a, v); end end
     sf_sts($sformatf("random accesses with correct codes, ratio %0d", r), 0, 0); hm_ok("accesses with correct codes");
+    wr(0, A_SFTY_STS, 32'h500); #(12 * t_core); sf_sts($sformatf("queue events of the random accesses are cleared, ratio %0d", r), 0, 0, 11'h7FF);
     if (ASIL != 0) begin
       sf_allow(11'h001, 1);
       for (int i = 0; i < 31; i++) code_one($sformatf("address word or code, bit %0d", i), i < 24 ? 24'h1 << i : 0, 0, i < 24 ? 0 : 7'h1 << (i - 24), 0, i[0]);

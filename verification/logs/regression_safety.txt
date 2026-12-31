@@ -1,3 +1,4 @@
+Note of 2027-01-01: these runs were made without +verilator+seed, so the runs named seed 2 and seed 3 repeat the values of seed 1. Real seeds: regression_seeds.txt.
 Regression of the RTL with the second copy of the pad output flops (rtl_ip_report.md section 10): T01 to T39, seeds 1 to 3, metastability branch, PARA_MEM_TYPE = 0. Written on 2026-12-30.
 ASIL 0 T01 seed 1: RESULT PASS test=1 checks ok=20 bad=0 [SIM-BRANCH: metastable seed=1]
 ASIL 0 T01 seed 2: RESULT PASS test=1 checks ok=20 bad=0 [SIM-BRANCH: metastable seed=2]

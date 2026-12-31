@@ -62,6 +62,8 @@ module i3c_ref_host #(parameter string PRE = "H", parameter int N = 18, paramete
     if (pio_x[b] || b == 2 || b == 4) return 2'b00;
     return cond(b == 3 ? 4 : b);
   endfunction
+  // A write access that clears the enable of request i: the core applies it before the APB side sees its end
+  function automatic logic dma_off(input int i); return sel && wr && ((i < 2 && a == A_DMA_CTRL && !wd[i]) || (i > 1 && a == A_T_CTRL && !wd[6 + i])); endfunction
   // Target threshold bits are set again while the condition holds; a request is held until its acknowledge
   task follow;
     logic [1:0] c;
@@ -168,7 +170,7 @@ module i3c_ref_host #(parameter string PRE = "H", parameter int N = 18, paramete
   always @(posedge clk) if (!rst_n) begin p_req = 0; st = 0; end else begin
     if (sel) st = 0; else if (st < ST) st++;
     for (int i = 0; i < 4; i++) begin
-      if (p_req[i] && dma_en()[i]) begin `CK(15, "a request is held until its acknowledge", 1'b1, req[i]) end
+      if (p_req[i] && dma_en()[i] && !dma_off(i)) begin `CK(15, "a request is held until its acknowledge", 1'b1, req[i]) end
       if (ack[i] && req[i]) begin h1[i] = 0; h0[i] = 1; st = 0; end
       else if (req[i] && dma_en()[i] && !h0[i]) h1[i] = 1;
       p_req[i] = req[i] & ~ack[i];

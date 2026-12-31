@@ -21,8 +21,8 @@ def main():
     def run(ts):
         t, s = ts; d = out / f't{t:02d}_s{s}'; d.mkdir(exist_ok=True)
         if a.reuse: return t, s, (pathlib.Path(a.reuse) / f't{t:02d}_s{s}.log').read_text(encoding='utf-8')
-        try: r = subprocess.run([exe, f'+TEST={t}', f'+SEED={s}', *a.args.split()], cwd=d, env=env, capture_output=True, text=True, timeout=a.timeout).stdout
-        except subprocess.TimeoutExpired as e: r = (e.stdout if isinstance(e.stdout, str) else (e.stdout or b'').decode(errors='replace')) + '\nRESULT FAIL timeout'
+        try: r = subprocess.run([exe, f'+TEST={t}', f'+SEED={s}', f'+AFIFO_MSYNC_SEED={s}', f'+RSTSYNC_MSYNC_SEED={s}', f'+verilator+seed+{s}', *a.args.split()], cwd=d, env=env, capture_output=True, text=True, timeout=a.timeout).stdout
+        except subprocess.TimeoutExpired as e: r = 'RESULT FAIL timeout\n' + (e.stdout if isinstance(e.stdout, str) else (e.stdout or b'').decode(errors='replace'))   # first line: it decides, also when the run printed its own result late
         (d / 'sim.log').write_text(r, encoding='utf-8'); return t, s, r
     hit, bad, fc, fails, L = Counter(), Counter(), Counter(), 0, []; ml = {}
     with cf.ThreadPoolExecutor(a.jobs) as ex:

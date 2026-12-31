@@ -13,7 +13,7 @@ Written by `scripts/covreport.py` from the logs. This is the only coverage repor
 - A line point is one statement block of the RTL, a toggle point is one direction of one bit. A point counts as hit when one test or more reaches it in one of the two instances.
 - Before exclusions: hit / total. After exclusions: an excluded point leaves the total, and it also leaves the hit count when it was counted there.
 - `scripts/coverage.py` runs the tests and sums the points; the build needs `--coverage-line --coverage-toggle`.
-- Functional points and assertions come from the regression with 3 seeds (`scripts/regress.py`). They are not mixed with code coverage. A percentage for each instance is not measured.
+- Functional points and assertions come from the regression with the values of seed 1 (`scripts/regress.py`). They are not mixed with code coverage. A percentage for each instance is not measured.
 
 ## Coverage before and after exclusions
 
@@ -21,8 +21,8 @@ Written by `scripts/covreport.py` from the logs. This is the only coverage repor
 |---|---|---:|---:|---:|---:|---:|---|---|
 | Line | two instances merged | 4134/4617 | 89.5 | 0/402 | 4134/4215 | 98.1 | 98 % (user, 2026-12-28): reached | logs/code_coverage.txt |
 | Toggle | two instances merged | 76655/130970 | 58.5 | 807/22468 | 75848/108502 | 69.9 | 98 % (user, 2026-12-28): not reached | logs/code_coverage.txt |
-| Functional points | regression, 3 seeds | 78/78 | 100.0 | 0/0 | 78/78 | 100.0 | 98 % (user, 2026-12-28): reached | logs/regression_summary.txt |
-| Assertions exercised | regression, 3 seeds | 99/99 | 100.0 | 0/0 | 99/99 | 100.0 | 100, reached | logs/regression_summary.txt |
+| Functional points | regression, seed 1 | 78/78 | 100.0 | 0/0 | 78/78 | 100.0 | 98 % (user, 2026-12-28): reached | logs/regression_summary.txt |
+| Assertions exercised | regression, seed 1 | 99/99 | 100.0 | 0/0 | 99/99 | 100.0 | 100, reached | logs/regression_summary.txt |
 
 Coverage of each module:
 

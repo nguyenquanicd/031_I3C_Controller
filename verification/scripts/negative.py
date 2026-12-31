@@ -105,23 +105,25 @@ def main():
         log = work / ('t%02d_%s.log' % (n, 'fault' if mut else 'base'))
         if again and n not in again: return log.read_text(encoding='utf-8')
         try:
-            o = subprocess.run([str(exe), '+TEST=%d' % (n % 100), '+SEED=' + a.seed, '+MUT=%d' % mut, *EXTRA.get(n, [])], env=env, capture_output=True, text=True, timeout=a.timeout).stdout
+            o = subprocess.run([str(exe), '+TEST=%d' % (n % 100), '+SEED=' + a.seed, '+AFIFO_MSYNC_SEED=' + a.seed, '+RSTSYNC_MSYNC_SEED=' + a.seed, '+verilator+seed+' + a.seed, '+MUT=%d' % mut, *EXTRA.get(n, [])], env=env, capture_output=True, text=True, timeout=a.timeout).stdout
         except subprocess.TimeoutExpired as e:
             o = (e.stdout if isinstance(e.stdout, str) else (e.stdout or b'').decode(errors='replace')) + '\nRESULT FAIL time-out'
         log.write_text(o, encoding='utf-8')
         return o
     with ThreadPoolExecutor(a.jobs) as ex:
-        jobs = {(n, m): ex.submit(run, n, m) for n in FAULTS for m in (0, n)}
+        # The faults of one test share its baseline run
+        first = {n: min(k for k in FAULTS if k % 100 == n % 100) for n in FAULTS}
+        jobs = {(n, m): ex.submit(run, n, m) for n in FAULTS for m in ((0, n) if first[n] == n else (n,))}
     rows, bad = [], 0
     for n, (f, _, _, words, exp) in FAULTS.items():
-        name = '%02d' % (n % 100) + ('', 'b', 'c', 'd')[n // 100]
-        base, flt = jobs[n, 0].result(), jobs[n, n].result()
+        name = '%02d' % (n % 100) + ('', 'b', 'c', 'd', 'e', 'f')[n // 100]
+        base, flt = jobs[first[n], 0].result(), jobs[n, n].result()
         ok0 = 'RESULT PASS' in base; found = re.search(r'^(?:FAIL|  ASSERT) .*$', flt, re.M); late = 'RESULT FAIL time-out' in flt; det = 'RESULT PASS' not in flt and (bool(found) or not late)
         word = 'DETECTED' if det else 'TIME-OUT' if late else 'SURVIVED'; b = 'PASS' if ok0 else 'TIME-OUT' if 'RESULT FAIL time-out' in base else 'FAIL'
-        first = re.search(r'^(?:FAIL|  ASSERT) .*$', flt, re.M); first = first.group(0).strip()[:110] if first else '-'
+        msg = re.search(r'^(?:FAIL|  ASSERT) .*$', flt, re.M); msg = msg.group(0).strip()[:110] if msg else '-'
         bad += not (ok0 and det)
-        print('T%s baseline %s, fault %s: %s | %s' % (name, b, word, words, first))
-        rows.append('| T%s | `%s` | %s | %s | %s | %s | `%s` |' % (name, f, words, exp, b, word, first.replace('|', '/')))
+        print('T%s baseline %s, fault %s: %s | %s' % (name, b, word, words, msg))
+        rows.append('| T%s | `%s` | %s | %s | %s | %s | `%s` |' % (name, f, words, exp, b, word, msg.replace('|', '/')))
     (work / 'negative.md').write_text('| Test | File | Fault | Check expected to detect it | Baseline | Fault run | First message of the fault run |\n|---|---|---|---|---|---|---|\n' + '\n'.join(rows) + '\n', encoding='utf-8')
     print('RESULT: %d of %d faults qualified' % (len(FAULTS) - bad, len(FAULTS)))
     return 1 if bad else 0

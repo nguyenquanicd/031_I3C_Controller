@@ -133,9 +133,8 @@ Test specification / Đặc tả kiểm tra: [dv_spec.md](verification/dv_spec.m
 
 | Test group / Nhóm test | Purpose / Mục đích | Tests / Số test | Pass | Fail | Evidence / Bằng chứng |
 |---|---|---|---|---|---|
-| T01 to T39 | All functions and safety mechanisms, seeds 1 to 3, `PARA_ASIL_TARGET` 0, 1 and 2, RTL of commit 5180a00 | 351 runs | 351 | 0 | [regression_safety.txt](verification/logs/regression_safety.txt), 2026-12-30 |
-| T01 to T39, T42 to T45 | Current RTL with the fix of BUG-036: old tests with seed 1, new tests with seeds 1 to 3, the same three values | 153 runs | 153 | 0 | [regression_bug036.txt](verification/logs/regression_bug036.txt), 2026-12-30 |
-| T40, T41 | RTL of NXP and CHIPS Alliance as peers, seeds 1 to 3 | 6 runs | 6 | 0 | [regression_bug036.txt](verification/logs/regression_bug036.txt), 2026-12-31 |
+| T01 to T39, T42 to T45 | All functions and safety mechanisms, seeds 1 to 3, `PARA_ASIL_TARGET` 0, 1 and 2 | 387 runs | 387 | 0 | [regression_seeds.txt](verification/logs/regression_seeds.txt), 2027-01-01 |
+| T40, T41 | RTL of NXP and CHIPS Alliance as peers, seeds 1 to 3 | 6 runs | 6 | 0 | [regression_seeds.txt](verification/logs/regression_seeds.txt), 2027-01-01 |
 | Planted faults | Each test must find a fault placed in the RTL | 56 faults | 56 | 0 | [negative.md](verification/logs/negative.md), 2026-12-30 |
 
 ### 6.4 Coverage results / Kết quả coverage

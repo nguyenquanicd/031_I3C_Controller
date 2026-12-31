@@ -1,6 +1,6 @@
 // Integration testbench of m_i3c_top: device A and device B on one bus, one I2C target model, one bus monitor.
 // Independent I3C models on the same bus: rc (controller), rt0 and rt1 (targets). They drive nothing while their en is 0.
-// Run: sim.exe +TEST=<number> [+SEED=<n>] [+MON]; all expected values come from the specification.
+// Run: sim.exe +TEST=<number> [+SEED=<n> +verilator+seed+<n>] [+MON]; all expected values come from the specification.
 // Build options: +define+ASIL=<0|1|2> sets PARA_ASIL_TARGET of both devices, +define+MEM=1 the RAM storage of the queues.
 `timescale 1ns/1ps
 `ifndef ASIL
@@ -212,6 +212,7 @@ module tb_i3c_top;
     int t; $display("SIM-BUILD: PARA_ASIL_TARGET=%0d PARA_MEM_TYPE=%0d", ASIL, `MEM);
     if (!$value$plusargs("TEST=%d", t)) t = 1;
     if (!$value$plusargs("SEED=%d", seed)) seed = 1;
+    void'($urandom(seed));   // this sets only the generator of the simulator thread; the values of the tests need +verilator+seed+<n>, see scripts/regress.py
     if ($test$plusargs("VCD")) begin $dumpfile("wave.vcd"); $dumpvars(0, tb_i3c_top); end
     if ($test$plusargs("WAVE")) begin $dumpfile("wave.vcd"); $dumpvars(0, tb_i3c_top); end
 `ifdef VLSIT_SYNTHESIS
